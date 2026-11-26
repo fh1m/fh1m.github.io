@@ -34,7 +34,7 @@ export function mount(el: HTMLElement, bus: EventTarget) {
     ctx.strokeStyle = s.mode === "bang" ? C.failure : C.medium; ctx.lineWidth = 1.6; ctx.beginPath();
     xs.forEach((x, i) => { const px = (i / xs.length) * w, py = ym - Math.max(-200, Math.min(200, x)) * sy; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
     ctx.stroke(); ctx.lineWidth = 1;
-    ctx.fillStyle = C.dim; ctx.font = "11px 'Commit Mono', monospace";
+    ctx.fillStyle = C.dim; ctx.font = "11px 'IBM Plex Mono', monospace";
     ctx.fillText(`buzzer zone ±${s.zone} px`, 8, ym - s.zone * sy - 6);
     ctx.fillText("6 s", w - 26, h - 6);
     const last = xs.slice(-Math.round(1 / DT));

@@ -108,8 +108,8 @@ const minutes = Math.max(1, Math.round(body.replace(/^import .*$/gm, "").split(/
   .cover-text .repo-link { grid-column:1/-1; margin:.9rem 0 0; font:500 .875rem/1.5 var(--mono); overflow-wrap:anywhere; }
   .cover-text .repo-link a { color:var(--action); text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:.3em; }
   .kicker { font:400 var(--t-1)/1.5 var(--interface); color:var(--acc); margin:0 0 .65rem; }
-  h1 { font:600 clamp(1.75rem,2.3vw,2rem)/1.18 var(--display); color:var(--ink-hi); margin:0 0 .65rem; letter-spacing:-.025em; max-width:38ch; }
-  .dek { font:400 1rem/1.55 var(--sans); color:var(--ink); max-width:74ch; margin:0; }
+  h1 { font:700 clamp(1.85rem,2.7vw,2.6rem)/1.1 var(--display); color:var(--ink-hi); margin:0 0 .75rem; letter-spacing:-.035em; max-width:32ch; }
+  .dek { font:400 1.0625rem/1.5 var(--sans); color:var(--ink); max-width:72ch; margin:0; }
   .cover:not(.has-img) .cover-text { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); column-gap:clamp(1.5rem,4vw,4rem); align-items:start; }
   .cover:not(.has-img) .kicker, .cover:not(.has-img) h1 { grid-column:1; }
   .cover:not(.has-img) .dek { grid-column:2; grid-row:1/span 2; align-self:center; max-width:none; }
@@ -134,9 +134,10 @@ const minutes = Math.max(1, Math.round(body.replace(/^import .*$/gm, "").split(/
   .prose { display:flow-root; grid-column:1; grid-row:1; min-width:0; }
   .prose > :global(*) { min-width:0; max-width:100%; }
   .prose > :global(p), .prose :global(li) { font:400 var(--body-size)/var(--lh) var(--sans); color:var(--ink); }
-  .prose > :global(p) { margin:0 0 .7rem; max-width:100ch; }
-  .prose :global(h2) { clear:both; font:600 clamp(1.25rem,1.55vw,1.375rem)/1.3 var(--display); margin:1.1rem 0 .55rem; letter-spacing:-.015em; }
-  .prose :global(h3) { font:600 1.0625rem/1.35 var(--display); margin:.9rem 0 .45rem; }
+  .prose > :global(p) { margin:0 0 .8rem; max-width:84ch; }
+  .prose > :global(p:first-child) { font:400 clamp(1.0625rem,1.3vw,1.125rem)/1.6 var(--display); color:var(--ink-hi); max-width:76ch; margin-bottom:1.15rem; }
+  .prose :global(h2) { clear:both; font:700 clamp(1.3rem,1.7vw,1.55rem)/1.25 var(--display); margin:1.45rem 0 .6rem; letter-spacing:-.025em; }
+  .prose :global(h3) { font:650 1.125rem/1.3 var(--display); margin:1.1rem 0 .5rem; }
   .prose :global(ul), .prose :global(ol) { margin:.2rem 0 1rem; padding-left:1.3rem; max-width:100ch; }
   .prose :global(li + li) { margin-top:.35rem; }
   .prose > :global(.wide), .prose > :global(.gallery), .prose > :global(.x), .prose > :global(.reading-region), .prose > :global(pre) { clear:both; width:100%; margin:1rem 0 1.2rem; }

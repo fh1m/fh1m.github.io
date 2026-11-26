@@ -1,7 +1,7 @@
 ---
 title: "One fix anywhere, or many fixes everywhere"
-dek: "Characterising when a localisation fix should fire turned into retracting my own conclusion from the previous commit, and finding a square-root law hiding in the retraction."
-date: "2026-09"
+dek: "A localisation experiment reversed my earlier timing advice. Its more useful result was discovering when trusting a better measurement made a broken observation model worse."
+date: "2026-09-23"
 series: truth
 part: 6
 kind: essay
@@ -9,44 +9,73 @@ repo: mongla_ws
 hero: /media/mongla-docs/water-clear.webp
 heroAlt: "A simulated gate in clear water"
 sources:
-  - { label: "mongla_ws: measured-bars.md", href: "https://github.com/fh1m/mongla_ws/blob/main/.claude/context/measured-bars.md" }
+  - { label: "3c7632d: the timing experiment, tighter-measurement control and retractions", href: "https://github.com/fh1m/mongla_ws/commit/3c7632d7b938abad6acf7fc00fccd5b35943ef4a" }
+  - { label: "0039212: the preceding result and its initialisation correction", href: "https://github.com/fh1m/mongla_ws/commit/0039212cd60670838e130f1be51a330409602c33" }
+  - { label: "Pinned synthetic-sensor and scoring implementation", href: "https://github.com/fh1m/mongla_ws/blob/3c7632d7b938abad6acf7fc00fccd5b35943ef4a/tools/control_bench/localization_truth.py" }
 ---
 import Fig from "../../components/note/Fig.astro";
-import Bars from "../../components/note/Bars.astro";
 import Pull from "../../components/note/Pull.astro";
 
-The question was supposed to be simple: does *when* a landmark fix arrives matter for a known localisation defect? With optical flow healthy, the answer was clean. A 2-second resection window at t = 0, t = 20 or t = 55 s all landed in the same 0.20–0.28 m band.
+The question was supposed to be simple: does *when* a landmark fix arrives matter? My previous commit argued for getting one early. The next experiment did not support that advice for the case I was actually running.
 
-That falls straight out of the defect's mechanism. If dead-reckoning error isn't growing between fixes, a late fix is worth exactly what an early one is. Timing wasn't the variable. Count was.
+This was a controlled **simulation**, not a vehicle finding a landmark underwater. The harness drove a model for 60 seconds, started the estimator with one metre of horizontal position error, and supplied healthy optical-flow velocity, depth and heading observations. A synthetic position fix arrived at 2 Hz while its visibility window was open.
 
-## The table that mattered
+A two-second window beginning at 0, 20 or 55 seconds ended at 0.202, 0.270 and 0.276 m of horizontal error respectively. Timing changed the result, but did not produce the dramatic early-versus-late distinction I had predicted. All three stayed below 0.28 m in this run.
 
-<Bars title="final position error, by how long the vehicle kept sighting a landmark" unit=" m" rows={[
-  { label: "no fixes", v: 0.99, tone: "failure", note: "(0.383 × 2.6)" },
-  { label: "0.5 s · 1 fix", v: 0.383, tone: "estimate", note: "2.6× better" },
-  { label: "5 s · 10 fixes", v: 0.293, tone: "estimate", note: "3.4×" },
-  { label: "20 s · 40 fixes", v: 0.139, tone: "measured", note: "7.1×" },
-  { label: "continuous · 120 fixes", v: 0.055, tone: "measured", note: "17.9×" },
-]} src="The no-fix bar is derived from the reported 2.6× ratio, not separately quoted." />
+## Why a late fix could still help
 
-That's close to a square-root law: error falling roughly as 1/√N.
+Velocity is information about how position changes, not an absolute horizontal position measurement. A vehicle can integrate its motion accurately while retaining the offset it started with. In this healthy-flow case, the launch error largely remained rather than growing into an uncontrolled drift.
 
-<figure class="wide">
-<svg viewBox="0 0 900 260" role="img" aria-labelledby="sq-t">
-  <title id="sq-t">Measured error at 1, 10, 40 and 120 fixes plotted on log-log axes, against a reference line of slope minus one half. The points track the line.</title>
-  <style>{`.t{font:12px var(--mono);fill:var(--dim)}`}</style>
-  <line x1="80" y1="220" x2="860" y2="220" stroke="#2c333a" /><line x1="80" y1="20" x2="80" y2="220" stroke="#2c333a" />
-  {[[1,0.383],[10,0.293],[40,0.139],[120,0.055]].map(([n, e]) => { const x = 80 + (Math.log10(n) / Math.log10(120)) * 760; const y = 220 - ((Math.log10(e) - Math.log10(0.03)) / (Math.log10(0.5) - Math.log10(0.03))) * 200; return <g><circle cx={x} cy={y} r="6" fill="var(--measured)" /><text x={x + 10} y={y - 8} class="t">{n} · {e} m</text></g>; })}
-  {(() => { const y = (e) => 220 - ((Math.log10(e) - Math.log10(0.03)) / (Math.log10(0.5) - Math.log10(0.03))) * 200; return <line x1="80" y1={y(0.383)} x2="840" y2={y(0.383 / Math.sqrt(120))} stroke="var(--estimate)" stroke-dasharray="5 5" />; })()}
-  <text x="600" y="60" class="t">dashed: 0.383 / √N</text>
-  <text x="80" y="244" class="t">fixes (log)</text><text x="12" y="20" class="t">error (log)</text>
-</svg>
-<figcaption>The four measurements against a pure 1/√N line from the first one. Averaging, not correcting.</figcaption>
-</figure>
+An absolute landmark fix observes something the velocity aid cannot: where the trajectory sits in the chosen world frame. If the offset is still there when the fix arrives, a late correction can still remove it. This explains the experiment without making a general claim that fix timing never matters.
 
-One resection anywhere captures much of the benefit, and every fix after that averages the estimate down rather than correcting a particular moment. For mission design that's a reframe: it doesn't matter *where* the vehicle sights a recognisable landmark. It matters that it keeps sighting one for *longer*.
+It also depends on the landmark being placed in a known frame. Recognising a prop is not itself a position fix; the geometry, calibration and landmark location have to supply that observation first.
 
-<Pull>The previous commit said the opposite, in my own words: "a fix early is worth far more than a fix often." That claim is retracted here.</Pull>
+<Fig src="/media/mongla-docs/water-clear.webp" alt="A rendered gate in the clear-water simulator" caption="The visual setting, not the experiment's ground truth. This study supplied synthetic world-position fixes; it did not measure successful image-based resection through this gate." wide contain />
 
-It was an inference, not a measurement, and the measurement disagreed. The retraction is the content of this entry, not a footnote to it. Two commits from the same author, about the same defect, on consecutive days: one wrong, one measured. Nothing in the codebase changed between them except which claim was allowed to keep standing.
+## More observations, with the same healthy aiding
 
+The archived final errors were:
+
+| Fix window at 2 Hz | Position-fix updates | Final horizontal error |
+|---|---:|---:|
+| 0.5 seconds | 1 | 0.383 m |
+| 5 seconds | 10 | 0.293 m |
+| 20 seconds | 40 | 0.139 m |
+| Continuous over 60 seconds | 120 | 0.055 m |
+
+These are results from the pinned harness revision, not a fresh hardware run. More accepted information helped this configuration. The one-fix result already removed a substantial part of the one-metre launch error; the longer sequence improved it further.
+
+The original report described the decline as roughly a square-root law. That is a useful theoretical comparison, not a fitted or validated law from these four points. For independent, unbiased observations of a fixed quantity with equal variance, averaging N samples reduces the standard deviation as `σ / √N`. Here the estimator is dynamic, its updates are weighted and gated, and the observations interact with the rest of the state. Correlated landmark errors or a shared calibration bias would not disappear just because more fixes arrived.
+
+For example, anchoring a pure square-root curve at 0.383 m predicts about 0.121 m after ten observations; the reported value is 0.293 m. I keep the measured trend, not an assertion that the points prove the formula.
+
+## The more revealing control: trust the fix more
+
+The same investigation tested a different operating condition: a 30-second run with one metre of initial error and continuous position fixes, comparing healthy velocity aiding with that aid absent. It changed the stated position-fix standard deviation:
+
+| Fix standard deviation | Final error with flow | Final error without flow |
+|---|---:|---:|
+| 0.50 m | 0.1030 m | 183.3 m |
+| 0.01 m | 0.0038 m | 564.5 m |
+
+With flow present, the tighter observation helped. Without it, greater trust amplified the failure. This was much more informative than a single good run: the same observation could improve one operating regime and damage another.
+
+In this right-invariant filter, the world-position update included an attitude-coupling term proportional to the skew matrix of the estimated position. A larger update gain could therefore inject a larger attitude correction. The state correction also rotated velocity; without the velocity observation constraining it, position error grew and increased the coupling again. Reducing measurement noise did not repair that observation model.
+
+That does not mean accurate measurements are inherently dangerous, or that depth and heading should always be disabled when flow disappears. It identifies a failure in this implementation and configuration. A mitigation needs to be checked across dropout lengths and recovery, not inferred from the worst row alone.
+
+## Two claims I had to take back
+
+The preceding commit had called landmark fixes a 508-fold rescue of the no-flow failure. That result relied on starting the estimator at exactly the true position. Once the harness supplied the initial error the estimator's uncertainty allowed, the apparent cure did not generalise. At nonzero launch errors, position fixes did not reliably rescue that regime.
+
+The timing claim also changed: the earlier text said an early fix was worth much more than frequent fixes. Both commits are from **23 September 2026**, minutes apart, not two independent campaigns. Extending the harness changed the conclusion; it did not improve the filter algorithm between the two reports.
+
+<Pull>I would rather keep the experiment that changed the advice than quietly leave only the advice that survived.</Pull>
+
+## Where the result stops
+
+The plant's drag was estimated, and this harness omitted currents, vibration and thermal drift. Sensor noise was configured, not identified from this particular physical campaign. Its default used one deterministic seed, and enabling additional measurements consumed more draws from the shared random generator. These are not repeated trials with every other sensor's noise sequence held identical.
+
+So I use the results to examine mechanisms and choose stronger tests. I would not use 0.055 m as a promised navigation accuracy, treat 2 Hz of synthetic fixes as achieved camera resection, or plan a real mission as though landmark timing and viewpoint never matter. A moving camera, growing flow-scale error and correlated fixes can change all three conclusions.
+
+Start with [constructing a known truth for the estimator](/notes/scoring-an-estimator-against-a-truth-that-did-not-exist/). For the later measurement problem that this idealised harness does not settle, read [low-cost VIO and the DVL question](/notes/low-cost-vio-and-the-dvl-question/).

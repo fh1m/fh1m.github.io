@@ -1,7 +1,7 @@
 ---
 title: "The 71 transposes that were one operation"
-dek: "A feature matcher refused to compile for a neural accelerator. It turned out to be a single idea wearing 71 masks, and proving the fix was exact mattered more than the 23× speed-up."
-date: "2026-09"
+dek: "An accelerator compiler rejected a tangle of tensor operations. Replacing the underlying permutation preserved the floating-point graph—but the throughput headline was not the cost of a real call."
+date: "2026-09-24"
 series: seeing
 part: 2
 kind: essay
@@ -11,14 +11,13 @@ heroAlt: "Terminal readout of the Hailo-8 inference path: inferences, frame ages
 sources:
   - { label: "XFeat (Potje et al., CVPR 2024)", href: "https://arxiv.org/abs/2404.19174" }
   - { label: "torch.nn.functional.pixel_unshuffle", href: "https://pytorch.org/docs/stable/generated/torch.nn.functional.pixel_unshuffle.html" }
-  - { label: "mongla_ws (commits 908559e · 194c063 · 42466c8)", href: "https://github.com/fh1m/mongla_ws" }
+  - { label: "Pinned export, throughput and single-call measurements: section 28", href: "https://github.com/fh1m/mongla_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md" }
 ---
 import Fig from "../../components/note/Fig.astro";
-import Bars from "../../components/note/Bars.astro";
 import Term from "../../components/note/Term.astro";
 import Pull from "../../components/note/Pull.astro";
 
-XFeat is a lightweight, state-of-the-art feature matcher. The Hailo-8 is a neural accelerator that does 26 TOPS and nothing else well. Getting the first onto the second should have been a compile step. Instead the compiler died.
+XFeat is a lightweight feature extractor and matcher. Hailo-8 accelerates compatible neural graphs, but compatibility is not automatic: the compiler rejected the graph produced by the original export.
 
 <Term title="the Hailo dataflow compiler on stock XFeat, summarised" lines={[
   "UnsupportedShuffleLayerError",
@@ -46,25 +45,37 @@ The tempting move is to fight 213 operations. The useful move was noticing they 
 
 ## The proof, not the claim
 
-This is the part I care about. A graph that compiles but computes something *slightly* different is the worst kind of bug. It surfaces months later as a worse match rate, gets blamed on quantisation, and you never find it. So the export tool refuses to write the model until it has run `torch.equal` on random input and checked the whole network against the stock graph.
+Compilation alone cannot establish equivalence. A graph that quietly changes the feature layout can degrade matching and make quantisation look responsible. The export check compares the replacement operation and the complete floating-point network with the stock graph at the supported resolutions. The recorded checks used `torch.equal` for the permutation and reported zero maximum difference across the network's three output heads on the tested inputs.
 
 <Term title="the export check, summarised: both resolutions, all three heads" lines={[
   "unfold2d vs pixel_unshuffle  torch.equal: True",
   "full network vs stock        max |Δ| = 0.000e+00",
-  "→ writing HEF",
+  "→ ONNX export allowed; compile and INT8 evaluation follow",
 ]} />
+
+The structural reason an exact replacement is possible is that space-to-depth rearranges values rather than estimating new ones. Channel order, block order and supported image dimensions still have to agree. A finite equality check guards the actual export; it is not a claim about arbitrary unsupported input shapes. Nor does floating-point equality prove that the later INT8 model preserves matching quality.
 
 <Pull>A HEF that compiles is not a result.</Pull>
 
-## The honest part
+## Throughput is not the cost of a call
 
-Then the number: 701 FPS on the chip, 23 times the Pi's CPU. I couldn't find an XFeat-on-Hailo-8 figure published anywhere else. And immediately, the caveat that makes it true: **only the backbone moved.** Keypoint decoding, non-maximum suppression and the matcher still run in numpy on the CPU, and the matching is the expensive half.
+The archived 320 × 240 measurements contain two different comparisons:
 
-<Bars title="XFeat backbone, frames per second" rows={[
-  { label: "Raspberry Pi 5 CPU", v: 30, tone: "dim", note: "(701 / 23)" },
-  { label: "Hailo-8, INT8", v: 701, tone: "measured" },
-]} src="The CPU bar is derived from the reported 23× ratio, not separately quoted. The backbone is the cheap half of matching." />
+| Measurement | Recorded value | Scope |
+|---|---:|---|
+| Hailo-8 sustained backbone throughput | 701.22 frames/s | Batched chip benchmark, not complete matching |
+| Pi CPU backbone benchmark | 30.2 frames/s | The earlier CPU comparison |
+| Hailo single `detect()` call | 13.4 ms | Host call through `InferVStreams` |
+| CPU call in the same single-shot script | 20.0 ms | The corresponding application-facing comparison |
 
-So the real win isn't the speed. It's that the bottleneck moved from the detector to the matcher, which changes what to optimise next. A speed-up you can't spend isn't a speed-up; knowing exactly where the new wall is, is.
+The first pair produces the roughly 23-fold throughput headline. The second gives about a **1.5-fold improvement per call** in that historical harness. The distinction is consequential: a control loop cannot spend batched throughput as though each newly captured image returns in its reciprocal time.
 
-The shipped settings came from the same discipline. On real murky footage `top_k = 1024` beat `2048`, because the similarity matrix grows with the square of the keypoint count, and at a fixed budget four references at 1024 beat one at 2048. Breadth of the reference bank beats keypoint density at equal cost. Chosen, not inherited. What happened when that bank was profiled is [the next essay](/notes/the-bank-that-ran-the-backbone-five-times).
+The single-shot path paid host-API and network-activation overhead. The backbone was only one stage, too: keypoint decoding, non-maximum suppression and feature matching remained on the CPU. These are archived measurements from this revision, not the present shared-camera graph's latency or a claim of 701 complete matches per second.
+
+## Spend the saved work where it matters
+
+The change made an otherwise rejected graph compilable without intentionally approximating the floating-point operation. The next question was whether its output remained useful after quantisation and through the actual postprocessor. That requires a separate task-level comparison; [the canary investigation](/notes/the-canary-that-was-already-dead/) and [the fine-tuning retraction](/notes/round-7-closes-no-twice/) show why an attractive backbone number cannot answer it.
+
+The matcher also has a different scaling law. Comparing K query descriptors with K reference descriptors builds a similarity matrix whose pair count grows as K². Doubling keypoints can quadruple that part of the work without doubling the useful geometric evidence. That is why the choice between denser features and more reference views needs a cost-and-quality experiment, not the accelerator's TOPS rating.
+
+The archived configuration preferred four references at `top_k = 1024` over one at 2048 under its measured budget. That is a result for its footage and settings, not a universal optimum. Profiling the bank then uncovered repeated feature extraction on identical pixels: [the next investigation](/notes/the-bank-that-ran-the-backbone-five-times/).

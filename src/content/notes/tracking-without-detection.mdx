@@ -10,6 +10,7 @@ hero: /media/lab/detect-flare.webp
 heroAlt: "A flare detected in hazy water"
 sources:
   - { label: "detection-continuity.md: never losing the lock", href: "https://github.com/fh1m/mongla_ws/blob/main/.claude/context/perception/detection-continuity.md" }
+  - { label: "Later tracker and target-selection audit: measured bars, section 88", href: "https://github.com/fh1m/mongla_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md" }
   - { label: "OC-SORT (Cao et al., 2023)", href: "https://arxiv.org/abs/2203.14360" }
   - { label: "EMAP: ego-motion-aware prediction (2024)", href: "https://arxiv.org/abs/2404.03110" }
 ---
@@ -58,7 +59,7 @@ The ladder's own code had a quieter defect. An expired Kalman filter could only 
 
 The test suite couldn't see it, because the one test that could had *reimplemented* the node's loop. It tested a copy, and the copy didn't have the bug. Now the loop is a single function imported by both.
 
-That asymmetry (a lost target is honest, a wrong target is fatal) is why the ladder ends in LOST rather than a confident guess. When identity itself breaks across a gap, that's a different measurement with a different price: [179 identity switches](/notes/179-identity-switches).
+That asymmetry is why the ladder ends in LOST rather than an unsupported guess. It also makes the scoring rule important: a published box can persist after the physical target has left. The later [identity and target-selection audit](/notes/179-identity-switches/) evaluated boxes against labelled presence, corrected a counter that kept choosing the largest box, and rejected an unwired re-identification path that did not help the examined consumer.
 
 <Fig src="/media/lab/detect-flare.webp" alt="A flare boxed in hazy water" caption="A flare, found. The frame either side of it may have nothing in it at all." contain />
 

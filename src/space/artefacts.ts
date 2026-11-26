@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { oxocarbon } from "../data/palette";
+import { duburiParts } from "./duburi";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
 /** Navigation symbols, not CAD or a claim that an unfinished vehicle exists. */
 export function createArtefactFactory() {
@@ -9,11 +11,14 @@ export function createArtefactFactory() {
   const cyan = material(oxocarbon.cyan), green = material(oxocarbon.green), pink = material(oxocarbon.pink);
   const amber = material("#d6a253"), red = material(oxocarbon.magenta);
   const glass = new THREE.MeshStandardMaterial({ color: "#aad5e4", roughness: 0.18, metalness: 0.1, transparent: true, opacity: 0.58 });
+  const opticalGlass = new THREE.MeshStandardMaterial({ color:"#102433", roughness:.08, metalness:.55 });
+  const gold = material("#b79a64", .75);
   const wire = new THREE.MeshBasicMaterial({ color: oxocarbon.blue, wireframe: true, transparent: true, opacity: 0.7 });
-  const box = new THREE.BoxGeometry(1, 1, 1), tube = new THREE.CylinderGeometry(0.4, 0.4, 1.8, 20);
-  const wheel = new THREE.CylinderGeometry(0.32, 0.32, 0.2, 20), lens = new THREE.CylinderGeometry(0.25, 0.25, 0.18, 20);
-  const hoop = new THREE.TorusGeometry(0.7, 0.065, 8, 40), ball = new THREE.SphereGeometry(1, 12, 8);
-  const nose = new THREE.ConeGeometry(0.19, 0.6, 20), shoulder = new THREE.CylinderGeometry(0.09, 0.32, 0.3, 24);
+  const box = new RoundedBoxGeometry(1, 1, 1, 2, .035), tube = new THREE.CylinderGeometry(0.4, 0.4, 1.8, 32);
+  const wheel = new THREE.CylinderGeometry(0.32, 0.32, 0.2, 32), lens = new THREE.CylinderGeometry(0.25, 0.25, 0.18, 32);
+  const hoop = new THREE.TorusGeometry(0.7, 0.065, 12, 64), ball = new THREE.SphereGeometry(1, 24, 16);
+  const optic = new THREE.SphereGeometry(1, 32, 24);
+  const nose = new THREE.ConeGeometry(0.19, 0.6, 32), shoulder = new THREE.CylinderGeometry(0.09, 0.32, 0.3, 32);
   const yAxis = new THREE.Vector3(0, 1, 0), direction = new THREE.Vector3();
 
   return (id: string) => {
@@ -30,6 +35,25 @@ export function createArtefactFactory() {
     const screen = (x: number, y: number, z: number, width = 1.5, height = 1, mat = blue) => {
       add(box, carbon, x, y, z, width, height, 0.12);
       add(box, mat, x, y, z + 0.07, width * 0.87, height * 0.8, 0.025);
+    };
+    const camera = (x:number, y:number, z:number, size = 1) => {
+      add(lens, carbon, x, y, z, size, size, size).rotation.x = Math.PI / 2;
+      add(hoop, alloy, x, y, z + .10 * size, .33 * size, .33 * size, .33 * size);
+      add(optic, opticalGlass, x, y, z + .105 * size, .20 * size, .20 * size, .045 * size);
+    };
+    const pcb = (width:number, depth:number) => {
+      add(box, board, 0, 0, 0, width, .07, depth);
+      add(box, carbon, 0, .08, -depth * .22, width * .35, .09, depth * .22);
+      for (const side of [-1, 1]) {
+        for (let pin = 0; pin < 10; pin++) {
+          const z = (pin - 4.5) * depth / 12;
+          add(box, carbon, side * width * .44, .08, z, .065, .07, depth / 24);
+          add(box, gold, side * width * .44, .13, z, .024, .035, .024);
+        }
+        for (const end of [-1, 1]) add(wheel, alloy, side * width * .36, .05, end * depth * .40, .12, .12, .12);
+      }
+      add(box, alloy, -width / 2, .10, -.02, .18, .13, .29);
+      add(box, carbon, -width / 2 - .093, .10, -.02, .012, .075, .20);
     };
     const rover = (mat: THREE.Material) => {
       add(box, mat, 0, 0, 0, 1.4, 0.3, 0.85);
@@ -61,20 +85,14 @@ export function createArtefactFactory() {
         add(lens, blue, 0, -0.08, 0.38).rotation.x = Math.PI / 2;
         break;
       case "duburi":
-        for (const z of [-0.4, 0.4]) add(tube, ivory, 0, 0, z, 0.48, 0.9, 0.48).rotation.z = Math.PI / 2;
-        for (const x of [-0.75, 0.75]) {
-          add(box, amber, x, -0.28, 0, 0.1, 0.12, 1.25);
-          for (const z of [-0.55, 0.55]) add(box, amber, x, 0.12, z, 0.1, 0.8, 0.1);
-        }
-        add(lens, blue, 0.88, 0, 0.4).rotation.z = Math.PI / 2;
+        parts.push(...duburiParts());
         break;
       case "mongla":
         // A pipeline exhibit, not invented vehicle geometry or unfinished hull CAD.
         add(box, ivory, 0, -0.3, 0, 2.6, 0.08, 1.15);
         for (const y of [0, 0.5]) {
           add(box, carbon, -0.95, y + 0.05, 0.15, 0.42, 0.32, 0.3);
-          add(lens, alloy, -0.95, y + 0.05, 0.36, 0.7, 0.7, 0.7).rotation.x = Math.PI / 2;
-          add(lens, blue, -0.95, y + 0.05, 0.43, 0.48, 0.3, 0.48).rotation.x = Math.PI / 2;
+          camera(-0.95, y + 0.05, 0.36, .7);
         }
         bar([-0.95, -0.25, 0], [-0.95, 0.55, 0], 0.07, alloy);
         add(box, board, 0, -0.02, 0, 0.9, 0.06, 0.78);
@@ -112,7 +130,7 @@ export function createArtefactFactory() {
         break;
       case "rupsha":
         rover(alloy); add(box, carbon, 0.25, 0.4, 0, 0.12, 0.7, 0.12);
-        add(box, board, 0.25, 0.77, 0, 0.4, 0.25, 0.12); add(lens, blue, 0.25, 0.77, 0.12).rotation.x = Math.PI / 2;
+        add(box, board, 0.25, 0.77, 0, 0.4, 0.25, 0.12); camera(0.25, 0.77, 0.12);
         break;
       case "e-bhapa":
         rover(amber); add(box, board, 0.7, 0.35, 0, 0.08, 0.3, 0.6);
@@ -129,18 +147,19 @@ export function createArtefactFactory() {
         for (let x = 0; x < 6; x++) for (let z = 0; z < 3; z++) add(box, ivory, 0.25 + x * 0.22, -0.58, -0.2 + z * 0.2, 0.17, 0.05, 0.15);
         break;
       case "four-leds":
-        add(box, board, 0, 0, 0, 1.8, 0.1, 1.1);
+        pcb(1.8, 1.1);
         for (const [index, mat] of [red, green, blue, amber].entries()) {
           const x = -0.6 + index * 0.4; add(ball, mat, x, 0.2, 0, 0.13, 0.17, 0.13);
           bar([x, 0.08, 0], [x, 0.07, 0.38], 0.025, alloy);
         }
-        add(box, carbon, 0, 0.1, -0.32, 0.8, 0.12, 0.25);
         break;
       case "dristy":
-        add(box, board, 0, 0, 0, 1.6, 0.1, 1.1);
+        pcb(1.6, 1.1);
         add(box, carbon, -0.45, 0.3, 0, 0.55, 0.5, 0.45);
-        add(lens, blue, -0.45, 0.3, 0.3).rotation.x = Math.PI / 2;
-        screen(0.4, 0.4, 0, 0.8, 0.65, cyan);
+        camera(-0.45, 0.3, 0.3);
+        screen(0.4, 0.4, 0, 0.8, 0.65, carbon);
+        bar([.12,.22,.10],[.68,.22,.10],.012,cyan); bar([.12,.58,.10],[.68,.58,.10],.012,cyan);
+        bar([.12,.22,.10],[.12,.58,.10],.012,cyan); bar([.68,.22,.10],[.68,.58,.10],.012,cyan);
         break;
       case "den":
         add(box, alloy, 0, -0.65, 0.15, 2.4, 0.08, 1.3);

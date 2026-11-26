@@ -1,7 +1,7 @@
 ---
 title: "Scoring an estimator against a truth that didn't exist yet"
-dek: "Twenty-one tests, every one a unit test, because until a physics plant existed there was no ground truth to measure drift against. Building the truth was the actual work."
-date: "2026-09"
+dek: "Property tests checked the filter's mathematics. A simulated plant made it possible to check a trajectory—and exposed why the starting condition mattered as much as the final number."
+date: "2026-09-23"
 series: truth
 part: 5
 kind: essay
@@ -10,25 +10,36 @@ hero: /media/mongla/sim-bluerov-gate.webp
 heroAlt: "A simulated vehicle approaching a gate in a simulated pool"
 sources:
   - { label: "Fossen, Handbook of Marine Craft Hydrodynamics and Motion Control", href: "https://www.fossen.biz/wiley/" }
+  - { label: "cc8037c: the original truth harness and nominal baseline", href: "https://github.com/fh1m/mongla_ws/commit/cc8037c94abd1462e90798d05b2644a0fb1fd899" }
+  - { label: "0039212: correcting the ideal initial position", href: "https://github.com/fh1m/mongla_ws/commit/0039212cd60670838e130f1be51a330409602c33" }
+  - { label: "Pinned synthetic-sensor and scoring source", href: "https://github.com/fh1m/mongla_ws/blob/3c7632d7b938abad6acf7fc00fccd5b35943ef4a/tools/control_bench/localization_truth.py" }
   - { label: "mongla_ws", href: "https://github.com/fh1m/mongla_ws" }
 ---
 import Fig from "../../components/note/Fig.astro";
 import Pull from "../../components/note/Pull.astro";
 import Stats from "../../components/note/Stats.astro";
 
-The localisation filter had 21 tests, and every one checked a *property*, not a trajectory: the exponential/log round-trip, covariance symmetry, positive-definiteness, the sign of one update. None of them drove the filter along a path and asked how far it had drifted from where it actually was.
+At this September checkpoint, the localisation filter had 21 tests. They checked useful mathematical properties: the exponential/logarithm round-trip, covariance symmetry, positive-definiteness and the sign of individual updates. None drove it along a complete trajectory and compared the estimate with an independently available position.
 
-Because there was no *actually*. Comparing two estimators only tells you whether they agree with each other. It can't rank them. You need a case where the true position is known by construction.
+Two estimators agreeing would not solve that problem. They could share the same frame error, biased observation or mistaken initial condition. The missing tool was a case where the answer existed separately from either estimate.
 
-## Build the truth
+## Build the truth, then build the sensors
 
-A Fossen-model plant (the standard rigid-body-plus-hydrodynamics model for marine vehicles) produces exact position, attitude and velocity every tick. So the harness can synthesise IMU readings, optical-flow velocity, depth and heading at their real measured rates, and score the filter's drift against ground truth instead of its own previous output.
+A Fossen-model plant supplies the simulated position, attitude and velocity at each tick. This is known **model state**, not an exact description of a physical vehicle in water. It lets the harness generate observations and score the filter against something other than its own previous output.
 
-<Fig src="/media/mongla/sim-bluerov-gate.webp" alt="A simulated vehicle near a gate in the simulator" caption="Simulation's real job here isn't pretty water. It's a world where the answer is known, so an estimate can be wrong in a measurable way." wide />
+The pinned revision schedules IMU and velocity observations at 50 Hz, with depth and heading at 10 Hz. The rates were chosen from that stage of the project; the noise amplitudes were configured, not calibrated by this experiment. Keeping those two facts separate prevents a plausible synthetic sensor from becoming an undocumented hardware claim.
+
+Generating an accelerometer reading needs more than differentiating the body's velocity components. In a rotating body frame, the source includes the transport term `ω × v`, then subtracts gravity expressed in the body frame. Omitting that term would feed the filter an acceleration error during turns and could make an apparent estimator defect originate in the harness.
+
+<Fig src="/media/mongla/sim-bluerov-gate.webp" alt="A simulated vehicle near a gate in the simulator" caption="Visual context from the simulator, not the scoring harness's observation stream. The numerical study reads plant state directly and synthesises observations; it does not recover ground truth from the rendered water." wide />
 
 ## The frame seam that cost −1,988 degrees
 
-One convention had to be pinned rather than assumed. The filter's world is NED (north-east-down, z pointing down) with an FRD body frame (forward-right-down). The plant is x-forward, y-starboard, z-down. Same convention, nothing to remap. That's worth saying out loud, because a frame seam is exactly what produced a **−1,988° yaw runaway** the first time the thrust allocator met the plant with an unpinned assumption about which frame it was reading.
+The estimator uses a north-east-down world frame and a forward-right-down body frame. The plant's body convention agrees with forward/starboard/down, so the interface does not need an arbitrary axis permutation or sign flip. That does **not** make world and body coordinates interchangeable.
+
+The harness explicitly uses a body-to-world rotation. At 90° of yaw, one metre per second forward in the body is one metre per second east in the world, not north. It rotates the estimated world velocity back into the body frame before scoring it against the plant's body velocity.
+
+This distinction was worth pinning because an earlier allocator-to-plant integration had produced a reported **−1,988° accumulated yaw runaway**. That trace is a different quantity from the wrapped yaw-error metric below. Sharing axis names is not enough; vector frames, rotation direction, angle units and positive torque all have to agree.
 
 <figure class="wide">
 <svg viewBox="0 0 900 200" role="img" aria-labelledby="ned-t">
@@ -44,21 +55,45 @@ One convention had to be pinned rather than assumed. The filter's world is NED (
   <g color="var(--estimate)"><line x1="600" y1="100" x2="600" y2="180" stroke="currentColor" marker-end="url(#a3)" /><text x="608" y="190" class="t">z down</text></g>
   <text x="520" y="20" class="t">body · FRD</text>
 </svg>
-<figcaption>Both right-handed, both z-down. Pinned in a test, so the next −1,988° comes from somewhere new.</figcaption>
+<figcaption>Axis conventions, not an assertion that the two frames remain physically aligned. Attitude determines the rotation between them.</figcaption>
 </figure>
 
 ## The first numbers that mean what they say
 
-Sixty seconds of a yawing trajectory with full aiding:
+The first reported baseline used sixty seconds of a yawing trajectory with full aiding and an ideal start: the estimator began at the true position.
 
 <Stats items={[
-  { v: "0.013 m", l: "position RMS error" },
+  { v: "0.013 m", l: "horizontal position RMS error" },
   { v: "0.31°", l: "yaw RMS error" },
   { v: "0.002 m", l: "depth RMS error" },
-]} src="Against simulated ground truth. In simulation, which is exactly where the claim stops." />
+]} src="Archived nominal simulation baseline with ideal initial position. Not a physical accuracy measurement or a test of uncertain initialisation." />
 
-They're not impressive in isolation; simulation is generous. They matter because they're the first numbers in the project's history that mean what they appear to mean: an estimate compared to a truth, on a path complex enough that agreement wasn't guaranteed by construction.
+The baseline made the complete path inspectable: simulated motion, synthetic observations, state updates and errors in a defined frame. The small values were not enough to establish robustness. They described one comparatively easy starting condition.
 
 <Pull>Two estimators agreeing proves they agree.</Pull>
 
-The next thing the plant measured overturned my own previous commit: [one fix anywhere, or many fixes everywhere](/notes/a-tighter-measurement).
+## Define the score before admiring it
+
+The position score uses the horizontal components only. Depth is scored separately. RMS accumulates squared errors over the trajectory before taking a square root; final error inspects only its endpoint. A filter can finish near the right place after a large earlier excursion, so those metrics answer different questions.
+
+Yaw error is wrapped to the shortest angular difference before squaring. Otherwise an estimate at −179° and a truth at +179° would look 358° apart rather than 2°. Velocity is compared only after bringing both vectors into the same body frame. A numerical score with the wrong component, frame or angle convention can look precise while measuring something else.
+
+## The initial condition changed the interpretation
+
+The next commit supplied a nonzero horizontal launch error instead of handing the estimator the true origin. With healthy flow, depth and heading but no absolute position fix, a 0.5 m initial offset remained about 0.495 m after 30 seconds; a 1 m offset remained about 0.993 m.
+
+That is not inconsistent with the small ideal-start baseline. Velocity can describe motion without observing an absolute horizontal offset. Starting at truth had hidden the question of whether the filter could remove a position error it was never given an observation of.
+
+The harsher tests also exposed an operating regime where world-frame depth and heading updates amplified horizontal error when velocity aiding was absent. In the archived right-invariant update, an attitude-coupling term grew with estimated distance from the origin. That made dropout tests, initial offsets and measurement-noise sweeps more revealing than another nominal trajectory.
+
+The useful contribution was the harness and the counterexamples it enabled. It turned “these estimators agree” into questions with defined answers: does the update help under this condition, what happens when a sensor stops, and can the estimator recover after it returns?
+
+## A model is a controlled question, not the water
+
+The drag coefficients were estimated; currents, vibration and thermal drift were absent. The synthetic noise was configurable, and one deterministic run is not a distribution of independent trials. Those omissions do not invalidate a controlled software counterexample, but they do limit what its error magnitude can predict.
+
+I also would not call a favourable simulation result a mathematical lower bound on field error. The real system can differ in either direction on a particular trajectory. What this setup provides is a reproducible model and comparative evidence under its stated assumptions.
+
+For a stronger assessment, I would vary the initial state, sensor biases, motion, dropouts and independent seeds; preserve the observation stream when comparing filter variants; and check uncertainty as well as point error. Hardware accuracy needs an external physical reference, synchronised timestamps and an evaluation protocol that does not use the estimator itself as truth.
+
+The next experiment overturned the advice from its preceding commit: [one fix anywhere, or many fixes everywhere](/notes/a-tighter-measurement/). The later [half-hour stationary IMU record](/notes/what-thirty-minutes-of-sitting-still-taught-us/) addresses a different missing input: measuring sensor noise rather than assigning a plausible number.

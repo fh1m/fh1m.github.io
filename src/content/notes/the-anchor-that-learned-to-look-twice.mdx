@@ -1,7 +1,7 @@
 ---
 title: "The anchor that learned to take a second photograph"
-dek: "A recognition reference frozen once looked like it was hitting the descriptor's ceiling on murky footage. It was the cost of never re-photographing the thing you're trying to recognise."
-date: "2026-09"
+dek: "A frozen reference missed close views of a target the camera could plainly see. Drawing the matches exposed three admission-policy defects, then made their correction measurable."
+date: "2026-09-24"
 series: seeing
 part: 4
 kind: essay
@@ -9,41 +9,66 @@ repo: mongla_ws
 hero: /media/mongla-docs/robosub-torpedo.webp
 heroAlt: "The torpedo board underwater with its openings detected"
 sources:
-  - { label: "mongla_ws", href: "https://github.com/fh1m/mongla_ws" }
+  - { label: "Pinned frozen-reference, bank-policy and visual-audit records", href: "https://github.com/fh1m/mongla_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md" }
 ---
 import Fig from "../../components/note/Fig.astro";
 import Bars from "../../components/note/Bars.astro";
 import Pull from "../../components/note/Pull.astro";
 
-The guard read, almost apologetically, `not self._anchor.has_reference`. The anchor took its reference image once, the first time it saw the target, and never refreshed it. Measured against archive clips, inliers against that one frozen photo told the whole story.
+The guard read `not self._anchor.has_reference`. The anchor took a reference when it first saw the target and then kept comparing against that photograph. On the archived torpedo clips, the match weakened as the view changed:
 
-<Bars title="inliers against one frozen reference, seconds after it was taken" rows={[
+<Bars title="inliers against one frozen reference" rows={[
   { label: "mirpur_torpedo · +1 s", v: 189, tone: "measured" },
   { label: "mirpur_torpedo · +8 s", v: 24, tone: "estimate" },
   { label: "mirpur_torpedo_1 · +1 s", v: 69, tone: "measured" },
-  { label: "mirpur_torpedo_1 · +8 s", v: 12, tone: "failure", note: "under the 15 bar" },
-]} src="Every clip's minimum was its own +8 s column. The murkier clip crossed the failure line entirely." />
+  { label: "mirpur_torpedo_1 · +8 s", v: 12, tone: "failure", note: "below the 15-inlier locate bar" },
+]} src="Archived fixed-reference comparisons. These counts describe geometric agreement, not physical pose accuracy or a calibrated identity probability." />
 
-Run the same frames against a *fresh* reference and they score what the +1 s column scored. Nothing about the descriptor changed. What changed was refusing to take a second photograph.
+A fresh reference could recover stronger matches without changing the descriptor network. That suggested a useful question: was the apparent model limit actually a limit of the views I allowed it to remember?
 
-## Composing, not replacing
+## Several photographs, one feature backend
 
-The fix, `CheckpointBank`, holds up to five references over one backend instead of one photo forever. It composes `Anchor` rather than replacing it, so the ROI scaling, the homography, the pose estimate and the below-bar refusal all stay code that had already been measured on real footage. The bank adds only what one frozen photo structurally can't: which reference answered, which to discard, and when the evidence says it's time for a new one.
+`CheckpointBank` composes the existing `Anchor` rather than inventing another feature matcher. References keep their image features and geometry; the bank decides which to query, retain and replace. Its early five-slot capacity came from a prototype, not from a measured optimum.
 
-<Pull>A table of inlier counts says a match is good. It never says good at what.</Pull>
+The relevant variable is not merely reference age. A target can change scale, viewpoint or visible region as the vehicle approaches it. A distant full view may give few usable correspondences when a close crop fills the camera. Several suitable references can cover that change, provided that searching them stays affordable and that an incorrect view does not become trusted memory.
 
-## Three defects no table showed
+This is also why an inlier count needs a picture beside it. A high count can describe background structure rather than the intended prop. A homography can be consistent with a wrong region. I need to see the projected quadrilateral and surviving correspondences, not just the largest number in a table.
 
-Shipping the bank surfaced three more defects, found by a tool that draws what the system actually believes (the matched quadrilateral, the surviving correspondences, the warped annotations, the identity verdict and its reason) on real footage. Looking at it for a few minutes found them.
+<Pull>A table of inlier counts says a match is consistent. It does not say what was matched.</Pull>
 
-The sharpest: on close-range frames with the target filling the screen, the system refused every one at 7–8 inliers. A confidence floor of 0.60 was rejecting candidate views that the detector itself only scores at a median of 0.49 on this footage.
+## The visual check found three defects
 
-<Bars title="detector recall on the same stack, by venue" unit=" %" rows={[
-  { label: "venue A", v: 29.2, tone: "failure" },
-  { label: "venue B", v: 72.7, tone: "measured" },
-  { label: "venue C", v: 68.3, tone: "measured" },
-]} src="One constant can't be right in all three. The floor dropped to 0.25." />
+The audit tool overlaid the matched quadrilateral, warped annotations, correspondences and identity verdict on real footage. The close-range torpedo views were the revealing ones: the board filled the image, yet the bank refused them at seven or eight inliers because it had not acquired a suitable reference.
 
-A fixed floor was the wrong shape of rule. It came down to 0.25, and the checks that actually discriminate (geometric agreement, eviction by yield, a 40-inlier recognition bar) were left to do the job the threshold had been standing in for.
+The source audit found three separate admission problems:
 
-<Fig src="/media/mongla-docs/hud_murky.webp" alt="The operator display on murky water with the gate detected" caption="What the operator sees. The visual check exists because a screen of boxes catches things a column of numbers hides." />
+1. **The confidence floor refused most candidate views.** `CONF_FLOOR = 0.60` rejected 10 of 13 candidates on footage whose detector median was 0.49. The candidate-selection rule was excluding views before the geometric checks could help.
+2. **A thin bank was asked to judge its own bootstrap.** Agreement was required before the bank had enough different references to establish it. This repeated a condition addressed in the older `dino_idea_v12.py`: its rejection gate only became active once more than two templates existed. Porting the first-reference exception had missed the thin-bank case.
+3. **A healthy match prevented new coverage.** The stale policy enrolled only after a match became bad. While the current view still matched, the bank failed to collect views it would need later. By the time a close view failed, the missing evidence could not be recovered from memory.
+
+The corrections lowered the candidate floor to 0.25, delayed the agreement requirement until three references existed, and admitted useful candidates while capacity remained. The lower floor was not proof that weak detections were reliable identities: geometric agreement, the detector class and a separate 40-inlier recognition bar still had distinct jobs.
+
+## What changed on the recorded clip
+
+The archived protocol enrolled on the first third of the clip and evaluated on the rest:
+
+| Policy | References retained | Frames with an asserted identity | Median inliers |
+|---|---:|---:|---:|
+| Original policy | 1 | 0% | 0 |
+| Stale-only after the admission fixes | 5 | 26% | 23 |
+| Stale plus scale coverage | 5 | 26% | 23 |
+| Enrol while there is room | 11 | 33% | 27 |
+
+That is completed replay evidence for a better admission policy on this clip. It is not a 33% field identity-accuracy score. Assertion frequency needs negative examples and independently labelled identity to establish false recognition; more assertions alone can be worse if they are wrong.
+
+There was another correction worth keeping. An early scale-coverage comparison appeared to halve performance because the harness implemented the policy backwards: it skipped covered views instead of treating an uncovered scale as an additional reason to enrol. Once corrected, scale coverage was neutral on this clip. Its benefit in the production admission path remained unmeasured.
+
+<Fig src="/media/mongla-docs/hud_murky.webp" alt="The archived operator display with a gate detection in murky water" caption="Operator-view context from the same archive. The audit went beyond the box to inspect which image region and correspondences supported a match." />
+
+## Memory can also preserve a mistake
+
+A bank needs more than a generous capacity. An incorrect detection admitted as a reference can make later matching look self-consistent. Similar props of the same class can defeat a class check, and a strong background match can survive geometric filtering. The source's thresholds are decision rules, not calibrated probabilities that remove those risks.
+
+I therefore keep this result scoped to the reference-policy question. It does not establish underwater pose accuracy, solve long-term identity across every disappearance, or prove that a larger bank is always better. The [later target-selection audit](/notes/179-identity-switches/) is a separate case where the proposed identity machinery did not justify its cost to the examined consumer.
+
+What carries forward is more practical: render what the algorithm believes, give bootstrap and mature-memory states different rules, and evaluate admission changes against the future views they are meant to serve. Profiling that same bank found another concrete problem—[recomputing the query features five times](/notes/the-bank-that-ran-the-backbone-five-times/).

@@ -135,20 +135,28 @@ Oxocarbon Dark by Nyoom Engineering, with the base16 palette credited upstream t
 | --- | --- |
 | `saturn.webp` | https://www.solarsystemscope.com/textures/download/2k_saturn.jpg |
 | `earth.webp` | https://www.solarsystemscope.com/textures/download/2k_earth_daymap.jpg |
+| `earth-detail.webp` | https://www.solarsystemscope.com/textures/download/8k_earth_daymap.jpg — downsampled to 4096×2048, WebP quality 92 |
+| `earth-clouds.webp` | https://www.solarsystemscope.com/textures/download/2k_earth_clouds.jpg — grayscale, lossless WebP alpha-map source |
 | `mars.webp` | https://www.solarsystemscope.com/textures/download/2k_mars.jpg |
 | `sun.webp` | https://www.solarsystemscope.com/textures/download/2k_sun.jpg |
 | `milky-way.webp` | https://www.solarsystemscope.com/textures/download/2k_stars_milky_way.jpg |
 | `saturn-rings.webp` | https://www.solarsystemscope.com/textures/download/2k_saturn_ring_alpha.png |
 
+The opening Earth uses these maps with an authored, subdued material and an illustrative cloud shell. It is not live weather, a satellite photograph taken at the time of viewing, or a geographic claim about the vehicle.
+
 ## Editorial crops and personal photographs
 
 `media/mongla/perception-preview.webp` is a 1200×800 editorial crop of `media/mongla-docs/mirpur-gate.webp`: recorded 2025 Mirpur footage with a later Mongla detector overlay. Cropped from x=130, y=300, width=1440, height=960 to emphasize the gate and detection rather than the unfinished hull CAD. No in-water Mongla trial is implied; the uncropped frame remains in the technical article.
+
+`media/mongla/perception-torpedo.webp` is a 1200×825 editorial crop of the existing `media/mongla-docs/robosub-torpedo.webp`, using x=420, y=300, width=1280, height=880; WebP quality 94. It retains the target and detector boxes while removing most of the tiny operator chrome. The camera footage is from the BRACU Duburi programme at RoboSub; the overlay is a later Mongla replay, not a Mongla vehicle trial or an accuracy evaluation. The complete original remains in the article and gallery. No detections, scores or scene content were added.
 
 `media/den/radio-panel.webp` is a 716×802 detail of the existing `media/den/radio-lab.webp` desktop capture from fh1m's public `.dotfiles` Digital Den gallery. Crop: x=12, y=48, width=716, height=802; WebP re-encoded at quality 90. The original remains unchanged. Cropping removes unused wallpaper, not receiver data; the panel's relative/uncalibrated label is retained.
 
 `media/e-bhapa/robot-preview.webp` is a 901×680 crop of `media/e-bhapa/e-bhapa-upright.webp` (x=0, y=780), WebP quality 90. It removes ceiling/table space while retaining the ultrasonic head, motor shield, chassis and wheels. The upright and original sideways archival photographs remain unchanged; covers and displayed story images now use the correctly oriented subject.
 
 `media/archive/fahim-portrait.webp` comes from the user's supplied `Fahim Faisal.png`, resized from 1536×2048 to 1152×1536 and encoded as WebP quality 90. No location or date is inferred from the photograph. The full-frame derivative opens from the life-page mosaic; its on-page crop does not alter the source.
+
+`media/archive/duburi-dry-land.webp` is an unchanged copy of the supplied `duburi42_new_2.webp` (860×600). It depicts a BRACU Duburi team vehicle, not individually authored hardware. The homepage's Three.js vehicle illustration in `src/space/duburi.ts` uses this photograph to guide the enclosure, camera port, latches, skids and six thrusters. Its geometry and proportions are interpretive, not an engineering CAD model or fabrication specification.
 
 `media/notes/passless-register-detail.webp` and `passless-signed-in-detail.webp` are readable details of the original local-browser captures `passless-1-register.webp` and `passless-3-signed-in.webp`. Crops: x=480, y=32, width=640, heights=408 and 488 respectively; WebP quality 92. All form controls and displayed credential metadata remain visible. These images depict the project's virtual-authenticator test, not a physical key or a biometric verification. Original captures and the original two-panel composite are unchanged.
 
@@ -179,3 +187,13 @@ On 20 November 2026, `mongla-docs/frame-budget.svg` was removed from the publish
 ## Perched entrance guest
 
 `space/rick-perched.svg` is an original fan illustration of Rick Sanchez from *Rick and Morty*, drawn for this personal site. The character belongs to its respective rights holders; no affiliation or endorsement is implied. The short quotation “To live is to risk it all.” is attributed to Rick in “Rickmancing the Stone” (season 3, episode 2); the on-site citation links its episode context. The accompanying personal paragraph is Fahim's site copy, not dialogue from the show.
+
+## Work-led entrance and supplied navigation previews
+
+`world/opening-work.webp` (2160×1440) and `world/opening-work-phone.webp` (585×1266) are direct WebGL captures of this site's authored scene on 26 November 2026, encoded as WebP quality 94. They keep the work-led composition available while WebGL loads, with reduced motion, without WebGL and without JavaScript. The vehicle illustration follows the supplied Duburi photograph credited above; Earth and cloud maps retain their Solar System Scope / CC BY 4.0 attribution. The earlier `world/poster.webp` is retained as an archival source; the current still maps are credited below.
+
+`og-work-led.jpg` (1200×630) is a social-card composition made from that authored entrance render using the site's Manrope, Zed Sans and IBM Plex Mono fonts. The Earth texture credit is printed on the image as well as retained here. It is not a photograph of a deployed vehicle. The previous `og.jpg` is preserved at its historical URL but is no longer the site's default preview.
+
+`world/observatory-map-wide.webp` (2160×1440) and `world/observatory-map-phone.webp` (585×1266) are direct canvas captures of the current observatory on 27 November 2026, encoded as WebP quality 95. The portrait capture uses the corrected whole-system framing rather than magnifying and cropping the landscape map. They contain the rendered scene, not the HTML controls or labels; no scene content was added in post-processing. The planetary textures retain the Solar System Scope / CC BY 4.0 credits above. This is an illustrative site map, not an astronomical scale or date claim.
+
+`media/archive/perception-preview-01.webp` through `perception-preview-12.webp` are full-frame 1280×720, quality-94 WebP conversions of the supplied `r_&_d/Perception_previews_01.jpeg` through `Perception_previews_12.jpeg`. EXIF orientation is honoured; no overlays, detections, scores or scene content were added or removed. The undated captured UI says `NAVIGATION v2` and `SuperGlue`; an exact matching source revision is not established. These are historical visual previews, not outputs of the Dhrubotara, Matra or Dhara CPU investigations and not ground-truth pose measurements.

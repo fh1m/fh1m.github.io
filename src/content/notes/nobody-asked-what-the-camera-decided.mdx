@@ -1,60 +1,77 @@
 ---
 title: "Nobody had asked what the camera's own loops were doing"
-dek: "Every measurement this stack makes is computed on pixels, and every camera has automatic loops silently editing those pixels first. Reading the camera's own settings answered a question nobody had asked."
-date: "2026-09"
+dek: "The vision stack reads pixels after the camera has already edited them. A static-scene comparison exposed that boundary—and the limits of the comparison itself."
+date: "2026-09-25"
 series: seeing
 part: 6
 kind: essay
 repo: mongla_ws
 hero: /media/lab/detect-flare.webp
-heroAlt: "A flare detected in murky water at 0.95 confidence"
+heroAlt: "An archived flare detection in hazy water"
 sources:
-  - { label: "V4L2 camera controls", href: "https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/ext-ctrls-camera.html" }
+  - { label: "Pinned camera-loop experiment: measured bars, section 57", href: "https://github.com/fh1m/mongla_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md" }
+  - { label: "Linux V4L2 camera controls", href: "https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/ext-ctrls-camera.html" }
 ---
 import Fig from "../../components/note/Fig.astro";
-import Chart from "../../components/note/Chart.astro";
 import Pull from "../../components/note/Pull.astro";
 
-Detector confidence, feature inlier counts, a turbidity proxy, the recognition bank's references: every number this stack produces is computed on pixels. Until this pass, nobody had asked what the camera's own automatic control loops were doing to those pixels before any of them arrived.
+Detector confidence, feature correspondences and remembered appearances all start with an image. I can change the model, its thresholds and the downstream controller while overlooking the control system that produced that image in the first place.
 
-Read live off the running vehicle:
+The archived 25 September 2026 experiment read these settings from the device:
 
 ```
 white_balance_automatic=1
-auto_exposure=3                 # aperture priority, not manual
+auto_exposure=3
 exposure_dynamic_framerate=1
 ```
 
-Nothing in the vision stack touches white balance at all. And dynamic frame rate silently lets the camera drop its own rate in dim water. That matters specifically because every rung of the [lock ladder](/notes/tracking-without-detection) is sized in *seconds*. Halve the frame rate and you've halved how many detections fit inside the same coast window, without anyone changing a threshold.
+Here `3` denoted aperture-priority exposure, not manual mode. The names and enumerated values belong to that driver's controls; this is a readout, not a configuration to paste onto every camera.
 
-## The number that justified the question
+Dynamic frame rate mattered particularly. In dim light, a camera allowed to lengthen exposure can lower its delivered cadence. The [lock ladder](/notes/tracking-without-detection/) measures its grace windows in seconds. A lower cadence means fewer new observations fit into the same window, even when no downstream threshold changes. A prediction can still run often while the image it relies on gets older.
 
-Measured on a static scene, with the camera perfectly still:
+## The camera was still; the image statistics were not
 
-<Chart title="Luma drift on a static scene, peak to peak" data={[
-  { label: "auto exposure", value: 2.42, tone: "failure" },
-  { label: "fixed exposure", value: 0.16, tone: "measured" },
-]} caption="Auto-exposure injected <b>15.5× more</b> brightness drift than fixed exposure, with nothing moving." />
+The static indoor comparison recorded:
 
-Every descriptor-based measurement is derived from intensity. A reference image that never physically moved was still changing its appearance frame to frame, from a noise source none of the existing analysis accounted for.
+| Arm | Luma peak-to-peak | Mean luma, 0–255 | Mean frame rate |
+|---|---:|---:|---:|
+| Automatic exposure | 2.42 | 119.27 | 35.4 fps |
+| Fixed exposure | 0.16 | 59.55 | 35.3 fps |
 
-<Fig src="/media/lab/detect-flare.webp" alt="A flare caught in murky water at 0.95 confidence" caption="A flare at 0.95 in murky water. The confidence is computed on pixels the camera has already edited." wide contain />
+The automatic arm varied more in brightness. But the fixed arm was also much darker: switching modes inherited an old `exposure_time_absolute=157` rather than selecting an exposure that matched the scene.
 
-## It answered a different question too
+That is an important confound. The original report called the drift difference 15.5-fold; the rounded table values give about 15-fold. Neither number is a clean estimate of the causal effect of disabling automatic exposure at equal image brightness. Underexposing the fixed arm changes the image and its noise as well as the controller setting.
 
-R/B, the red-to-blue ratio used as a colour proxy, came back at **exactly 1.0000, with zero variance**, in both arms. The forward camera is delivering a monochrome signal. Automatic white balance is moot on it: there's nothing to balance.
+What the experiment does establish is that acquisition settings changed the input statistics on a stationary scene, and that *manual mode alone* did not configure a useful replacement. It does not establish that freezing exposure improves detector accuracy or correspondence quality by the same ratio.
 
-That's consistent with a separate finding that this camera needs a colour hardware variant. It also means the white-balance half of the original question can't be settled on current hardware. Not disproven. Unfalsifiable, on this camera, today.
+<Fig src="/media/lab/detect-flare.webp" alt="An archived flare detection with a displayed confidence of 0.95" caption="Context from the underwater archive, not a frame from the static indoor exposure comparison. A detector's confidence is downstream of acquisition; this picture does not measure the effect of changing exposure." wide contain />
 
-<Pull>Not disproven. Unfalsifiable, on this camera, today. Those are different results, and the difference is worth writing down.</Pull>
+## Bright enough for a person is not the only objective
 
-## Two honest limits
+An auto-exposure loop generally tries to produce a usable image brightness. A perception pipeline also cares about motion blur, clipping, noise, cadence and observation age. Those objectives can conflict.
 
-The 15.5× comes from a static indoor scene, the easy case. A moving vehicle in changing water gives an auto-exposure loop far more to chase, and that harder version is still unmeasured.
+For a simple image-motion approximation, blur in pixels is image speed in pixels per second multiplied by exposure time. If an illustrative target moves at 200 pixels per second and I allow two pixels of blur, that gives a 10 ms exposure budget. These are explanatory numbers, not measurements of this vehicle.
 
-<Chart title="Mean luma in the two arms" data={[
-  { label: "auto", value: 119.27 },
-  { label: "fixed (stale setting)", value: 59.55, tone: "estimate" },
-]} max={255} caption="The fixed arm was under-exposed: manual mode had inherited a stale exposure time of 157 instead of a computed one." />
+Shortening exposure can preserve corners and edges but collect fewer photons. Increasing gain can brighten the result while increasing noise. Lengthening exposure may make a still scene look better and smear the very structure a moving feature tracker needs. A global shutter does not remove motion blur; it changes the timing relationship across the image.
 
-And the fixed-exposure arm was under-exposed: manual mode inherited a stale setting rather than a correct one. So the fix that ships has to actively *set* the right exposure, not merely switch a loop off. The function that computes that value, `blur_capped_exposure()`, had been sitting in the codebase, unused, the whole time. Another [capability without a path](/notes/a-capability-is-only-real).
+So the engineering choice is not “automatic bad, manual good.” It is to define the operating tradeoff, set a bounded exposure policy, read the applied value back and evaluate the downstream measurements. If the lighting changes beyond that policy's useful range, the system needs to report degraded observation quality rather than silently treating the old calibration as a guarantee.
+
+## What the colour statistic could not settle
+
+The recorded red-to-blue ratio was exactly 1.0000 with zero variance in both arms. The original report interpreted that as monochrome delivery and proposed a colour-capable replacement.
+
+The statistic alone is not a hardware identification. A mean ratio can conceal per-pixel colour, and grayscale conversion or a negotiated output mode can discard colour before analysis. White balance can also act upstream of a grayscale conversion. To distinguish those possibilities I would inspect the negotiated format, unconverted channel data, driver controls and camera specification.
+
+The safe conclusion from this particular run is narrower: it did not establish the effect of automatic white balance on a colour-dependent measurement. It neither demonstrates a useful colour signal nor proves that every camera or capture mode on the platform lacks one. That matters when a later colour experiment is read alongside this earlier note.
+
+<Pull>The camera settings are part of the experiment, not background information.</Pull>
+
+## What a stronger follow-up needs
+
+First I would match mean brightness without clipping, record the actual exposure and gain, and keep the capture format and lighting fixed. Then I would repeat the comparison over independent windows and include motion rather than relying on a still room. A single peak-to-peak statistic depends on window length and outliers; it is not a complete noise model.
+
+The downstream checks should match the intended use: correspondence survival, geometric residuals against known motion, false detections, delivered cadence and capture-to-consumer age. A smoother brightness trace is valuable only if it helps the measurement or makes its uncertainty more understandable.
+
+The archive already contained `blur_capped_exposure()`, a function intended to compute a bounded exposure. Its existence was not proof that the running acquisition path used it or read the setting back successfully. That connection is the same issue as [a capability without a reachable path](/notes/a-capability-is-only-real/).
+
+I keep this experiment because it moved the boundary of the investigation upstream. Before asking why two feature vectors disagree, I now also ask what the camera changed between the two exposures. For the timing side of the same boundary, continue with [the frame-age problem](/notes/the-frame-age-problem/); for why colour itself is an unreliable underwater cue, read [green, at depth](/notes/green-at-depth/).

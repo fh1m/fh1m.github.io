@@ -55,6 +55,38 @@ There are two separate clamps here. Limiting the accumulated error bounds one pa
 
 The interface made internal disagreement visible. On one side, a learned detector supplies a box and target error. On the other, classical vision tracks image structure. Both can draw plausible lines while answering different questions. A feature moving in the image is not automatically the vehicle moving in the world.
 
+## Undated: the room behind the overlay
+
+Another sequence in the supplied R&D archive keeps the room in the picture: the person in front of the camera, other people working, chairs, a laptop and cabinets. Over them is a window labelled `NAVIGATION v2`. These are working previews, not a tidy reconstruction of a finished product.
+
+The captured mode label says `SuperGlue`; I keep that label rather than quietly renaming it to fit the neighbouring XFeat code. No matching source revision or recording date is established for this particular sequence. It is separate from the identified November 2025 application above and from the later CPU experiments.
+
+Related SuperGlue and LightGlue adapters survive in <code>flow_use/archive/old_versions/tracker_v4</code>. They also show why a model name is not enough provenance: the SuperGlue wrapper falls back to descriptor-distance matching when the learned matcher is unavailable, and its direct image-matching method uses ORB. The preserved preview label does not establish which backend ran. I would need the matching revision and runtime record to make that attribution.
+
+<Gallery items={[
+  { src: "/media/archive/perception-preview-01.webp", alt: "Navigation v2 preview with a person in a workroom, feature markers, an attitude panel and a relative depth readout", caption: "Preview 01. The captured interface reports a 0.90× depth ratio and nine inliers among 239 proposed matches. Those are displayed outputs, not independently measured pose or distance." },
+  { src: "/media/archive/perception-preview-12.webp", alt: "Later supplied Navigation v2 preview with a person farther right and lines connecting image features", caption: "Preview 12. More correspondences are drawn and the overlay reads 1.07×. A ratio, an angular label and a smoothed trace do not by themselves establish six-degree-of-freedom pose." },
+]} credit="Undated previews from the supplied r_&_d archive; complete original overlays retained." />
+
+<details>
+  <summary>Open the other ten frames in the supplied preview sequence</summary>
+  <Gallery items={[
+    { src: "/media/archive/perception-preview-02.webp", alt: "Supplied Navigation v2 preview 02", caption: "02 / 12. Original overlay retained." },
+    { src: "/media/archive/perception-preview-03.webp", alt: "Supplied Navigation v2 preview 03", caption: "03 / 12. Original overlay retained." },
+    { src: "/media/archive/perception-preview-04.webp", alt: "Supplied Navigation v2 preview 04", caption: "04 / 12. Original overlay retained." },
+    { src: "/media/archive/perception-preview-05.webp", alt: "Supplied Navigation v2 preview 05", caption: "05 / 12. Original overlay retained." },
+    { src: "/media/archive/perception-preview-06.webp", alt: "Supplied Navigation v2 preview 06", caption: "06 / 12. Original overlay retained." },
+    { src: "/media/archive/perception-preview-07.webp", alt: "Supplied Navigation v2 preview 07", caption: "07 / 12. Original overlay retained." },
+    { src: "/media/archive/perception-preview-08.webp", alt: "Supplied Navigation v2 preview 08", caption: "08 / 12. Original overlay retained." },
+    { src: "/media/archive/perception-preview-09.webp", alt: "Supplied Navigation v2 preview 09", caption: "09 / 12. Original overlay retained." },
+    { src: "/media/archive/perception-preview-10.webp", alt: "Supplied Navigation v2 preview 10", caption: "10 / 12. Original overlay retained." },
+    { src: "/media/archive/perception-preview-11.webp", alt: "Supplied Navigation v2 preview 11", caption: "11 / 12. Original overlay retained." },
+  ]} credit="Supplied Perception_previews_02.jpeg through Perception_previews_11.jpeg; no capture date inferred." />
+</details>
+
+What I keep from these windows is not a claim that every label was right. It is the relationship between the software and the room it had to interpret. The next engineering step is to give each displayed quantity an input definition and a way to be wrong against something outside the display. [Dhrubotara](/notes/dhrubotara/), [Matra](/notes/matra/) and [Dhara](/notes/dhara/) take three of those questions out of the large application and make them runnable.
+
+
 ## A remembered object, not just a class
 
 The early `dino_idea_v1.py` combines YOLO detections with DINOv2 embeddings. YOLO proposes a crop. DINO turns that crop into a normalized feature vector. Pressing a record key stores the vector for a selected class; later crops are compared against it with cosine similarity.
@@ -80,6 +112,10 @@ The archive does not end at <code>pid_v13.py</code>. It contains two modular tre
 That is a change in the engineering question. In the numbered script, most state lives in one application. In the modular versions, the interesting work is increasingly at the boundaries: what a detector returns to a tracker, which identity the next stage receives, which clock a timestamp uses, and whether two measurements refer to the same physical quantity.
 
 The original <code>pid_v13.py</code>, its backup and <code>perception_system/pid_v13_original.py</code> are byte-identical in the supplied snapshot. They are preserved copies of a baseline, not three different implementations. Conversely, a module with a new filename is not necessarily connected to the default application. Reading the entry point and its consumers matters as much as reading the directory names.
+
+The older <code>flow_use</code> folders preserve another branch: person tracking, camera-motion estimation, object and place memory, depth projection, grid planning and local trajectory sampling. They are useful records of the questions I was trying to connect, not evidence that a complete navigation system was field-validated.
+
+Some boundaries are explicit in the code. The v8 dashboard generates sine-wave control signals for its display; those traces are not a vehicle-control log. The v9 planner can choose a random test goal; that is distinct from a mission selecting a safe destination. A readable interface helps me inspect a system, but it cannot turn a demonstration input into a measured result.
 
 The second pipeline initializes an object detector with hybrid tracking and temporal memory, optionally attaches a DINO feature extractor, and keeps separate image-processing, PID and dashboard components. Other files explore learned trajectory prediction, additional sensor fusion and navigation. I keep those experiments distinguishable from the path the main application actually instantiates.
 

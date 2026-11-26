@@ -1,15 +1,15 @@
 ---
 title: "The canary that was already dead"
-dek: "Quantising a model to INT8 always costs something. The question isn't whether it costs some; it's whether it pushes a passing case under the bar."
-date: "2026-08"
+dek: "A quantised feature model kept the same trust decisions on twenty recorded comparisons. The mistake was choosing a canary that had already failed the baseline."
+date: "2026-09-24"
 series: truth
 part: 3
 kind: essay
 repo: mongla_ws
 hero: /media/mongla-docs/mirpur-gate.webp
-heroAlt: "Murky turquoise pool footage with a gate detected"
+heroAlt: "Archived Mirpur pool footage with a later detector overlay; context for the matching experiment, not its numerical evidence"
 sources:
-  - { label: "mongla_ws: measured-bars.md", href: "https://github.com/fh1m/mongla_ws/blob/main/.claude/context/measured-bars.md" }
+  - { label: "Pinned benchmark ledger, section 38: paired CPU and INT8 XFeat comparison, 24 September 2026", href: "https://github.com/fh1m/mongla_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md#L5553-L5599" }
   - { label: "MAGSAC++ (Barath et al., 2020)", href: "https://arxiv.org/abs/1912.05909" }
 ---
 import Fig from "../../components/note/Fig.astro";
@@ -19,13 +19,23 @@ import Stats from "../../components/note/Stats.astro";
 
 The plan named a canary: one test column, `torpedo_1`, which INT8 must not push below 15 inliers. It sounded sensible. It was also wrong, and following it would have killed a working feature.
 
-The test itself was set up honestly. Re-run the murky-water clip table with the chip as the backbone and *everything else identical*: same post-processing, same MAGSAC, same 15-inlier trust bar, same protocol. The only variable was float32 on the CPU against INT8 on the Hailo. Every clip scored exactly what it scored before: 4/4, 3/4, 4/4, 4/4, 4/4.
+The test kept the downstream path fixed: the same NumPy post-processing, `USAC_MAGSAC` geometric fitting and fifteen-inlier acceptance rule. Each clip supplied a reference at 40% of its duration and queries one, three, five and eight seconds later. Both arms ran on the Pi; the feature backbone changed from float32 on the CPU to INT8 on the Hailo-8. This was a recorded-input comparison, not a new underwater run.
+
+An inlier is a proposed correspondence that agrees with the fitted geometry under the estimator's criterion. It is not automatically a correctly identified physical target. The acceptance rule asks a narrower operational question: does this pair provide enough geometric support for the next stage to consider it?
+
+Five clips and four query offsets made twenty paired comparisons. The clip-level outcomes were unchanged: 4/4, 3/4, 4/4, 4/4 and 4/4. Keeping the pairs matters. Two implementations can have the same total number of passes while failing on entirely different inputs.
 
 <Stats items={[
   { v: "−7.7 %", l: "median inliers lost to INT8 across 20 columns", tone: "estimate" },
-  { v: "5 of 20", l: "columns that read higher on INT8, up to +40 %: MAGSAC's own scatter" },
+  { v: "5 of 20", l: "paired columns with higher INT8 inlier counts; not a demonstrated accuracy gain" },
   { v: "0", l: "passing columns pushed under the bar", tone: "measured" },
 ]} />
+
+## What quantisation can change
+
+Reducing numerical precision changes the feature values available to the matcher. That can alter nearest-neighbour choices and which correspondences reach the robust estimator. Geometric fitting then introduces another decision boundary. The final count is therefore not a monotonic measure of how much numerical precision was removed: a changed descriptor can lose a match, gain a different match, or change the fit that determines which matches count as inliers.
+
+The ledger attributes the upward counts to MAGSAC variation. The important limit is that this table does not isolate that cause. Repeated fits and a controlled accounting of feature and estimator changes would be needed to attribute each difference. Neither five increases nor a negative median establishes a universal effect of INT8.
 
 ## Read the tell
 
@@ -37,10 +47,22 @@ Nineteen of twenty columns cleared 15 inliers on CPU. The same nineteen cleared 
   { label: "INT8, Hailo-8", v: 12, tone: "failure" },
 ]} src="Both under the bar. The canary was dead before quantisation touched it." />
 
-<Pull>Reporting the wrong quantity is what lets a defect survive three attempts.</Pull>
+<Pull>A regression is a change relative to the baseline—not merely a result below the line.</Pull>
 
-Calling its 12 an INT8 failure would have condemned a working path on a case that was already below the line. The real question was never *did INT8 cost inliers* (it always does, a little) but *did it push any passing column under the bar*. None did.
+Calling this pair's INT8 result a new failure would have condemned a usable path for a case the CPU had already failed. Define a passing-to-failing transition as `CPU ≥ 15` together with `INT8 < 15`. None of the twenty pairs made that transition. That is a stronger comparison than noticing that one number is small, and a much narrower claim than saying the two models are equivalent.
 
-<Fig src="/media/mongla-docs/robosub-torpedo.webp" alt="The torpedo board underwater with the detector boxing it and its openings" caption="The torpedo board in real RoboSub footage: the kind of clip the columns are made of." />
+## The margin still matters
 
-Measure the effect you actually care about, through the code path that ships, or you're measuring the harness. The scatter that made five columns *improve* on INT8 is the same scatter that would have made a dead canary look like a casualty.
+A threshold turns a continuous-looking count into a discrete decision. Losing one inlier can matter when the baseline sits on the boundary; losing many may not change a decision with a large margin. For that reason I would keep the paired counts as well as the pass flags. A table of flags alone conceals how close a future input could come to changing the outcome.
+
+The positive result is useful: this stock-weight accelerator path retained the recorded acceptance decisions. It does not establish performance on new clips, different water, another detector configuration or newly fine-tuned weights. The source explicitly requires a fresh quantisation comparison for new weights. It also reports timing on the detect path, not an end-to-end mission improvement.
+
+<Fig src="/media/mongla-docs/robosub-torpedo.webp" alt="Recorded RoboSub torpedo-board footage with a later detector overlay" caption="The visual context, not the quantisation result. The paired XFeat measurements are in the pinned benchmark ledger; the boxes here come from a detector overlay." />
+
+## Beyond an inlier count
+
+[MAGSAC++] has a quality function and sampling procedure designed for robust geometric estimation. Our external fifteen-inlier rule is still an application decision, not a calibrated probability that a target is correct. Repeated structure can support a convincing wrong fit. The next question is whether a known transformation or independently checked correspondence supports the geometry—not whether the overlay looks confident.
+
+[MAGSAC++]: https://arxiv.org/abs/1912.05909
+
+That distinction connects this case to [measuring against constructed truth](/notes/a-tighter-measurement/) and [the fine-tune whose scorer hid its result](/notes/round-7-closes-no-twice/). The useful habit is to preserve the baseline, the paired inputs and the decision being tested. Otherwise a canary can be blamed for dying before the experiment began.

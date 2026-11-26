@@ -43,11 +43,11 @@ export function mount(el: HTMLElement, bus: EventTarget) {
     svg.replaceChildren();
     svg.setAttribute("aria-label", `RoboSub ${year}, BRAC U, ${y.overall.rank}th of ${y.teams}. ` + rounds.map(([n, r]) => `${n}: ${r.score} points`).join("; ") + `. Finals wild card at ${y.wildcard}.`);
     const add = (tag: string, attrs: Record<string, string | number>, text?: string) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, String(attrs[k])); if (text) n.textContent = text; svg.append(n); return n; };
-    for (let v = 0; v <= max; v += 1000) { add("line", { x1: X(v), x2: X(v), y1: top - 10, y2: top + rounds.length * rowH, stroke: "#0a1122" }); add("text", { x: X(v), y: top + rounds.length * rowH + 16, "text-anchor": "middle", fill: "#5d6678", "font-size": 11, "font-family": "Commit Mono, monospace" }, String(v)); }
+    for (let v = 0; v <= max; v += 1000) { add("line", { x1: X(v), x2: X(v), y1: top - 10, y2: top + rounds.length * rowH, stroke: "#0a1122" }); add("text", { x: X(v), y: top + rounds.length * rowH + 16, "text-anchor": "middle", fill: "#5d6678", "font-size": 11, "font-family": "IBM Plex Mono, monospace" }, String(v)); }
     rounds.forEach(([name, r], i) => {
       const yy = top + i * rowH;
-      add("text", { x: 0, y: yy + 22, fill: "#eef0f4", "font-size": 13, "font-family": "Commit Mono, monospace" }, name);
-      add("text", { x: 0, y: yy + 38, fill: "#5d6678", "font-size": 11, "font-family": "Commit Mono, monospace" }, r.rank ? `round rank ${r.rank}` : "");
+      add("text", { x: 0, y: yy + 22, fill: "#eef0f4", "font-size": 13, "font-family": "IBM Plex Mono, monospace" }, name);
+      add("text", { x: 0, y: yy + 38, fill: "#5d6678", "font-size": 11, "font-family": "IBM Plex Mono, monospace" }, r.rank ? `round rank ${r.rank}` : "");
       let acc = 0;
       for (const t of r.tasks) {
         if (t.points <= 0) continue;
@@ -58,11 +58,11 @@ export function mount(el: HTMLElement, bus: EventTarget) {
         rect.addEventListener("pointerenter", show); rect.addEventListener("focus", show);
         acc += t.points;
       }
-      add("text", { x: X(acc) + 6, y: yy + 28, fill: "#eef0f4", "font-size": 13, "font-family": "Commit Mono, monospace", "font-weight": 700 }, String(r.score));
+      add("text", { x: X(acc) + 6, y: yy + 28, fill: "#eef0f4", "font-size": 13, "font-family": "IBM Plex Mono, monospace", "font-weight": 700 }, String(r.score));
     });
     const wx = X(y.wildcard);
     add("line", { x1: wx, x2: wx, y1: top - 14, y2: top + rounds.length * rowH, stroke: "#d7655d", "stroke-width": 2, "stroke-dasharray": "5 4" });
-    add("text", { x: wx, y: top - 18, fill: "#d7655d", "font-size": 11, "text-anchor": "middle", "font-family": "Commit Mono, monospace" }, `finals wild card ${y.wildcard}`);
+    add("text", { x: wx, y: top - 18, fill: "#d7655d", "font-size": 11, "text-anchor": "middle", "font-family": "IBM Plex Mono, monospace" }, `finals wild card ${y.wildcard}`);
     const best = Math.max(...rounds.map(([, r]) => r.score));
     say(`${year}: ${y.overall.rank}th of ${y.teams} · best round <b>${best.toLocaleString("en-US")}</b> · wild card ${y.wildcard.toLocaleString("en-US")}. Hover or tab through a bar to read a task.`);
   };

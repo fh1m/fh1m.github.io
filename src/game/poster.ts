@@ -8,6 +8,9 @@ import { createSound } from "./audio";
 
 export function startPoster(): World {
   const zoneCbs: ((z: ZoneId | null) => void)[] = [], objCbs: ((id: string) => void)[] = [];
+  const bunnuCbs: (() => void)[] = [];
+  const avatar = document.getElementById("bunnu-avatar")!;
+  avatar.addEventListener("click", () => bunnuCbs.forEach(cb => cb()));
   const sound = createSound();
   return {
     sound,
@@ -16,11 +19,12 @@ export function startPoster(): World {
     focus: (id) => objCbs.forEach((f) => f(id)),
     setMode: (_m: Mode) => {},
     setYear: () => {},
+    setCompanion: (enabled) => { avatar.hidden = !enabled; },
     onZone: (cb) => zoneCbs.push(cb),
     onObject: (cb) => objCbs.push(cb),
     onHover: () => {},
     onFrame: () => {},
-    onBunnu: () => {},
+    onBunnu: (cb) => bunnuCbs.push(cb),
   };
 }
 

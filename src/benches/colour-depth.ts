@@ -51,7 +51,7 @@ export function mount(el: HTMLElement, bus: EventTarget) {
     ctx.imageSmoothingEnabled = false;
     tmp.putImageData(out, 0, 0); ctx.drawImage(tmp.canvas, 0, 0, w, (h * 0.62));
     tmp.putImageData(mask, 0, 0); ctx.drawImage(tmp.canvas, 0, h * 0.64, w * 0.5, h * 0.36);
-    ctx.fillStyle = C.dim; ctx.font = "11px 'Commit Mono', monospace";
+    ctx.fillStyle = C.dim; ctx.font = "11px 'IBM Plex Mono', monospace";
     ctx.fillText("what the 2023 threshold keeps", w * 0.52, h * 0.7);
     ctx.fillStyle = C.medium; ctx.fillText(`${depth.toFixed(1)} m of water`, w * 0.52, h * 0.8);
     ctx.fillStyle = C.failure; ctx.fillText(`red left: ${(t[0] * 100).toFixed(0)} %`, w * 0.52, h * 0.9);

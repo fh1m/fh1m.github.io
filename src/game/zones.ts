@@ -16,14 +16,14 @@ export const ZONE_INFO: ZoneInfo[] = [
     id:"air", objects:["aerd","gimbal","meghdhut"], name:"Air", bn:"বাতাস", colour:domainColours.air, form:"A rocket on a gimbal",
     line: "The motor pushes; two hobby servos tilt the nozzle so the push stays under the rocket. The whole trick is doing that over and over, faster than you can blink, without arguing with itself.",
     real: "2024, BRAC University's LASSET lab: a thrust-vector gimbal on an Arduino.",
-    specs: [["IMU", "MPU6050 (accelerometer + gyro)"], ["Actuators", "2 × SG90 servos, pins 9 and 10"], ["Controller", "PID per axis, v2: Kp 2.0 · Ki 0.5 · Kd 1.0"], ["Estimator", "v1: complementary filter, 0.96 gyro / 0.04 accel"]],
+    specs: [["IMU", "MPU6050 (accelerometer + gyro)"], ["Actuators", "2 × SG90 hobby servos"], ["Controller", "PID; two preserved Arduino sketches"], ["Estimator", "v1 attempt: 0.96 gyro / 0.04 accel; see filter audit"]],
     source: { label: "the two gists, 12 and 13 Sep 2024", href: "https://gist.github.com/fh1m/139d52f53c70b3b8b7f45b944ee0ea1c" },
   },
   {
-    id:"water", objects:["duburi","mongla","mongla-sim","green-at-depth","interview-bottle"], name:"Water", bn:"জল", colour:domainColours.water, form:"A sub with five thrusters",
+    id:"water", objects:["duburi","mongla","mongla-sim","green-at-depth","interview-bottle"], name:"Water", bn:"জল", colour:domainColours.water, form:"A stack for an underwater vehicle",
     line: "Ordinary Wi-Fi and GNSS are not dependable through-water links. An untethered mission has to use the observations and links it actually has, including their age and limits.",
     real: "Mongla: an independent autonomy stack for underwater vehicles (board and firmware by Rakibul Islam).",
-    specs: [["Thrusters (design)", "5"], ["Board loop", "500 Hz"], ["Two detector workers (bench)", `${hailoSharing.requestedDetectorHz} + ${hailoSharing.requestedDetectorHz} Hz`], ["XFeat alongside (bench)", `${hailoSharing.requestedXfeatHz} Hz`], ["Tests at archived checkpoint", "4,742"], ["Water trials", "0"]],
+    specs: [["Thrusters (design)", "5"], ["Board loop (configured)", "500 Hz"], ["Two detector workers (bench)", `${hailoSharing.requestedDetectorHz} + ${hailoSharing.requestedDetectorHz} Hz`], ["XFeat alongside (bench)", `${hailoSharing.requestedXfeatHz} Hz`], ["Tests at archived checkpoint", "4,742"], ["Water trials", "0"]],
     source: { label: `15 s repeated-frame accelerator bench · ${hailoSharing.date}`, href: hailoSharing.source },
   },
   {
