@@ -1,7 +1,7 @@
 ---
 title: "The bank that ran the backbone five times"
 dek: "A per-lookup cost that barely moved with top_k was the tell. Something else was the real cost, and it was worth more than the optimisation I went looking for."
-date: "2026-09"
+date: "2026-09-24"
 series: seeing
 part: 3
 kind: essay
@@ -9,7 +9,7 @@ repo: mongla_ws
 hero: /media/mongla-docs/robosub-torpedo.webp
 heroAlt: "The torpedo board underwater, its openings boxed by the detector"
 sources:
-  - { label: "mongla_ws", href: "https://github.com/fh1m/mongla_ws" }
+  - { label: "Pinned bank profiling and feature-sharing comparison: section 33", href: "https://github.com/fh1m/mongla_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md" }
 ---
 import Fig from "../../components/note/Fig.astro";
 import Bars from "../../components/note/Bars.astro";
@@ -32,7 +32,7 @@ The number that should have moved didn't. A recognition lookup cost 42.3 ms at `
 <figure class="wide">
 <svg viewBox="0 0 900 220" role="img" aria-labelledby="bank-t">
   <title id="bank-t">Before: one camera frame fed into the detector five times, once per reference and once for the signature. After: the frame goes through the detector once and the features are handed to all references.</title>
-  <style>{`.b{fill:none;stroke:#2c333a}.d{fill:#1a0c0b;stroke:var(--failure)}.g{fill:#0e1a08;stroke:var(--measured)}.t{font:12px var(--mono);fill:var(--dim)}`}</style>
+  <style>{`.b{fill:none;stroke:var(--dim);stroke-opacity:.45}.d{fill:none;stroke:var(--failure)}.g{fill:none;stroke:var(--measured)}.t{font:12px var(--mono);fill:var(--dim)}`}</style>
   <text x="20" y="20" class="t">before</text>
   <rect class="b" x="20" y="40" width="80" height="140" rx="3" /><text x="34" y="114" class="t">frame</text>
   {[0,1,2,3,4].map((i) => <g><line x1="100" y1="110" x2="160" y2={50 + i * 30} stroke="var(--failure)" /><rect class="d" x="160" y={38 + i * 30} width="110" height="24" rx="3" /><text x="170" y={55 + i * 30} class="t">backbone #{i + 1}</text></g>)}
@@ -47,13 +47,36 @@ The number that should have moved didn't. A recognition lookup cost 42.3 ms at `
 
 ## The fix is smaller than the bug
 
-`Anchor.locate_features(k1, d1)` now accepts features that were already extracted. The bank detects once and passes them to every reference. At the shipping width, the lookup went from **169.1 ms to 94.4 ms**, 1.8 times faster, at zero accuracy cost, because nothing was approximated.
+`Anchor.locate_features(k1, d1)` accepts query features that have already been extracted. The bank detects once and passes those features to each reference. At a four-reference shortlist, the archived lookup time fell from **169.1 ms to 94.4 ms**, about 1.8 times faster. The recorded matching outputs were unchanged: the optimisation removed repeated extraction rather than deliberately reducing the evidence.
 
 <Bars title="one bank lookup at the shipping width" unit=" ms" rows={[
   { label: "five backbone passes", v: 169.1, tone: "failure" },
   { label: "one pass, shared", v: 94.4, tone: "measured" },
 ]} />
 
-It also overturned an earlier conclusion. A previous section had said the Hailo-8 saves a fixed ~31.7 ms regardless of bank size, assuming detection happens once per lookup. It didn't: it happened *k + 1* times, so the chip's saving actually scaled with the shortlist width. Removing the redundancy on CPU alone recovered 75 ms; what's left is what moves onto the accelerator next.
+It also overturned an earlier cost model. That model assumed detection happened once, so moving the backbone to the accelerator saved a fixed amount regardless of shortlist width. The actual implementation repeated it `k + 1` times. Removing the repetition recovered about 75 ms in this CPU comparison before another model or accelerator optimisation was needed.
 
 <Fig src="/media/mongla-docs/mirpur-gate.webp" alt="A gate in hazy turquoise water at Mirpur, boxed by the detector" caption="The kind of frame the bank exists for: real Mirpur footage, where one reference photograph isn't enough. Why a bank at all is in <a href='/notes/the-anchor-that-learned-to-look-twice'>the anchor essay</a>." />
+
+## A cost model with the right boundary
+
+Let F be query feature extraction, M the work of matching one reference, S the other lookup overhead, and k the shortlist width. The repeated path costs approximately `(k + 1)F + kM + S`; the shared path costs `F + kM + S`. This is an explanatory decomposition, not a claim that every term stays constant across hardware or workload.
+
+It also explains why reducing keypoints did not yield the expected end-to-end speedup. A pairwise descriptor comparison depends on the number of query/reference pairs, while repeatedly extracting features carries a different cost. Reducing one term does not remove the other. Profiling at the complete lookup boundary made that visible.
+
+The bank comparison is not the same benchmark as the bare accelerator's throughput. It includes reference search and matching. [The export investigation](/notes/the-71-transposes/) keeps sustained chip throughput separate from the latency of an application-facing call.
+
+## Sharing a result has conditions
+
+The extraction can be shared because the consumers are asking about the same query image with the same feature configuration. If one path changes its crop, resize, colour preparation or model weights, it is no longer safe to assume the features are interchangeable.
+
+The cache lifetime matters too. Features from one captured frame must not quietly become evidence for the next. Coordinates need to remain in a defined image space, and consumers must not mutate a shared descriptor array in place. If an asynchronous backend reuses an output buffer, retaining a view without ownership can make apparently cached features change underneath the matcher.
+
+These are the invariants I would preserve when extending this optimisation, not additional capabilities demonstrated by the historical timing result.
+
+## What the saved time does not establish
+
+An unchanged inlier count is evidence that this reuse did not intentionally approximate the matching path. It is not a field recognition-accuracy metric, a promise that every query will be 1.8 times faster, or a bound on complete capture-to-control latency. The archive supplies this particular workload and comparison, not a distribution over every scene.
+
+The useful result is more concrete than a general “faster AI” claim: the same frame stopped running through the same extractor five times. That left more of the budget available for the work that actually differs between references. The question of which views deserved those references is [the anchor-policy story](/notes/the-anchor-that-learned-to-look-twice/); the question of whether the resulting observation is still current is [the frame-age problem](/notes/the-frame-age-problem/).
+

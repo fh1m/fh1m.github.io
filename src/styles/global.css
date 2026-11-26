@@ -41,6 +41,14 @@ html { font-size:100%; -webkit-text-size-adjust:100%; background:var(--black); s
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
 @view-transition { navigation:auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration:180ms; }
+:root:active-view-transition-type(enter-place)::view-transition-old(root) { animation:enter-place-out 420ms var(--ease) both; transform-origin:65% 50%; mix-blend-mode:normal; }
+:root:active-view-transition-type(enter-place)::view-transition-new(root) { animation:enter-place-in 420ms var(--ease) both; transform-origin:65% 50%; mix-blend-mode:normal; }
+:root:active-view-transition-type(leave-place)::view-transition-old(root) { animation:leave-place-out 360ms var(--ease) both; mix-blend-mode:normal; }
+:root:active-view-transition-type(leave-place)::view-transition-new(root) { animation:leave-place-in 360ms var(--ease) both; mix-blend-mode:normal; }
+@keyframes enter-place-out { to { opacity:0; transform:scale(1.14); } }
+@keyframes enter-place-in { from { opacity:0; transform:scale(.96); } }
+@keyframes leave-place-out { to { opacity:0; transform:scale(.96); } }
+@keyframes leave-place-in { from { opacity:0; transform:scale(1.1); } }
 @media (prefers-reduced-motion:reduce) { @view-transition { navigation:none; } }
 body { margin:0; background:var(--black); color:var(--ink); font:400 var(--body-size)/var(--lh) var(--sans); text-rendering:optimizeLegibility; -webkit-font-smoothing:antialiased; font-feature-settings:"calt" 1; }
 @media(max-width:900px) { :root { --body-size:1rem; } }

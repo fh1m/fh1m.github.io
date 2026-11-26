@@ -1,7 +1,7 @@
 ---
 title: "A capability is only real if the path to it is"
 dek: "The most expensive defect I keep meeting: a feature that's written, reviewed and tested, and never runs, because nothing that runs calls it."
-date: "2026-08"
+date: "2026-09-24"
 series: build
 part: 2
 kind: essay
@@ -10,39 +10,68 @@ hero: /media/lab/config-table-1.webp
 heroAlt: "A table of subsystems that configure themselves from one editable file"
 sources:
   - { label: "Capability map: every claim with its evidence", href: "https://fh1m.github.io/mongla_ws/capability-map.html" }
-  - { label: "mongla_ws (commit 28833da)", href: "https://github.com/fh1m/mongla_ws" }
+  - { label: "Pinned reachability audit, 24 September 2026", href: "https://github.com/fh1m/mongla_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md#48-the-standing-rule-no-capability-ships-unreachable" }
+  - { label: "ROS launch architecture: actions, inclusion, conditions and runtime entities", href: "https://docs.ros.org/en/lyrical/p/launch/doc/source/architecture.html" }
 ---
 import Fig from "../../components/note/Fig.astro";
 import Pull from "../../components/note/Pull.astro";
 
-Loop closure was implemented. It had code, it had tests, it had a launch file. And it did nothing on the vehicle, because it was wired into a launch file that the documented bring-up command doesn't include. The capability existed. The path to it didn't.
+Loop closure had code, tests and a launch-file connection. The September 2026 source audit found that the connection was in `vision_pi.launch.py`, while the documented bring-up path included `vision.launch.py`. The numerical capability existed. The supported path to it did not.
 
 <figure class="wide">
 <svg viewBox="0 0 900 220" role="img" aria-labelledby="rc-t">
-  <title id="rc-t">The documented bring-up command launches the main launch file, which starts perception, control and estimation. Loop closure lives in a second launch file that nothing launches. It has code and tests, and no incoming edge.</title>
+  <title id="rc-t">A conceptual launch graph: the documented bring-up path includes vision.launch.py and reaches perception, control and estimation. A loop-closure connection placed only in vision_pi.launch.py is outside that path.</title>
   <style>{`.t{font:13px var(--mono);fill:var(--chalk)}.d{font:12px var(--mono);fill:var(--dim)}`}</style>
   <rect x="30" y="90" width="160" height="40" rx="4" fill="none" stroke="var(--measured)" /><text x="46" y="115" class="t">mongla bringup</text>
   <line x1="190" y1="110" x2="270" y2="110" stroke="var(--measured)" />
-  <rect x="270" y="90" width="150" height="40" rx="4" fill="none" stroke="var(--measured)" /><text x="290" y="115" class="t">main.launch</text>
+  <rect x="270" y="90" width="150" height="40" rx="4" fill="none" stroke="var(--measured)" /><text x="282" y="115" class="t">vision.launch.py</text>
   {["perception", "control", "estimation"].map((n, i) => <g><line x1="420" y1="110" x2="500" y2={50 + i * 60} stroke="var(--measured)" /><rect x="500" y={32 + i * 60} width="150" height="36" rx="4" fill="none" stroke="var(--measured)" /><text x="516" y={55 + i * 60} class="t">{n}</text></g>)}
   <rect x="700" y="150" width="170" height="40" rx="4" fill="none" stroke="var(--failure)" stroke-dasharray="5 4" /><text x="714" y="175" class="t">loop closure</text>
   <text x="700" y="140" class="d">code ✓ tests ✓ caller ✗</text>
 </svg>
-<figcaption>Reachability is a graph property. A node with no incoming edge from anything that runs is decoration, however good its tests are.</figcaption>
+<figcaption>A conceptual graph of the mismatch recorded in the audit, not the current complete ROS graph. The useful edge is the one from the command an operator actually uses.</figcaption>
 </figure>
 
-This is the oldest and most expensive defect in the codebase, and it has a family: a lock ladder in no launch file, a hold time held at zero, a bank storing a position nothing ever passed, a device path read and then ignored. Every one looked finished. Correct code, passing tests, nothing on the vehicle.
+It became a recurring kind of defect: a lock ladder outside the selected launch path, a hold time held at zero, a bank storing a position nothing ever passed, a device path read and then ignored. Each case has code that can look reasonable in isolation. The missing part is the relationship between that code and the system people actually start.
 
 <Pull>A capability is only real if the path to it is.</Pull>
 
+## The missing unit is an edge
+
+Think of the system as a directed graph. There are commands, launch descriptions, processes, subscriptions, callbacks and numerical functions. A capability is reachable only if a valid path connects the supported entry point to the work it claims to perform.
+
+That graph depends on configuration. A declared action can remain disabled by a condition; a launched process can be waiting for an input that never arrives; a callback can receive a value that a later stage ignores. A file's existence proves none of those edges. Even a successfully imported module may never do the relevant work.
+
+ROS launch makes the distinction explicit: descriptions can be introspected without executing their actions, includes can yield further entities, and substitutions or conditions can be evaluated at runtime. Seeing an action in a description is therefore not the same observation as seeing the capability operate.
+
+The practical questions are small enough to ask during review:
+
+- Which documented command reaches this consumer?
+- Which configuration and input make the relevant branch run?
+- What observable result would be absent if that branch were disconnected?
+
+The last question stops the review becoming a search for matching filenames. It asks for an effect, not a decorative arrow.
+
 ## The fix is a decision, not more code
 
-The instinct is to add the missing switch: declare it in the second launch file too. That's how you get two places that must be kept in step, which is the same bug with a longer fuse. Instead the node configures itself from a single deck-editable file, the same pattern the course priors already use: module constants as defaults, an explicitly set parameter still winning, and a test that fails if the capability ever reappears in a launch file.
+Adding the same switch to the other launch file is tempting. It also creates two places an operator must keep aligned. The repair described by this work uses one deck-editable configuration source, with module defaults and explicit parameter overrides. The supported entry point still has to read that source: moving a value into a new file is not, by itself, an integration.
 
-<Fig src="/media/lab/config-table-2.webp" alt="A table listing loop closure and the sensor roster, declared in one place" caption="Declared once, read by whoever runs. One truth, no copies to drift." wide contain />
+Configuration precedence needs its own contract. “Not supplied” and an explicit `false` or `0` are different states. A truthiness shortcut can silently replace an operator's deliberate override with a default. The useful behavioural check supplies those distinct states and observes which configuration the consumer uses; it does not merely look for a parameter name in the source.
 
-And it degrades loudly. A malformed config falls back to defaults *and says so*, because silently ignoring an operator's edit means someone stands on the pool deck waiting for a change that never loaded.
+<Fig src="/media/lab/config-table-2.webp" alt="Archived configuration notes listing loop closure and the sensor roster" caption="The shared configuration notes. Their value depends on the supported bring-up path actually consuming them." wide contain />
+
+The existing path reports malformed configuration before falling back to defaults. That is better than silently ignoring an edit, but fallback is not automatically the right safety policy for every setting. Some faults should prevent an operation. The choice depends on what the setting controls, not simply on whether the parser can recover.
+
+## A static scan is a lead, not the final measurement
+
+The audit also looked for modules with no importers. It explicitly excluded launched nodes, `console_scripts` entry points and dynamically loaded missions. Those exclusions matter: a text search for imports would otherwise report legitimate runtime entry points as dead code.
+
+A missing static edge is a reason to investigate. A present edge is only a necessary part of the explanation. It does not show that the right configuration was selected, the required input arrived or the intended output reached its consumer. That is why I keep the source graph, the supported launch exercise and the relevant device measurement separate.
+
+The register in the source distinguishes active modules from deferred ones and names the consumer a deferred module is waiting for. A deferred module is still an experiment, not a capability available to the operator. The register is useful only while it reflects that distinction rather than functioning as an exemption list.
 
 <Fig src="/media/lab/report-run.webp" alt="A tabulated, scored run: every number with the conditions that produced it" caption="The ledger habit applied to runs: what was asked, what ran, and the conditions." wide contain />
 
-The point isn't the loop closure. It's that reachability is a property you design in at write time, because that's the only moment anyone knows whether a consumer exists. The same idea at the scale of a whole team is [the next essay](/notes/from-worked-once-to-works-every-time).
+The earlier [vision workbench](/notes/the-2025-workbench/) contains the same lesson in another form: a modular folder can define fusion, trajectory prediction and navigation helpers without the default application instantiating them. A larger architecture diagram does not close that gap.
+
+For me, the point of this case is a clearer hand-off. The next person should be able to start from the documented command, follow the selected configuration and find the observable result—not reconstruct a launch ritual from whichever file happens to look most complete. [The reliability essay](/notes/from-worked-once-to-works-every-time/) takes the next step: checking that the guard itself can distinguish a working path from a broken one.

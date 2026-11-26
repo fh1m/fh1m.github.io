@@ -79,7 +79,8 @@ test("the homepage universe fills the viewport in animated and reduced-motion mo
   for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await page.emulateMedia({ reducedMotion });
     await page.goto("/");
-    const background = page.locator(reducedMotion === "reduce" ? ".poster-img" : "#world");
+    if (reducedMotion === "no-preference") await expect(page.locator("#world")).toHaveAttribute("aria-busy", "false", { timeout:20_000 });
+    const background = page.locator(reducedMotion === "reduce" ? ".opening-still img" : "#world");
     await expect(background).toBeVisible();
     await expect.poll(async () => {
       const box = await background.boundingBox();
@@ -89,17 +90,39 @@ test("the homepage universe fills the viewport in animated and reduced-motion mo
   await page.setViewportSize({ width: 320, height: 844 });
   await page.goto("/");
   const note = page.locator(".rick-note");
-  await expect(note).toBeVisible();
-  await page.locator(".rick-dismiss").click();
-  await expect(note).toBeHidden();
   await page.locator(".rick summary").click();
   await expect(note).toBeVisible();
   const box = await note.boundingBox();
   expect(box).not.toBeNull();
   expect(box!.x).toBeGreaterThanOrEqual(0);
   expect(box!.x + box!.width).toBeLessThanOrEqual(320);
-  await page.locator(".rick summary").click();
+  await page.locator(".rick-dismiss").click();
   await expect(note).toBeHidden();
+});
+
+test("the whole-system map keeps all four worlds in view through phone rotation and zoom", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion:"no-preference" });
+  await page.setViewportSize({ width:320, height:844 });
+  await page.goto("/");
+  await page.locator("#explore").click();
+  for (const viewport of [{ width:320, height:844 }, { width:1440, height:960 }, { width:320, height:640 }]) {
+    await page.setViewportSize(viewport);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await expect(page.locator("#world")).toHaveAttribute("aria-busy", "false", { timeout:20_000 });
+    await expect.poll(() => page.evaluate(() => ["air","water","earth","fire"].filter(id => {
+      const label = document.querySelector<HTMLElement>(`[data-lbl="${id}"]`)!;
+      const b = label.getBoundingClientRect();
+      return label.hidden || !b.width || b.left < 0 || b.right > innerWidth || b.top < 0 || b.bottom > innerHeight;
+    })), { timeout:20_000 }).toEqual([]);
+  }
+  const spread = () => page.locator('[data-lbl="water"],[data-lbl="fire"]').evaluateAll(labels => {
+    const x = labels.map(label => { const b = label.getBoundingClientRect(); return b.left + b.width / 2; });
+    return Math.max(...x) - Math.min(...x);
+  });
+  const before = await spread();
+  await page.mouse.move(8,300);
+  await page.mouse.wheel(0,80);
+  await expect.poll(spread).toBeLessThan(before - 1);
 });
 
 test("entering a world frames its project destinations inside the free canvas", async ({ page }) => {
@@ -123,6 +146,7 @@ test("entering a world frames its project destinations inside the free canvas", 
 
 test("the index reaches everything: every entry opens its own panel or world, and search narrows it", async ({ page }) => {
   const errors = watchErrors(page);
+  await page.emulateMedia({ reducedMotion:"reduce" });
   await page.addInitScript(() => sessionStorage.setItem("seen-opening", "1"));
   await page.goto("/");
   await page.locator("#explore").click();
@@ -189,8 +213,8 @@ test("reduced motion gets the poster: no three.js, and the same panels work", as
   const scripts: string[] = [];
   page.on("request", (r) => { if (r.resourceType() === "script") scripts.push(r.url()); });
   await page.goto("/");
-  await expect(page.locator("main.poster .poster-img")).toBeVisible();
   await page.locator("#explore").click();
+  await expect(page.locator("main.poster .poster-img")).toBeVisible();
   await page.locator('.zones button[data-zone="earth"]').click({ timeout: 20_000 });
   await expect(page.locator('.plate[data-plate="earth"].on')).toBeVisible();
   await page.evaluate(() => (document.querySelector('[data-focus="e-bhapa"]') as HTMLButtonElement).click());
@@ -255,6 +279,7 @@ test("professional PDFs preserve page limits, structure and public project links
 });
 
 test("Bunnu stays optional and remembers visited places across reloads", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion:"reduce" });
   await page.setViewportSize({ width: 320, height: 844 });
   await page.goto("/");
   await page.locator("#explore").click();
@@ -268,11 +293,11 @@ test("Bunnu stays optional and remembers visited places across reloads", async (
     expect(box!.x + box!.width).toBeLessThanOrEqual(320);
   }
   await page.locator("#bunnu-story").click();
-  await expect(page.locator("#guide-source")).toContainText("preserved pid_v1.py");
+  const firstStory = await page.locator("#guide-source").textContent();
   await page.reload();
   await page.locator("#explore").click();
   await page.locator("#bunnu-story").click();
-  await expect(page.locator("#guide-source")).toContainText("dino_idea_v1.py");
+  await expect(page.locator("#guide-source")).not.toHaveText(firstStory!);
   await page.evaluate(() => (document.querySelector('[data-focus="dristy"]') as HTMLButtonElement).click());
   await page.reload();
   await expect(page.locator("#bunnu-toggle")).toHaveAttribute("aria-pressed", "true");
@@ -316,9 +341,9 @@ test("the observatory remains usable after leaving for work and returning throug
   await page.goto("/");
   await page.locator("#explore").click();
   await expect(page.locator(".zones.on")).toBeVisible();
-  await page.locator('.hud a[href="/about"]').click();
-  await expect(page.locator(".work-page")).toBeVisible();
-  await page.locator('.sbar a[href="/"]').click();
+  await page.locator(".hud").getByRole("link", { name:"Work", exact:true }).click();
+  await expect(page).toHaveURL(/\/everything\/?$/);
+  await page.getByRole("link", { name:"Fahim Faisal, home", exact:true }).click();
   await page.locator("#explore").click();
   await page.locator('.zones button[data-zone="water"]').click();
   await expect(page.locator('.plate[data-plate="water"].on')).toBeVisible();
@@ -326,20 +351,35 @@ test("the observatory remains usable after leaving for work and returning throug
   await expect(page.locator('.objpanel[data-obj="mongla"].on')).toBeVisible();
 });
 
-test("hidden missions stay out of navigation and companion captions wait for entry", async ({ page }) => {
-  await page.setViewportSize({ width:390, height:844 });
-  await page.addInitScript(() => localStorage.setItem("bunnu-enabled", "1"));
-  await page.goto("/");
-  await expect(page.locator("#bunnu-toggle")).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("#guide")).toBeHidden();
-  await expect(page.locator("#bunnu-story")).toBeHidden();
-  for (const plate of await page.locator(".plate").all()) await expect(plate).toBeHidden();
-  await page.locator("#explore").click();
-  await expect(page.locator("#guide")).toBeVisible();
-  await page.locator('.zones button[data-zone="water"]').click();
-  await expect(page.locator('.plate[data-plate="water"]')).toBeVisible();
-  await expect(page.locator('.plate[data-plate="air"]')).toBeHidden();
-});
+for (const motion of ["no-preference", "reduce"] as const) {
+  test(`the cat opens the observatory without premature captions (${motion})`, async ({ page }) => {
+    await page.setViewportSize({ width:390, height:844 });
+    await page.emulateMedia({ reducedMotion:motion });
+    await page.addInitScript(() => localStorage.setItem("bunnu-enabled", "1"));
+    await page.goto("/");
+    const toggle = page.locator("#bunnu-toggle"), avatar = page.locator("#bunnu-avatar");
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#guide")).toBeHidden();
+    await expect(page.locator("#bunnu-story")).toBeHidden();
+    for (const plate of await page.locator(".plate").all()) await expect(plate).toBeHidden();
+    await expect(avatar).toBeVisible();
+    await toggle.click();
+    await expect(avatar).toBeHidden();
+    await toggle.click();
+    await expect(avatar).toBeVisible();
+    await avatar.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#main")).toHaveClass(/exploring/);
+    await expect(page.locator("#bunnu-story")).toBeFocused();
+    await expect(page.locator("#guide.on")).toBeVisible();
+    await page.locator("#guide-dismiss").click();
+    await expect(page.locator("#guide")).toBeHidden();
+    await expect(page.locator("#bunnu-story")).toBeFocused();
+    await page.locator('.zones button[data-zone="water"]').click();
+    await expect(page.locator('.plate[data-plate="water"]')).toBeVisible();
+    await expect(page.locator('.plate[data-plate="air"]')).toBeHidden();
+  });
+}
 
 test("phone mission diagrams scroll by keyboard without widening the page", async ({ page }) => {
   await page.setViewportSize({ width:390, height:844 });

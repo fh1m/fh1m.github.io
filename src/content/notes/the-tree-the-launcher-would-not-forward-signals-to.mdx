@@ -1,7 +1,7 @@
 ---
 title: "Killing a process tree the launcher wouldn't forward signals to"
-dek: "Stopping the vehicle's software looked solved twice, on real hardware, and was wrong both times. A real test, not another hardware run, found the actual bug."
-date: "2026-09"
+dek: "Two bench attempts missed the stop failure. A controlled process fixture exposed the reparenting case: children survived because the next tree walk could no longer find them."
+date: "2026-09-24"
 series: build
 part: 5
 kind: essay
@@ -9,6 +9,8 @@ repo: mongla_ws
 hero: /media/lab/meghdut-tui-2.webp
 heroAlt: "A terminal UI streaming live link bytes"
 sources:
+  - { label: "05eefd7: stopping the graph by its process tree", href: "https://github.com/fh1m/mongla_ws/commit/05eefd79de9427cddfeae57da5aff09a1f758d27" }
+  - { label: "58fa8ab: the ignored-signal fixture and snapshot correction", href: "https://github.com/fh1m/mongla_ws/commit/58fa8ab3be64eac51e573f18392a7c23857d81cf" }
   - { label: "ros2 launch and signal handling", href: "https://docs.ros.org/en/humble/Tutorials/Intermediate/Launch/Launch-Main.html" }
   - { label: "signal(7)", href: "https://man7.org/linux/man-pages/man7/signal.7.html" }
 ---
@@ -16,7 +18,7 @@ import Fig from "../../components/note/Fig.astro";
 import Term from "../../components/note/Term.astro";
 import Pull from "../../components/note/Pull.astro";
 
-Killing `ros2 launch` orphaned every node it had started. Those orphans kept holding the Hailo-8, which surfaced an hour later, often in a completely different tool, with no obvious link back to the stop that had supposedly already happened.
+In this archived launcher setup, stopping `ros2 launch` left child nodes alive. They continued holding the Hailo-8, so another tool could fail much later with no obvious connection to the stop that had supposedly completed.
 
 <Term title="an hour later, in another tool (summarised)" lines={[
   "HAILO_OUT_OF_PHYSICAL_DEVICES",
@@ -24,17 +26,17 @@ Killing `ros2 launch` orphaned every node it had started. Those orphans kept hol
 
 ## Two fixes, both measured, both wrong
 
-The first attempt reset the inherited SIGINT-ignore state and signalled the launcher directly. It didn't exit within 20 seconds, so the escalation sent SIGTERM, which `ros2 launch` doesn't forward to its children. They orphaned anyway.
+The first attempt reset an inherited SIGINT-ignore disposition and signalled the launcher directly. It did not exit within 20 seconds. The escalation sent SIGTERM, but in this execution path that did not terminate the descendants. This is an observation about that launcher and wrapper, not a guarantee about signal forwarding in every ROS 2 version.
 
-The second tried `setsid` plus a process-group signal. `os.setsid()` failed in that execution context, the wrapper died immediately, and the stored PID pointed at a process that had never existed. The stop function returned success, having signalled nothing. It printed neither "stopped" nor a failure. It lied by omission.
+The second tried `setsid` and a process-group signal. `os.setsid()` failed in that context; the wrapper exited before the intended graph started. Its stored PID was not evidence of a live replacement process. The stop function returned without a useful success or failure report.
 
-Both shared one broken assumption: that some process in the chain would pass the signal on. The fix drops that assumption. `kill_tree` walks every descendant and signals each one directly (INT, then TERM, then KILL), because `ros2 launch` starts each node as its own child, so the live process tree *is* the accurate node list and nobody needs to relay anything.
+Both attempts depended on another process passing the signal on. The revised `kill_tree` walked the launcher's descendants and signalled the captured processes directly: INT, then TERM, then KILL. That removed the relay assumption for the observed tree, but introduced another question: when should that tree be captured?
 
 <Pull>Verified on hardware and correct are not the same claim.</Pull>
 
 ## The fourth defect
 
-A real test found something the hardware couldn't. `kill_tree` re-walked the process list at every escalation step, which looks equivalent to walking once. It isn't.
+A controlled regression fixture found something the earlier hardware runs had not exercised. `kill_tree` walked the process tree again at every escalation step. Once the parent exited, that was no longer equivalent to retaining the original descendants.
 
 <figure class="wide">
 <svg viewBox="0 0 900 240" role="img" aria-labelledby="pt-t">
@@ -56,11 +58,27 @@ A real test found something the hardware couldn't. `kill_tree` re-walked the pro
   <text x="660" y="118" class="t">  signal(pids, sig)</text>
   <text x="660" y="190" class="d">orphans can't hide from a list</text>
 </svg>
-<figcaption>The instant a parent exits, its children are re-parented to init. A second walk can never find them again.</figcaption>
+<figcaption>After its parent exits, a surviving child is adopted by init or a subreaper. Walking from the old parent no longer discovers it. The diagram's “init” is shorthand for that new reaper.</figcaption>
 </figure>
 
-Any child that ignored SIGINT simply outlived its parent and was never signalled a second time. On real hardware this stayed invisible, because ROS 2 nodes happen to die on the first SIGINT, so the defect had zero opportunities to matter. Until a test deliberately spawned children that ignore SIGINT, which is exactly the condition the tool exists for. The fix snapshots the whole tree *before* anything is asked to die.
+A child that ignored SIGINT could therefore outlive the launcher and disappear from the next walk. The earlier bench runs used nodes that exited on the first signal, so they never exercised this branch. The fixture deliberately spawned a child that ignored SIGINT and checked that later escalation still reached it.
 
-<Fig src="/media/lab/meghdut-tui-2.webp" alt="A terminal UI showing live MAVLink bytes in both directions" caption="The link the stack holds open. If a stop leaves it holding the hardware, the next start fails somewhere else entirely." wide contain />
+The correction captured the descendants **before** asking any of them to exit, then retained them through escalation. That is the consumer-visible contract: “stop” must not report success while a known child still owns the resource.
 
-Hardware runs test the cases the hardware happens to produce. Tests can produce the case you're afraid of.
+<Fig src="/media/lab/meghdut-tui-2.webp" alt="The related Meghdhut terminal interface showing link traffic" caption="A related link-tool interface from the Meghdhut archive, not a capture of this ROS process regression. A leftover process can keep a device busy even when the next user-facing tool looks unrelated." wide contain />
+
+## Signals are requests, not acknowledgements
+
+Sending a signal successfully tells me that the kernel accepted the request for the addressed process. It does not establish that the process completed cleanup, released a device or even exited. A process can ignore a catchable signal or take time to handle it. SIGKILL cannot be handled, but it also bypasses application cleanup.
+
+The observation after each stage therefore matters: which captured processes still exist, which have exited, and whether the stop reached its stated outcome. A failed wrapper and a graph that shut down cleanly should not collapse into the same reassuring status.
+
+Escalation is also not the vehicle's physical emergency stop. Terminating host processes cannot substitute for an independently enforced actuator-safe state. This investigation concerned software and device ownership, not a water-tested safety claim.
+
+## Where a PID snapshot stops being enough
+
+A snapshot fixes this reparenting failure; it is not a universal process-lifetime boundary. Children created after the snapshot, process identity reused later, permissions and detached descendants need separate treatment. A stronger supervisor can use an owned service or cgroup and verify process identity rather than treating an old numeric PID as permanent ownership.
+
+I would not copy this story into a command that kills every ROS-looking process on a laptop. The target is the graph this launcher owns. The regression is useful precisely because it creates that small, controlled tree and exercises the failure without depending on physical hardware.
+
+The lasting change in my method is to keep both kinds of evidence: a run against the real environment, and a deliberately awkward process fixture that gives the fallback a reason to execute. For the same distinction at the hardware-protocol boundary, read [from worked once to works every time](/notes/from-worked-once-to-works-every-time/).

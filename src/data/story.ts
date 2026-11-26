@@ -4,6 +4,7 @@
  * Binding constraints: fh1m-rebuild TRUTH_LEDGER and MEDIA_AUDIT (see PLAN.md, revision 2026-11-16).
  */
 import mongla from "./mongla.json";
+import { hailoSharing } from "./facts";
 
 export type Domain = "water" | "air" | "ground" | "sight" | "time" | "workshop";
 
@@ -186,9 +187,10 @@ export const chapters: Chapter[] = [
     title: "Mongla",
     kicker: "The software I'd build if I controlled the whole architecture.",
     body: [
-      "Mongla is named for the port on the Pasur river, the gateway to the Sundarbans. It's an independent ROS 2 autonomy stack for underwater vehicles: perception on a Hailo-8, a right-invariant EKF, a mission language whose vision verbs never raise, over MAVLink to a control board running a 500 Hz loop on a core nothing else may touch. The board and its firmware (<a href=\"https://github.com/RakibulIslam1/srot-control-board\">SROT, Hengla</a>) are Rakibul Islam's.",
-      `Its rule is that no number appears without the measurement that produced it, and its front page says <span class="k fail">0 dives</span>, because it has never been in water. ${mCommits} commits since 18 April 2026; ${mTests} tests passing. The ledger keeps the retractions in the same file as the results.`,
-      "Take the hull apart on the bench. It's the real CAD mesh, five thrusters on the centreplane, drawn by the same packing the project uses.",
+      "Mongla is named for the port on the Pasur river, the gateway to the Sundarbans. It's an independent ROS 2 autonomy stack for underwater vehicles: perception on a Hailo-8, a right-invariant EKF, and a mission language with explicit vision refusals, over MAVLink to a control board configured for a 500 Hz loop on a dedicated core. The board and its firmware (<a href=\"https://github.com/RakibulIslam1/srot-control-board\">SROT, Hengla</a>) are Rakibul Islam's.",
+      `The archive records ${mCommits} commits since 18 April 2026 and ${mTests} passing tests. In this record my own stack still has <span class="k fail">0 dives</span>: neither count is a water trial. The ledger keeps the retractions beside the results.`,
+      `A ${hailoSharing.durationS} s repeated-frame bench (${hailoSharing.date}) held two ${hailoSharing.requestedDetectorHz} Hz detector workers alongside ${hailoSharing.requestedXfeatHz} Hz XFeat on one Hailo-8. This measures inference-call sharing, not live ROS throughput or water performance.`,
+      "The bench below lets you take apart the unfinished hull design, including its five-thruster layout. This is CAD context, not a built or tested vehicle.",
     ],
     split: { me: "The autonomy stack: perception, estimation, missions, tooling, the measurements.", others: "Rakibul Islam: the SROT board, Hengla firmware, Bondor ground station." },
     media: [

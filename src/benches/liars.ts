@@ -54,7 +54,7 @@ export function mount(el: HTMLElement, bus: EventTarget) {
       ctx.moveTo(X(150), Y(f.m * 150 + f.b)); ctx.lineTo(X(1000), Y(f.m * 1000 + f.b)); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
     };
     line(ols, C.dim, [5, 4]); line(rs.fit, C.measured, []);
-    ctx.fillStyle = C.dim; ctx.font = "11px 'Commit Mono', monospace";
+    ctx.fillStyle = C.dim; ctx.font = "11px 'IBM Plex Mono', monospace";
     ctx.fillText("raw counts →", w - 92, h - 4); ctx.fillText("depth ↑", 4, 12);
     const eo = err(ols), er = err(rs.fit);
     say(`${Math.round(frac * 100)} % liars · least squares off by <b class="${eo > 5 ? "failure" : "measured"}">${eo.toFixed(1)} cm</b> · RANSAC off by <b class="${er > 5 ? "failure" : "measured"}">${er.toFixed(1)} cm</b> (mean depth error)`);

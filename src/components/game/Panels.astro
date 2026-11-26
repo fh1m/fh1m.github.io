@@ -56,6 +56,7 @@ const strip = (h: string) => h.replace(/<[^>]+>/g, "");
       <button class="close" type="button" aria-label="Close">Close</button>
       <p class="kicker"><span class="bn" lang="bn">{z.bn}</span> {z.name}, {p.years}</p>
       <h2 id={`obj-${slug}`}>{p.title}</h2>
+      <p class="links"><a href={`/projects/${p.slug}`}>The whole story</a>{p.repo && <a href={`https://github.com/${p.repo}`}>Code on GitHub</a>}{p.private && <span>Private for now</span>}</p>
       {slug === "mongla" && <p class="model-note">Illustrative pipeline miniature: two camera inputs, inference and control. It is not a vehicle model.</p>}
       {p.hero && d && <img data-src={p.hero} alt={p.heroAlt ?? ""} width={d.w} height={d.h} loading="lazy" style={`max-width:min(100%, ${d.w}px)`} />}
       {p.line && <p class="pline">{p.line}</p>}
@@ -63,7 +64,6 @@ const strip = (h: string) => h.replace(/<[^>]+>/g, "");
       {p.figures && <dl>{p.figures.slice(0, 4).map(([n, l]) => <><dt>{l}</dt><dd>{n}</dd></>)}</dl>}
       {ll.length > 0 && <div class="sub"><p class="sub-h">What I got wrong here</p><ul>{ll.map((l) => <li><a href={`/lessons/${l.slug}`}>{l.title}</a></li>)}</ul></div>}
       {p.notes.length > 0 && <div class="sub"><p class="sub-h">Deep dives</p><ul>{p.notes.map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul></div>}
-      <p class="links"><a href={`/projects/${p.slug}`}>The whole story</a>{p.repo && <a href={`https://github.com/${p.repo}`}>Code on GitHub</a>}{p.private && <span>Private for now</span>}</p>
     </aside>
   );
 })}
@@ -181,7 +181,7 @@ const strip = (h: string) => h.replace(/<[^>]+>/g, "");
   <button class="close" type="button" aria-label="Close">Close</button>
   <p class="kicker">Yesterday is history. This is where it's kept.</p>
   <h2 id="obj-tm">The time machine</h2>
-  <p class="pline">Drag through the years and the system rebuilds itself the way it actually happened. No portal fluid required; Bunnu checked.</p>
+  <p class="pline">Drag through the years for chapters from life and work. The animated view also filters the worlds and projects. No portal fluid required; Bunnu checked.</p>
   <div class="tm-controls">
     <input type="range" id="tm-year" min="0" max={years.length - 1} step="1" value={years.length - 1} aria-label="Year" list="tm-ticks" />
     <datalist id="tm-ticks">{years.map((_, i) => <option value={i} />)}</datalist>
@@ -211,12 +211,11 @@ const strip = (h: string) => h.replace(/<[^>]+>/g, "");
   .objpanel dl { display:grid; grid-template-columns:1fr auto; gap:.25rem .9rem; margin:0 0 .9rem; padding:.7rem .8rem; border-radius:var(--r-2); background:var(--surface); }
   .objpanel dt { font:500 var(--t-2) var(--sans); color:var(--dim); }
   .objpanel dd { margin:0; font:400 var(--t-1) var(--mono); color:var(--ink-hi); text-align:right; font-variant-numeric:tabular-nums; }
-  .objpanel .links { display:flex; flex-wrap:wrap; gap:.5rem; margin:0; }
+  .objpanel .links { display:flex; flex-wrap:wrap; gap:.5rem; margin:0 0 .85rem; }
   .objpanel .links a, .objpanel .links span { display:inline-flex; align-items:center; min-height:2.6rem; font:500 var(--t-1) var(--sans); padding:.55rem .9rem; border:1px solid var(--action); border-radius:var(--r-2); background:var(--action); color:var(--black); text-decoration:none; }
   .objpanel .links a + a { background:var(--surface); border-color:var(--line-2); color:var(--ink); }
   .objpanel .links span { background:var(--surface); border-color:var(--line); color:var(--dim); }
-  .close { position:absolute; top:.9rem; right:.9rem; font:500 var(--t-2) var(--sans); color:var(--ink); background:var(--surface); border:1px solid var(--line-2); border-radius:var(--r-2); padding:.35rem .75rem; cursor:pointer; }
-  @media (max-width: 760px) { .objpanel { top: auto; bottom: 1rem; left: 1rem; right: 1rem; width: auto; max-height: 64svh; transform: translateY(20px); } .objpanel:global(.on) { transform: none; } }
+  .close { position:absolute; top:.9rem; right:.9rem; min-width:44px; min-height:44px; font:500 var(--t-2) var(--sans); color:var(--ink); background:var(--surface); border:1px solid var(--line-2); border-radius:var(--r-2); padding:.35rem .75rem; cursor:pointer; }
   .objpanel.wide { width: min(32rem, 92vw); }
   .objpanel .sub { margin: 0 0 .8rem; }
   .objpanel .sub-h { margin:0 0 .3rem; font:500 var(--t-2) var(--sans); color:var(--dim); }
@@ -260,4 +259,11 @@ const strip = (h: string) => h.replace(/<[^>]+>/g, "");
   .menu .did { grid-column:1/-1; margin:0; font:400 var(--t-1)/1.6 var(--sans); color:var(--ink); }
   .small { font-size:var(--t-2)!important; color:var(--dim)!important; }
 @media (max-width: 700px) { .about-grid { grid-template-columns: 1fr; } .about-grid img { max-width: 12rem; } }
+  @media(max-width:900px) {
+    .objpanel,.objpanel.wide { top:auto; bottom:5.4rem; left:.6rem; right:.6rem; width:auto; max-height:40svh; transform:translateY(20px); }
+    .objpanel:global(.on) { transform:none; }
+  }
+  @media(min-width:640px) and (max-width:900px) and (orientation:landscape) {
+    .objpanel,.objpanel.wide { left:auto; right:.8rem; width:42vw; max-height:calc(100svh - 9rem); }
+  }
 </style>

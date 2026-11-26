@@ -1,7 +1,7 @@
 ---
-title: "The sign flip that nearly sent it to +20 metres"
-dek: "Closing the depth loop for the first time surfaced the largest standing unknown in the project: a boundary where two correct conventions, read together, meant the opposite of either."
-date: "2026-09"
+title: "The depth-sign flip that sent a simulated hull to +20 metres"
+dek: "Running the board's depth-control code against a dynamics model exposed a sign mismatch. The completed simulation is useful evidence; it is not the missing water validation."
+date: "2026-11-08"
 series: build
 part: 4
 kind: essay
@@ -9,6 +9,8 @@ repo: mongla_ws
 hero: /media/mongla/pid-lab.webp
 heroAlt: "The interactive PID panel on the Mongla site: a step response curve and gain sliders"
 sources:
+  - { label: "f24b01c: the original closed-loop depth simulation", href: "https://github.com/fh1m/mongla_ws/commit/f24b01ce59813e0e1c578e43bfb89f41ae97abee" }
+  - { label: "Pinned roadmap G1: prior DEPTH_HOLD tests versus unvalidated AUTO", href: "https://github.com/fh1m/mongla_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/ROADMAP.md" }
   - { label: "MAVLink common messages", href: "https://mavlink.io/en/messages/common.html" }
   - { label: "srot-control-board (Hengla firmware)", href: "https://github.com/RakibulIslam1/srot-control-board" }
 ---
@@ -17,9 +19,9 @@ import Bars from "../../components/note/Bars.astro";
 import Pull from "../../components/note/Pull.astro";
 import Explore from "../../components/note/Explore.astro";
 
-The largest unresolved warning in the project's own documentation read: *the depth loop has never run closed.* Every mission primitive closes it implicitly, even a plain forward move. And an in-air test proves nothing, because at roughly zero metres the target and the measurement already agree by default.
+The standing gap at this host-integration checkpoint was the board's automatic depth loop under this stack and hull. A forward-motion primitive could depend on it even when the requested action sounded purely horizontal. An in-air check near zero depth did not exercise that dependency meaningfully.
 
-The only real test was a dynamics plant with actual feedback: the first time the depth-control firmware ever ran against anything but open air.
+The September experiment ran the board's depth-control code against a Fossen dynamics model. This made the feedback path inspectable without arming hardware. It should not be called the first feedback run in the firmware's entire history: the later status correction records the firmware team's August 2026 DEPTH_HOLD water tests on an older hull. Those are separate from the still-unvalidated AUTO path described here.
 
 ## What crosses the cable
 
@@ -52,18 +54,18 @@ Inside the firmware, depth is positive metres *down*: the setpoint is clamped no
 
 <Pull>Every boundary between two correct pieces of code is a place to write down which way is up.</Pull>
 
-## Fixed
+## After the conversion, in the plant
 
 <Bars title="steady-state depth error after the fix, three setpoints" unit=" mm" max={40} rows={[
   { label: "0.5 m", v: 17, tone: "measured" },
   { label: "1.5 m", v: 17, tone: "measured" },
-  { label: "3.0 m", v: 17, tone: "measured" },
-]} src="Three targets, the same tight residual. In simulation." />
+  { label: "3.0 m", v: 16, tone: "measured" },
+]} src="Archived simulated final residuals, not physical in-water depth accuracy. The 3 m target is numerical coverage, not a claimed dive in the 1.6 m venue." />
 
-The integral term earns its place. A real hull is never exactly neutrally buoyant, and against ±2 N of standing buoyancy error the loop still settled at 1.500 m with 0.000 m measured error. P alone would have parked short forever, pushing exactly hard enough to hold and not hard enough to close the gap. You can watch that happen in the [gimbal bench](/#air) with the wind on.
+The integral term earns its place in the constant-buoyancy experiment. With a configured ±2 N standing bias, the simulated loop settled at 1.500 m with error reported as 0.000 m at three-decimal precision. That is not proof of exact zero physical error. Without an integral or suitable feedforward term, a proportional controller generally needs a standing error to supply the balancing command. Integral action still needs a stable loop and sufficient actuator authority; it does not remove saturation or hardware faults. The [gimbal bench](/#air) illustrates the related disturbance-rejection question.
 
 Overshoot behaves like a physical system should, recorded as numbers rather than shapes: target 0.5 m gave 0.202 m of overshoot at a peak descent of 0.42 m/s; target 1.0 m gave 0.307 m.
 
 <Fig src="/media/mongla/pid-lab.webp" alt="The Mongla site's PID panel: a response curve with overshoot and the three gain controls" caption="The control-loop explainer on the Mongla site: P, I, D, a current that pushes sideways, and the loop rate." wide contain />
 
-It's still a simulation. The project's roadmap keeps *the board's automatic mode has never held depth in water* as its first open item, with two armed bench checks gating every automatic move until it has.
+The useful result is an exercised software boundary: positive-down input to the depth controller must not be confused with negative-below-surface telemetry. The plant's drag, thrust and buoyancy assumptions still need physical identification. The roadmap therefore keeps the AUTO depth-loop checks as prerequisites for real automatic motion; this simulation does not close them. For the other frame convention in the same stack, read [constructing estimator truth](/notes/scoring-an-estimator-against-a-truth-that-did-not-exist/).

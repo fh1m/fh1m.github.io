@@ -66,7 +66,7 @@ export const roles: Role[] = [
       "Led engineering for the 2026 RoboSub campaign: 8th of 58 teams, best round 6,234 points.",
       "Rebuilt the AUV vision stack on modern CNN detectors with a custom dataset pipeline, domain-specific pretraining and source-free domain adaptation.",
       "Deployed detection on edge hardware for on-vehicle inference; built the team's dev and deployment tooling.",
-      "Two-vehicle 2026 campaign: Duburi 4.5 and Dubomini 2.0 share one ROS 2 stack and coordinate mid-run over an in-house inter-vehicle link; YOLO26 replaced YOLOv11 for NMS-free inference on a Jetson Orin Nano.",
+      "The 2026 two-vehicle design pairs Duburi 4.5 and Dubomini 2.0 with a shared ROS 2 stack and an in-house inter-vehicle link; YOLO26 replaced YOLOv11 for NMS-free inference on a Jetson Orin Nano.",
       "Co-author of the team's Technical Design Reports for RoboSub 2025 and 2026.",
     ],
     source: "cv26, mongla, user",
@@ -83,7 +83,7 @@ export const roles: Role[] = [
   },
   {
     org: "Dubotech", title: "Junior Autonomous Engineer", dates: "Oct 2025 – Feb 2026",
-    points: ["Developed custom firmware for sonar hardware and a navigation stack for deep-water monitoring.", "Maintained sonar-stack backends and started in-house documentation for internal tools."],
+    points: ["Worked on custom sonar firmware and navigation software for deep-water monitoring.", "Maintained sonar-stack backends and started in-house documentation for internal tools."],
     source: "cv26, Resume_fh1m.md",
   },
   {
@@ -98,7 +98,7 @@ export const roles: Role[] = [
   {
     org: "Amateur Experimental Rocketry (AERD)", title: "Core Member · A&GNC, trajectory, parachute, procurement", dates: "Feb 2023 – Feb 2025",
     points: [
-      "ROS 2 (Humble) data acquisition; flight controllers (Pixhawk, Betaflight); led V1 of an in-house flight computer for a monocopter UAV.",
+      "ROS 2 (Humble) data acquisition; flight control with Pixhawk and Betaflight; led V1 of an in-house flight computer for a monocopter UAV.",
       "VSLAM for GPS-denied navigation; trajectory prediction with RocketPy against real flight-test data.",
     ],
     source: "cv26",
