@@ -27,7 +27,7 @@ const context = projectContext[p.slug];
 <Base title={p.title} nation={p.element} description={p.line ?? p.summary} crumb={{ href: `/${el.id}`, label: el.name, bn: el.bn }}>
   <main id="main" class="track-page screens">
 
-    <header class:list={["screen", "cover", { "has-img": !!lead }]}>
+    <header class="screen pair pair--cover cover">
       <div class="cover-text">
         <p class="kicker">{p.years}</p>
         <h1>{p.title}</h1>
@@ -43,12 +43,12 @@ const context = projectContext[p.slug];
       {lead && <MediaImage src={lead.src} alt={lead.alt} kind="cover" eager>{lead.alt}</MediaImage>}
     </header>
 
-    {context && <section class="screen engineering-context" aria-label="Contribution and evidence scope">
+    {context && <section class="screen pair engineering-context" aria-label="Contribution and evidence scope">
       <div><h2>My contribution</h2><p>{context.approach}</p></div>
       <aside><h3>Evidence scope</h3><p>{context.boundary}</p></aside>
     </section>}
 
-    <section class:list={["screen", "split", { "has-stage": !!p.bench || !!stageImg, "has-bench": !!p.bench }]} aria-label="The artefact">
+    <section class:list={["screen", { pair: !!stageImg && !p.bench, "has-bench": !!p.bench }]} aria-label="The artefact">
       <div class="col-text">
         <h2>Inspect the work</h2>
         <p class="txt">{p.summary}</p>
@@ -96,7 +96,7 @@ const context = projectContext[p.slug];
       </section>
     )}
 
-    <footer class="screen end" aria-labelledby="cr-h">
+    <footer class="screen pair end" aria-labelledby="cr-h">
       <div>
         <h2 id="cr-h">Credits</h2>
         <dl>
@@ -123,8 +123,7 @@ const context = projectContext[p.slug];
   .cover-evidence { display:grid; gap:.6rem; margin-top:1rem; font-size:.9rem; }
   .cover-evidence a { color:var(--instrument); }
   .bn { font-family: var(--bangla); color: var(--c); }
-  .cover { border:0; grid-template-columns:minmax(0,1fr); gap:clamp(1.5rem,4vw,4rem); align-items:center; padding-block:clamp(1.5rem,3vw,3rem); }
-  .cover.has-img { grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); }
+  .cover { --pair-side:1.15fr; }
   .media-credit { font:var(--caption-type); color:var(--dim); margin-block-start:var(--caption-gap); }
   .cover-text { max-width: 44rem; }
   .role-line { margin:1.25rem 0 .65rem; font:400 .875rem/1.5 var(--sans); color:var(--ink); }
@@ -137,11 +136,9 @@ const context = projectContext[p.slug];
   .sum { font:400 var(--body-size)/var(--lh) var(--sans); color:var(--ink); max-width:76ch; margin:0; }
   h2 { font:var(--section-title); }
   .txt { color:var(--ink); }
-  .split { grid-template-columns:minmax(0,1fr); gap:4vw; align-items:start; }
-  .split.has-stage { grid-template-columns:minmax(0,5fr) minmax(0,7fr); }
+  .pair:has(.col-stage) { --pair-side:1.4fr; }
   .col-stage :global(.x) { margin:0; }
   .col-stage { min-width:0; }
-  .split.has-bench { grid-template-columns:minmax(0,1fr); gap:1rem; }
   .has-bench .col-text { display:grid; grid-template-columns:minmax(8rem,1fr) minmax(0,3fr); gap:.5rem 2rem; align-items:baseline; }
   .has-bench .txt { margin:0; }
   .has-bench .nums { grid-column:1/-1; margin:.5rem 0 0; }
@@ -164,19 +161,18 @@ const context = projectContext[p.slug];
   .h { font-family: var(--mono); }
   .cons canvas { width: 100%; height: 220px; display: block; cursor: crosshair; }
   .read { min-height:3em; color:var(--dim); font-size:var(--t-1); }
-  .engineering-context { grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:clamp(1.5rem,4vw,4rem); background:var(--page); }
+  .engineering-context { --pair-copy:1.4fr; }
   .engineering-context aside { border-left:1px solid var(--line-2); padding-left:clamp(1rem,2vw,2rem); }
   .engineering-context p { margin-block-end:0; }
   .engineering-context h3 { font:var(--subheading); }
   .film-section > div { inline-size:min(100%, var(--evidence-width)); margin-inline:auto; }
   .film-section > :global(.archive-film:first-child) { margin-block:0; }
-  @media(max-width:900px) { .engineering-context { grid-template-columns:1fr; } .engineering-context aside { border-left:0; padding-left:0; } .statement .st { display:block; } }
-  .end { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 4vw; }
+  @media(max-width:850px) { .engineering-context aside { border-left:0; padding-left:0; border-block-start:1px solid var(--line); padding-block-start:var(--section-flow); } .statement .st { display:block; } }
+  .end { --pair-copy:1.4fr; }
   dl { display: grid; grid-template-columns: 10rem 1fr; gap: .7rem 1.4rem; margin: 0; font: 400 var(--t0)/1.55 var(--sans); }
   dt { color:var(--dim); } dd { margin:0; color:var(--ink); } dd a, .more a { color:var(--action); }
   .more { padding-left: 1.1rem; margin: 0 0 2rem; display: grid; gap: .4rem; font: 400 var(--t0)/1.5 var(--sans); }
   @media (max-width: 900px) {
-    .split, .split.has-stage, .end, .cover.has-img { grid-template-columns:1fr; }
     dl { grid-template-columns: 1fr; gap: .1rem; } dd { margin-bottom: .6rem; }
   }
   @media(max-width:600px) { .has-bench .col-text { grid-template-columns:1fr; gap:.25rem; } .nums { grid-template-columns:1fr; } }

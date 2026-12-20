@@ -100,6 +100,23 @@ test("the homepage universe fills the viewport in animated and reduced-motion mo
   await expect(note).toBeHidden();
 });
 
+test("the entrance keeps real evidence below its title without colliding with the intro", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion:"reduce" });
+  for (const viewport of [{width:320,height:600}, {width:768,height:800}, {width:1024,height:510}]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/?poster");
+    await expect(page.locator("#intro")).toHaveClass(/\bon\b/);
+    const [intro, title, image, caption] = await Promise.all(
+      ["#intro", ".work-subject a", "#work-image", "#work-caption"].map(s => page.locator(s).boundingBox()),
+    );
+    expect(intro && title && image && caption).toBeTruthy();
+    expect(image!.y).toBeGreaterThan(title!.y + title!.height);
+    expect(caption!.y).toBeGreaterThan(image!.y + image!.height);
+    expect(intro!.y + intro!.height <= title!.y || intro!.x + intro!.width <= title!.x).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
+  }
+});
+
 test("the whole-system map keeps all four worlds in view through phone rotation and zoom", async ({ page }) => {
   await page.emulateMedia({ reducedMotion:"no-preference" });
   await page.setViewportSize({ width:320, height:844 });
@@ -340,19 +357,25 @@ test("Mongla prose and tables share one reading edge and the film fits a short w
     const player = await video.boundingBox();
     expect(player!.height).toBeLessThanOrEqual(viewport.height * .66 + 1);
     expect(await video.evaluate((el) => el instanceof HTMLVideoElement && el.paused && el.controls && !el.autoplay)).toBe(true);
+    const caption = await body.locator("figure:has(video) figcaption").boundingBox();
+    expect(caption!.y).toBeGreaterThan(player!.y + player!.height);
+    expect(Math.abs(caption!.x - player!.x)).toBeLessThanOrEqual(1);
   }
 });
 
-test("work section links land below both sticky navigation bars on phones", async ({ page }) => {
-  await page.setViewportSize({ width:390, height:844 });
+test("work section links keep the destination visible below navigation", async ({ page }) => {
   await page.emulateMedia({ reducedMotion:"reduce" });
-  await page.goto("/about");
-  await page.locator('.work-sections a[href="#h-press"]').click();
-  await expect.poll(() => page.evaluate(() => {
-    const heading = document.querySelector("#h-press")!.getBoundingClientRect();
-    const navigation = document.querySelector(".work-sections")!.getBoundingClientRect();
-    return heading.top > navigation.bottom && heading.bottom < innerHeight;
-  })).toBe(true);
+  for (const viewport of [{ width:390, height:844 }, { width:1440, height:850 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/about");
+    await page.locator('.work-sections a[href="#h-press"]').click();
+    await expect.poll(() => page.evaluate(() => {
+      const heading = document.querySelector("#h-press")!.getBoundingClientRect();
+      const site = document.querySelector(".sbar")!.getBoundingClientRect();
+      const work = document.querySelector(".work-sections")!.getBoundingClientRect();
+      return heading.top > Math.max(site.bottom, work.bottom) && heading.bottom < innerHeight;
+    })).toBe(true);
+  }
 });
 
 test("the observatory remains usable after leaving for work and returning through links", async ({ page }) => {

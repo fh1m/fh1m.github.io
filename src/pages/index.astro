@@ -38,6 +38,15 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
       {labelIds.map((l) => <button type="button" hidden tabindex="-1" class:list={["lbl", l.cls]} data-lbl={l.id} {...("zone" in l && l.zone ? { "data-zone":l.zone } : { "data-focus":l.id })}>{l.label}</button>)}
     </div>
 
+    <nav class="hud" aria-label="Quick destinations and observatory controls">
+      <a class="snd" href="/everything/">Work</a>
+      <a class="snd" href="/notes/">Notebook</a>
+      <button class="snd" id="bunnu-toggle" type="button" aria-pressed="false"><svg class="cat-face" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10V3l6 4h4l6-4v7c4 11-20 11-16 0Z"/><path d="M8 12h1m6 0h1m-5 3 1 1 1-1M2 14l5 1m10 0 5-1"/></svg><span class="bunnu-label">Bunnu · cat: off</span></button>
+      <button id="bunnu-story" class="snd" type="button" aria-label="Another story from Bunnu" hidden>Story</button>
+      <button class="snd" id="snd" type="button" aria-pressed="true" title="Toggle sound"><span aria-hidden="true" class="sound-symbol">♪</span><span class="sr-only">Sound</span></button>
+    <button id="bunnu-avatar" class="bunnu-avatar" type="button" aria-label="Bunnu the cat: explore and tell a story" hidden><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M15 42 10 9 31 25h18L70 9l-5 33c6 31-56 31-50 0Z" fill="var(--ink-hi)" stroke="var(--page)" stroke-width="3"/><path d="m21 42 9 2m20-2-9 2M35 54l5 4 5-4M5 52l22 3m26 0 22-3" fill="none" stroke="var(--page)" stroke-width="3"/></svg><span>Bunnu ↗</span></button>
+    </nav>
+    <div class="stage-front page-frame page-inset">
     <div class="left">
     <header class="intro" id="intro">
       <div class="nameplate">
@@ -80,15 +89,17 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
     </nav>
     </div>
 
-    <div class="work-subject">
-      <p>From the underwater years</p>
-      <a href="/notes/duburi/">How Duburi learned to see</a>
-      <small>Illustration · drag to look around.</small>
+    <aside class="arrival" aria-label="From the archive">
+      <div class="work-subject">
+        <p>From the underwater years</p>
+        <h2><a href="/notes/duburi/">How Duburi learned to see</a></h2>
+      </div>
+      <figure class="work-proof">
+        <img class="media-preview" id="work-image" src="/media/archive/vision-workbench.webp" alt="The BRACU Duburi team at the vision workbench in 2025" width="960" height="540" />
+        <figcaption id="work-caption">At the vision workbench, 2025.</figcaption>
+      </figure>
+    </aside>
     </div>
-    <figure class="work-proof">
-      <a class="work-preview" href="/notes/duburi/" aria-label="See the 2025 vision workbench"><img class="media-preview" id="work-image" src="/media/archive/vision-workbench.webp" alt="The BRACU Duburi team at the vision workbench in 2025" width="960" height="540" /></a>
-      <figcaption><span id="work-caption">At the vision workbench, 2025.</span><br /><a id="work-link" href="/notes/duburi/">The people and the work behind the vehicle</a></figcaption>
-    </figure>
 
     <nav class="zones" id="zones" aria-label="Worlds">
       {ZONE_INFO.map((z) => <button type="button" data-zone={z.id} style={`--c:${z.colour}`} aria-keyshortcuts={keys[z.id]}><svg class="zone-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={zoneGlyphs[z.id]} /></svg><span class="n">{PLANETS.find((p) => p.id === z.id)!.label}</span><span class="bn" lang="bn">{z.bn}</span></button>)}
@@ -110,19 +121,11 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
 
 <Panels />
     <aside class="guide" id="guide" aria-live="polite" aria-label="Bunnu's story" tabindex="0" hidden><button id="guide-dismiss" type="button" aria-label="Dismiss Bunnu's story">×</button><span class="who">Bunnu</span> <span id="guide-say"></span><small id="guide-source"></small></aside>
-    <button id="bunnu-avatar" class="bunnu-avatar" type="button" aria-label="Bunnu the cat: explore and tell a story" hidden><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M15 42 10 9 31 25h18L70 9l-5 33c6 31-56 31-50 0Z" fill="var(--ink-hi)" stroke="var(--page)" stroke-width="3"/><path d="m21 42 9 2m20-2-9 2M35 54l5 4 5-4M5 52l22 3m26 0 22-3" fill="none" stroke="var(--page)" stroke-width="3"/></svg><span>Bunnu ↗</span></button>
     <p class="tip" id="tip" aria-hidden="true"></p>
 
-    <nav class="hud" aria-label="Quick destinations and observatory controls">
-      <a class="snd" href="/everything/">Work</a>
-      <a class="snd" href="/notes/">Notebook</a>
-      <button class="snd" id="bunnu-toggle" type="button" aria-pressed="false"><svg class="cat-face" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10V3l6 4h4l6-4v7c4 11-20 11-16 0Z"/><path d="M8 12h1m6 0h1m-5 3 1 1 1-1M2 14l5 1m10 0 5-1"/></svg><span class="bunnu-label">Bunnu · cat: off</span></button>
-      <button id="bunnu-story" class="snd" type="button" aria-label="Another story from Bunnu" hidden>Story</button>
-      <button class="snd" id="snd" type="button" aria-pressed="true" title="Toggle sound"><span aria-hidden="true" class="sound-symbol">♪</span><span class="sr-only">Sound</span></button>
-    </nav>
 
     <Opening />
-    <noscript><style is:inline>#intro{opacity:1}#explore,#main #snd,#main #bunnu-toggle,#main #bunnu-story,#world,#index,#zones,#main .rick,#main .opening-link,#main .work-subject small{display:none}</style><p class="nojs">Still view · the work and writing remain available without JavaScript.</p></noscript>
+    <noscript><style is:inline>#intro{opacity:1}#explore,#main #snd,#main #bunnu-toggle,#main #bunnu-story,#world,#index,#zones,#main .rick,#main .opening-link{display:none}</style></noscript>
   </main>
 </Base>
 <script>
@@ -140,18 +143,10 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
   subjectLink.textContent = arrival.title; subjectLink.href = arrival.href;
   const image = document.querySelector<HTMLImageElement>("#work-image")!;
   const caption = document.getElementById("work-caption")!;
-  const workLink = document.querySelector<HTMLAnchorElement>("#work-link")!;
-  workLink.href = arrival.href; workLink.textContent = "Explore this story";
-  const preview = image.parentElement as HTMLAnchorElement;
-  preview.href = arrival.href;
-  preview.setAttribute("aria-label", arrival.title);
   if (arrival.id !== "duburi") {
     image.src = arrival.image; image.alt = arrival.alt;
     caption.textContent = arrival.caption;
   }
-  const still = document.querySelector<HTMLPictureElement>(".opening-still")!;
-  still.querySelectorAll("source").forEach((source) => { source.srcset = arrival.image; });
-  still.querySelector("img")!.src = arrival.image;
   document.getElementById("world")!.setAttribute("aria-label", arrival.id === "teahouse" ? "Earth behind a personal photograph. Use the timeline for stories or open the observatory." : `Interactive illustration: ${arrival.title}. Use engineering work for ordinary page links, or open the observatory for more stories.`);
   const sfx = createSound(); sfx.scene("space");
   const guest = document.querySelector<HTMLDetailsElement>(".rick")!;
@@ -161,10 +156,6 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
   guest.addEventListener("toggle", syncWelcome);
   welcome.querySelector("button")!.addEventListener("click", () => { guest.open = false; syncWelcome(); });
   document.getElementById("explore")!.addEventListener("click", () => { guest.open = false; syncWelcome(); });
-  if (!location.hash && !location.search.includes("intro") && innerWidth > 900 && innerHeight >= 840) {
-    guest.open = true; syncWelcome();
-    window.setTimeout(() => { if (!welcome.matches(":hover") && !welcome.contains(document.activeElement)) { guest.open = false; syncWelcome(); } }, 12000);
-  }
   // the 3D planet, or (reduced motion, low-end, no WebGL2, ?poster) a still of it with the same UI on top
   const poster = wantsPoster();
   if (poster) { document.getElementById("main")!.classList.add("poster"); document.querySelector<HTMLImageElement>(".poster-img")!.loading = "eager"; }
@@ -176,9 +167,12 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
   const title = document.getElementById("intro")!, zonesEl = document.getElementById("zones")!;
   const reserveGuideSpace = () => {
     const bottom = parseFloat(getComputedStyle(zonesEl).bottom) || 0;
-    document.getElementById("main")!.style.setProperty("--guide-clearance", `${zonesEl.offsetHeight + bottom + 16}px`);
+    const shell = document.getElementById("main")!;
+    shell.style.setProperty("--guide-clearance", `${zonesEl.offsetHeight + bottom + 16}px`);
+    shell.style.setProperty("--stage-top", `${document.querySelector(".hud")!.getBoundingClientRect().bottom + 12}px`);
   };
   new ResizeObserver(reserveGuideSpace).observe(zonesEl);
+  new ResizeObserver(reserveGuideSpace).observe(document.querySelector(".hud")!);
   addEventListener("resize", reserveGuideSpace);
   reserveGuideSpace();
   let i = -1, timer = 0, done = false;
@@ -201,6 +195,8 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
       if (shell.classList.contains("exploring")) return;
       guest.open = false; syncWelcome();
       shell.classList.remove("landing"); shell.classList.add("exploring");
+      reserveGuideSpace();
+      window.scrollTo({ top:0, behavior:"instant" });
       document.getElementById("world")!.setAttribute("aria-label", "The observatory: four worlds, their projects, a lesson belt and stations. Every destination is also listed in the index.");
       zonesEl.classList.add("on"); document.getElementById("index")!.classList.add("on");
       explore.removeAttribute("aria-busy");
@@ -402,9 +398,11 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
   if (new URLSearchParams(location.search).has("intro")) { opening.hidden = false; show(0); } else finish();
 </script>
 <style>
-  :global(body.game) { overflow: hidden; background: #000; }
-  .game-shell { position: fixed; inset: 0; }
+  :global(body.game) { background:var(--black); }
+  .game-shell.exploring { position:fixed; inset:0; overflow:hidden; }
+  .game-shell.landing { position:relative; min-block-size:100svh; display:flex; flex-direction:column; }
   #world { position:absolute; inset:0; width:100%; height:100%; display:block; opacity:0; touch-action:none; transition:opacity .25s ease,transform .9s var(--ease); }
+  .landing #world { touch-action:pan-y; }
   #world:global(.render-ready) { opacity:1; }
   .game-shell::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / .55) 100%); }
   .zones { position: absolute; z-index: 3; left: 50%; bottom: 1.6rem; transform: translate(-50%, 20px); display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; opacity: 0; transition: opacity .8s ease, transform .8s ease; pointer-events: none; }
@@ -422,8 +420,6 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
   .snd { font:500 var(--t-1) var(--sans); color:var(--ink); background:var(--surface); border:1px solid var(--line-2); border-radius:var(--r-2); padding:.45rem .9rem; cursor:pointer; }
   #snd[aria-pressed="false"] { text-decoration: line-through; opacity: .7; }
   .skip-game { font: 500 var(--t-1) var(--sans); color: #000; background: #fff; border-radius: var(--r-2); padding: .45rem .9rem; text-decoration: none; }
-  .plate { position:absolute; z-index:3; right:clamp(1rem,3vw,2.4rem); top:50%; width:min(24rem,88vw); transform:translate(16px,-50%); opacity:0; visibility:hidden; pointer-events:none; padding:1.2rem 1.3rem 1.1rem; border-radius:var(--r-3); background:var(--page); border:1px solid var(--line-2); color:var(--ink); font-family:var(--sans); transition:opacity .18s ease,transform .2s ease,visibility 0s linear .2s; }
-  .plate:global(.on) { opacity:1; visibility:visible; transform:translate(0,-50%); pointer-events:auto; transition-delay:0s; }
   .plate .kicker { margin: 0 0 .2rem; font: 600 var(--t-1) var(--sans); color: var(--c); }
   .plate .bn { font-family: var(--bangla); font-weight: 400; }
   .plate h2 { font: 600 var(--t2)/1.2 var(--sans); color: #fff; margin: 0 0 .6rem; }
@@ -434,8 +430,6 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
   .real { font:400 var(--t-2)/1.6 var(--sans); color:var(--dim); margin:0; }
   .real a { color:var(--action); }
   @media (max-width: 900px) {
-    .plate { top:auto; bottom:5.4rem; left:.6rem; right:.6rem; width:auto; transform:translate(0,20px); max-height:40svh; overflow:auto; }
-    .plate:global(.on) { transform: none; }
     .zones { left: .6rem; right: .6rem; bottom: .6rem; transform: translateY(20px); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .3rem; }
     .zones:global(.on) { transform: none; }
     .zones button { min-width: 0; padding: .5rem .2rem .4rem; font-size: var(--t-1); }
@@ -446,7 +440,8 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
     }
   .poster-still,.poster-note,.poster-img { display:none; }
   .poster.exploring .poster-still { display:block; position:absolute; inset:0; pointer-events:none; }
-  .poster.exploring .poster-note { display:block; position:absolute; z-index:3; left:50%; bottom:5.5rem; width:calc(100% - 2rem); transform:translateX(-50%); margin:0; text-align:center; color:var(--dim); font:400 .75rem/1.5 var(--sans); pointer-events:none; }
+  .poster.exploring .poster-note { display:block; position:absolute; z-index:3; left:50%; bottom:var(--guide-clearance); width:calc(100% - 2rem); transform:translateX(-50%); margin:0; text-align:center; color:var(--dim); font:400 .75rem/1.5 var(--sans); pointer-events:none; }
+  .poster.exploring:has(:is(.plate,.objpanel,.guide).on) .poster-note { display:none; }
   .poster.exploring:has(.bunnu-avatar:not([hidden])) .poster-note { left:6rem; right:1rem; width:auto; transform:none; }
   .opening-still,.opening-still img { display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:71.5% 48%; pointer-events:none; }
   .opening-still::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(3,5,10,.94) 0%, rgba(3,5,10,.75) 36%, rgba(3,5,10,.22) 74%, rgba(3,5,10,.38) 100%); }
@@ -481,12 +476,12 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
   .things-h { margin:.9rem 0 .4rem; font:500 var(--t-2) var(--sans); color:var(--dim); }
   .things { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:.4rem; }
   .things button, .voy { font:500 var(--t-1) var(--sans); color:var(--ink); background:var(--surface); border:1px solid var(--line-2); border-radius:var(--r-2); padding:.4rem .85rem; cursor:pointer; }
-  @media (min-width:901px) {
-    .exploring:has(:global(.plate.on), :global(.objpanel.on)) .guide { left:6.5rem; right:min(34rem, 44vw); width:auto; transform:translateY(8px); }
+  @media (min-width:901px), (min-width:640px) and (orientation:landscape) {
+    .exploring:has(:global(.plate.on), :global(.objpanel.on)) .guide { left:var(--gutter); right:calc(min(32rem,44vw) + var(--gutter) + 1rem); width:auto; transform:translateY(8px); }
     .exploring:has(:global(.plate.on), :global(.objpanel.on)) .guide.on { transform:none; }
   }
-  @media (max-width:900px) {
-    .exploring:has(:global(.plate.on), :global(.objpanel.on)) .guide { bottom:calc(var(--guide-clearance, 7rem) + 40svh + 1rem); max-height:25svh; }
+  @media (max-width:639px), (max-width:900px) and (orientation:portrait) {
+    .exploring:has(:global(.plate.on), :global(.objpanel.on)) .guide { bottom:calc(var(--guide-clearance,7rem) + 44svh + .65rem); max-block-size:min(25svh, calc(56svh - var(--guide-clearance,7rem) - var(--stage-top,5rem) - .65rem)); }
   }
   .things button:hover { background: var(--c); color: #000; }
   .tip { position: absolute; left: 0; top: 0; z-index: 6; margin: 0; pointer-events: none; font: 600 var(--t-1) var(--sans); color: #000; background: #fff; border-radius: var(--r-2); padding: .3rem .75rem; opacity: 0; transition: opacity .15s; }
@@ -523,34 +518,32 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
   .lbl.star { font:600 16px/1.2 var(--display); color:var(--action); }
   .lbl.station { color:var(--ink); }
   .lbl:hover { color: #fff; text-decoration: underline; }
-  .landing .labels, .landing .index, .landing .zones { visibility: hidden; }
-  .work-subject, .work-proof { position:absolute; z-index:2; right:clamp(1.5rem,5vw,5rem); }
-  .work-subject { top:15%; width:min(31rem,38vw); }
-  .work-subject p { font:400 .85rem/1.4 var(--sans); margin:0 0 .35rem; color:var(--dim); }
-  .work-subject a { font:600 clamp(1.2rem,1.8vw,1.65rem)/1.25 var(--display); color:var(--ink-hi); text-decoration-color:var(--instrument); }
-  .work-subject small { display:block; margin-top:.55rem; font:400 .78rem/1.5 var(--sans); color:var(--dim); }
-  .work-proof { bottom:2rem; width:min(26rem,33vw); margin:0; display:grid; grid-template-columns:1.1fr 1fr; align-items:center; gap:1rem; }
-  .work-proof .media-preview { --cover-height:min(13rem,28svh); }
-  .work-proof figcaption { margin:0; color:var(--ink); }
-  .work-proof figcaption a { display:inline-block; margin-top:.4rem; color:var(--instrument); }
-  .landing[data-arrival="teahouse"] .work-subject small { display:none; }
-  @media (min-width:901px) {
-    .landing[data-arrival="teahouse"] .work-proof { top:26%; bottom:auto; width:min(22rem,28vw); display:block; }
-    .landing[data-arrival="teahouse"] .work-proof .media-preview { --cover-height:min(23rem,42svh); }
-    .landing[data-arrival="teahouse"] .work-proof figcaption { margin-block-start:var(--caption-gap); }
+  .landing :is(.labels,.index,.zones), .exploring .arrival { display:none; }
+  .exploring .stage-front { display:contents; }
+  .landing .stage-front {
+    flex:1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.67fr);
+    gap:var(--pair-gap); align-items:center;
+    position:relative; z-index:2; padding-block:var(--pair-gap);
+    pointer-events:none;
   }
-  .exploring :is(.work-subject,.work-proof) { display:none; }
-  .poster .work-subject small { display:none; }
-  @media(max-width:900px) {
-    .work-subject { top:auto; bottom:10.5rem; left:1.4rem; right:1.4rem; width:auto; }
-    .work-subject a { font-size:1.05rem; }
-    .work-subject p, .work-subject small { display:none; }
-    .work-proof { left:1.4rem; right:1.4rem; bottom:1.2rem; width:auto; grid-template-columns:8rem minmax(0,1fr); gap:.8rem; }
-    .landing[data-arrival="teahouse"] .work-subject { bottom:14rem; }
-    .work-proof figcaption { font-size:.75rem; }
+  .landing .hud { position:relative; inset:auto; align-self:flex-end; flex-wrap:wrap; justify-content:flex-end; padding:var(--section-flow) var(--gutter) 0; min-inline-size:0; pointer-events:none; }
+  .landing .hud > * { pointer-events:auto; }
+  .landing .left { position:static; inline-size:auto; min-inline-size:0; }
+  .landing .intro { inline-size:fit-content; max-inline-size:100%; }
+  .arrival { pointer-events:auto; justify-self:end; align-self:end; min-inline-size:0; inline-size:min(100%,26rem); display:grid; gap:var(--caption-gap); padding:var(--section-flow); background:var(--page); border-block-start:2px solid var(--instrument); }
+  .work-subject p { margin:0 0 .2rem; font:var(--caption-type); color:var(--dim); }
+  .work-subject h2 { margin:0; text-wrap:pretty; }
+  .work-subject a { color:var(--ink-hi); text-decoration-color:var(--instrument); }
+  .work-proof { margin:0; }
+  .work-proof .media-preview { --cover-height:min(14rem,34svh); aspect-ratio:16/9; block-size:min(var(--cover-height), 55vw); max-block-size:none; object-fit:contain; }
+  .work-proof figcaption { color:var(--dim); }
+  @media(max-width:760px) {
+    .landing .stage-front { grid-template-columns:minmax(0,1fr); align-content:space-between; gap:var(--reading-section); }
+    .arrival { justify-self:start; }
+    .landing .intro { inline-size:100%; background:linear-gradient(90deg,rgb(0 0 0 / .8),transparent); }
   }
   .landing .guide, .landing #bunnu-story, .landing .tip { display:none; }
-  .landing .left { top:48%; bottom:auto; transform:translateY(-50%); left:clamp(1.5rem,6vw,7rem); width:min(39rem,46vw); }
+  .landing .left > * { pointer-events:auto; }
   .landing .intro h1 { font:700 clamp(2.5rem,4.6vw,4.4rem)/1.04 var(--display); letter-spacing:-.045em; }
   .landing .intro p { font-size:var(--t0); line-height:1.55; max-width:60ch; }
   .intro .hello { color:var(--ink); font-family:var(--bangla); margin:.8rem 0 1.1rem; }
@@ -573,7 +566,7 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
   .rick summary::-webkit-details-marker { display:none; }
   .rick summary img { display:block; width:100%; height:100%; }
   .rick summary:focus-visible { outline:2px solid var(--instrument); outline-offset:4px; }
-  .rick-note { position:fixed; z-index:6; left:clamp(1.5rem,6vw,7rem); bottom:2rem; top:auto; width:min(20rem,calc(100vw - 2rem)); padding:1rem; background:var(--page); border:1px solid var(--action); border-radius:var(--r-2); box-shadow:0 12px 32px rgb(0 0 0 / .5); }
+  .rick-note { position:fixed; z-index:9; inset:auto var(--gutter) var(--section-gap) auto; width:min(21rem,calc(100% - 2 * var(--gutter))); max-block-size:calc(100svh - 2 * var(--section-gap)); overflow:auto; padding:1rem; background:var(--page); border:1px solid var(--action); border-radius:var(--r-2); box-shadow:0 12px 32px rgb(0 0 0 / .5); }
   .rick-note[hidden] { display:none; }
   .rick-dismiss { float:right; min-width:44px; min-height:44px; margin:-.5rem -.5rem .25rem .5rem; background:none; border:0; color:var(--ink); cursor:pointer; font-size:1.3rem; }
   .rick-note q { display:block; font:600 1.1rem/1.4 var(--display); color:var(--ink-hi); }
@@ -598,17 +591,13 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
   #bunnu-toggle { display:inline-flex; align-items:center; gap:.45rem; }
   .cat-face { flex:none; color:var(--action); }
   .bunnu-avatar { display:none; color:var(--ink-hi); cursor:pointer; }
-  .landing .bunnu-avatar:not([hidden]), .exploring .bunnu-avatar:not([hidden]) { display:block; position:absolute; z-index:4; width:72px; padding:.25rem; border:0; background:none; }
-  .landing .bunnu-avatar:not([hidden]) { right:1.5rem; top:5.25rem; }
-  .exploring .bunnu-avatar:not([hidden]) { left:1rem; bottom:var(--guide-clearance, 7rem); }
+  .landing .bunnu-avatar:not([hidden]) { display:block; flex:0 0 44px; padding:.25rem; border:1px solid var(--line-2); border-radius:var(--r-2); background:var(--page); }
+  .landing .bunnu-avatar span { display:none; }
+  .exploring .bunnu-avatar:not([hidden]) { display:block; position:fixed; z-index:4; width:72px; padding:.25rem; border:0; background:none; left:1rem; bottom:var(--guide-clearance, 7rem); }
   .bunnu-avatar svg { display:block; width:100%; aspect-ratio:1; }
   .bunnu-avatar span { display:block; font:400 .7rem/1.3 var(--sans); white-space:nowrap; }
   @media (max-width:900px) and (orientation:portrait) {
-    .landing .bunnu-avatar:not([hidden]) { right:.6rem; top:9.5rem; }
     .exploring .bunnu-avatar:not([hidden]) { left:.6rem; right:auto; top:11rem; bottom:auto; width:60px; }
-  }
-  @media (min-width:640px) and (max-width:900px) and (orientation:landscape) {
-    .landing .bunnu-avatar:not([hidden]) { top:auto; right:.6rem; bottom:.6rem; }
   }
   #snd { display:grid; place-items:center; min-width:44px; min-height:44px; padding:.3rem; background:transparent; border-color:transparent; }
   .sound-symbol { font:400 1.4rem var(--sans); }
@@ -619,15 +608,11 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
     .zones button { min-width:0; min-height:3.6rem; padding:.45rem .2rem; font-size:.8rem; }
     .rick { position:static; }
     .rick summary { position:static; width:44px; height:62px; }
-    .rick-note { left:auto; right:1rem; bottom:1rem; }
-    .landing .left { top:6rem; bottom:1rem; left:1.4rem; right:1.4rem; width:auto; transform:none; overflow-y:auto; }
-    .landing .intro { padding:1rem 0; background:none; }
     .landing::after { background:linear-gradient(180deg,rgb(0 0 0 / .65),transparent 72%),radial-gradient(ellipse at center,transparent 55%,rgb(0 0 0 / .55) 100%); }
     .landing .intro p:not(.cta) { display: block; overflow: visible; font-size: 1rem; }
     .landing .intro .hello { font-size: .9rem; }
     .landing .intro h1 { font-size:clamp(2rem,8.8vw,2.8rem); }
-    .exploring .left { top: 4rem; }
-    .exploring:has(#bunnu-story:not([hidden])) .left { top:7rem; }
+    .exploring .left { top:var(--stage-top, 5rem); }
   }
   @media (max-width: 900px) {
     .left { left: .6rem; right: .6rem; width: auto; bottom: auto; }
@@ -644,21 +629,8 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
     .intro .cta .pill { padding: .5rem .8rem; }
   }
   .left:has(.index details[open]) { z-index:7; }
-  @media(max-width:900px) and (max-height:740px) {
-    .landing .left { top:4.2rem; }
-    .landing .intro .hello { margin:.5rem 0 .7rem; }
-    .landing .intro .cta { margin-top:1rem; }
-    .landing .resume-link { margin-top:.55rem; }
-    .landing .rick summary { width:40px; height:56px; }
-    .landing .opening-link,.landing .work-proof,.nojs { display:none; }
-    .work-subject { bottom:1.1rem; }
-  }
   @media(min-width:640px) and (max-width:900px) and (orientation:landscape) {
-    .landing .left { top:50%; bottom:auto; left:3vw; right:auto; width:46vw; transform:translateY(-50%); overflow:visible; }
-    .landing .intro h1 { font-size:2rem; }
-    .landing .work-subject { left:auto; right:4vw; width:40vw; }
     .exploring .left { left:.8rem; right:auto; width:calc(58vw - 1.6rem); }
-    .plate { left:auto; right:.8rem; width:42vw; max-height:calc(100svh - 9rem); }
     .opening-still img { object-position:71.5% 48%; }
   }
   @media(max-width:360px) {
@@ -666,5 +638,4 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
     .hud .snd { min-width:44px; padding-inline:.4rem; }
   }
   @media(prefers-reduced-motion:reduce) { #world { transition:none; } }
-  .nojs { position:absolute; top:4.25rem; left:1.4rem; right:1.4rem; z-index:4; margin:0; color:var(--ink); font:400 .75rem/1.4 var(--sans); }
 </style>

@@ -31,10 +31,10 @@ const coverSrc = d.hero && !body.includes(`"${d.hero}"`) ? d.hero : undefined;
 const cover = coverSrc ? { src:coverSrc, alt:d.heroAlt ?? d.title } : null;
 const minutes = Math.max(1, Math.round(body.replace(/^import .*$/gm, "").split(/\s+/).filter((w) => /[a-z0-9]/i.test(w)).length / 200));
 ---
-<Base title={d.title} description={d.dek} bodyClass="note-page" crumb={{ href: `/notes#${ser.id}`, label: `${ser.title}, part ${d.part} of ${parts.length}`, bn: ser.bn }} progress>
-  <main id="main" class="note" style={`--acc:${seriesColours[ser.domain]}`}>
+<Base title={d.title} description={d.dek} bodyClass="note-page" crumb={{ href: `/notes#${ser.id}`, label: `${ser.title}, part ${d.part} of ${parts.length}`, bn: ser.bn }} progress reading>
+  <main id="main" class="note page-frame page-frame--reading" style={`--acc:${seriesColours[ser.domain]}`}>
 
-    <header class:list={["cover", { "has-img": !!cover }]}>
+    <header class="cover screen pair pair--cover">
       <div class="cover-text">
         <p class="kicker">Work record: <time datetime={d.date}>{when}</time>, {minutes} minute read</p>
         <h1>{d.title}</h1>
@@ -43,7 +43,7 @@ const minutes = Math.max(1, Math.round(body.replace(/^import .*$/gm, "").split(/
       </div>
       {cover && <MediaImage src={cover.src} alt={cover.alt} kind="cover" plot={d.heroPlot} eager>{cover.alt}</MediaImage>}
     </header>
-    <div class="reading-layout">
+    <div class="reading-layout page-inset">
       <aside class="reading-tools" aria-label="Article navigation and sources">
         {sections.length > 1 && <details class="reading-map" open>
           <summary>In this article <span>{sections.length}</span></summary>
@@ -68,7 +68,7 @@ const minutes = Math.max(1, Math.round(body.replace(/^import .*$/gm, "").split(/
   </main>
 </Base>
 <script>
-  const narrowReading = matchMedia("(max-width:900px)");
+  const narrowReading = matchMedia("(max-width:900px), (max-height:490px)");
   const readingGroups = document.querySelectorAll<HTMLDetailsElement>(".reading-tools > details");
   const setReadingLayout = () => readingGroups.forEach((group) => { group.open = !narrowReading.matches; });
   setReadingLayout();
@@ -77,11 +77,12 @@ const minutes = Math.max(1, Math.round(body.replace(/^import .*$/gm, "").split(/
   for (const link of document.querySelectorAll<HTMLAnchorElement>(".reading-map a")) sectionLinks.set(link.hash.slice(1), link);
   let currentSection: HTMLAnchorElement | undefined;
   const readingHeadings = document.querySelectorAll<HTMLElement>(".prose h2[id]");
-  const readingBar = document.querySelector<HTMLElement>(".sbar")!;
   let readingFrame = 0;
   const updateSection = () => {
     readingFrame = 0;
-    const edge = readingBar.offsetHeight + 24;
+    const first = readingHeadings[0];
+    if (!first) return;
+    const edge = (parseFloat(getComputedStyle(first).scrollMarginBlockStart) || 0) + 2;
     let next: HTMLAnchorElement | undefined;
     for (const heading of readingHeadings) {
       if (heading.getBoundingClientRect().top > edge) break;
@@ -95,23 +96,21 @@ const minutes = Math.max(1, Math.round(body.replace(/^import .*$/gm, "").split(/
   const queueSectionUpdate = () => { if (!readingFrame) readingFrame = requestAnimationFrame(updateSection); };
   addEventListener("scroll", queueSectionUpdate, { passive:true });
   addEventListener("resize", queueSectionUpdate);
+  addEventListener("hashchange", queueSectionUpdate);
   new ResizeObserver(queueSectionUpdate).observe(document.querySelector(".prose")!);
   queueSectionUpdate();
 </script>
 
 
 <style>
-  .note { --acc:var(--instrument); position:relative; max-width:var(--page-width); margin-inline:auto; }
-  .cover { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--gallery-gap); align-items:center; padding:var(--section-gap) var(--gutter); border-bottom:1px solid var(--line); }
-  .cover.has-img { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); }
-  .cover-text { min-width:0; max-inline-size:var(--reading-measure); }
+  .cover { --pair-copy:1.2fr; border-block-end:1px solid var(--line); }
+  .cover-text { min-width:0; }
   .cover-text .repo-link { grid-column:1/-1; margin:.9rem 0 0; font:500 .875rem/1.5 var(--mono); overflow-wrap:anywhere; }
   .cover-text .repo-link a { color:var(--action); text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:.3em; }
   .kicker { font:400 var(--t-1)/1.5 var(--interface); color:var(--acc); margin:0 0 .65rem; }
   .dek { font:var(--deck-type); color:var(--ink); margin:0; }
-  .reading-layout { display:grid; grid-template-columns:minmax(0,1fr) clamp(12rem,19vw,16rem); gap:clamp(1.5rem,3vw,3rem); padding:var(--section-gap) var(--gutter) var(--reading-section); align-items:start; }
-  .cover, .reading-layout, .end-col { max-inline-size:var(--reading-frame); margin-inline:auto; }
-  .reading-tools { grid-column:2; grid-row:1; position:sticky; top:calc(var(--header-height) + 1rem); max-height:calc(100svh - var(--header-height) - 2rem); overflow:auto; scrollbar-width:thin; padding-left:1rem; border-left:1px solid var(--line); min-width:0; }
+  .reading-layout { display:grid; grid-template-columns:minmax(0,1fr) clamp(12rem,19vw,16rem); gap:var(--pair-gap); padding-block:var(--section-gap); align-items:start; }
+  .reading-tools { grid-column:2; grid-row:1; position:sticky; top:var(--anchor-inset); max-height:calc(100svh - var(--anchor-inset) - var(--section-gap)); overflow:auto; scrollbar-width:thin; padding-inline-start:var(--section-flow); border-inline-start:1px solid var(--line-2); min-width:0; }
   .reading-tools details + details { margin-top:1rem; padding-top:.75rem; border-top:1px solid var(--line); }
   .reading-tools summary { cursor:pointer; display:grid; grid-template-columns:auto 1fr auto; gap:.65rem; padding:.4rem 0 .65rem; font:500 var(--t-1)/1.4 var(--interface); color:var(--instrument); }
   .reading-tools summary span { color:var(--dim); font-weight:400; }
@@ -133,6 +132,6 @@ const minutes = Math.max(1, Math.round(body.replace(/^import .*$/gm, "").split(/
   .moves { display:flex; flex-wrap:wrap; gap:.6rem; }
   .end-col { min-width:0; }
   .sources { margin:0 0 .75rem; padding-left:1.1rem; display:grid; gap:.5rem; font:400 var(--t-2)/1.5 var(--sans); }
-  @media(max-width:900px) { .cover.has-img, .reading-layout { grid-template-columns:minmax(0,1fr); } .reading-tools { grid-column:1; grid-row:1; position:static; max-height:none; overflow:visible; padding:0 0 .5rem; border-left:0; border-bottom:1px solid var(--line); } .prose { grid-column:1; grid-row:2; } }
+  @media(max-width:900px), (max-height:490px) { .reading-layout { grid-template-columns:minmax(0,1fr); } .reading-tools { grid-column:1; grid-row:1; position:static; max-height:none; overflow:visible; padding:var(--section-flow); border:1px solid var(--line); background:var(--surface); } .prose { grid-column:1; grid-row:2; } }
   @media(max-width:600px) { .chapters { grid-template-columns:minmax(0,1fr); } }
 </style>

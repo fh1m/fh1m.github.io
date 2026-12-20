@@ -13,8 +13,8 @@ import { elements } from "../data/elements";
 import { siteTheme } from "../data/palette";
 import ScreenBar from "../components/ScreenBar.astro";
 
-interface Props { title?: string; description?: string; bodyClass?: string; nation?: string; chrome?: boolean; crumb?: { href: string; label: string; bn?: string }; progress?: boolean }
-const { title, description = "Fahim Faisal, an engineer from Dhaka: machines that have to work alone in water, on land, in the air and on small chips, and the commits that fixed them.", bodyClass = "", nation, chrome = true, crumb, progress = false } = Astro.props;
+interface Props { title?: string; description?: string; bodyClass?: string; nation?: string; chrome?: boolean; crumb?: { href: string; label: string; bn?: string }; progress?: boolean; reading?: boolean }
+const { title, description = "Fahim Faisal, an engineer from Dhaka: machines that have to work alone in water, on land, in the air and on small chips, and the commits that fixed them.", bodyClass = "", nation, chrome = true, crumb, progress = false, reading = false } = Astro.props;
 const fullTitle = title ? `${title} | Fahim Faisal` : "Fahim Faisal";
 const here = Astro.url.pathname === "/404/" ? "/404.html" : Astro.url.pathname;
 const colour = elements.find((e) => e.id === nation)?.colour;
@@ -52,10 +52,10 @@ const colour = elements.find((e) => e.id === nation)?.colour;
   </head>
   <body class={bodyClass} style={colour ? `--c:${colour}` : undefined}>
     <a class="skip" href="#main">Skip to content</a>
-    {chrome && <><ScreenBar crumb={crumb} progress={progress} /><div class="bar-space" aria-hidden="true"></div></>}
+    {chrome && <ScreenBar crumb={crumb} progress={progress} narrow={reading} />}
     <slot />
     {chrome && (
-      <footer class="foot">
+      <footer class:list={["foot", "page-frame", "page-inset", { "page-frame--reading": reading }]}>
         <a href={`mailto:${person.email}`}>{person.email}</a>
         <a href={person.github}>GitHub</a>
         {person.linkedin && <a href={person.linkedin}>LinkedIn</a>}
@@ -71,7 +71,6 @@ const colour = elements.find((e) => e.id === nation)?.colour;
 </script>
 
 <style>
-  .bar-space { height:var(--header-height); }
-  .foot { position:relative; z-index:2; display:flex; flex-wrap:wrap; gap:.5rem 1.6rem; max-inline-size:var(--page-width); margin-inline:auto; padding:var(--reading-section) var(--gutter); }
+  .foot { display:flex; flex-wrap:wrap; gap:.5rem 1.6rem; padding-block:var(--section-gap); border-block-start:1px solid var(--line); font-size:var(--t-1); }
   .foot a { color: var(--dim); }
 </style>

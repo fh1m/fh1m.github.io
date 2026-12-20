@@ -29,7 +29,7 @@
   --lh:1.55;
   --reading-leading: 1.62;
   --reading-measure: 68ch;
-  --reading-frame: 78rem;
+  --reading-frame: 72rem;
   --evidence-width: 56rem;
   --headline: 700 clamp(1.8rem, 1.55rem + 1.2vw, 2.65rem)/1.12 var(--display);
   --section-title: 680 clamp(1.3rem, 1.19rem + .55vw, 1.65rem)/1.25 var(--display);
@@ -43,6 +43,8 @@
   --evidence-gap: 1.25rem;
   --caption-gap: .55rem;
   --gallery-gap: clamp(.8rem, 1.5vw, 1.4rem);
+  --pair-gap: clamp(1.35rem, 3.1vw, 3rem);
+  --section-flow: clamp(.85rem, 1.25vw, 1.25rem);
   --evidence-height: min(38rem, 60svh);
   --cover-height: min(27rem, 46svh);
   --document-height: min(23rem, 48svh);
@@ -52,7 +54,8 @@
   --gutter:clamp(1.15rem,2.5vw,2.5rem);
   --section-gap:clamp(1.1rem,1.8vw,1.65rem);
   --page-width:100rem;
-  --header-height: 4.1rem;
+  --header-height: calc(44px + 1rem + 1px);
+  --anchor-inset: calc(var(--header-height) + var(--section-gap));
   --ease: cubic-bezier(.2, .7, .2, 1);
   color-scheme: dark;
 }
@@ -75,7 +78,7 @@ body { margin:0; background:var(--black); color:var(--ink); font:400 var(--body-
 @media(max-width:900px) { :root { --body-size:1rem; } }
 body:not(.game):not(.cv-page) { background:var(--page); }
 main { margin-inline:auto; }
-main [id] { scroll-margin-top:calc(var(--header-height) + 1.2rem); }
+main[id], main [id] { scroll-margin-block-start: var(--anchor-inset); }
 ::selection { background: var(--c); color: #000; }
 
 a { color:var(--action); text-decoration-line:underline; text-decoration-color:var(--action); text-decoration-thickness:1px; text-underline-offset:.24em; transition:color .15s,text-decoration-color .15s; overflow-wrap:anywhere; }
@@ -219,11 +222,45 @@ output { font: 400 var(--t-1) var(--mono); color: var(--ink-hi); }
 .pill:hover { background:var(--action); border-color:var(--ink-hi); }
 .pill.ghost { background:transparent; color:var(--chalk); border-color:var(--line-2); }
 .pill.ghost:hover { border-color:var(--action); background:var(--surface); }
-.screens { max-width:var(--page-width); margin-inline:auto; font-family:var(--sans); }
-.screen { position:relative; padding:var(--section-gap) var(--gutter); display:grid; align-content:start; border-top:1px solid var(--line); }
-.screen:first-child { border-top: 0; }
-.screen.center { justify-items: center; }
-.screen .measure { max-width: 52rem; width: 100%; }
+/* Editorial pages share one outer frame, one section rhythm and one split.
+   The stage and the printed documents have separate density requirements. */
+.page-frame, .screens { inline-size:100%; max-inline-size:var(--page-width); margin-inline:auto; }
+.page-frame--reading { --page-width:var(--reading-frame); }
+.page-inset { padding-inline:var(--gutter); }
+.screen { padding:var(--section-gap) var(--gutter); display:grid; grid-template-columns:minmax(0,1fr); gap:var(--section-flow); align-content:start; border-block-start:1px solid var(--line); }
+.screen:first-child { border-block-start:0; }
+.screen.center { justify-items:center; }
+.screen .measure { inline-size:100%; max-inline-size:var(--reading-measure); }
+.screen > :where(h2,h3,p) { margin-block-end:0; }
+.screen > :where(h2,h3) + p { margin-block-start:calc(var(--heading-gap) - var(--section-flow)); }
+
+.pair { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--pair-gap); align-items:start; }
+.pair > * { min-inline-size:0; }
+.pair--cover { align-items:center; }
+.pair--cover > :first-child { max-inline-size:var(--reading-measure); }
+@media(min-width:851px) {
+  .pair { grid-template-columns:minmax(0,var(--pair-copy,1fr)) minmax(0,var(--pair-side,1fr)); }
+  .pair--cover:not(:has(> :nth-child(2))) { grid-template-columns:minmax(0,1fr); }
+}
+
+/* Observatory chrome uses the same gaps and panel surface in every state. */
+.game-shell :is(.plate,.objpanel) {
+  position:absolute; z-index:5; right:var(--gutter);
+  top:calc((100svh + var(--stage-top, 5rem) - var(--guide-clearance, 7rem)) / 2);
+  inline-size:min(var(--stage-panel-width,26rem),44vw); max-block-size:calc(100svh - var(--stage-top, 5rem) - var(--guide-clearance, 7rem));
+  padding:var(--section-flow); border:1px solid var(--line-2); border-radius:var(--r-3);
+  background:var(--page); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
+  opacity:0; visibility:hidden; transform:translate(12px,-50%);
+  transition:opacity .18s ease,transform .2s ease,visibility 0s linear .2s;
+}
+.game-shell :is(.plate,.objpanel).on { opacity:1; visibility:visible; transform:translate(0,-50%); transition-delay:0s; }
+@media(max-width:900px) {
+  .game-shell :is(.plate,.objpanel,.objpanel.wide) { top:auto; bottom:var(--guide-clearance, 7rem); right:.6rem; left:.6rem; inline-size:auto; max-block-size:min(44svh,calc(100svh - var(--stage-top, 5rem) - var(--guide-clearance, 7rem))); transform:translateY(12px); }
+  .game-shell :is(.plate,.objpanel).on { transform:none; }
+}
+@media (min-width:640px) and (max-width:900px) and (orientation:landscape) {
+  .game-shell :is(.plate,.objpanel,.objpanel.wide) { left:auto; right:.8rem; inline-size:42vw; max-block-size:calc(100svh - var(--stage-top, 5rem) - var(--guide-clearance, 7rem)); }
+}
 .s-kicker { font: 500 var(--t-1) var(--sans); color: var(--c, var(--acc, #8c8c8c)); margin: 0 0 .7rem; }
 .s-kicker .bn { margin-right: .3rem; }
 .s-h1 { font: var(--headline); letter-spacing: -.035em; max-inline-size: 32ch; }

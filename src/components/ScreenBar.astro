@@ -3,8 +3,8 @@
  * The shared reading-page header: identity, visible primary routes, current context
  * and a native disclosure for the lab, worlds and professional documents.
  */
-interface Props { crumb?: { href: string; label: string; bn?: string }; progress?: boolean }
-const { crumb, progress = false } = Astro.props;
+interface Props { crumb?: { href: string; label: string; bn?: string }; progress?: boolean; narrow?: boolean }
+const { crumb, progress = false, narrow = false } = Astro.props;
 const here = Astro.url.pathname.replace(/\/$/, "");
 const primary = [
   { href:"/log", label:"Timeline", active:here === "/log" },
@@ -19,6 +19,7 @@ const groups = [
 ];
 ---
 <nav class="sbar" aria-label="Site">
+  <div class:list={["bar-inner", "page-frame", "page-inset", { "page-frame--reading": narrow }]}>
   <a href="/" class="identity" aria-label="Fahim Faisal, home"><span>fh1m</span><small>Fahim Faisal</small></a>
   <div class="primary">{primary.map((link) => <a href={link.href} class:list={{ active:link.active }} aria-current={here === link.href ? "page" : undefined}>{link.label}</a>)}</div>
   {crumb && <a href={crumb.href} class="crumb">{crumb.bn && <span class="bn" lang="bn">{crumb.bn}</span>} {crumb.label}</a>}
@@ -31,6 +32,7 @@ const groups = [
     </div>
   </details>
   {progress && <span class="progress" aria-hidden="true"><span id="sbar-progress"></span></span>}
+  </div>
 </nav>
 <script>
   const menu = document.querySelector<HTMLDetailsElement>(".sbar .contents");
@@ -49,7 +51,8 @@ const groups = [
   addEventListener("scroll", on, { passive: true }); on();
 </script>}
 <style>
-  .sbar { position:fixed; z-index:20; top:0; left:0; right:0; display:flex; align-items:center; gap:1.15rem; padding:.5rem var(--gutter); background:var(--page); border-bottom:1px solid var(--line); font-family:var(--interface); }
+  .sbar { position:sticky; z-index:20; top:0; background:var(--page); border-block-end:1px solid var(--line); font-family:var(--interface); }
+  .bar-inner { display:flex; align-items:center; gap:1.15rem; padding-block:.5rem; }
   .identity { display:flex; align-items:center; gap:.65rem; min-height:44px; color:var(--ink-hi); font:500 1.125rem/1 var(--mono); text-decoration:none; white-space:nowrap; }
   .identity small { font:400 var(--t-2)/1.4 var(--interface); color:var(--dim); }
   .identity:hover { color:var(--instrument); }
@@ -75,13 +78,14 @@ const groups = [
   .progress span { display:block; height:100%; background:var(--instrument); transform-origin:left; transform:scaleX(0); }
   @media(max-width:1100px) { .identity small, .crumb { display:none; } }
   @media(max-width:700px) {
-    .sbar { gap:.7rem; }
+    .bar-inner { gap:.7rem; }
     .identity small, .crumb, .primary a:first-child, .primary a:last-child { display:none; }
     .primary { gap:.7rem; }
     .primary a, .document-link { font-size:.8125rem; }
     .contents summary { padding-inline:.6rem; font-size:.8125rem; }
     .mobile-main { display:block; }
   }
-  @media(max-width:360px) { .sbar, .primary { gap:.5rem; } .identity { font-size:1rem; } }
+  @media(max-width:360px) { .bar-inner, .primary { gap:.5rem; } .identity { font-size:1rem; } }
+  @media(max-width:310px) { .bar-inner .document-link { display:none; } .contents { margin-inline-start:auto; } }
   @media print { .sbar { display: none; } }
 </style>

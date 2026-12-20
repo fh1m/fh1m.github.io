@@ -17,8 +17,8 @@ const caption = Astro.slots.has("default");
 const original = href === src;
 ---
 <figure class:list={["media-frame", className, { wide }]} data-media={kind} data-plot={plot || undefined} style={native ? `--media-aspect:${native.aspect}` : undefined}>
-  <a class="image-view" href={href} target={original ? "_blank" : undefined} rel={original ? "noreferrer" : undefined} aria-label={original ? `Open full-size image: ${alt}` : undefined}>
+  <a class="image-view" href={href} target={original ? "_blank" : undefined} rel={original ? "noreferrer" : undefined} aria-label={original ? `Open full-size image: ${alt}` : undefined} title={original ? "Open full-size image" : undefined}>
     <img class="media-asset" src={src} alt={alt} width={native?.width} height={native?.height} loading={eager ? "eager" : "lazy"} fetchpriority={eager ? "high" : undefined} decoding={eager ? undefined : "async"} />
   </a>
-  {(caption || original) && <figcaption><slot />{original && <span class="image-hint" aria-hidden="true">Open original ↗</span>}</figcaption>}
+  {caption && <figcaption><slot /></figcaption>}
 </figure>

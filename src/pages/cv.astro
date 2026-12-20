@@ -20,7 +20,7 @@ const resumeProjects = [
 const rolePoints = (r: (typeof roles)[number]) => !concise ? r.points : r.org === "BRACU Duburi" ? [r.points[0], "Built the CNN perception stack and dataset pipeline; deployed edge inference and integrated perception into the shared ROS 2 vehicle stack."] : r.points.slice(0, r.org === "Amateur Experimental Rocketry (AERD)" ? 2 : 1);
 ---
 <Base title={concise ? "Résumé" : "Technical CV"} description="Muhammad Fahim Faisal: robotics and autonomy experience, selected engineering projects, education and publications." bodyClass="cv-page">
-  <main id="main" class:list={["cv", { concise }]}>
+  <main id="main" class:list={["cv", "page-frame", { concise }]}>
     <nav class="document-tools no-print" aria-label="Professional documents"><a href="/about">Contributions &amp; CV</a><a href="/cv/fahim-faisal-resume.pdf" download>One-page résumé</a><a href="/cv/fahim-faisal-cv.pdf" download>Two-page CV</a></nav>
     <header class="cv-head">
       <h1>{person.fullName}</h1>
@@ -39,7 +39,7 @@ const rolePoints = (r: (typeof roles)[number]) => !concise ? r.points : r.org ==
   </main>
 </Base>
 <style>
-  .cv { position: relative; z-index: 1; box-sizing: border-box; max-width: 56rem; margin: 2rem auto; padding: 2.8rem; background: #fff; color: #20252b; font: 400 1rem/1.5 var(--sans); border-radius: 3px; }
+  .cv { --page-width:56rem; padding:clamp(1.25rem,4vw,2.8rem); background:#fff; color:#20252b; font:400 1rem/1.5 var(--sans); border-radius:var(--r-2); }
   .cv p { max-width:none; }
   .cv a { color: #174866; } .document-tools { display:flex; flex-wrap:wrap; gap:.7rem 1.2rem; margin-bottom:2rem; font-size:.85rem; }
   .cv b { color:inherit; } .cv { color-scheme:light; } .cv :global(::selection) { background:#c9dce8; color:#111; }
@@ -60,7 +60,10 @@ const rolePoints = (r: (typeof roles)[number]) => !concise ? r.points : r.org ==
   .skills p { margin:.25rem 0; }
   .skills b { font-weight:600; }
   .source-note { font-size:.85rem; margin-top:2rem; }
-  @media(max-width:600px) { .cv { margin:0; padding:1.5rem 1.1rem; } h1 { font-size:1.65rem; } }
+  @media screen {
+    .cv { inline-size:min(var(--page-width), calc(100% - 2 * var(--gutter))); margin-block:var(--section-gap); }
+  }
+  @media(max-width:600px) { h1 { font-size:1.65rem; } .dates { white-space:normal; } }
   @media print {
     :global(html),:global(body) { background:#fff!important; color:#20252b!important; font-size:10pt; line-height:1.3; }
     :global(.sbar),:global(.top),:global(.foot),:global(.skip),:global(.world),.no-print { display:none!important; }
@@ -86,5 +89,5 @@ const rolePoints = (r: (typeof roles)[number]) => !concise ? r.points : r.org ==
     .concise .entry { margin-bottom:.4rem; }
     .concise .summary { margin:.5rem 0; }
   }
-  @media print { :global(html) { color-scheme:light; } :global(.bar-space) { display:none!important; } }
+  @media print { :global(html) { color-scheme:light; } }
 </style>

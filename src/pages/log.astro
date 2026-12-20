@@ -30,8 +30,8 @@ const openingScenes = [
 ];
 ---
 <Base title="A life, still being worked out" description="Fahim Faisal's personal archive: early web work, college, tools, rocketry, studying in Germany, rovers, underwater vehicles, research and the things still unfinished.">
-  <main id="main" class="log">
-    <header class="life-header">
+  <main id="main" class="log screens">
+    <header class="screen pair pair--cover life-header">
       <div class="life-intro">
         <p class="kick"><span class="bn" lang="bn">গল্পটা এখনও চলছে</span></p>
         <h1>A life, still being worked out.</h1>
@@ -44,7 +44,7 @@ const openingScenes = [
       </div>
     </header>
 
-    <section aria-labelledby="h-time">
+    <section class="screen" aria-labelledby="h-time">
       <h2 id="h-time">In order</h2>
       <ol class="timeline">
         {chapters.map((c) => (
@@ -57,7 +57,7 @@ const openingScenes = [
       </ol>
     </section>
 
-    {chapters.map((c) => <section class={`chapter d-${c.domain}`} id={`chapter-${c.id}`} aria-labelledby={`title-${c.id}`}>
+    {chapters.map((c) => <section class={`screen chapter d-${c.domain}`} id={`chapter-${c.id}`} aria-labelledby={`title-${c.id}`}>
       <header><p class="chapter-date">{c.when} <span lang="bn">{c.bn}</span></p><h2 id={`title-${c.id}`}>{c.title}</h2></header>
       <div class="chapter-body reader">{c.body.map((p) => <p set:html={p} />)}</div>
       {c.split && <details class="attribution"><summary>My part, and everyone else's</summary><dl><dt>My part</dt><dd set:html={c.split.me} />{c.split.team && <><dt>The team</dt><dd set:html={c.split.team} /></>}{c.split.others && <><dt>Other people</dt><dd set:html={c.split.others} /></>}</dl></details>}
@@ -72,9 +72,9 @@ const openingScenes = [
       <nav class="chapter-notes" aria-label={`Read more about ${c.title}`}>{c.notes.filter((n) => n.href !== "/log").map((n) => <a href={n.href}>{n.label === "cv" ? "Professional documents" : n.label}</a>)}<a href={chapterHref[c.id] ?? "/notes"}>Related work</a><a class="back-to-years" href="#h-time">Back to the years ↑</a></nav>
     </section>)}
 
-    <section aria-labelledby="h-study"><h2 id="h-study">Study, without the shorthand</h2><dl class="study">{education.map((e) => <div><dt>{e.org}</dt><dd>{e.dates}. {e.degree}.{e.org === "BRAC University" ? " Degree not completed." : ""}{e.note && ` ${e.note}`}</dd></div>)}</dl></section>
+    <section class="screen" aria-labelledby="h-study"><h2 id="h-study">Study, without the shorthand</h2><dl class="study">{education.map((e) => <div><dt>{e.org}</dt><dd>{e.dates}. {e.degree}.{e.org === "BRAC University" ? " Degree not completed." : ""}{e.note && ` ${e.note}`}</dd></div>)}</dl></section>
 
-    <section aria-labelledby="h-water" class="d-water">
+    <section aria-labelledby="h-water" class="screen d-water">
       <h2 id="h-water">Water tests in this lineage</h2>
       <p class="dim">From the <a href="https://github.com/fh1m/mongla_ws/blob/aba906fda8584b12a93482c63dbc3b2fb23fddbc/docs/evidence/lineage.md">project’s dated evidence ledger</a>. Read the <a href={monglaWater.href}>December field story and watch the submitted film</a>.</p>
       <EvidenceRegion label="Water-contact ledger" columns={4}>
@@ -85,7 +85,7 @@ const openingScenes = [
       </EvidenceRegion>
     </section>
 
-    <section aria-labelledby="h-gh" class="d-sight">
+    <section aria-labelledby="h-gh" class="screen d-sight">
       <h2 id="h-gh">The last year, from GitHub</h2>
       <dl class="nums">
         <div><dt class="num">{stats.contributionsLastYear.toLocaleString("en-US")}</dt><dd>GitHub calendar contributions, last 12 months</dd></div>
@@ -99,7 +99,7 @@ const openingScenes = [
       </aside>
     </section>
 
-    <section aria-labelledby="h-repos">
+    <section class="screen" aria-labelledby="h-repos">
       <h2 id="h-repos">Every public repository</h2>
       <ul class="repos">
         {repos.map((r) => (
@@ -112,7 +112,7 @@ const openingScenes = [
         ))}
       </ul>
     </section>
-    <p class="media-source"><a href="/media/CREDITS.md">Photographs, footage and adaptations: the source record</a></p>
+    <p class="screen media-source"><a href="/media/CREDITS.md">Photographs, footage and adaptations: the source record</a></p>
   </main>
 </Base>
 
@@ -125,13 +125,11 @@ const openingScenes = [
 
 <style>
   .bench-body { min-width:0; max-width:100%; overflow-x:auto; }
-  .log { position:relative; z-index:1; max-width:var(--page-width); padding:var(--section-gap) var(--gutter) 0; }
   .kick { display: flex; gap: .8rem; align-items: baseline; margin: 0 0 .5rem; }
   .kick .bn { color: var(--blue); font-family: var(--bangla); }
   .kick .mono { color: var(--dim); font-size: var(--t-2); }
   .lede { color: var(--ink); max-width: 62ch; }
-  h2 { margin-block:var(--reading-section) var(--heading-gap); }
-  .timeline { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.5rem 1.25rem; list-style:none; margin:.8rem 0 0; padding:0; }
+  .timeline { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.5rem var(--section-flow); list-style:none; margin:0; padding:0; }
   .timeline li { display:grid; grid-template-columns:.8rem minmax(0,1fr); gap:.2rem .4rem; align-content:start; align-items:baseline; padding:.65rem 0; border-top:1px solid var(--line-2); }
   .when { grid-column:2; color:var(--dim); font-size:var(--t-2); line-height:1.5; }
   .dot { grid-column:1; grid-row:1; width:6px; height:6px; border-radius:50%; background:var(--instrument); align-self:center; }
@@ -157,32 +155,30 @@ const openingScenes = [
   .repos p { margin: 0; font-size: var(--t-1); color: var(--ink); }
   .lang { color: var(--dim); display: inline-flex; gap: .4rem; align-items: center; font-size: var(--t-2); }
   .lang i { width: .55rem; height: .55rem; border-radius: 50%; display: inline-block; }
-  .chapter { margin:1.8rem 0; padding-top:1.15rem; border-top:1px solid var(--line-2); scroll-margin-top:calc(var(--header-height) + 1rem); }
+  .chapter { --section-flow:var(--evidence-gap); }
   .chapter h2 { margin:.35rem 0 .65rem; max-width:40ch; }
   .chapter-date { color:var(--action); font:400 var(--t-1) var(--sans); }
   .chapter-date span { font-family:var(--bangla); margin-left:1rem; }
   .interlude { color:var(--ink); line-height:var(--reading-leading); }
-  .chapter-media { margin-block:var(--evidence-gap); }
-  .media-source { margin:2rem 0; font-size:var(--t-1); }
-  .attribution { max-width:70ch; margin:1.5rem 0; border-left:2px solid var(--line-2); padding:.5rem 1rem; color:var(--dim); }
+  .media-source { margin:0; font-size:var(--t-1); }
+  .attribution { max-width:var(--reading-measure); margin:0; border-inline-start:2px solid var(--line-2); padding:.5rem 1rem; color:var(--dim); }
   .attribution summary { cursor:pointer; color:var(--ink); }
   .attribution dt { color:var(--ink-hi); margin:.75rem 0 .25rem; }
   .attribution dd { margin:0; line-height:1.7; }
-  .chapter-notes { display:flex; flex-wrap:wrap; gap:.5rem 1.3rem; margin:.8rem 0; font-size:var(--t-1); }
+  .chapter-notes { display:flex; flex-wrap:wrap; gap:.5rem 1.3rem; font-size:var(--t-1); border-block-start:1px solid var(--line); }
   .chapter-notes a { display:inline-flex; min-height:44px; align-items:center; text-underline-offset:.3em; }
-  .interlude { margin:2rem 0; }
+  .interlude { padding-block-start:var(--section-flow); border-block-start:1px solid var(--line); }
   .interlude h3 { font:500 var(--t1) var(--sans); color:var(--ink-hi); }
   .study div { margin:1.2rem 0; line-height:1.7; }
   .study dt { font-weight:500; color:var(--ink-hi); }
   .study dd { margin: .2rem 0 0; color:var(--dim); }
-  .life-header { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr); gap:2rem; align-items:center; margin-bottom:1.4rem; }
+  .life-header { --pair-side:1.45fr; }
   .life-intro { min-width:0; }
   .life-intro .lede { max-width:72ch; margin-bottom:.8rem; }
   .archive-start { display:inline-flex; align-items:center; gap:1rem; min-height:44px; font:500 var(--t-1)/1.4 var(--interface); color:var(--instrument); }
   .life-mosaic { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gallery-gap); min-width:0; }
   .life-mosaic > :global(.life-cover) { margin-block:0; }
   .life-mosaic > :global(.lead) { grid-column:1 / -1; }
-  @media(max-width:850px) { .life-header { grid-template-columns:minmax(0,1fr); gap:var(--gallery-gap); } }
   @media(max-width:700px) { .repos li { grid-template-columns:1fr; } }
   @media(max-width:1100px) { .timeline { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   @media(max-width:600px) { .timeline { grid-template-columns:minmax(0,1fr); } }
