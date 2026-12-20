@@ -41,7 +41,7 @@ That only works if the timestamp is real. A message that says *the prop is here*
 
 A vehicle's orientation lives on a curved space: rotations don't add like numbers. An ordinary EKF linearises around its current guess, and after a fast turn it can become confidently wrong, which is the worst way to be wrong. The invariant form keeps the filter's error behaviour independent of where the vehicle happens to be pointing. In practice that means it doesn't get overconfident after a turn, which is exactly when the late fixes above do their damage.
 
-<Fig src="/media/mongla/brain-run.webp" alt="The Mongla site's panel of what the vehicle sees, believes and does" caption="See, believe, do: the estimator is the middle column, and every input to it has a different age." wide contain />
+<Fig src="/media/mongla/brain-run.webp" alt="The Mongla site's panel of what the vehicle sees, believes and does" caption="See, believe, do: the estimator is the middle column, and every input to it has a different age." wide />
 
 ## The DVL question
 

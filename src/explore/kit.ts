@@ -7,6 +7,7 @@
  * Colours carry one meaning everywhere (see DESIGN.md).
  */
 import { siteTheme } from "../data/palette";
+import { observeEvidence } from "../scripts/evidence-overflow";
 export const C = {
   chalk:siteTheme["--chalk"], dim:siteTheme["--dim"], faint:siteTheme["--faint"], line:siteTheme["--line"], grid:siteTheme["--page"],
   me:siteTheme["--me"], medium:siteTheme["--medium"], measured:siteTheme["--measured"], failure:siteTheme["--failure"], estimate:siteTheme["--estimate"],
@@ -33,10 +34,9 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Attrs = 
 
 /** An SVG with a fixed viewBox, labelled for assistive tech. */
 export function svg(root: Element, w: number, height: number, label: string) {
-  const wrap = h("div", { class: "x-plot", style: `--plot-width:${w}px` }, root);
-  const viewport = h("div", { class: "x-plot-scroll", role: "region", tabindex: 0, "aria-label": "Scrollable diagram" }, wrap);
-  const e = s("svg", { viewBox: `0 0 ${w} ${height}`, role: "img", "aria-label": label, class: "x-svg" }, viewport);
-  h("p", { class: "x-plot-hint" }, wrap, "Swipe horizontally to inspect the diagram labels.");
+  const region = h("div", { class: "diagram-region explorable-plot", role: "region", "aria-label": label, style: `--diagram-width:${w / 16}rem;--diagram-aspect:${w / height}` }, root);
+  const e = s("svg", { viewBox: `0 0 ${w} ${height}`, role: "img", "aria-label": label, class: "x-svg" }, region);
+  observeEvidence(region);
   return e;
 }
 

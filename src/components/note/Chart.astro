@@ -1,4 +1,5 @@
 ---
+import EvidenceRegion from "../EvidenceRegion.astro";
 /**
  * A chart of numbers that appear in the note's own text: bars or a line.
  * Static SVG, no script. The <title> carries every value, so the chart is readable without sight.
@@ -31,6 +32,7 @@ const desc = `${title}. ` + data.map((d) => `${d.label}: ${fmt(d.value)}${unit}`
 const path = data.map((d, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(d.value).toFixed(1)}`).join(" ");
 ---
 <figure class:list={["chart", { wide }]}>
+  <EvidenceRegion label={title} width={W} height={H}>
   <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={desc}>
     <title>{desc}</title>
     {ticks.map((t) => (<g><line x1={L} x2={W - R} y1={y(t)} y2={y(t)} class="grid" /><text x={L - 10} y={y(t) + 4} class="tick" text-anchor="end">{fmt(t)}</text></g>))}
@@ -50,10 +52,10 @@ const path = data.map((d, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(d.value)
     {data.map((d, i) => <text x={x(i)} y={H - B + 22} class="lbl" text-anchor="middle">{d.label}</text>)}
     {unit && <text x={L} y={14} class="tick">{unit.trim()}</text>}
   </svg>
+  </EvidenceRegion>
   <figcaption set:html={caption} />
 </figure>
 <style>
-  .chart svg { width: 100%; height: auto; background: transparent; overflow: visible; }
   .grid { stroke: #161b20; }
   .tick, .lbl { font: 400 13px var(--mono); fill: var(--faint); }
   .lbl { fill: var(--dim); }

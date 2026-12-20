@@ -1,4 +1,5 @@
 ---
+import EvidenceRegion from "../EvidenceRegion.astro";
 /**
  * Engraved, animated engineering drawings for the after-action reports. Line art on charcoal,
  * labelled with the real parts and numbers. Motion is slow and respects reduced motion.
@@ -7,7 +8,7 @@ interface Props { zone: "air" | "water" | "earth" | "fire" }
 const { zone } = Astro.props;
 ---
 <figure class="schem" data-zone={zone}>
-  <div class="schematic-scroll" role="region" aria-label="Mission diagram; scroll horizontally on a narrow screen" tabindex="0">
+  <EvidenceRegion label="Mission diagram" width={640} height={360}>
   {zone === "air" && (
     <svg viewBox="0 0 640 360" role="img" aria-label="A rocket on a two-axis gimbal: two SG90 servos tilt the nozzle; an MPU6050 measures the tilt.">
       <g class="ln">
@@ -79,14 +80,11 @@ const { zone } = Astro.props;
       <g class="leds">{["camera 30 Hz", "topics up", "params answer", "QoS matches"].map((t, i) => <><circle class="led" cx={470} cy={260 + i * 22} r="6" /><text class="lbl-t" x={484} y={265 + i * 22}>{t}</text></>)}</g>
     </svg>
   )}
-  </div>
-  <figcaption>Explanatory diagram. Scroll sideways on a narrow screen.</figcaption>
+  </EvidenceRegion>
+  <figcaption>Explanatory diagram.</figcaption>
 </figure>
 <style>
   .schem { margin:0 0 1.4rem; padding:1rem; min-width:0; max-width:100%; border-radius:var(--r-3); background:var(--surface); border:1px solid var(--line); }
-  .schematic-scroll { min-width:0; max-width:100%; overflow-x:auto; scrollbar-width:thin; }
-  svg { width:100%; min-width:36rem; height:auto; display:block; }
-  figcaption { font:400 .8rem/1.5 var(--sans); color:var(--dim); margin-top:.8rem; }
   .ln :global(*), .ln { fill:none; stroke:var(--instrument); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   .ln :global(.hot) { stroke:var(--action); }
   .ln :global(.good), .good { stroke:var(--measured); }

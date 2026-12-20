@@ -38,9 +38,9 @@ const when = formatArchiveDate(l.date);
 </Base>
 <style>
   .s-kicker a { color:var(--action); }
-  .rec { display: grid; grid-template-columns: 11rem minmax(0, 52rem); gap: 1.4rem 2.4rem; margin: 0; }
-  .rec dt { font: 500 var(--t-1)/1.6 var(--sans); color: var(--c); padding-top: .15rem; }
-  .rec dd { margin:0; font:400 var(--t1)/1.55 var(--sans); color:var(--ink); }
+  .rec { display:grid; grid-template-columns:11rem minmax(0,var(--reading-measure)); gap:var(--gallery-gap); margin:0; }
+  .rec dt { font:600 var(--t-1)/1.6 var(--sans); color:var(--c); padding-block-start:.15rem; }
+  .rec dd { margin:0; line-height:var(--reading-leading); }
   @media (max-width: 700px) { .rec { grid-template-columns: 1fr; gap: .3rem; } .rec dd { margin-bottom: 1rem; } }
   .h { font-family: var(--mono); }
   .row { display: flex; flex-wrap: wrap; gap: .7rem; }

@@ -1,0 +1,7 @@
+---
+import { mediaSize } from "../lib/media-size";
+interface Props { src: string; alt: string; eager?: boolean; deferred?: boolean; plot?: boolean; class?: string }
+const { src, alt, eager = false, deferred = false, plot, class: className } = Astro.props;
+const native = await mediaSize(src);
+---
+<img class:list={["media-preview", className]} data-plot={plot || undefined} src={deferred ? undefined : src} data-src={deferred ? src : undefined} alt={alt} width={native?.width} height={native?.height} loading={eager ? "eager" : "lazy"} decoding="async" />

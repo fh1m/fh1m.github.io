@@ -5,6 +5,7 @@
  * from the API, refreshed live in the browser), publications. Everything links to its source.
  */
 import Base from "../layouts/Base.astro";
+import MediaImage from "../components/MediaImage.astro";
 import gh from "../data/github.json";
 import { person, publications, results, roles, hailoSharing } from "../data/facts";
 
@@ -51,7 +52,7 @@ const langs = (gh.languages as { name: string; color: string; share: number }[])
   <main id="main" class="screens work-page">
     <header class="screen work-cover">
       <div class="measure head">
-        <figure class="work-portrait"><img src="/media/archive/fahim-at-work.webp" alt="Fahim at the laptop on the right, working with BRACU Duburi teammates in the competition tent" width="1600" height="1066" /><figcaption>A laptop, a team, and a vehicle that needs to work. Photo: BRACU Duburi.</figcaption></figure>
+        <MediaImage class="work-portrait" kind="cover" src="/media/archive/fahim-at-work.webp" alt="Fahim at the laptop on the right, working with BRACU Duburi teammates in the competition tent" eager>A laptop, a team, and a vehicle that needs to work. Photo: BRACU Duburi.</MediaImage>
         <div class="work-intro">
           <h1 class="s-h1">Experience &amp; contributions.</h1>
           <p class="s-dek">I'm {person.fullName}. I work on perception, control and embedded systems. Here are the machines, the measurements, and the people I built them with.</p>
@@ -125,7 +126,7 @@ const langs = (gh.languages as { name: string; color: string; share: number }[])
 
     <section class="screen" aria-labelledby="h-cert">
       <h2 class="s-h2" id="h-cert">Certificates</h2>
-      <ul class="certs">{certs.map((c) => <li><figure><img src={c.img} alt={c.cap} loading="lazy" /><figcaption class="s-meta">{c.cap}</figcaption></figure></li>)}</ul>
+      <ul class="certs media-grid">{certs.map((c) => <li><MediaImage src={c.img} alt={c.cap} kind="document">{c.cap}</MediaImage></li>)}</ul>
     </section>
 
     <section class="screen" aria-labelledby="h-pub">
@@ -141,11 +142,8 @@ const langs = (gh.languages as { name: string; color: string; share: number }[])
 <style>
   .head { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:clamp(2rem,4vw,4rem); align-items:center; max-width:none!important; }
   .work-cover { padding-top:var(--section-gap); padding-bottom:var(--section-gap); }
-  .work-intro .s-h1 { font-size:clamp(1.8rem,2.5vw,2.25rem); line-height:1.18; letter-spacing:-.025em; max-width:24ch; }
-  .work-intro .s-dek { color:var(--ink); max-width:66ch; line-height:1.55; }
-  .work-portrait { order:2; margin:0; align-self:stretch; display:flex; flex-direction:column; justify-content:center; }
-  .head img { width:100%; height:auto; object-fit:contain; border-radius:var(--r-2); }
-  .work-portrait figcaption { font-size:.8rem; max-width:55ch; color:var(--dim); }
+  .work-intro .s-h1 { max-inline-size:24ch; }
+  .head > :global(.work-portrait) { order:2; }
   .cols { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.6rem; }
   .t { font:600 var(--t1) var(--display); color:var(--ink-hi); margin:0 0 .3rem; }
   .heat { width: 100%; max-width: 56rem; height: auto; margin: 1rem 0; }
@@ -168,8 +166,8 @@ const langs = (gh.languages as { name: string; color: string; share: number }[])
   .press img { width: 8rem; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--r-2); flex-shrink: 0; }
   .press-copy { display: grid; gap: .35rem; }
   .pt { font:500 var(--t0)/1.4 var(--sans); color:var(--ink-hi); } .press a:hover .pt { text-decoration:underline; }
-  .certs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.4rem; }
-  .certs figure { margin: 0; } .certs img { width: 100%; height: auto; border-radius: var(--r-2); }
+  .certs { list-style:none; margin:0; padding:0; }
+  .certs li > :global(figure) { margin-block:0; }
   .work-links, .work-sections, .document-links { display:flex; flex-wrap:wrap; gap:.8rem 1.4rem; }
   .document-links { margin:1.4rem 0 0; gap:.8rem; }
   .work-links { margin:1rem 0 0; font-size:1rem; align-items:center; gap:.9rem 1.5rem; }
@@ -194,5 +192,5 @@ const langs = (gh.languages as { name: string; color: string; share: number }[])
   .result-detail { display:block; color:var(--ink); margin-top:.3rem; font:400 var(--t-1)/1.55 var(--sans); }
   @media(max-width:1100px) { .contributions, .evidence, .press { grid-template-columns:minmax(0,1fr); } }
   @media(max-width:600px) { .evidence a { grid-template-columns:1fr; gap:.5rem; } .press img { width:5rem; } .press a { gap:.8rem; } }
-  @media(max-width:700px) { .head { grid-template-columns:1fr; gap:1.25rem; } .work-cover { padding-top:var(--section-gap); } .work-portrait { width:100%; max-width:none; } .work-intro .s-h1 { font-size:clamp(1.95rem,8vw,2.5rem); } .document-links { display:grid; grid-template-columns:1fr; } .document-link { justify-content:space-between; } .work-sections { flex-wrap:nowrap; overflow-x:auto; gap:1.2rem; } .work-sections a { flex-shrink:0; padding-block:.35rem; } }
+  @media(max-width:700px) { .head { grid-template-columns:minmax(0,1fr); gap:var(--gallery-gap); } .document-links { display:grid; grid-template-columns:1fr; } .document-link { justify-content:space-between; } .work-sections { flex-wrap:nowrap; overflow-x:auto; gap:1.2rem; } .work-sections a { flex-shrink:0; padding-block:.35rem; } }
 </style>

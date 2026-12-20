@@ -7,25 +7,25 @@ import Base from "../../layouts/Base.astro";
 import Explore from "../../components/note/Explore.astro";
 import { projects, elementById, type Project } from "../../data/elements";
 import { lessons } from "../../data/lessons";
-import { dims, rows } from "../../data/media";
+import MediaImage from "../../components/MediaImage.astro";
 import { projectContext } from "../../data/project-context";
 import ArchiveFilm from "../../components/ArchiveFilm.astro";
 export const getStaticPaths = () => projects.map((p) => ({ params: { slug: p.slug }, props: { p } }));
 const { p } = Astro.props as { p: Project };
 const el = elementById[p.element];
 const ll = lessons.filter((l) => l.project === p.slug);
-const lead = p.hero ? { src: p.hero, alt: p.heroAlt ?? "", ...dims(p.hero) } : null;
+const lead = p.hero ? { src: p.hero, alt: p.heroAlt ?? p.title } : null;
 // The cover is not repeated as the artefact or in the picture sequence.
 const gallery = (p.gallery ?? []).filter(([src]) => src !== p.hero);
-const g0 = !p.bench && gallery[0] ? { src: gallery[0][0], alt: gallery[0][1], ...dims(gallery[0][0]) } : null;
+const g0 = !p.bench && gallery[0] ? { src: gallery[0][0], alt: gallery[0][1] } : null;
 const stageImg = g0;
-const story = rows(gallery.slice(g0 ? 1 : 0));
+const story = gallery.slice(g0 ? 1 : 0);
 const i = el.projects.findIndex((x) => x.slug === p.slug);
 const next = el.projects[i + 1];
 const context = projectContext[p.slug];
 ---
 <Base title={p.title} nation={p.element} description={p.line ?? p.summary} crumb={{ href: `/${el.id}`, label: el.name, bn: el.bn }}>
-  <main id="main" class="track-page">
+  <main id="main" class="track-page screens">
 
     <header class:list={["screen", "cover", { "has-img": !!lead }]}>
       <div class="cover-text">
@@ -40,7 +40,7 @@ const context = projectContext[p.slug];
           <a href={`/#${p.slug}`}>Find it in the observatory</a>
         </nav>
       </div>
-      {lead && <figure class="cover-media"><a class="image-view" href={lead.src} target="_blank" rel="noreferrer" aria-label={`Open full-size image: ${lead.alt}`}><img class="cover-img" src={lead.src} alt={lead.alt} width={lead.w} height={lead.h} fetchpriority="high" /></a><figcaption>{lead.alt}<span class="image-hint">Open image to inspect at full size.</span></figcaption></figure>}
+      {lead && <MediaImage src={lead.src} alt={lead.alt} kind="cover" eager>{lead.alt}</MediaImage>}
     </header>
 
     {context && <section class="screen engineering-context" aria-label="Contribution and evidence scope">
@@ -56,23 +56,21 @@ const context = projectContext[p.slug];
       </div>
       {(p.bench || stageImg) && <div class="col-stage">
         {p.bench ? <Explore bench={p.bench[0]} title={p.bench[1]} hint={p.bench[2]} /> : stageImg && (
-          <figure class="lead"><a class="image-view" href={stageImg.src} target="_blank" rel="noreferrer" aria-label={`Open full-size image: ${stageImg.alt}`}><img src={stageImg.src} alt={stageImg.alt} width={stageImg.w} height={stageImg.h} loading="lazy" /></a><figcaption>{stageImg.alt}<span class="image-hint">Open image to inspect at full size.</span></figcaption></figure>
+          <MediaImage src={stageImg.src} alt={stageImg.alt} class="lead">{stageImg.alt}</MediaImage>
         )}
       </div>}
     </section>
 
-    {p.slug === "aerd" && <section class="screen"><ArchiveFilm name="engine-test" caption="Static engine-test footage from the supplied AERD archive. Propulsion is team work; my responsibilities were guidance, data acquisition, trajectory and recovery." /></section>}
-    {p.slug === "duburi" && <section class="screen campaign"><div><h2>The people between runs</h2><p>Before the score sheet: data collection, test footage, debugging at a shared desk. From the team's own films and my preserved work archive.</p><a href="/notes/the-2025-workbench">Read the 2025 workbench record</a></div><ArchiveFilm name="vision-lab" caption="2025 team-film excerpt: working through the vision dataset with teammates. Original on-screen captions retained." /></section>}
+    {p.slug === "aerd" && <section class="screen film-section"><ArchiveFilm name="engine-test" caption="Static engine-test footage from the supplied AERD archive. Propulsion is team work; my responsibilities were guidance, data acquisition, trajectory and recovery." /></section>}
+    {p.slug === "duburi" && <section class="screen film-section"><div><h2>The people between runs</h2><p>Before the score sheet: data collection, test footage, debugging at a shared desk. From the team's own films and my preserved work archive.</p><a href="/notes/the-2025-workbench">Read the 2025 workbench record</a></div><ArchiveFilm name="vision-lab" caption="2025 team-film excerpt: working through the vision dataset with teammates. Original on-screen captions retained." /></section>}
 
-    {story.map((row) => (
+    {story.length > 0 && (
       <section class="screen pics" aria-label="In pictures">
-        <div class:list={["pic-row", { many: row.length > 1 }]}>
-          {row.map((im) => (
-            <figure><a class="image-view" href={im.src} target="_blank" rel="noreferrer" aria-label={`Open full-size image: ${im.cap}`}><img src={im.src} alt={im.cap} width={im.w} height={im.h} loading="lazy" style={`max-width:min(100%, ${im.w}px)`} /></a><figcaption>{im.cap}<span class="image-hint">Open image to inspect at full size.</span></figcaption></figure>
-          ))}
+        <div class="media-grid pic-row">
+          {story.map(([src, caption]) => <MediaImage src={src} alt={caption}>{caption}</MediaImage>)}
         </div>
       </section>
-    ))}
+    )}
 
     {ll.map((l) => (
       <section class="screen statement" aria-label={`What I got wrong: ${l.title}`}>
@@ -127,22 +125,18 @@ const context = projectContext[p.slug];
   .bn { font-family: var(--bangla); color: var(--c); }
   .cover { border:0; grid-template-columns:minmax(0,1fr); gap:clamp(1.5rem,4vw,4rem); align-items:center; padding-block:clamp(1.5rem,3vw,3rem); }
   .cover.has-img { grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); }
-  .cover-img { width:100%; height:auto; max-height:58svh; object-fit:contain; border-radius:2px; }
-  .cover-media { margin:0; min-width:0; }
-  .image-view { display:grid; justify-items:center; max-width:100%; min-width:0; border-radius:var(--r-2); }
-  .cover-media figcaption, .media-credit { font:400 var(--t-1)/1.5 var(--sans); color:var(--dim); margin-top:.7rem; }
-  .image-hint { display:block; color:var(--action); font:400 .8rem/1.5 var(--sans); margin-top:.35rem; }
+  .media-credit { font:var(--caption-type); color:var(--dim); margin-block-start:var(--caption-gap); }
   .cover-text { max-width: 44rem; }
   .role-line { margin:1.25rem 0 .65rem; font:400 .875rem/1.5 var(--sans); color:var(--ink); }
   .role-line span { display:block; color:var(--dim); margin-bottom:.15rem; }
   .project-actions { display:flex; flex-wrap:wrap; gap:.5rem 1.25rem; font:500 .875rem/1.5 var(--display); }
   .project-actions a { color:var(--ink-hi); text-decoration-color:var(--instrument); }
   .kicker { font: 500 var(--t-1) var(--sans); color: var(--c); margin: 0 0 .8rem; }
-  h1 { font:700 clamp(1.9rem,3vw,2.75rem)/1.1 var(--display); color:var(--ink-hi); margin:0 0 .8rem; letter-spacing:-.035em; }
+  h1 { font:var(--headline); }
   .line { font:500 1.0625rem/1.5 var(--sans); color:var(--ink-hi); margin:0 0 .65rem; max-width:65ch; }
   .sum { font:400 var(--body-size)/var(--lh) var(--sans); color:var(--ink); max-width:76ch; margin:0; }
-  h2 { font:600 clamp(1.25rem,1.55vw,1.375rem)/1.3 var(--display); color:var(--ink-hi); margin:0 0 .65rem; letter-spacing:-.01em; }
-  .txt { font:400 var(--body-size)/var(--lh) var(--sans); color:var(--ink); max-width:78ch; }
+  h2 { font:var(--section-title); }
+  .txt { color:var(--ink); }
   .split { grid-template-columns:minmax(0,1fr); gap:4vw; align-items:start; }
   .split.has-stage { grid-template-columns:minmax(0,5fr) minmax(0,7fr); }
   .col-stage :global(.x) { margin:0; }
@@ -151,17 +145,13 @@ const context = projectContext[p.slug];
   .has-bench .col-text { display:grid; grid-template-columns:minmax(8rem,1fr) minmax(0,3fr); gap:.5rem 2rem; align-items:baseline; }
   .has-bench .txt { margin:0; }
   .has-bench .nums { grid-column:1/-1; margin:.5rem 0 0; }
-  .lead { margin:0; } .lead figcaption { margin-top:.6rem; font:400 var(--t-1)/1.5 var(--sans); color:var(--dim); } .lead img { width:100%; height:auto; max-height:76svh; object-fit:contain; display:block; border-radius:var(--r-3); }
+  .col-stage > :global(.lead) { margin-block:0; }
   .nums { list-style:none; margin:1rem 0 0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 2rem; }
   .nums li { display:grid; grid-template-columns:minmax(7rem,.8fr) minmax(0,1fr); align-items:baseline; gap:.7rem; padding:.65rem 0; border-bottom:1px solid var(--line); }
   .nums b { font:500 1.2rem/1.3 var(--mono); color:var(--ink-hi); font-variant-numeric:tabular-nums; }
   .nums span { font:400 var(--t-1)/1.45 var(--sans); color:var(--ink); }
   .pics { justify-items: center; }
-  .pic-row { display: flex; gap: 2rem; align-items: center; justify-content: center; width: 100%; }
-  .pic-row figure { margin: 0; display: grid; gap: .8rem; justify-items: center; min-width: 0; max-width: 100%; flex: 0 1 auto; }
-  .pic-row img { width: auto; height: auto; max-width: 100%; max-height: 64svh; border-radius: var(--r-3); display: block; }
-  .pic-row.many img { max-height: 64svh; }
-  .pic-row figcaption { font:400 var(--t-1)/1.5 var(--sans); color:var(--dim); max-width:56ch; text-align:center; }
+  .pic-row { inline-size:min(100%, var(--evidence-width)); }
   .statement { justify-items: center; }
   .st { max-width: 52rem; }
   .statement .st { max-width:none; display:grid; grid-template-columns:minmax(12rem,.75fr) minmax(0,1.25fr); gap:.4rem 2.5rem; }
@@ -176,18 +166,17 @@ const context = projectContext[p.slug];
   .read { min-height:3em; color:var(--dim); font-size:var(--t-1); }
   .engineering-context { grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:clamp(1.5rem,4vw,4rem); background:var(--page); }
   .engineering-context aside { border-left:1px solid var(--line-2); padding-left:clamp(1rem,2vw,2rem); }
-  .campaign { grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:4vw; }
-  .engineering-context p, .campaign p { font:400 var(--body-size)/1.6 var(--sans); color:var(--ink); max-width:80ch; margin-bottom:0; }
-  .engineering-context h3 { font:600 var(--t0)/1.3 var(--display); color:var(--ink-hi); margin:0 0 .65rem; }
-  .campaign :global(.archive-film) { margin:0; }
-  @media(max-width:900px) { .engineering-context, .campaign { grid-template-columns:1fr; } .engineering-context aside { border-left:0; padding-left:0; } .statement .st { display:block; } }
+  .engineering-context p { margin-block-end:0; }
+  .engineering-context h3 { font:var(--subheading); }
+  .film-section > div { inline-size:min(100%, var(--evidence-width)); margin-inline:auto; }
+  .film-section > :global(.archive-film:first-child) { margin-block:0; }
+  @media(max-width:900px) { .engineering-context { grid-template-columns:1fr; } .engineering-context aside { border-left:0; padding-left:0; } .statement .st { display:block; } }
   .end { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 4vw; }
   dl { display: grid; grid-template-columns: 10rem 1fr; gap: .7rem 1.4rem; margin: 0; font: 400 var(--t0)/1.55 var(--sans); }
   dt { color:var(--dim); } dd { margin:0; color:var(--ink); } dd a, .more a { color:var(--action); }
   .more { padding-left: 1.1rem; margin: 0 0 2rem; display: grid; gap: .4rem; font: 400 var(--t0)/1.5 var(--sans); }
   @media (max-width: 900px) {
     .split, .split.has-stage, .end, .cover.has-img { grid-template-columns:1fr; }
-    .pic-row { flex-direction: column; }
     dl { grid-template-columns: 1fr; gap: .1rem; } dd { margin-bottom: .6rem; }
   }
   @media(max-width:600px) { .has-bench .col-text { grid-template-columns:1fr; gap:.25rem; } .nums { grid-template-columns:1fr; } }

@@ -86,8 +86,7 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
       <small>Illustration · drag to look around.</small>
     </div>
     <figure class="work-proof">
-      <video id="work-film" controls preload="none" poster="/media/archive/vision-workbench.webp" width="1920" height="1080" aria-label="The 2025 vision workbench, from the BRACU Duburi team film"><source src="/media/archive/vision-workbench.mp4" type="video/mp4" /></video>
-      <img id="work-image" hidden src="/media/archive/duburi-dry-land.webp" alt="" width="860" height="600" loading="lazy" />
+      <a class="work-preview" href="/notes/duburi/" aria-label="See the 2025 vision workbench"><img class="media-preview" id="work-image" src="/media/archive/vision-workbench.webp" alt="The BRACU Duburi team at the vision workbench in 2025" width="960" height="540" /></a>
       <figcaption><span id="work-caption">At the vision workbench, 2025.</span><br /><a id="work-link" href="/notes/duburi/">The people and the work behind the vehicle</a></figcaption>
     </figure>
 
@@ -139,13 +138,15 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
   subject.querySelector("p")!.textContent = arrival.chapter;
   const subjectLink = subject.querySelector("a")!;
   subjectLink.textContent = arrival.title; subjectLink.href = arrival.href;
-  const film = document.querySelector<HTMLVideoElement>("#work-film")!;
   const image = document.querySelector<HTMLImageElement>("#work-image")!;
   const caption = document.getElementById("work-caption")!;
   const workLink = document.querySelector<HTMLAnchorElement>("#work-link")!;
   workLink.href = arrival.href; workLink.textContent = "Explore this story";
+  const preview = image.parentElement as HTMLAnchorElement;
+  preview.href = arrival.href;
+  preview.setAttribute("aria-label", arrival.title);
   if (arrival.id !== "duburi") {
-    film.hidden = true; image.hidden = false; image.src = arrival.image; image.alt = arrival.alt;
+    image.src = arrival.image; image.alt = arrival.alt;
     caption.textContent = arrival.caption;
   }
   const still = document.querySelector<HTMLPictureElement>(".opening-still")!;
@@ -199,7 +200,6 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
     const revealObservatory = () => {
       if (shell.classList.contains("exploring")) return;
       guest.open = false; syncWelcome();
-      document.querySelector<HTMLVideoElement>("#work-film")!.pause();
       shell.classList.remove("landing"); shell.classList.add("exploring");
       document.getElementById("world")!.setAttribute("aria-label", "The observatory: four worlds, their projects, a lesson belt and stations. Every destination is also listed in the index.");
       zonesEl.classList.add("on"); document.getElementById("index")!.classList.add("on");
@@ -530,15 +530,14 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
   .work-subject a { font:600 clamp(1.2rem,1.8vw,1.65rem)/1.25 var(--display); color:var(--ink-hi); text-decoration-color:var(--instrument); }
   .work-subject small { display:block; margin-top:.55rem; font:400 .78rem/1.5 var(--sans); color:var(--dim); }
   .work-proof { bottom:2rem; width:min(26rem,33vw); margin:0; display:grid; grid-template-columns:1.1fr 1fr; align-items:center; gap:1rem; }
-  .work-proof :is(video,img) { width:100%; height:auto; background:#000; border-radius:2px; }
-  .work-proof [hidden] { display:none; }
-  .work-proof figcaption { margin:0; font:400 .82rem/1.5 var(--sans); color:var(--ink); }
+  .work-proof .media-preview { --cover-height:min(13rem,28svh); }
+  .work-proof figcaption { margin:0; color:var(--ink); }
   .work-proof figcaption a { display:inline-block; margin-top:.4rem; color:var(--instrument); }
   .landing[data-arrival="teahouse"] .work-subject small { display:none; }
   @media (min-width:901px) {
     .landing[data-arrival="teahouse"] .work-proof { top:26%; bottom:auto; width:min(22rem,28vw); display:block; }
-    .landing[data-arrival="teahouse"] .work-proof img { max-height:48svh; width:auto; max-width:100%; object-fit:contain; }
-    .landing[data-arrival="teahouse"] .work-proof figcaption { margin-top:.6rem; }
+    .landing[data-arrival="teahouse"] .work-proof .media-preview { --cover-height:min(23rem,42svh); }
+    .landing[data-arrival="teahouse"] .work-proof figcaption { margin-block-start:var(--caption-gap); }
   }
   .exploring :is(.work-subject,.work-proof) { display:none; }
   .poster .work-subject small { display:none; }

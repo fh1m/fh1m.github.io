@@ -21,8 +21,8 @@ Reduced motion, low-end devices and browsers without WebGL2 get separate sharp e
 
 - [Astro](https://astro.build) 7, static output, MDX on the unified processor
 - three.js for the observatory; plain SVG and canvas for explorables (`src/explore`, `src/benches`)
-- `src/lib/rehype-reading.mjs` preserves authored order and provides accessible regions for wide technical material.
-- Manrope headings, Zed Sans reading and interface text, IBM Plex Mono code/data, and Tiro Bangla; all self-hosted. Professional documents retain conventional Plex Sans typography.
+- Shared type, rhythm, table and media rules live in `src/styles/global.css` and `src/styles/content.css`. `src/lib/rehype-reading.mjs` applies evidence layout to Markdown at build time.
+- Manrope headings, IBM Plex Sans reading text, Zed Sans interface labels, IBM Plex Mono code/data, and Tiro Bangla; all self-hosted. Professional documents retain their own print layout.
 
 ## Develop
 
@@ -52,9 +52,13 @@ Pushing to `main` runs `.github/workflows/deploy.yml`: refresh the GitHub stats,
 
 `src/data/story.ts` holds the life chapters; `facts.ts` holds dated roles, education and publications. `project-context.ts` adds each project's problem, method and explicit validation boundary. Public repository inventory includes archived work and forks, but never private repositories.
 
+Author prose, lists, and tables as ordinary Markdown. Tables with fewer than four columns reflow in the reading lane; dense tables and labelled SVGs can scroll within their own focusable region. For photos, documents or covers use `MediaImage` (or `Fig` in an article), `Gallery` for comparisons, and `ArchiveFilm` for playback. Supply the source, alternative text and context rather than display dimensions: the build reads local image/poster dimensions, and CSS fits them without cropping. Put originals in `public/media` and keep their credit in the source record.
+
+The design follows [W3C reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) and [semantic table guidance](https://www.w3.org/WAI/tutorials/tables/). The reading lane uses a character-based measure; the separate evidence lane is for material that needs more room. [Intrinsic dimensions](https://web.dev/articles/optimize-cls#images-without-dimensions) reserve space before images decode. To change typography, reading width or media limits, change the shared tokens in `src/styles/global.css`, not the article.
+
 The supplied controller, DINO and modular perception trees are preserved experiments, not automatically deployment records. `/notes/the-2025-workbench` distinguishes source inspection and isolated numerical probes from hardware validation. `/notes/reading-the-ping360` credits Fahim's four applications separately from modified upstream-based helpers and upstream data; independent firmware remains the development motivation, not a completed release. Archive films are silent, user-started and `preload="none"`. Original assets remain untouched; derivative sources are in the media credits.
 
-`/notes/dhrubotara` separates the historical XFeat/YOLO/IMU interface from a new ORB-assisted CPU replay and a controlled image-translation experiment. The measured image-space results do not claim metric pose or depth. Archive films accept their intrinsic dimensions and retain that aspect ratio under the viewport-height limit; the 4:3 pool preview is a lower-bandwidth inspection copy, not the research input.
+`/notes/dhrubotara` separates the historical XFeat/YOLO/IMU interface from a new ORB-assisted CPU replay and a controlled image-translation experiment. The measured image-space results do not claim metric pose or depth. The 4:3 pool preview is a lower-bandwidth inspection copy, not the research input.
 
 `/notes/matra` follows metric-scale recovery and the scene-dependent depth conversion with a keyboard-operable numerical explainer. Both [Dhrubotara](https://github.com/fh1m/dhrubotara) and [Matra](https://github.com/fh1m/matra) are published research repositories; their source links appear beside article introductions and their public metadata enters the normal GitHub inventory. Dhrubotara's historical backend has one recorded publication-only signing-key sanitization; the supplied original remains untouched.
 
@@ -68,7 +72,7 @@ Mongla's [December pool story](/notes/mongla-water-tests/) separates tested miss
 
 The observatory's Mongla miniature depicts two camera inputs, compute and a control interface. Its panel names that illustrative scope and leads with a frame from the real December swim. Earlier hull CAD remains labelled design context, not a cover. Bunnu's canopy contains the cat pilot; repeated eye, ear and fin parts share geometry and materials.
 
-The work-led entrance keeps the four-world observatory and returns its foreground vehicle to the existing orbit on entry. The Duburi navigation illustration is now based on the supplied single-enclosure, six-thruster photograph; it is not CAD. Actual 2025 workbench footage sits beside the entrance. Adaptive rendering no longer reduces the drawing buffer below one pixel per CSS pixel. Bunnu's toggle controls both the 3D ship and narration; the poster renderer provides a keyboard-operable cat/story control. The water mission qualifies the archived latency report consistently with the long-form articles.
+The work-led entrance keeps the four-world observatory and returns its foreground vehicle to the existing orbit on entry. The Duburi navigation illustration is based on the supplied single-enclosure, six-thruster photograph; it is not CAD. The 2025 workbench still at the entrance links to the complete story and playable clip. Adaptive rendering does not reduce the drawing buffer below one pixel per CSS pixel. Bunnu's toggle controls both the 3D ship and narration; the poster renderer provides a keyboard-operable cat/story control. The water mission qualifies the archived latency report consistently with the long-form articles.
 
 The 2025 workbench also records two isolated version-7 identity probes using the unchanged Kalman, IoU, feature-bank and assignment definitions on CPU with OpenCV 4.12. Expiration can invalidate returned display indices, and omitted feature rows can assign another track's appearance evidence to the wrong ID. No model weights, camera or vehicle are exercised by those probes; their results are not a historical tracking-accuracy score.
 

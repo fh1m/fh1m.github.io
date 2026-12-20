@@ -315,7 +315,7 @@ test("long code and the water ledger remain usable without widening a phone page
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   expect(await code.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
   await page.goto("/log");
-  const ledger = page.getByRole("region", { name:"Water-contact ledger; scroll horizontally on a narrow screen" });
+  const ledger = page.getByRole("region", { name:/^Water-contact ledger/ });
   await ledger.scrollIntoViewIfNeeded();
   expect(await ledger.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
   for (const bench of await page.locator("[data-bench]").all()) {
@@ -323,6 +323,24 @@ test("long code and the water ledger remain usable without widening a phone page
     await expect(bench).toHaveAttribute("data-ready","1");
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test("Mongla prose and tables share one reading edge and the film fits a short window", async ({ page }) => {
+  for (const viewport of [{ width:1568, height:650 }, { width:320, height:600 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/notes/mongla-water-tests/");
+    const body = page.locator("article.prose");
+    const paragraph = await body.locator(":scope > p").first().boundingBox();
+    const table = body.getByRole("table").first();
+    const bounds = await table.boundingBox();
+    expect(Math.abs(paragraph!.x - bounds!.x)).toBeLessThanOrEqual(1);
+    expect(bounds!.width).toBeLessThanOrEqual(paragraph!.width);
+    expect(await table.evaluate((el) => getComputedStyle(el).fontFamily)).toContain("IBM Plex Sans");
+    const video = body.locator("video");
+    const player = await video.boundingBox();
+    expect(player!.height).toBeLessThanOrEqual(viewport.height * .66 + 1);
+    expect(await video.evaluate((el) => el instanceof HTMLVideoElement && el.paused && el.controls && !el.autoplay)).toBe(true);
+  }
 });
 
 test("work section links land below both sticky navigation bars on phones", async ({ page }) => {
@@ -385,7 +403,7 @@ for (const motion of ["no-preference", "reduce"] as const) {
 test("phone mission diagrams scroll by keyboard without widening the page", async ({ page }) => {
   await page.setViewportSize({ width:390, height:844 });
   await page.goto("/missions/water");
-  const diagram = page.getByRole("region", { name:"Mission diagram; scroll horizontally on a narrow screen" });
+  const diagram = page.getByRole("region", { name:/^Mission diagram/ });
   await expect(diagram).toBeVisible();
   await diagram.focus();
   await page.keyboard.press("ArrowRight");
