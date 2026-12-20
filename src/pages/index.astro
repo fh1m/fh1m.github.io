@@ -6,6 +6,7 @@
  * Everything is also reachable from the index on the left, so nobody gets lost.
  */
 import Base from "../layouts/Base.astro";
+import MediaWindow from "../components/MediaWindow.astro";
 import Opening from "../components/game/Opening.astro";
 import Panels from "../components/game/Panels.astro";
 import { ZONE_INFO } from "../game/zones";
@@ -95,7 +96,9 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
         <h2><a href="/notes/duburi/">How Duburi learned to see</a></h2>
       </div>
       <figure class="work-proof">
-        <img class="media-preview" id="work-image" src="/media/archive/vision-workbench.webp" alt="The BRACU Duburi team at the vision workbench in 2025" width="960" height="540" />
+        <MediaWindow title="Archive photograph">
+          <img class="media-preview" id="work-image" src="/media/archive/vision-workbench.webp" alt="The BRACU Duburi team at the vision workbench in 2025" width="960" height="540" />
+        </MediaWindow>
         <figcaption id="work-caption">At the vision workbench, 2025.</figcaption>
       </figure>
     </aside>
@@ -535,8 +538,9 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
   .work-subject h2 { margin:0; text-wrap:pretty; }
   .work-subject a { color:var(--ink-hi); text-decoration-color:var(--instrument); }
   .work-proof { margin:0; }
-  .work-proof .media-preview { --cover-height:min(14rem,34svh); aspect-ratio:16/9; block-size:min(var(--cover-height), 55vw); max-block-size:none; object-fit:contain; }
+  .work-proof :global(.media-shell) .media-preview { --cover-height:min(14rem,32svh); aspect-ratio:16/9; block-size:min(var(--cover-height), 55vw); max-block-size:none; object-fit:contain; }
   .work-proof figcaption { color:var(--dim); }
+  .work-proof:has(:global(media-window[data-state="closed"])) figcaption { display:none; }
   @media(max-width:760px) {
     .landing .stage-front { grid-template-columns:minmax(0,1fr); align-content:space-between; gap:var(--reading-section); }
     .arrival { justify-self:start; }

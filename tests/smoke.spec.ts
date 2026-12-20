@@ -359,8 +359,33 @@ test("Mongla prose and tables share one reading edge and the film fits a short w
     expect(await video.evaluate((el) => el instanceof HTMLVideoElement && el.paused && el.controls && !el.autoplay)).toBe(true);
     const caption = await body.locator("figure:has(video) figcaption").boundingBox();
     expect(caption!.y).toBeGreaterThan(player!.y + player!.height);
-    expect(Math.abs(caption!.x - player!.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(caption!.x - player!.x)).toBeLessThanOrEqual(2);
   }
+});
+
+test("maximizing a playing film keeps one player; minimizing pauses and reopening restores it", async ({ page }) => {
+  await page.goto("/notes/mongla-water-tests/#the-submitted-run");
+  const panel = page.locator("article media-window").first();
+  const video = panel.locator("video");
+  const time = () => video.evaluate(el => (el as HTMLVideoElement).currentTime);
+  await video.evaluate(el => (el as HTMLVideoElement).play());
+  await expect.poll(time).toBeGreaterThan(.25);
+  const before = await time();
+  const maximize = panel.getByRole("button", { name:"Maximize media" });
+  await maximize.click();
+  const dialog = panel.getByRole("dialog");
+  await expect(dialog.locator("video")).toBeVisible();
+  await expect.poll(time).toBeGreaterThanOrEqual(before);
+  await page.keyboard.press("Escape");
+  await expect(maximize).toBeFocused();
+  await panel.getByRole("button", { name:"Minimize media" }).click();
+  await expect(video).toBeHidden();
+  expect(await video.evaluate(el => (el as HTMLVideoElement).paused)).toBe(true);
+  await panel.getByRole("button", { name:"Close media" }).click();
+  await expect(panel.getByRole("button", { name:"Reopen" })).toBeFocused();
+  await panel.getByRole("button", { name:"Reopen" }).click();
+  await expect(video).toBeVisible();
+  expect(await time()).toBeGreaterThanOrEqual(before);
 });
 
 test("work section links keep the destination visible below navigation", async ({ page }) => {

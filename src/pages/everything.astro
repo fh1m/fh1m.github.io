@@ -1,6 +1,5 @@
 ---
 import MediaImage from "../components/MediaImage.astro";
-import MediaAsset from "../components/MediaAsset.astro";
 import EvidenceRegion from "../components/EvidenceRegion.astro";
 /**
  * All the work, without the planet: every project by element, the writing, and every public
@@ -21,17 +20,24 @@ const ago = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { month: 
 ---
 <Base title="All the work" description="Every project by Fahim Faisal, grouped by where it has to work: air, water, land and silicon. The writing, the lessons, and every public repository.">
   <main id="main" class="screens">
-    <header class="screen pair pair--cover work-intro">
+    <header class="screen work-intro">
       <div>
-        <h1 class="s-h1">The machines, the people, and what I learned building them.</h1>
-        <p class="s-dek">I work on perception, control and embedded software. Start with a practical problem below; follow the story through to the source.</p>
-        <nav class="index-paths" aria-label="Other ways through the archive"><a href="/log/">The life behind the projects</a><a href="/about/">Experience, press and papers</a><a href="/cv/fahim-faisal-resume.pdf">One-page résumé</a><a href="#h-r">Small and unfinished work, too</a></nav>
+        <h1 class="s-h1">Engineering work</h1>
+        <p class="s-dek">Perception, control and embedded software. From the first test to what actually worked.</p>
       </div>
-      <MediaImage src={monglaWater.image} alt={monglaWater.imageAlt} kind="cover" href={monglaWater.href} eager><time datetime={monglaWater.date}>18 Dec 2026</time> · Mongla's untethered pool run. <a href={monglaWater.href}>Watch the film and follow the fixes</a>.</MediaImage>
+      <nav class="index-paths" aria-label="Browse the work">{elements.map(el => <a href={`#h-${el.id}`}>{el.name}</a>)}<a href="#h-r">Public repositories</a><a href="/about/">Experience, press and papers</a><a href="/log/">Timeline</a><a href="/cv/fahim-faisal-resume.pdf">Résumé</a></nav>
     </header>
 
+    <section class="screen pair milestone" aria-labelledby="pool-title">
+      <div>
+        <p class="s-meta"><time datetime={monglaWater.date}>18 December 2026</time></p>
+        <h2 id="pool-title"><a href={monglaWater.href}>Mongla’s first untethered runs</a></h2>
+        <p>From the Pi to the thrusters: five complete runs on the video route. Follow the pool tests, the fixes, and the film submitted for SAUVC pre-qualification.</p>
+      </div>
+      <MediaImage src={monglaWater.image} alt={monglaWater.imageAlt} title="Mongla · pool camera" kind="cover" href={`${monglaWater.href}#the-submitted-run`} eager>Frame from the submitted film. <a href={`${monglaWater.href}#the-submitted-run`}>Watch the run</a>.</MediaImage>
+    </section>
+
     <section class="screen problem-paths" aria-labelledby="h-problems">
-      <nav class="index-paths environment-index" aria-label="Browse work by environment">{elements.map(el => <a href={`#h-${el.id}`}>{el.name}</a>)}<a href="#h-r">Every public repository</a></nav>
       <h2 class="s-h2" id="h-problems">What that work is useful for</h2>
       <div class="problem-stories">
         <article class="lead-story pair">
@@ -52,16 +58,14 @@ const ago = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { month: 
           </div>
         </article>
         <article>
-          <MediaAsset src="/media/archive/reference-pair.webp" alt="Reference and current images from the archived visual-guidance application" />
-          <h3><a href="/notes/dhrubotara/">Investigating navigation when GPS cannot help</a></h3>
+          <h3><a href="/notes/dhrubotara/">Navigation without GPS</a></h3>
           <p>I built experiments around reference images and visual motion, then checked which outputs were meaningful enough to use—and which only looked convincing.</p>
-          <p class="evidence">Preserved applications, pool footage and a reproducible CPU investigation. Not a field-validated navigation system.</p>
+          <MediaImage src="/media/archive/reference-pair.webp" alt="Reference and current images from the archived visual-guidance application" title="Dhrubotara · reference and current frames">Preserved applications, pool footage and a reproducible CPU investigation. Not a field-validated navigation system.</MediaImage>
         </article>
         <article>
-          <MediaAsset src="/media/e-bhapa/robot-preview.webp" alt="The original E-Bhapa robot, with its ultrasonic head, motor shield and four-wheel chassis" />
-          <h3><a href="/notes/e-bhapa/">Making a command mean what it says</a></h3>
+          <h3><a href="/notes/e-bhapa/">A turn that drove straight</a></h3>
           <p>A small robot asked to turn was driving all four motors forward. Revisiting my own build exposed a mismatch between the software's names and the hardware's behaviour.</p>
-          <p class="evidence">The original robot, preserved source and a later software model comparing the drive mappings and control policy.</p>
+          <MediaImage src="/media/e-bhapa/robot-preview.webp" alt="The original E-Bhapa robot, with its ultrasonic head, motor shield and four-wheel chassis" title="E-Bhapa · original build">The original robot, preserved source and a later software model comparing the drive mappings and control policy.</MediaImage>
         </article>
       </div>
     </section>
@@ -95,11 +99,15 @@ const ago = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { month: 
 </Base>
 <style>
   .bn { color: var(--c); margin-right: .4rem; }
-  .work-intro h1 { font-weight:700; max-width:26ch; }
-  .work-intro .index-paths { margin-top:1rem; }
+  .work-intro { gap:.85rem; }
+  .milestone { align-items:center; --pair-copy:.8fr; }
+  .milestone .s-meta { margin-block-end:.4rem; color:var(--instrument); }
+  .milestone h2 a { color:var(--ink-hi); }
+  .milestone h2 { font:var(--section-title); max-inline-size:28ch; }
   .problem-paths { gap:1.25rem; }
   .problem-stories { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2rem 3rem; }
   .problem-stories article { min-width:0; }
+  .problem-stories article:not(.lead-story) > :global(.media-frame) { margin-inline:0; --media-limit:min(22rem,40svh); }
   .problem-stories h3 { font:700 clamp(1.3rem,1.8vw,1.75rem)/1.2 var(--display); max-width:30ch; margin:.9rem 0 .7rem; }
   .problem-stories h3 a { color:var(--ink-hi); text-decoration-color:var(--action); text-underline-offset:.15em; }
   .problem-stories p { font-size:var(--t0); max-width:64ch; }
@@ -111,7 +119,6 @@ const ago = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { month: 
   .bench-evidence td { text-align:right; font:400 clamp(1.5rem,2.6vw,2.2rem)/1.3 var(--mono); color:var(--ink-hi); padding:.5rem 0; }
   .bench-evidence td small { font-size:.85rem; }
   .bench-evidence tbody tr:last-child td { color:var(--measured); }
-  .environment-index { border-top:1px solid var(--line-2); padding-top:1rem; }
   @media(max-width:850px) { .problem-stories { grid-template-columns:minmax(0,1fr); gap:var(--pair-gap); } }
   .ti { font:600 var(--t1)/1.3 var(--display); color:var(--ink-hi); }
   .ti::after { content:" →"; color:var(--action); }

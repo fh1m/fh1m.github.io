@@ -16,6 +16,7 @@ const notes = defineCollection({
     hero: z.string().optional(),
     heroAlt: z.string().optional(),
     heroPlot: z.boolean().default(false), // a white-background chart: invert it onto black
+    heroInline: z.boolean().default(false), // retain the index thumbnail, with the exhibit only in the story
   }),
 });
 
