@@ -52,7 +52,7 @@ The first challenge was deciding what a useful example looked like. Adjacent fra
 
 Underwater domain shift is not just a blue filter. Wavelength-dependent attenuation changes colour with distance; scattering lowers contrast and adds a veil; suspended particles, reflections and occlusion change the evidence from frame to frame. Enhancing the image can help a human inspect it while also changing the distribution seen by the detector. The useful question is not “does this frame look cleaner?” but “does the complete perception-to-action path behave better on footage it did not train on?”
 
-<Fig src="/media/lab/mission-control.webp" alt="The mission control HUD: gate detected, alignment error, depth and mode on one screen" caption="Mission control: the gate-alignment HUD. Detection, error, depth and mode on one screen." wide contain />
+<Fig src="/media/lab/mission-control.webp" alt="The mission control HUD: gate detected, alignment error, depth and mode on one screen" caption="Mission control: the gate-alignment HUD. Detection, error, depth and mode on one screen." wide />
 
 ## The detector is only one stage
 
@@ -68,7 +68,7 @@ This was also a tooling problem. An operator needs to see the selected target, i
 
 The archive includes a front/down experiment and its <code>pid_v13.py</code> implementation. It combines learned detection with classical image cues. The heading panel is more specific—and more limited—than the phrase “two detectors fused into one heading” suggests.
 
-<Fig src="/media/lab/dualcam-fusion.webp" alt="Front and downward camera views alongside a fused-heading display" caption="The archived dual-camera prototype. The heading readout is a visualization of image-derived cues, not proof of a calibrated navigation estimate or a completed autonomous run." wide contain />
+<Fig src="/media/lab/dualcam-fusion.webp" alt="Front and downward camera views alongside a fused-heading display" caption="The archived dual-camera prototype. The heading readout is a visualization of image-derived cues, not proof of a calibrated navigation estimate or a completed autonomous run." wide />
 
 In that file, the front cue is the negative dominant line angle found in the image. Its weight is based on the number of detected line segments. The downward cue comes from Farneback optical flow: select motion above the 75th-percentile magnitude, average the selected vectors, then take their direction. Its weight compares their average magnitude with the frame's maximum. These are **heuristics**, not calibrated covariance estimates.
 

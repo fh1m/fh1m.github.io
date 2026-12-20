@@ -7,6 +7,7 @@ import "@fontsource/ibm-plex-sans/400-italic.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "../styles/global.css";
+import "../styles/content.css";
 import { person } from "../data/facts";
 import { elements } from "../data/elements";
 import { siteTheme } from "../data/palette";
@@ -64,8 +65,13 @@ const colour = elements.find((e) => e.id === nation)?.colour;
   </body>
 </html>
 
+<script>
+  import { observeEvidence } from "../scripts/evidence-overflow";
+  document.querySelectorAll<HTMLElement>(".data-region, .diagram-region").forEach(observeEvidence);
+</script>
+
 <style>
   .bar-space { height:var(--header-height); }
-  .foot { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; padding: 4rem var(--gutter) 2.4rem; }
+  .foot { position:relative; z-index:2; display:flex; flex-wrap:wrap; gap:.5rem 1.6rem; max-inline-size:var(--page-width); margin-inline:auto; padding:var(--reading-section) var(--gutter); }
   .foot a { color: var(--dim); }
 </style>

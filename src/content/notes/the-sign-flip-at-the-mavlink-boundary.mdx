@@ -66,6 +66,6 @@ The integral term earns its place in the constant-buoyancy experiment. With a co
 
 Overshoot behaves like a physical system should, recorded as numbers rather than shapes: target 0.5 m gave 0.202 m of overshoot at a peak descent of 0.42 m/s; target 1.0 m gave 0.307 m.
 
-<Fig src="/media/mongla/pid-lab.webp" alt="The Mongla site's PID panel: a response curve with overshoot and the three gain controls" caption="The control-loop explainer on the Mongla site: P, I, D, a current that pushes sideways, and the loop rate." wide contain />
+<Fig src="/media/mongla/pid-lab.webp" alt="The Mongla site's PID panel: a response curve with overshoot and the three gain controls" caption="The control-loop explainer on the Mongla site: P, I, D, a current that pushes sideways, and the loop rate." wide />
 
 The useful result is an exercised software boundary: positive-down input to the depth controller must not be confused with negative-below-surface telemetry. The plant's drag, thrust and buoyancy assumptions still need physical identification. The roadmap therefore keeps the AUTO depth-loop checks as prerequisites for real automatic motion; this simulation does not close them. For the other frame convention in the same stack, read [constructing estimator truth](/notes/scoring-an-estimator-against-a-truth-that-did-not-exist/).

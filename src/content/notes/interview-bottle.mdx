@@ -51,7 +51,7 @@ The complete contact sheet is more useful than one selected overlay. Most traini
 
 <details class="wide" style="border-block:1px solid var(--line-2);padding:.5rem 0;">
 <summary style="cursor:pointer;color:var(--instrument);padding:.7rem 0;min-height:44px;font-weight:500;">Inspect all 15 training and 10 validation images</summary>
-<Fig src="/media/notes/interview-bottle-splits.webp" alt="All 25 decoded dataset records: three rows of training images and two rows of validation images, with their stored annotation boxes in teal" caption="Every preserved training and validation record, in split order. Teal boxes are stored annotations, not predictions. The photographs come from the original Kaggle collection; this new contact sheet is generated directly from the TFRecords without loading the detector." contain />
+<Fig src="/media/notes/interview-bottle-splits.webp" alt="All 25 decoded dataset records: three rows of training images and two rows of validation images, with their stored annotation boxes in teal" caption="Every preserved training and validation record, in split order. Teal boxes are stored annotations, not predictions. The photographs come from the original Kaggle collection; this new contact sheet is generated directly from the TFRecords without loading the detector." />
 </details>
 
 Some product images look closely related. An exact-pixel audit does not rule out resized, recropped or visually similar examples. Ten validation records should not be silently promoted into ten independent environments.

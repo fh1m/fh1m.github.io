@@ -4,7 +4,7 @@ import Base from "../../layouts/Base.astro";
 import { getCollection } from "astro:content";
 import { series } from "../../data/series";
 import { seriesColours } from "../../data/palette";
-import { dims } from "../../data/media";
+import MediaAsset from "../../components/MediaAsset.astro";
 const notes = await getCollection("notes");
 ---
 <Base title="Notebook" description="The long versions: how the machines work, what water does to light and radio, seeing, time, measuring honestly, and building things that run. Most have something to drag.">
@@ -40,13 +40,12 @@ const notes = await getCollection("notes");
           </div>
           <ol class="chap">
             {parts.map((n) => {
-              const image = n.data.hero ? { src:n.data.hero, ...dims(n.data.hero) } : null;
               return (
               <li data-note={`${n.data.title} ${n.data.dek} ${s.title} ${n.data.repo ?? ""}`.toLowerCase()}>
                 <a href={`/notes/${n.id}`}>
                   <span class="pn">{n.data.part}</span>
                   <span class="tt"><span class="ti">{n.data.title}</span><span class="dk">{n.data.dek}</span></span>
-                  {image && <img class:list={{ plot:n.data.heroPlot }} src={image.src} alt="" width={image.w} height={image.h} loading="lazy" />}
+                  {n.data.hero && <MediaAsset src={n.data.hero} alt="" plot={n.data.heroPlot} />}
                 </a>
               </li>
               );
@@ -94,7 +93,7 @@ const notes = await getCollection("notes");
   .notebook-intro { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:1.5rem 5vw; align-items:start; }
   .notebook-intro .measure { max-width:42rem; }
   .reading-guide { margin:0; padding:.2rem 0 .2rem 1.25rem; border-left:2px solid var(--action); }
-  .reading-guide h2 { font:600 1.15rem/1.3 var(--display); margin:0 0 .6rem; }
+  .reading-guide h2 { font:var(--subheading); }
   .reading-guide > a { font-weight:600; color:var(--instrument); }
   .reading-guide p { font-size:.9rem; line-height:1.5; margin:.4rem 0 .8rem; }
   .series-index { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:.6rem 1.2rem; margin-top:0; font:500 var(--t-1)/1.5 var(--interface); }
@@ -118,14 +117,13 @@ const notes = await getCollection("notes");
   .chap a:not(:has(img)) { grid-template-columns:2rem minmax(0,1fr); }
   .pn { font:400 var(--t-1)/1.7 var(--mono); color:var(--acc); }
   .tt { display:grid; gap:.45rem; }
-  .ti { font:600 1.1rem/1.35 var(--display); color:var(--ink-hi); }
+  .ti { font:var(--subheading); color:var(--ink-hi); }
   .ti::after { content:" →"; color:var(--action); }
   .dk { font:400 var(--t-1)/1.5 var(--sans); color:var(--dim); }
-  .chap img { width:6.5rem; height:auto; max-height:7.5rem; object-fit:contain; border-radius:var(--r-1); align-self:center; }
-  .chap img.plot { filter:invert(1) hue-rotate(180deg); }
+  .chap :global(.media-preview) { --cover-height:7.5rem; align-self:center; border-radius:var(--r-1); }
   .chap a:is(:hover,:focus-visible) .ti { color:var(--action); }
-  @media(max-width:1100px) { .chap { grid-template-columns:minmax(0,1fr); } .chap a { grid-template-columns:2rem minmax(0,1fr) 10rem; } .chap img { width:10rem; max-height:9rem; } }
+  @media(max-width:1100px) { .chap { grid-template-columns:minmax(0,1fr); } .chap a { grid-template-columns:2rem minmax(0,1fr) 10rem; } .chap :global(.media-preview) { --cover-height:9rem; } }
   @media(max-width:900px) { .ser-head { grid-template-columns:minmax(0,1fr); gap:.8rem; } }
   @media(max-width:760px) { .notebook-intro { grid-template-columns:minmax(0,1fr); gap:1.2rem; } .notebook-search { grid-template-columns:1fr; } #search-status { grid-column:1; } .reading-guide { padding-left:1rem; } }
-  @media(max-width:540px) { .chap a { grid-template-columns:1.5rem minmax(0,1fr); gap:.65rem; } .chap a:not(:has(img)) { grid-template-columns:1.5rem minmax(0,1fr); } .chap img { grid-column:2; width:100%; max-width:20rem; max-height:12rem; object-position:left; justify-self:start; } }
+  @media(max-width:540px) { .chap a { grid-template-columns:1.5rem minmax(0,1fr); gap:.65rem; } .chap a:not(:has(img)) { grid-template-columns:1.5rem minmax(0,1fr); } .chap :global(.media-preview) { --cover-height:12rem; grid-column:2; max-inline-size:20rem; object-position:left; justify-self:start; } }
 </style>

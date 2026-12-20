@@ -25,7 +25,7 @@ The report is useful partly because its language is too confident. “Nothing ho
 
 Rakibul Islam's board and firmware run the low-level 500 Hz sensor/control/motor loop on an ESP32 core. The Pi hosts perception and mission-level software. Separating those tasks keeps a Python inference call out of the board's control task; it does not mean perception costs nothing or that the vehicle has no other communication and scheduling delays.
 
-<Fig src="/media/mongla-docs/cores.webp" alt="Documented ESP32 task split: sensors, control and DShot at 500 Hz on core 1, with MAVLink, display, radio and SD tasks on core 0" caption="The board's documented task budgets. Separate cores still share a chip and resources; this diagram alone does not prove a worst-case deadline or unchanged jitter under every load. Board and firmware: Rakibul Islam." wide contain />
+<Fig src="/media/mongla-docs/cores.webp" alt="Documented ESP32 task split: sensors, control and DShot at 500 Hz on core 1, with MAVLink, display, radio and SD tasks on core 0" caption="The board's documented task budgets. Separate cores still share a chip and resources; this diagram alone does not prove a worst-case deadline or unchanged jitter under every load. Board and firmware: Rakibul Islam." wide />
 
 There are two different questions: did the board's loop meet its deadline, and how old was the observation used to generate a request? A controller can tick regularly while acting on stale vision. Keeping one clock regular does not establish the age or correctness of the other input.
 
@@ -80,7 +80,7 @@ That distinction keeps the experiment from becoming a tuning superstition. A ben
 
 The earlier report below prints full configured authority at p99 and concludes “sensor is the limit.” Full authority is the output of a policy with particular thresholds. It does not mean the software takes zero time, the frame is physically the freshest possible exposure, or the vehicle navigates accurately.
 
-<Fig src="/media/lab/latency-verdict.webp" alt="Archived report with camera rates, pipeline ages and full configured authority, ending in a sensor-limit verdict" caption="Preserved report, not a current performance guarantee. Its non-zero ages and configured authority describe different quantities; later entries change capture-rate advice and correct timestamp propagation." wide contain />
+<Fig src="/media/lab/latency-verdict.webp" alt="Archived report with camera rates, pipeline ages and full configured authority, ending in a sensor-limit verdict" caption="Preserved report, not a current performance guarantee. Its non-zero ages and configured authority describe different quantities; later entries change capture-rate advice and correct timestamp propagation." wide />
 
 The older page also chained roughly 28-to-18 ms pipeline timing, a removed poll wait and changed detector rates into a session-wide improvement. That is not retained as a current photon-to-command claim. The [frame-age investigation](/notes/the-frame-age-problem/) names the clock and observation boundaries; the [Mongla article](/notes/mongla/) explains why the B-61 headline needs remeasurement and why unmatched configurations cannot establish a ROS overhead percentage.
 

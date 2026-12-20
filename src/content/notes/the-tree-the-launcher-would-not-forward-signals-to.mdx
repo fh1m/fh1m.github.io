@@ -65,7 +65,7 @@ A child that ignored SIGINT could therefore outlive the launcher and disappear f
 
 The correction captured the descendants **before** asking any of them to exit, then retained them through escalation. That is the consumer-visible contract: “stop” must not report success while a known child still owns the resource.
 
-<Fig src="/media/lab/meghdut-tui-2.webp" alt="The related Meghdhut terminal interface showing link traffic" caption="A related link-tool interface from the Meghdhut archive, not a capture of this ROS process regression. A leftover process can keep a device busy even when the next user-facing tool looks unrelated." wide contain />
+<Fig src="/media/lab/meghdut-tui-2.webp" alt="The related Meghdhut terminal interface showing link traffic" caption="A related link-tool interface from the Meghdhut archive, not a capture of this ROS process regression. A leftover process can keep a device busy even when the next user-facing tool looks unrelated." wide />
 
 ## Signals are requests, not acknowledgements
 

@@ -11,7 +11,7 @@ import { MISSIONS, type Mission } from "../../game/missions";
 import { ZONE_INFO } from "../../game/zones";
 import { lessons } from "../../data/lessons";
 import { projects } from "../../data/elements";
-import { dims } from "../../data/media";
+import MediaImage from "../../components/MediaImage.astro";
 
 // the failure, reproducible: one explorable per mission
 const TRY: Record<string, { id?: string; bench?: string; title: string; hint: string }> = {
@@ -32,7 +32,7 @@ const z = ZONE_INFO.find((x) => x.id === m.zone)!;
 const L = LINK[m.zone], ex = TRY[m.zone];
 const lesson = lessons.find((l) => l.slug === L.lesson)!;
 const project = projects.find((p) => p.slug === L.project)!;
-const photo = L.photo ? { src: L.photo[0], cap: L.photo[1], ...dims(L.photo[0]) } : null;
+const photo = L.photo ? { src: L.photo[0], cap: L.photo[1] } : null;
 const i = MISSIONS.indexOf(m), next = MISSIONS[(i + 1) % MISSIONS.length];
 ---
 <Base title={`After-action report: ${m.title}`} description={lesson.lesson} bodyClass="planet-page" crumb={{ href: "/missions/air", label: `Mission ${i + 1} of 4`, bn: z.bn }} progress>
@@ -57,7 +57,7 @@ const i = MISSIONS.indexOf(m), next = MISSIONS[(i + 1) % MISSIONS.length];
       </article>
       <aside class="aar-margin" aria-label="Context, source images and related work">
         <div class="note bunnu"><p class="who">Bunnu, on what he kept</p><p>{m.bunnu}</p></div>
-        {photo && <figure class="note photo"><a href={photo.src} target="_blank" rel="noreferrer" aria-label={`Open full-size image: ${photo.cap}`}><img src={photo.src} alt={photo.cap} width={photo.w} height={photo.h} loading="lazy" /></a><figcaption>{photo.cap}<span class="image-hint">Open image to inspect at full size.</span></figcaption></figure>}
+        {photo && <MediaImage src={photo.src} alt={photo.cap}>{photo.cap}</MediaImage>}
         <div class="note"><p class="who">Where this lives</p><p><a href={`/projects/${project.slug}`}>{project.title}</a>. {project.line}</p><p><a href={`/lessons/${lesson.slug}`}>The lesson, in NASA's format</a></p></div>
       </aside>
     </div>
@@ -66,18 +66,15 @@ const i = MISSIONS.indexOf(m), next = MISSIONS[(i + 1) % MISSIONS.length];
 </Base>
 <style>
   :global(body.planet-page) { background:var(--page); color:var(--ink); }
-  .aar { max-width:var(--page-width); margin:0 auto; padding:var(--section-gap) var(--gutter) 2rem; font-family:var(--sans); }
+  .aar { max-inline-size:var(--reading-frame); padding:var(--section-gap) var(--gutter) var(--reading-section); }
   .nextr { margin:1.5rem 0 0; }
   .kick { margin: 0 0 .5rem; font: 500 var(--t-1) var(--sans); color: var(--c); }
   .bn { font-family: var(--bangla); font-weight: 400; }
-  h1 { font:600 clamp(1.75rem,2.5vw,2.25rem)/1.18 var(--display); color:var(--ink-hi); margin:0 0 .65rem; letter-spacing:-.01em; }
-  .dek { font:400 1.0625rem/1.55 var(--sans); color:var(--ink); max-width:72ch; margin:0 0 1.25rem; }
+  .dek { font:var(--deck-type); margin-block-end:var(--evidence-gap); }
   .aar-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 20rem); gap: 2.4rem; align-items: start; }
   .aar-grid > * { min-width:0; }
-  .report section { margin:0 0 1.25rem; max-width:85ch; }
-  .report section.try { max-width: none; }
-  h2 { font: 600 var(--t1) var(--sans); color: var(--c); margin: 0 0 .4rem; }
-  .report p { font:400 var(--body-size)/var(--lh) var(--sans); color:var(--ink); margin:0 0 .65rem; }
+  .report section { margin-block-end:var(--reading-section); }
+  .report p { line-height:var(--reading-leading); }
   .obs { color: #fff !important; font-weight: 700 !important; }
   .wrong { color:var(--dim); text-decoration:line-through; text-decoration-color:var(--failure); text-decoration-thickness:2px; }
   .tried { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .5rem; }
@@ -94,9 +91,5 @@ const i = MISSIONS.indexOf(m), next = MISSIONS[(i + 1) % MISSIONS.length];
   .bunnu { border-left: 2px solid var(--c); border-radius: 0 var(--r-2) var(--r-2) 0; }
   blockquote.note p { font-style: italic; color: #fff; }
   blockquote.note footer { font:400 var(--t-2)/1.5 var(--sans); color:var(--dim); }
-  .photo img { width: 100%; height: auto; border-radius: var(--r-2); display: block; }
-  .photo figcaption { margin-top:.5rem; font:400 var(--t-2)/1.5 var(--sans); color:var(--dim); }
-  .photo a { display:block; border-radius:var(--r-2); }
-  .image-hint { display:block; color:var(--action); margin-top:.35rem; }
   @media(max-width:860px) { .aar-grid { grid-template-columns:minmax(0,1fr); } .aar-margin { position:static; max-height:none; overflow:visible; } .two { grid-template-columns:minmax(0,1fr); } }
 </style>

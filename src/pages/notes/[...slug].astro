@@ -7,7 +7,7 @@ import Base from "../../layouts/Base.astro";
 import { getCollection, render } from "astro:content";
 import { seriesById } from "../../data/series";
 import { seriesColours } from "../../data/palette";
-import { dims } from "../../data/media";
+import MediaImage from "../../components/MediaImage.astro";
 import { formatArchiveDate } from "../../lib/date";
 
 export async function getStaticPaths() {
@@ -28,7 +28,7 @@ const when = formatArchiveDate(d.date);
 // at it, so that one stays and the cover goes text-only.
 const body = note.body ?? "";
 const coverSrc = d.hero && !body.includes(`"${d.hero}"`) ? d.hero : undefined;
-const cover = coverSrc ? { src:coverSrc, alt:d.heroAlt ?? "", ...dims(coverSrc) } : null;
+const cover = coverSrc ? { src:coverSrc, alt:d.heroAlt ?? d.title } : null;
 const minutes = Math.max(1, Math.round(body.replace(/^import .*$/gm, "").split(/\s+/).filter((w) => /[a-z0-9]/i.test(w)).length / 200));
 ---
 <Base title={d.title} description={d.dek} bodyClass="note-page" crumb={{ href: `/notes#${ser.id}`, label: `${ser.title}, part ${d.part} of ${parts.length}`, bn: ser.bn }} progress>
@@ -41,7 +41,7 @@ const minutes = Math.max(1, Math.round(body.replace(/^import .*$/gm, "").split(/
         <p class="dek">{d.dek}</p>
         {d.repo && <p class="repo-link"><a href={`https://github.com/fh1m/${d.repo}`}>Source: fh1m/{d.repo} ↗</a></p>}
       </div>
-      {cover && <figure class="cover-media"><a class="image-view" href={cover.src} target="_blank" rel="noreferrer" aria-label={`Open full-size cover image: ${d.heroAlt ?? d.title}`}><img class:list={["cover-img", { plot:d.heroPlot }]} src={cover.src} alt={cover.alt} width={cover.w} height={cover.h} fetchpriority="high" /></a><figcaption>{cover.alt}<span class="image-hint">Open image to inspect at full size.</span></figcaption></figure>}
+      {cover && <MediaImage src={cover.src} alt={cover.alt} kind="cover" plot={d.heroPlot} eager>{cover.alt}</MediaImage>}
     </header>
     <div class="reading-layout">
       <aside class="reading-tools" aria-label="Article navigation and sources">
@@ -55,7 +55,7 @@ const minutes = Math.max(1, Math.round(body.replace(/^import .*$/gm, "").split(/
           <p class="media-link"><a href="/media/CREDITS.md">Media sources and adaptations</a></p>
         </details>
       </aside>
-      <article class="prose"><Content /></article>
+      <article class="prose reader"><Content /></article>
     </div>
 
     <footer class="end">
@@ -102,23 +102,15 @@ const minutes = Math.max(1, Math.round(body.replace(/^import .*$/gm, "").split(/
 
 <style>
   .note { --acc:var(--instrument); position:relative; max-width:var(--page-width); margin-inline:auto; }
-  .cover { display:grid; grid-template-columns:minmax(0,1fr); gap:2rem; align-items:center; padding:var(--section-gap) var(--gutter); border-bottom:1px solid var(--line); }
-  .cover.has-img { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); }
-  .cover-text { min-width:0; }
+  .cover { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--gallery-gap); align-items:center; padding:var(--section-gap) var(--gutter); border-bottom:1px solid var(--line); }
+  .cover.has-img { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); }
+  .cover-text { min-width:0; max-inline-size:var(--reading-measure); }
   .cover-text .repo-link { grid-column:1/-1; margin:.9rem 0 0; font:500 .875rem/1.5 var(--mono); overflow-wrap:anywhere; }
   .cover-text .repo-link a { color:var(--action); text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:.3em; }
   .kicker { font:400 var(--t-1)/1.5 var(--interface); color:var(--acc); margin:0 0 .65rem; }
-  h1 { font:700 clamp(1.85rem,2.7vw,2.6rem)/1.1 var(--display); color:var(--ink-hi); margin:0 0 .75rem; letter-spacing:-.035em; max-width:32ch; }
-  .dek { font:400 1.0625rem/1.5 var(--sans); color:var(--ink); max-width:72ch; margin:0; }
-  .cover:not(.has-img) .cover-text { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); column-gap:clamp(1.5rem,4vw,4rem); align-items:start; }
-  .cover:not(.has-img) .kicker, .cover:not(.has-img) h1 { grid-column:1; }
-  .cover:not(.has-img) .dek { grid-column:2; grid-row:1/span 2; align-self:center; max-width:none; }
-  .cover-media { margin:0; min-width:0; }
-  .cover-img { display:block; width:100%; height:auto; max-height:42svh; object-fit:contain; border-radius:var(--r-2); }
-  .cover-img.plot { filter:invert(1) hue-rotate(180deg); }
-  .image-view { display:block; border-radius:var(--r-2); }
-  .cover-media figcaption { color:var(--dim); font:400 var(--t-1)/1.5 var(--sans); margin-top:.6rem; }
-  .reading-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(13rem,17rem); gap:clamp(1.5rem,3vw,3rem); padding:1.35rem var(--gutter) 2rem; align-items:start; }
+  .dek { font:var(--deck-type); color:var(--ink); margin:0; }
+  .reading-layout { display:grid; grid-template-columns:minmax(0,1fr) clamp(12rem,19vw,16rem); gap:clamp(1.5rem,3vw,3rem); padding:var(--section-gap) var(--gutter) var(--reading-section); align-items:start; }
+  .cover, .reading-layout, .end-col { max-inline-size:var(--reading-frame); margin-inline:auto; }
   .reading-tools { grid-column:2; grid-row:1; position:sticky; top:calc(var(--header-height) + 1rem); max-height:calc(100svh - var(--header-height) - 2rem); overflow:auto; scrollbar-width:thin; padding-left:1rem; border-left:1px solid var(--line); min-width:0; }
   .reading-tools details + details { margin-top:1rem; padding-top:.75rem; border-top:1px solid var(--line); }
   .reading-tools summary { cursor:pointer; display:grid; grid-template-columns:auto 1fr auto; gap:.65rem; padding:.4rem 0 .65rem; font:500 var(--t-1)/1.4 var(--interface); color:var(--instrument); }
@@ -130,26 +122,8 @@ const minutes = Math.max(1, Math.round(body.replace(/^import .*$/gm, "").split(/
   .reading-map a:hover { color:var(--instrument); text-decoration:underline; }
   .reading-map a[aria-current="location"] { color:var(--instrument); text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:.25em; }
   .media-link { font:400 var(--t-2)/1.5 var(--interface); margin:.25rem 0 .75rem; }
-  .image-hint { display:block; color:var(--action); font-size:.8rem; margin-top:.3rem; }
-  .prose { display:flow-root; grid-column:1; grid-row:1; min-width:0; }
-  .prose > :global(*) { min-width:0; max-width:100%; }
-  .prose > :global(p), .prose :global(li) { font:400 1.0625rem/1.65 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif; color:var(--ink); }
-  .prose > :global(p), .prose > :global(h2), .prose > :global(h3), .prose > :global(ul), .prose > :global(ol) { max-width:48rem; margin-inline:auto; }
-  .prose > :global(p) { margin-block:0 .9rem; }
-  .prose > :global(p:first-child) { font:400 clamp(1.125rem,1.35vw,1.2rem)/1.58 var(--display); color:var(--ink-hi); margin-bottom:1.2rem; }
-  .prose :global(h2) { clear:both; font:700 clamp(1.3rem,1.7vw,1.55rem)/1.25 var(--display); margin-block:1.55rem .65rem; letter-spacing:-.025em; }
-  .prose :global(h3) { font:650 1.125rem/1.3 var(--display); margin-block:1.2rem .55rem; }
-  .prose :global(ul), .prose :global(ol) { margin-block:.2rem 1rem; padding-left:1.3rem; }
-  .prose :global(li + li) { margin-top:.35rem; }
-  .prose > :global(.wide), .prose > :global(.gallery), .prose > :global(.x), .prose > :global(.reading-region), .prose > :global(pre) { clear:both; width:100%; margin:1rem 0 1.2rem; }
-  .prose :global(.fig img) { display:block; width:auto; max-width:100%; max-height:75svh; height:auto; margin-inline:auto; object-fit:contain; }
-  .prose :global(figcaption) { font:400 var(--t-1)/1.55 var(--sans); color:var(--dim); margin-top:.55rem; max-width:84ch; }
-  .prose :global(.pull) { margin:1rem 0; padding:.5rem 0 .5rem 1rem; border-left:2px solid var(--acc); }
-  .prose :global(.pull p) { margin:0; font-size:1.1rem; }
-  .prose :global(pre) { padding:1.1rem; background:var(--surface); font:400 .9rem/1.6 var(--mono); overflow-x:auto; border:1px solid var(--line); border-radius:var(--r-2); }
-  .prose :global(.reading-region) { min-width:0; max-width:100%; overflow-x:auto; }
-  .prose :global(.reading-diagram > svg) { display:block; width:100%; min-width:var(--diagram-width); max-width:none; height:auto; }
-  .prose :global(.reading-table > table) { width:100%; font:400 var(--t-1)/1.5 var(--mono); margin:0; }
+  .prose { grid-column:1; grid-row:1; }
+  .prose > :global(p:first-child) { font:var(--deck-type); color:var(--ink-hi); }
   .end { padding:var(--section-gap) var(--gutter); border-top:1px solid var(--line); background:var(--surface); }
   .end h2 { font:600 var(--t1)/1.3 var(--display); margin:0 0 .8rem; }
   .chapters { list-style:none; margin:0 0 1.25rem; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 2rem; }
@@ -159,6 +133,6 @@ const minutes = Math.max(1, Math.round(body.replace(/^import .*$/gm, "").split(/
   .moves { display:flex; flex-wrap:wrap; gap:.6rem; }
   .end-col { min-width:0; }
   .sources { margin:0 0 .75rem; padding-left:1.1rem; display:grid; gap:.5rem; font:400 var(--t-2)/1.5 var(--sans); }
-  @media(max-width:900px) { .cover.has-img, .reading-layout { grid-template-columns:minmax(0,1fr); } .cover:not(.has-img) .cover-text { display:block; } .reading-tools { grid-column:1; grid-row:1; position:static; max-height:none; overflow:visible; padding:0 0 .5rem; border-left:0; border-bottom:1px solid var(--line); } .prose { grid-column:1; grid-row:2; } }
+  @media(max-width:900px) { .cover.has-img, .reading-layout { grid-template-columns:minmax(0,1fr); } .reading-tools { grid-column:1; grid-row:1; position:static; max-height:none; overflow:visible; padding:0 0 .5rem; border-left:0; border-bottom:1px solid var(--line); } .prose { grid-column:1; grid-row:2; } }
   @media(max-width:600px) { .chapters { grid-template-columns:minmax(0,1fr); } }
 </style>

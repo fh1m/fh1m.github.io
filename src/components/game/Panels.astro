@@ -11,7 +11,7 @@ import { lessons } from "../../data/lessons";
 import { series } from "../../data/series";
 import { results, person } from "../../data/facts";
 import { chapters } from "../../data/story";
-import { dims } from "../../data/media";
+import MediaAsset from "../MediaAsset.astro";
 
 const notes = await getCollection("notes");
 const bySlug = Object.fromEntries(projects.map((p) => [p.slug, p]));
@@ -50,7 +50,7 @@ const chapterById = Object.fromEntries(chapters.map((c) => [c.id, c]));
 const strip = (h: string) => h.replace(/<[^>]+>/g, "");
 ---
 {projectObjs.map((slug) => {
-  const p = bySlug[slug]; const z = zoneOf[slug]; const d = p.hero ? dims(p.hero) : null; const ll = lessonsFor(slug);
+  const p = bySlug[slug]; const z = zoneOf[slug]; const ll = lessonsFor(slug);
   return (
     <aside class="objpanel" data-obj={slug} data-domain={p.element} style={`--c:${z.colour}`} aria-labelledby={`obj-${slug}`}>
       <button class="close" type="button" aria-label="Close">Close</button>
@@ -58,7 +58,7 @@ const strip = (h: string) => h.replace(/<[^>]+>/g, "");
       <h2 id={`obj-${slug}`}>{p.title}</h2>
       <p class="links"><a href={`/projects/${p.slug}`}>The whole story</a>{p.repo && <a href={`https://github.com/${p.repo}`}>Code on GitHub</a>}{p.private && <span>Private for now</span>}</p>
       {slug === "mongla" && <p class="model-note">Illustrative pipeline miniature: two camera inputs, inference and control. It is not a vehicle model.</p>}
-      {p.hero && d && <img data-src={p.hero} alt={p.heroAlt ?? ""} width={d.w} height={d.h} loading="lazy" style={`max-width:min(100%, ${d.w}px)`} />}
+      {p.hero && <MediaAsset src={p.hero} alt={p.heroAlt ?? p.title} deferred />}
       {p.line && <p class="pline">{p.line}</p>}
       <p class="sum">{p.summary}</p>
       {p.figures && <dl>{p.figures.slice(0, 4).map(([n, l]) => <><dt>{l}</dt><dd>{n}</dd></>)}</dl>}
@@ -205,7 +205,7 @@ const strip = (h: string) => h.replace(/<[^>]+>/g, "");
   .objpanel .kicker { margin: 0 0 .2rem; font: 600 var(--t-1) var(--sans); color: var(--c); }
   .objpanel .bn { font-family: var(--bangla); font-weight: 400; }
   .objpanel h2 { font: 600 var(--t3)/1.15 var(--sans); color: #fff; margin: 0 0 .7rem; padding-right: 4rem; }
-  .objpanel img { display: block; height: auto; max-height: 15rem; width: auto; object-fit: contain; border-radius: var(--r-2); margin: 0 0 .8rem; }
+  .objpanel :global(.media-preview) { --cover-height:min(15rem,38svh); margin-block-end:var(--flow-gap); border-radius:var(--r-2); }
   .objpanel .sum { font:400 var(--t-1)/1.65 var(--sans); color:var(--ink); margin:0 0 .8rem; }
   .model-note { margin:0 0 .8rem; font:400 var(--t-1)/1.5 var(--sans); color:var(--dim); }
   .objpanel dl { display:grid; grid-template-columns:1fr auto; gap:.25rem .9rem; margin:0 0 .9rem; padding:.7rem .8rem; border-radius:var(--r-2); background:var(--surface); }

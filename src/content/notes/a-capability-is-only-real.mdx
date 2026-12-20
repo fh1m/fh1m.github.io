@@ -58,7 +58,7 @@ Adding the same switch to the other launch file is tempting. It also creates two
 
 Configuration precedence needs its own contract. “Not supplied” and an explicit `false` or `0` are different states. A truthiness shortcut can silently replace an operator's deliberate override with a default. The useful behavioural check supplies those distinct states and observes which configuration the consumer uses; it does not merely look for a parameter name in the source.
 
-<Fig src="/media/lab/config-table-2.webp" alt="Archived configuration notes listing loop closure and the sensor roster" caption="The shared configuration notes. Their value depends on the supported bring-up path actually consuming them." wide contain />
+<Fig src="/media/lab/config-table-2.webp" alt="Archived configuration notes listing loop closure and the sensor roster" caption="The shared configuration notes. Their value depends on the supported bring-up path actually consuming them." wide />
 
 The existing path reports malformed configuration before falling back to defaults. That is better than silently ignoring an edit, but fallback is not automatically the right safety policy for every setting. Some faults should prevent an operation. The choice depends on what the setting controls, not simply on whether the parser can recover.
 
@@ -70,7 +70,7 @@ A missing static edge is a reason to investigate. A present edge is only a neces
 
 The register in the source distinguishes active modules from deferred ones and names the consumer a deferred module is waiting for. A deferred module is still an experiment, not a capability available to the operator. The register is useful only while it reflects that distinction rather than functioning as an exemption list.
 
-<Fig src="/media/lab/report-run.webp" alt="A tabulated, scored run: every number with the conditions that produced it" caption="The ledger habit applied to runs: what was asked, what ran, and the conditions." wide contain />
+<Fig src="/media/lab/report-run.webp" alt="A tabulated, scored run: every number with the conditions that produced it" caption="The ledger habit applied to runs: what was asked, what ran, and the conditions." wide />
 
 The earlier [vision workbench](/notes/the-2025-workbench/) contains the same lesson in another form: a modular folder can define fusion, trajectory prediction and navigation helpers without the default application instantiating them. A larger architecture diagram does not close that gap.
 

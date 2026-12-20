@@ -4,6 +4,7 @@ import { siteTheme, oxocarbon } from "../data/palette";
 export function canvas(parent: HTMLElement, aspect = 0.62, label = "") {
   const c = document.createElement("canvas");
   c.className = "bench-canvas";
+  c.style.setProperty("--canvas-ratio", String(1 / aspect));
   c.setAttribute("role", "img");
   if (label) c.setAttribute("aria-label", label);
   parent.append(c);

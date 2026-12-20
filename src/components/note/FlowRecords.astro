@@ -1,8 +1,9 @@
 ---
+import EvidenceRegion from "../EvidenceRegion.astro";
 import data from "../../data/mongla.json";
 const names: Record<string, string> = { lat: "Lateral", fwd: "Forward", back: "Back" };
 ---
-<div class="records">
+<EvidenceRegion label="Recorded slide outputs" columns={3}>
   <table>
     <caption>Recorded slide outputs · 7 September 2026</caption>
     <thead><tr><th scope="col">Record</th><th scope="col">Distance magnitude</th><th scope="col">Implied height</th></tr></thead>
@@ -18,13 +19,8 @@ const names: Record<string, string> = { lat: "Lateral", fwd: "Forward", back: "B
       })}
     </tbody>
   </table>
-</div>
+</EvidenceRegion>
 <style>
-  .records { margin:1rem 0; }
-  table { width:100%; max-width:40rem; border-collapse:collapse; margin:0; font:400 var(--t-1)/1.45 var(--sans); }
-  caption { text-align:left; color:var(--ink-hi); font-weight:600; margin-bottom:.5rem; }
-  th,td { padding:.6rem .35rem; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
-  thead th { color:var(--ink-hi); font-weight:600; } tbody th { color:var(--ink); font-weight:400; }
   td { font-family:var(--mono); font-variant-numeric:tabular-nums; }
   small { display:block; color:var(--dim); font:400 .75rem/1.5 var(--mono); margin-top:.15rem; }
 </style>

@@ -51,7 +51,7 @@ output = clip(kp * error + ki * integral + kd * derivative, -1, 1)
 
 There are two separate clamps here. Limiting the accumulated error bounds one part of the controller's memory. Limiting the output bounds its request to the actuator. Neither clamp establishes that a vehicle moved as intended, and an integral clamp is not the same thing as a saturation-aware anti-windup design.
 
-<Fig src="/media/archive/vision-controller-2025.webp" alt="The November 2025 interface with forward and downward images, PID components and optical-flow traces" caption="10 November 2025, from the screenshot filename. Forward and downward camera paths, learned detections beside classical vision, controller terms and traces. Values on this display are outputs of the experiment, not independently validated navigation measurements." wide contain />
+<Fig src="/media/archive/vision-controller-2025.webp" alt="The November 2025 interface with forward and downward images, PID components and optical-flow traces" caption="10 November 2025, from the screenshot filename. Forward and downward camera paths, learned detections beside classical vision, controller terms and traces. Values on this display are outputs of the experiment, not independently validated navigation measurements." wide />
 
 The interface made internal disagreement visible. On one side, a learned detector supplies a box and target error. On the other, classical vision tracks image structure. Both can draw plausible lines while answering different questions. A feature moving in the image is not automatically the vehicle moving in the world.
 
