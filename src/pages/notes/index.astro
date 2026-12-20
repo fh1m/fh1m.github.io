@@ -9,7 +9,7 @@ const notes = await getCollection("notes");
 ---
 <Base title="Notebook" description="The long versions: how the machines work, what water does to light and radio, seeing, time, measuring honestly, and building things that run. Most have something to drag.">
   <main id="main" class="screens">
-    <header class="screen notebook-intro">
+    <header class="screen pair notebook-intro">
       <div class="measure">
         <h1 class="s-h1">Notebook</h1>
         <p class="s-dek">Experiments, wrong turns and the questions behind the machines. These are my working notes, with code, sources and explanations you can try.</p>
@@ -90,8 +90,6 @@ const notes = await getCollection("notes");
   document.querySelector<HTMLElement>(".notebook-search")!.hidden = false;
 </script>
 <style>
-  .notebook-intro { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:1.5rem 5vw; align-items:start; }
-  .notebook-intro .measure { max-width:42rem; }
   .reading-guide { margin:0; padding:.2rem 0 .2rem 1.25rem; border-left:2px solid var(--action); }
   .reading-guide h2 { font:var(--subheading); }
   .reading-guide > a { font-weight:600; color:var(--instrument); }
@@ -105,7 +103,7 @@ const notes = await getCollection("notes");
   .notebook-search p { margin:0; font-size:var(--t-2); color:var(--dim); }
   #search-status { grid-column:1; }
   .notebook-search[hidden], .ser[hidden], .chap li[hidden] { display:none; }
-  .ser { grid-template-columns:minmax(0,1fr); gap:1.25rem; align-items:start; align-content:start; scroll-margin-top:calc(var(--header-height) + 1rem); }
+  .ser { --section-flow:var(--evidence-gap); }
   .ser-head { display:grid; grid-template-columns:minmax(0,4fr) minmax(0,8fr); gap:.3rem 4vw; align-items:start; }
   .ser-head .s-kicker { grid-column:1/-1; margin-bottom:.25rem; }
   .ser-head .s-h2 { margin:0; max-width:20ch; }
@@ -124,6 +122,6 @@ const notes = await getCollection("notes");
   .chap a:is(:hover,:focus-visible) .ti { color:var(--action); }
   @media(max-width:1100px) { .chap { grid-template-columns:minmax(0,1fr); } .chap a { grid-template-columns:2rem minmax(0,1fr) 10rem; } .chap :global(.media-preview) { --cover-height:9rem; } }
   @media(max-width:900px) { .ser-head { grid-template-columns:minmax(0,1fr); gap:.8rem; } }
-  @media(max-width:760px) { .notebook-intro { grid-template-columns:minmax(0,1fr); gap:1.2rem; } .notebook-search { grid-template-columns:1fr; } #search-status { grid-column:1; } .reading-guide { padding-left:1rem; } }
+  @media(max-width:850px) { .reading-guide { padding-inline-start:1rem; } }
   @media(max-width:540px) { .chap a { grid-template-columns:1.5rem minmax(0,1fr); gap:.65rem; } .chap a:not(:has(img)) { grid-template-columns:1.5rem minmax(0,1fr); } .chap :global(.media-preview) { --cover-height:12rem; grid-column:2; max-inline-size:20rem; object-position:left; justify-self:start; } }
 </style>

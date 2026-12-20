@@ -6,14 +6,18 @@
   grid-template-columns: [copy-start evidence-start] minmax(0, var(--reading-measure)) [copy-end] minmax(0, 1fr) [evidence-end];
   align-content: start;
   min-inline-size: 0;
+  container-type:inline-size;
 }
 .reader > * { grid-column: copy; min-inline-size: 0; margin-block: var(--flow-gap) 0; }
-.reader > :is(.wide, .data-region--wide, .diagram-region, .media-grid, .x, figure:has(.diagram-region)) { grid-column: evidence; }
-.reader > :is(figure, .data-region, .diagram-region, .media-grid, blockquote, pre) { margin-block-start: var(--evidence-gap); }
-.reader > :is(figure, .data-region, .diagram-region, .media-grid, blockquote, pre) + :not(h2,h3,h4) { margin-block-start: var(--evidence-gap); }
-.reader > :is(h2,h3,h4) { margin-block-start: var(--reading-section); }
-.reader > :is(h2,h3,h4) + * { margin-block-start: var(--heading-gap); }
+.reader > :is(.wide, .data-region--wide, .diagram-region, .media-grid, [data-media="film"], .x, figure:has(.diagram-region)) { grid-column:evidence; }
+.reader > :is(figure, .data-region, .diagram-region, .media-grid, .x, .evidence-disclosure, .wide, blockquote, pre) { margin-block-start:var(--evidence-gap); }
+.reader > :is(figure, .data-region, .diagram-region, .media-grid, .x, blockquote, pre) + :not(h2,h3,h4) { margin-block-start:var(--evidence-gap); }
+.reader > :is(h2,h3,h4) { margin-block-start:var(--reading-section); }
+.reader > :is(h2,h3,h4) + :is(p,ol,ul,dl) { margin-block-start:var(--heading-gap); }
 .reader > :first-child { margin-block-start: 0; }
+@container (max-width:42rem) {
+  .reader .pair { grid-template-columns:minmax(0,1fr); }
+}
 .reader p { max-inline-size: var(--reading-measure); }
 .reader > :is(ul,ol) { padding-inline-start: 1.35em; }
 .reader li + li { margin-block-start: .35em; }
@@ -24,6 +28,11 @@
 .reader pre { max-inline-size: 100%; margin-inline: 0; border-radius: var(--r-2); background: var(--surface); }
 .reader figure:not(.media-frame) { margin-inline: 0; }
 .reader figure > :first-child { margin-block-start: 0; }
+.reader > .evidence-overflow-hint + :not(h2,h3,h4) { margin-block-start:var(--evidence-gap); }
+.reader .evidence-disclosure { border-block:1px solid var(--line-2); }
+.evidence-disclosure summary { cursor:pointer; color:var(--instrument); padding:.65rem 0; min-block-size:44px; font-weight:500; }
+.evidence-disclosure[open] { padding-block-end:var(--section-flow); }
+.evidence-disclosure figure { margin-block:var(--caption-gap) 0; }
 
 /* Tables stay semantic. Short tables reflow; dense comparisons scroll independently. */
 .data-region, .diagram-region {
@@ -70,14 +79,17 @@
 .media-frame :is(.media-asset, video) { display: block; inline-size: 100%; block-size: auto; max-block-size: var(--media-limit); object-fit: contain; border-radius: var(--r-2); }
 .media-frame video { aspect-ratio: var(--media-aspect, auto); background: var(--black); }
 .media-frame .image-view { display: block; border-radius: var(--r-2); }
-.media-frame figcaption { margin-block-start: var(--caption-gap); }
-.media-frame .image-hint, .media-frame .media-label { display: block; margin-block-start: .2rem; color: var(--instrument); }
-.media-frame .image-hint { font-size: var(--t-2); }
+.media-frame:has(figcaption) { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--caption-gap); }
+.media-frame figcaption {
+  margin:0; padding:.4rem .7rem; border-inline-start:2px solid var(--line-2);
+  background:var(--surface); max-inline-size:none;
+}
+.media-frame .media-label { display:block; color:var(--instrument); margin-block-end:.2rem; }
 .media-frame[data-plot] .media-asset { filter: invert(1) hue-rotate(180deg); background: #fff; }
 .media-preview[data-plot] { filter: invert(1) hue-rotate(180deg); }
-.media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--gallery-min, 15rem)), 1fr)); gap: var(--gallery-gap); align-items: start; min-inline-size: 0; }
-.media-grid > figure { margin-block: 0; }
-.media-grid > .wide { grid-column: 1 / -1; }
+.media-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--gallery-min,17rem)),1fr)); gap:var(--gallery-gap) var(--pair-gap); align-items:start; min-inline-size:0; }
+.media-grid > figure { margin-block:0; }
+.media-grid > .wide { grid-column:1/-1; }
 .media-preview { display: block; inline-size: 100%; block-size: auto; max-block-size: var(--cover-height); object-fit: contain; }
 
 /* Plain Markdown images also get a safe default, even without a figure component. */

@@ -10,8 +10,8 @@ const el = elementById[l.element];
 const proj = projects.find((p) => p.slug === l.project);
 const when = formatArchiveDate(l.date);
 ---
-<Base title={l.title} nation={l.element} description={l.lesson} crumb={{ href: "/lessons", label: "What I got wrong", bn: el.bn }} progress>
-  <main id="main" class="screens">
+<Base title={l.title} nation={l.element} description={l.lesson} crumb={{ href: "/lessons", label: "What I got wrong", bn: el.bn }} progress reading>
+  <main id="main" class="screens page-frame--reading">
     <header class="screen">
       <div class="measure">
         <p class="s-kicker"><span class="bn" lang="bn">{el.bn}</span>{proj ? <a href={`/projects/${proj.slug}`}>{proj.title}</a> : el.name}, {when}</p>

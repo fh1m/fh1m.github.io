@@ -50,16 +50,14 @@ const langs = (gh.languages as { name: string; color: string; share: number }[])
 ---
 <Base title="Experience & contributions" description="Fahim Faisal's engineering work, contributions, experiments, press coverage, achievements, certificates and publications, with sources and validation limits.">
   <main id="main" class="screens work-page">
-    <header class="screen work-cover">
-      <div class="measure head">
-        <MediaImage class="work-portrait" kind="cover" src="/media/archive/fahim-at-work.webp" alt="Fahim at the laptop on the right, working with BRACU Duburi teammates in the competition tent" eager>A laptop, a team, and a vehicle that needs to work. Photo: BRACU Duburi.</MediaImage>
+    <header class="screen pair pair--cover work-cover">
         <div class="work-intro">
           <h1 class="s-h1">Experience &amp; contributions.</h1>
           <p class="s-dek">I'm {person.fullName}. I work on perception, control and embedded systems. Here are the machines, the measurements, and the people I built them with.</p>
           <nav class="document-links" aria-label="Professional documents"><a class="document-link" href="/cv/fahim-faisal-resume.pdf" download>One-page résumé <span>PDF</span></a><a class="document-link" href="/cv/fahim-faisal-cv.pdf" download>Technical CV <span>2 pages, PDF</span></a></nav>
           <nav class="work-links" aria-label="Contact and source code"><a href={person.github}>GitHub</a>{person.linkedin && <a href={person.linkedin}>LinkedIn</a>}<a href={`mailto:${person.email}`}>Email</a></nav>
         </div>
-      </div>
+        <MediaImage class="work-portrait" kind="cover" src="/media/archive/fahim-at-work.webp" alt="Fahim at the laptop on the right, working with BRACU Duburi teammates in the competition tent" eager>A laptop, a team, and a vehicle that needs to work. Photo: BRACU Duburi.</MediaImage>
     </header>
 
     <nav class="work-sections screen" aria-label="On this page"><a href="#contributions">Contributions</a><a href="#experiments">Experiments</a><a href="#h-res">Achievements</a><a href="#h-press">Press & mentions</a><a href="#h-cert">Certificates</a><a href="#h-pub">Publications</a></nav>
@@ -140,10 +138,7 @@ const langs = (gh.languages as { name: string; color: string; share: number }[])
   import "../scripts/live-stats";
 </script>
 <style>
-  .head { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:clamp(2rem,4vw,4rem); align-items:center; max-width:none!important; }
-  .work-cover { padding-top:var(--section-gap); padding-bottom:var(--section-gap); }
   .work-intro .s-h1 { max-inline-size:24ch; }
-  .head > :global(.work-portrait) { order:2; }
   .cols { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.6rem; }
   .t { font:600 var(--t1) var(--display); color:var(--ink-hi); margin:0 0 .3rem; }
   .heat { width: 100%; max-width: 56rem; height: auto; margin: 1rem 0; }
@@ -173,8 +168,9 @@ const langs = (gh.languages as { name: string; color: string; share: number }[])
   .work-links { margin:1rem 0 0; font-size:1rem; align-items:center; gap:.9rem 1.5rem; }
   .document-link { min-height:3.1rem; display:inline-flex; align-items:center; gap:.7rem; padding:.65rem .85rem; border:1px solid var(--line-2); border-bottom:2px solid var(--action); border-radius:2px; text-decoration:none; color:var(--chalk); }
   .document-link span { color:var(--action); font:400 .75rem var(--interface); }
-  .work-page :is(section[id], h2[id]) { scroll-margin-top:calc(var(--header-height) + 4.5rem); }
-  .work-sections { padding-block:.8rem; position:sticky; top:var(--header-height); z-index:8; background:var(--surface); border-block:1px solid var(--line); }
+  .work-sections { padding-block:.55rem; position:sticky; top:var(--header-height); z-index:8; background:var(--surface); border-block:1px solid var(--line); flex-wrap:nowrap; overflow-x:auto; }
+  .work-sections a { flex:none; align-content:center; min-block-size:44px; }
+  @media(min-width:701px) { .work-page :is(section[id],h2[id]) { --anchor-inset:calc(var(--header-height) + 4.5rem); } }
   .work-sections a { text-underline-offset:.35em; color:var(--chalk); font-size:.9rem; }
   #experiments, section:has(#h-cert) { background:var(--surface); }
   section:has(#h-press) { background:var(--surface); }
@@ -192,5 +188,5 @@ const langs = (gh.languages as { name: string; color: string; share: number }[])
   .result-detail { display:block; color:var(--ink); margin-top:.3rem; font:400 var(--t-1)/1.55 var(--sans); }
   @media(max-width:1100px) { .contributions, .evidence, .press { grid-template-columns:minmax(0,1fr); } }
   @media(max-width:600px) { .evidence a { grid-template-columns:1fr; gap:.5rem; } .press img { width:5rem; } .press a { gap:.8rem; } }
-  @media(max-width:700px) { .head { grid-template-columns:minmax(0,1fr); gap:var(--gallery-gap); } .document-links { display:grid; grid-template-columns:1fr; } .document-link { justify-content:space-between; } .work-sections { flex-wrap:nowrap; overflow-x:auto; gap:1.2rem; } .work-sections a { flex-shrink:0; padding-block:.35rem; } }
+  @media(max-width:700px) { .document-links { display:grid; grid-template-columns:minmax(0,1fr); } .document-link { justify-content:space-between; } .work-sections { position:static; } }
 </style>
