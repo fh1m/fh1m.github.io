@@ -6,7 +6,7 @@
  */
 import { getCollection } from "astro:content";
 import { ZONE_INFO } from "../../game/zones";
-import { projects, commitCount } from "../../data/elements";
+import { projects } from "../../data/elements";
 import { lessons } from "../../data/lessons";
 import { series } from "../../data/series";
 import { results, person } from "../../data/facts";
@@ -33,15 +33,15 @@ const years: { y: number | "now"; ch: string[]; guide: string }[] = [
   { y: 2023, ch: ["sky", "water"], guide: "Rockets in February, water in September. The green-arrow detector worked on his desk and failed in water: the first time a test environment lied to him." },
   { y: 2024, ch: ["cat", "current"], guide: "E-Bhapa, built in one night. Its real lesson arrived two years later, on re-reading: the compiler won't argue for you." },
   { y: 2025, ch: ["ground"], guide: "The rover's arm learned to type for the University Rover Challenge, and RoboSub was graded on a curve set by water." },
-  { y: 2026, ch: ["mongla", "dristy", "rupsha"], guide: `Mongla: ${commitCount("mongla")} commits and zero dives. The zero stays on the front page because it's the honest number.` },
-  { y: "now", ch: ["mohona"], guide: "Next is the first dive. Every number on this planet gets measured again in real water." },
+  { y: 2026, ch: ["mongla", "dristy", "rupsha"], guide: "Mongla went from hand-driven pool checks to untethered control. Five route runs on the video night; one of the cameras was less reliable than the hull." },
+  { y: "now", ch: ["mohona"], guide: "The control loops have had their pool day. The downward camera and position estimates still need theirs." },
 ];
 // the tea house menu: ideas borrowed, and what each one changed. Short and true, never the point.
 const teaMenu = [
   { idea: "Become one with the data", from: "Andrej Karpathy", did: "Duburi's vision pipeline starts by throwing data away: about 5,000 raw pool frames, blur- and exposure-checked down to about 3,500, before any model is chosen." },
   { idea: "Delete code", from: "George Hotz", did: "Mongla deletes what nothing launches. A capability is only real if the path to it is." },
   { idea: "Reduce until it can't be reduced", from: "Rick Rubin", did: "Dristy answers in 22 bytes instead of a video stream." },
-  { idea: "Don't fool yourself; you're the easiest person to fool", from: "Richard Feynman", did: "Every number on this site carries the measurement that produced it, and the zero dives stay visible." },
+  { idea: "Don't fool yourself; you're the easiest person to fool", from: "Richard Feynman", did: "Mongla held its heading and still drifted sideways. A compass can be right without the track being straight." },
   { idea: "There are no accidents", from: "Master Oogway", did: "Every failure gets a lesson report and the commit that killed it. The belt is the filing cabinet." },
   { idea: "Look for a new angle", from: "Hiro Hamada", did: "The frame-age bug only cracked when he stopped timing the model and started reading the camera's sequence counter." },
   { idea: "If you only do what you can do, you'll never be more than you are now", from: "Master Shifu", did: "Rockets, then rovers, then submarines, then firmware. Each one started out beyond him." },
@@ -170,11 +170,11 @@ const strip = (h: string) => h.replace(/<[^>]+>/g, "");
 
 <aside class="objpanel" data-obj="voyager" style="--c:#c8c8c8" aria-labelledby="obj-voyager">
   <button class="close" type="button" aria-label="Close">Close</button>
-  <p class="kicker">In orbit</p>
+  <p class="kicker">Beyond the planets</p>
   <h2 id="obj-voyager">Voyager 1</h2>
   <p class="pline">Still going. It took the picture this all started from, then switched its cameras off for good.</p>
   <p class="sum">Launched in 1977. On 14 February 1990, at Carl Sagan's request, it turned around and photographed Earth from about six billion kilometres: one pale pixel in a band of scattered sunlight. Minutes later its cameras were switched off for good.</p>
-  <p class="links"><button type="button" data-focus="home">See the dot</button><a href="https://science.nasa.gov/mission/voyager/voyager-1s-pale-blue-dot/">The picture, at NASA</a></p>
+  <p class="links"><button type="button" data-focus="home">See the dot</button><a href="https://science.nasa.gov/mission/voyager/voyager-1s-pale-blue-dot/">The picture, at NASA</a><a href="https://science.nasa.gov/3d-resources/voyager-probe-b/">3D model: NASA / Michael D. Carbajal</a></p>
 </aside>
 
 <aside class="objpanel wide tm" data-obj="timemachine" style="--c:#8dff6a" aria-labelledby="obj-tm">

@@ -144,6 +144,10 @@ Oxocarbon Dark by Nyoom Engineering, with the base16 palette credited upstream t
 
 The opening Earth uses these maps with an authored, subdued material and an illustrative cloud shell. It is not live weather, a satellite photograph taken at the time of viewing, or a geographic claim about the vehicle.
 
+## Voyager spacecraft model
+
+`media/space/voyager-nasa.glb` is [Voyager Probe (B)](https://science.nasa.gov/3d-resources/voyager-probe-b/), credited by NASA to NASA/Michael D. Carbajal. It is shown as NASA's spacecraft, not as Fahim's work. NASA's [media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) apply; no endorsement is implied. The glTF Draco decoder in `media/draco/` is from the Three.js distribution and is covered by the Apache 2.0 license included there.
+
 ## Editorial crops and personal photographs
 
 `media/mongla/perception-preview.webp` is a 1200×800 editorial crop of `media/mongla-docs/mirpur-gate.webp`: recorded 2025 Mirpur footage with a later Mongla detector overlay. Cropped from x=130, y=300, width=1440, height=960 to emphasize the gate and detection rather than the unfinished hull CAD. No in-water Mongla trial is implied; the uncropped frame remains in the technical article.
@@ -197,3 +201,7 @@ On 20 November 2026, `mongla-docs/frame-budget.svg` was removed from the publish
 `world/observatory-map-wide.webp` (2160×1440) and `world/observatory-map-phone.webp` (585×1266) are direct canvas captures of the current observatory on 27 November 2026, encoded as WebP quality 95. The portrait capture uses the corrected whole-system framing rather than magnifying and cropping the landscape map. They contain the rendered scene, not the HTML controls or labels; no scene content was added in post-processing. The planetary textures retain the Solar System Scope / CC BY 4.0 credits above. This is an illustrative site map, not an astronomical scale or date claim.
 
 `media/archive/perception-preview-01.webp` through `perception-preview-12.webp` are full-frame 1280×720, quality-94 WebP conversions of the supplied `r_&_d/Perception_previews_01.jpeg` through `Perception_previews_12.jpeg`. EXIF orientation is honoured; no overlays, detections, scores or scene content were added or removed. The undated captured UI says `NAVIGATION v2` and `SuperGlue`; an exact matching source revision is not established. These are historical visual previews, not outputs of the Dhrubotara, Matra or Dhara CPU investigations and not ground-truth pose measurements.
+
+## Mongla in water, December 2026
+
+`media/mongla/sauvc-pool.mp4`: Team Compasless, filmed 18 December 2026. Full-length silent portfolio derivative (1280×720, 30 fps, H.264, 44.13 s) of the [project site's public web encode](https://fh1m.me/mongla_ws/assets/video/sauvc-2027-prequal.mp4); no shot was removed or added. The [original file exactly as submitted](https://github.com/fh1m/mongla_ws/releases/tag/sauvc-2027-prequal) remains at the project release. `media/mongla/sauvc-pool.webp` is a still from the underwater view at 22.4 s (cropped out of the layout, resized to 1200×676). Neither is CAD, a reenactment or a competition qualification claim.

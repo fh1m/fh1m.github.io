@@ -12,9 +12,56 @@ photos of real vehicles, real commits, real measurements. The voice is Sagan's p
 Hotz's bluntness, Karpathy's "here is how it actually works", Rick's wit. Structure is
 Donda/Rubin reduction: one thing at a time, nothing extra.
 
-## Current research gate: rejected visual directions
+## Arrival redesign in progress
 
-The user rejected the static A/B/C compositions and both generated cinematic environment images as AI-slop, generic, text-heavy and lacking human touch. None is approved art direction, evidence of real equipment, or a release asset. Do not reuse them as backgrounds, posters, texture sources or rendering targets. Visual implementation is paused for reference, current-site and supplied-media inspection before a coherent design proposal.
+The research run at `personal-observatory-design-cf152e` passed its finish gate. Its
+recommendation is a personally authored observatory with direct routes to work and the
+résumé, rather than making the spatial experience the only navigation.
+
+The local entrance selects a stable per-tab subject from Duburi, AERD, E-Bhapa,
+the Den and a personal timeline, avoiding an immediate repeat where storage is
+available. Each links to its own story; the non-WebGL fallback uses its corresponding
+archive image. The personal entry uses the real portrait instead of enlarging a
+schematic tea-house model. This is not release approval: desktop inspection shows the existing E-Bhapa,
+rocket and Den models remain simplified and need material, geometry and composition work.
+The Bourdain illustration and the broader navigation, page and mobile passes are not done.
+The companion is visible when enabled; its caption reserves a measured gap above the
+world controls and moves clear of an open world/object panel. When the index is open,
+the companion and caption temporarily recede and return when it closes. Desktop and
+390 px checks covered the water-panel state, rail clearance and companion controls;
+full route and viewport review remains outstanding.
+The world rail pairs Air, Water, Land, Silicon and the overview with distinct labelled
+line glyphs and centred text.
+Shared prose uses IBM Plex Sans while interface labels retain Zed Sans and headings
+retain Manrope. Desktop checks covered the work and experience introductions; the
+remaining routes and states still require visual review.
+Technical articles now use a centred 48rem reading measure and IBM Plex Sans for
+body copy, while evidence can still use the wider column. Shared image figures use
+an archive-style title bar with a working link to the original and bounded height.
+The frame-age article and one archival figure were inspected on desktop; the latter
+was also checked at 390 px. This is not an audit of all page types or media.
+The E-Bhapa photo comparison uses the same archive-frame language while retaining
+individual original-image links. It was inspected at desktop and 390 px; other
+galleries and nested states still need the whole-site pass.
+The shared menu groups its existing destinations into exploration, work by
+environment, and other pages, with larger proportional link text. Its desktop
+appearance and Escape-to-close behaviour were checked; this does not complete
+the navigation or discovery redesign.
+The Voyager destination now loads NASA/Michael D. Carbajal's attributed spacecraft
+model on demand, retaining the original symbol if loading fails. Its closer desktop
+camera framing, source link and return to Earth were inspected. A blocked model
+request left the panel usable, and a subsequent visit loaded the model. The other
+models remain schematic.
+The team's [Duburi 4.5 page](https://bracuduburi.com/auv/4.5) embeds an
+[Adnan5haikh model](https://sketchfab.com/3d-models/duburi-45-61f4f58dea8f48aba13a58517ff780aa).
+Sketchfab lists 2.2 million triangles and does not expose a download or reuse
+license on the model page. It is a useful reference, not an asset cleared for
+import into this site; realistic integration still needs rights and a suitable
+performance strategy.
+
+## Earlier research gate: rejected visual directions
+
+The user rejected the static A/B/C compositions and both generated cinematic environment images as AI-slop, generic, text-heavy and lacking human touch. None is approved art direction, evidence of real equipment, or a release asset. Do not reuse them as backgrounds, posters, texture sources or rendering targets. The subsequent research and the local implementation in progress are recorded above.
 
 The earlier seven-reference survey below is an initial survey, not an in-depth audit. A successful build, an animation firing, more texture pixels or a polished generated image does not settle visual quality. The next proposal needs observed reference details and recognisable material from Fahim's own archive. Do not ask the user to choose between more superficially different template layouts.
 

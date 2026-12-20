@@ -3,7 +3,7 @@
  * the 2024 gimbal gists, Mongla's snapshot (src/data/mongla.json), the E-Bhapa repo, Dristy.
  */
 import { domainColours } from "../data/palette";
-import { hailoSharing } from "../data/facts";
+import { monglaWater } from "../data/facts";
 export interface ZoneInfo {
   id: "air" | "water" | "earth" | "fire"; name: string; bn: string; colour: string;
   form: string; line: string; real: string; specs: [string, string][]; source: { label: string; href: string };
@@ -22,9 +22,9 @@ export const ZONE_INFO: ZoneInfo[] = [
   {
     id:"water", objects:["duburi","mongla","mongla-sim","green-at-depth","interview-bottle"], name:"Water", bn:"জল", colour:domainColours.water, form:"A stack for an underwater vehicle",
     line: "Ordinary Wi-Fi and GNSS are not dependable through-water links. An untethered mission has to use the observations and links it actually has, including their age and limits.",
-    real: "Mongla: an independent autonomy stack for underwater vehicles (board and firmware by Rakibul Islam).",
-    specs: [["Thrusters (design)", "5"], ["Board loop (configured)", "500 Hz"], ["Two detector workers (bench)", `${hailoSharing.requestedDetectorHz} + ${hailoSharing.requestedDetectorHz} Hz`], ["XFeat alongside (bench)", `${hailoSharing.requestedXfeatHz} Hz`], ["Tests at archived checkpoint", "4,742"], ["Water trials", "0"]],
-    source: { label: `15 s repeated-frame accelerator bench · ${hailoSharing.date}`, href: hailoSharing.source },
+    real: "On 18 December 2026, Mongla’s ROS 2 mission runner and Rakibul Islam’s Hengla firmware ran the control path untethered in water.",
+    specs: [["Thrusters", `${monglaWater.thrusters}`], ["Board loop", `${monglaWater.controlHz} Hz`], ["Video route", `${monglaWater.routeRuns} / ${monglaWater.routeRuns} runs completed`], ["Untethered in film", `${monglaWater.untetheredSeconds} s`], ["SAUVC 2027", "Pre-qualification video submitted"]],
+    source: { label: "Watch the run and read what changed", href: monglaWater.href },
   },
   {
     id:"earth", objects:["mongol-tori","e-bhapa","four-leds","rupsha"], name:"Earth", bn:"মাটি", colour:domainColours.earth, form:"A rover with a typing arm",

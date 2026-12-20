@@ -10,6 +10,7 @@ import { MISSIONS } from "../game/missions";
 import WorkList from "../components/WorkList.astro";
 import gh from "../data/github.json";
 import { getCollection } from "astro:content";
+import { monglaWater } from "../data/facts";
 const notes = await getCollection("notes");
 const repoSummaries = new Map(notes.filter((note) => note.data.kind === "project" && note.data.repo).map((note) => [note.data.repo!.toLowerCase(), note.data.dek] as const));
 const repos = [...gh.repos].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
@@ -24,8 +25,8 @@ const ago = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { month: 
         <nav class="index-paths" aria-label="Other ways through the archive"><a href="/log/">The life behind the projects</a><a href="/about/">Experience, press and papers</a><a href="/cv/fahim-faisal-resume.pdf">One-page résumé</a><a href="#h-r">Small and unfinished work, too</a></nav>
       </div>
       <figure>
-        <a href="/notes/duburi/"><img src="/media/archive/fahim-at-work.webp" width="1600" height="1066" alt="Working with the Duburi team around a laptop" fetchpriority="high" /></a>
-        <figcaption>BRACU Duburi team archive. Software is only one part of getting a vehicle ready. <a href="/notes/duburi/">The story →</a></figcaption>
+        <a href={monglaWater.href}><img src={monglaWater.image} width="1200" height="676" alt={monglaWater.imageAlt} fetchpriority="high" /></a>
+        <figcaption><time datetime={monglaWater.date}>18 Dec 2026</time> · Mongla's untethered pool run. <a href={monglaWater.href}>Watch the film and follow the fixes</a>.</figcaption>
       </figure>
     </header>
 

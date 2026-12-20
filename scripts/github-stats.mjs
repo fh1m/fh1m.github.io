@@ -21,7 +21,6 @@ const query = `query($login: String!, $after: String) {
       totalCommitContributions
       totalPullRequestContributions
       totalIssueContributions
-      restrictedContributionsCount
     }
     repositories(first: 100, after: $after, privacy: PUBLIC, ownerAffiliations: OWNER, orderBy: { field: PUSHED_AT, direction: DESC }) {
       totalCount
@@ -79,7 +78,6 @@ async function main() {
     totalStars: own.reduce((s, r) => s + r.stargazerCount, 0),
     contributionsLastYear: cc.contributionCalendar.totalContributions,
     commitsLastYear: cc.totalCommitContributions,
-    privateContributionsLastYear: cc.restrictedContributionsCount,
     busiestDay: days.reduce((m, d) => (d[1] > m[1] ? d : m), ["", 0]),
     days,
     languages,

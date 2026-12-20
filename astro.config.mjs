@@ -4,7 +4,7 @@ import { unified } from "@astrojs/markdown-remark";
 import rehypeReading from "./src/lib/rehype-reading.mjs";
 
 export default defineConfig({
-  site: "https://fh1m.github.io",
+  site: "https://fh1m.me",
   output: "static",
   trailingSlash: "ignore",
   // Keep technical material accessible without rearranging the article.

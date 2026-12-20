@@ -9,23 +9,24 @@ const groups: (typeof panels)[] = [];
 for (let index = 0; index < panels.length; index += 3) groups.push(panels.slice(index, index + 3));
 ---
 <div class="gallery wide">
+  <div class="gallery-bar"><span>Archive / comparison</span><span>Images open at full size ↗</span></div>
   {groups.map((group) => <div class="gallery-row" style={`--columns:${group.map((item) => `minmax(0,${item.w / item.h}fr)`).join(" ")}`}>
     {group.map((it) => (
       <figure>
         <a class="image-view" href={it.src} target="_blank" rel="noreferrer" aria-label={`Open full-size image: ${it.alt}`}><img src={it.src} alt={it.alt} width={it.w} height={it.h} loading="lazy" decoding="async" /></a>
-        <figcaption>{it.caption && <span set:html={it.caption} />}<span class="image-hint">Open image to inspect at full size.</span></figcaption>
+        <figcaption>{it.caption && <span set:html={it.caption} />}</figcaption>
       </figure>
     ))}
   </div>)}
   {credit && <p class="src gcredit">{credit}</p>}
 </div>
 <style>
-  .gallery { display:grid; gap:1.2rem; margin:1.2rem 0; }
-  .gallery-row { display:grid; grid-template-columns:var(--columns); gap:1.2rem; min-width:0; }
+  .gallery { display:grid; gap:1rem; margin:1.2rem 0; padding-bottom:.75rem; border:1px solid var(--line-2); background:var(--surface); }
+  .gallery-bar { display:flex; justify-content:space-between; flex-wrap:wrap; gap:.25rem 1rem; padding:.5rem .75rem; border-bottom:1px solid var(--line-2); font:500 .75rem/1.4 var(--mono); color:var(--dim); }
+  .gallery-row { display:grid; grid-template-columns:var(--columns); gap:1rem; min-width:0; padding-inline:.75rem; }
   .gallery figure { margin:0; min-width:0; }
-  .gallery img { display:block; width:100%; height:auto; max-height:70svh; object-fit:contain; }
+  .gallery img { display:block; width:100%; height:auto; max-height:60svh; object-fit:contain; }
   .image-view { display:block; border-radius:var(--r-2); }
-  .image-hint { display:block; color:var(--action); font-size:.8rem; margin-top:.4rem; }
-  .gcredit { grid-column: 1 / -1; margin: 0; }
+  .gcredit { grid-column:1 / -1; margin:0; padding:0 .75rem; }
   @media(max-width:760px) { .gallery-row { grid-template-columns:minmax(0,1fr); } }
 </style>

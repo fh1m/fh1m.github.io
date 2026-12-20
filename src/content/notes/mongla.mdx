@@ -26,15 +26,17 @@ Mongla (মোংলা) is named for the port on the Pasur river, the gateway t
 
 The design is for untethered autonomy. Ordinary Wi-Fi and GNSS are not dependable through-water links, so a mission cannot assume continuous positioning or teleoperation. Tethers and acoustic systems are different engineering options, not things that cease to exist underwater. Mongla's software has to decide what it can do with the observations and links actually available—and refuse when they are insufficient.
 
+**Water record, December 2026:** the later seven-thruster platform ran the mission-to-thruster path in the pool. [Watch the submitted SAUVC pre-qualification video and follow the pool fixes](/notes/mongla-water-tests/). The accelerator measurements below are a separate November bench experiment.
+
 <Stats items={[
   { v: "500 Hz", l: "control loop, on a board core nothing else may interrupt" },
   { v: `${hailoSharing.requestedDetectorHz} + ${hailoSharing.requestedDetectorHz} Hz`, l: "two detector workers held their requested rates in a sharing bench" },
   { v: `${hailoSharing.requestedXfeatHz} Hz`, l: "XFeat alongside those workers; one repeated input frame" },
   { v: "4,742", l: "passing tests reported at an archived checkpoint, not field validation" },
-  { v: "0 dives", l: "this independent platform has no water trials", tone: "failure" },
+  { v: "5 / 5", l: "untethered video-route runs completed on 18 December 2026" },
 ]} src={`Accelerator figures: ${hailoSharing.date}, ${hailoSharing.durationS} s per condition, inference calls rather than live ROS/camera throughput. Board and archived test figures have separate scopes.`} />
 
-The zero limits what I can claim; it does not certify the other figures. Each number still needs its own method and conditions. An older performance comparison in the project's own ledger has already been cautioned or retracted, which is why the headline here is a smaller, dated claim.
+The pool runs exercise a different part of the system from this accelerator bench. Each number needs its own method and conditions. An older performance comparison in the project's ledger was cautioned or retracted; the headline here is a smaller, dated claim.
 
 ## Where it learned
 
@@ -67,7 +69,7 @@ What crosses the cable is almost nothing. The whole of `move_forward 3 --gain 40
 
 <Pull>A controller is not clever. It is patient, five hundred times a second.</Pull>
 
-## 702 millimetres of argument
+## An earlier hull, in CAD
 
 <Gallery items={[
   { src: "/media/mongla-docs/mongla-bow.webp", alt: "The hull head-on, the axial thruster's stator in the nose duct", caption: "Bow: the axial duct." },
@@ -76,7 +78,7 @@ What crosses the cable is almost nothing. The whole of `move_forward 3 --gain 40
 
 The archived CAD report gives bounds of **702.0 × 176.1 × 172.1 mm**, a fineness ratio of **3.99** and **3.310 L** of modelled dry volume. These are geometry values, not a validated displacement, buoyancy or drag result for a finished vehicle. The design places five thrusters on the centreplane: two lateral, two vertical and one axial. It plans sway/yaw, heave/pitch and forward thrust, with no dedicated roll actuator. Passive stability and the matching mixer still need validation; the archived record also flags an older eight-thruster mixer as a design/integration mismatch.
 
-The [observatory's Mongla miniature](/#mongla) illustrates capture, inference and control rather than pretending this unfinished hull is a built vehicle. The CAD views remain here as design context.
+The [December pool record](/notes/mongla-water-tests/) shows a later seven-thruster platform. These renders document a different design stage, not its dimensions or as-built layout.
 
 ## Everything down here fights you
 
@@ -132,9 +134,9 @@ Missions are Python. Twenty-three verbs, two of them vision primitives. The visi
 
 <Fig src="/media/mongla/wire-frame.webp" alt="The 44-byte MAVLink frame for move_forward, decoded byte by byte" caption="The 44 bytes of move_forward, generated from the project's verb table and decoded back. The tool fails if the frame doesn't round-trip." wide />
 
-## What stands between this and water
+## What still needs a pool test
 
-The honest list, from the project's own roadmap: the board's automatic mode has never held depth in water; thruster health can't yet tell eight healthy motors from none; there's no move-by-distance primitive, so no such verb (a timed move is all there is, never a faked metre); the velocity estimate has nowhere on the board to go yet; the competition radio can't reach through an aluminium hull. None of it is hidden.
+Hengla's depth, heading and attitude control have now run in water with timed moves. A repeated heading does not establish a repeated track. The December 18 record does not validate downward-camera velocity, position hold or the current visual-guidance path on the independent hull. The new bottom-track scorer is preparation for that work, not a result.
 
 The essays from the notebook go deeper, one problem each: [the 71 transposes](/notes/the-71-transposes), [the canary that was already dead](/notes/the-canary-that-was-already-dead), [the bank that ran the backbone five times](/notes/the-bank-that-ran-the-backbone-five-times), [round 7](/notes/round-7-closes-no-twice), [the anchor that took a second photograph](/notes/the-anchor-that-learned-to-look-twice), [the engine room](/notes/the-engine-room). The simulator it rehearses in has [its own note](/notes/mongla-sim).
 

@@ -5,7 +5,7 @@
 import { lessons, type Element } from "./lessons";
 import commitsData from "./commits.json";
 import { domainColours } from "./palette";
-import { hailoSharing } from "./facts";
+import { hailoSharing, monglaWater } from "./facts";
 /** Commit counts come from the snapshot (scripts/mine-commits.mjs), never typed in. */
 export const commitCount = (key: string) => (commitsData.projects as Record<string, { commits: unknown[] }>)[key].commits.length.toLocaleString("en-US");
 
@@ -24,7 +24,7 @@ export const projects: Project[] = [
   { slug: "meghdhut", element: "air", title: "Meghdhut", years: "2026 →", role: "author", status: "private · early", private: true, summary: "A private GPS-denied drone-autonomy workspace: engineering foundations and a harness, with no flight claimed. Related completed public investigations below document earlier flight-control code and recorded-input visual-guidance replay; they are not Meghdhut flight results.", notes: [{ href: "/notes/rockets", label: "Earlier flight-control and trajectory work" }, { href: "/notes/dhrubotara", label: "Public visual-guidance replay and geometry investigation" }] },
   // Water
   { slug: "duburi", element: "water", title: "BRACU Duburi", years: "Sep 2023 – Aug 2026", role: "former engineering lead; previously vision lead", status: "team · competed", repo: "fh1m/duburi-rnd", commitsKey: "duburi", summary: "Bangladesh's autonomous underwater vehicle team. I joined the vision subteam in 2023, led it, and in 2026 was Team Lead (Engineering) for a two-vehicle campaign. The team's 2026 report describes a shared stack and an in-house link for Duburi 4.5 and Dubomini 2.0. 8th of 58 at RoboSub in 2025 and 2026. I left BRAC University and Duburi in August 2026. The research codebase for Duburi 4.2 is public.", notes: [{ href: "/notes/duburi", label: "how Duburi learned to see" }] },
-  { slug: "mongla", element: "water", title: "Mongla", years: "2026 →", role: "author (board and firmware: Rakibul Islam)", status: "bench · 0 dives", repo: "fh1m/mongla_ws", commitsKey: "mongla", summary: "An independent autonomy stack for underwater vehicles. A 15 s repeated-frame bench on 19 November 2026 sustained two 30 Hz detector workers plus 3 Hz XFeat on one Hailo-8; this measures inference-call sharing, not live-camera accuracy or water validation.", notes: [{ href: hailoSharing.source, label: "Measured accelerator-sharing bench · 2026-11-19" }, { href: "/notes/mongla", label: "the tour" }, { href: "/notes/the-engine-room", label: "the engine room" }] },
+  { slug: "mongla", element: "water", title: "Mongla", years: "2026 →", role: "autonomy author (board and firmware: Rakibul Islam)", status: "water-tested · control", repo: "fh1m/mongla_ws", commitsKey: "mongla", summary: "An independent ROS 2 autonomy stack for underwater vehicles. Its mission-to-thruster control path ran untethered in water in December 2026. Team Compasless submitted the video for SAUVC 2027 pre-qualification; the run did not use visual guidance or position control.", notes: [{ href: monglaWater.href, label: "Three nights to swim untethered · film and field notes" }, { href: "/notes/mongla/", label: "The architecture and earlier bench work" }, { href: hailoSharing.source, label: "Measured accelerator-sharing bench · 2026-11-19" }, { href: "/notes/the-engine-room/", label: "The engine room" }] },
   { slug: "mongla-sim", element: "water", title: "Mongla Sim", years: "2026", role: "author", status: "sim", repo: "fh1m/mongla_sim", commitsKey: "mongla-sim", summary: "Gazebo and ArduSub SITL with six courses, a native DVL and an operator lab; refereed against the autonomy by a contract test.", notes: [{ href: "/notes/mongla-sim", label: "the pool we built" }] },
   { slug: "green-at-depth", element: "water", title: "Green, at depth", years: "2023 → 2026", role: "author", status: "re-graded", repo: "fh1m/green-at-depth", summary: "A 2023 colour threshold, sunk metre by metre through a model of water. Its first failure is a hallucination, not blindness.", notes: [{ href: "/notes/green-at-depth", label: "the note" }] },
   { slug: "interview-bottle", element: "water", title: "The interview bottle", years: "2023 → 2026", role: "author", status: "re-graded", repo: "fh1m/interview-bottle", summary: "The team's entry task, graded properly: the test set was the training set.", notes: [{ href: "/notes/interview-bottle", label: "the note" }] },
@@ -45,7 +45,7 @@ export const projects: Project[] = [
 /** Numbers copied from sources (mongla.json, READMEs, the TRUTH ledger); galleries are real media only. */
 const extra: Record<string, Pick<Project, "place" | "figures" | "gallery">> = {
   mongla: { place: "mongla",
-    figures: [["500 Hz", "board loop"], [`${hailoSharing.requestedDetectorHz} + ${hailoSharing.requestedDetectorHz} Hz`, "two detector workers; repeated-frame bench"], [`${hailoSharing.requestedXfeatHz} Hz`, "XFeat alongside; bench 2026-11-19"], ["4,742", "tests at archived checkpoint"], ["5", "thrusters, in the design"], ["0", "water trials"]],
+    figures: [[`${monglaWater.controlHz} Hz`, "Hengla board loop"], [`${monglaWater.thrusters}`, "thrusters on the water-tested hull"], [`${monglaWater.routeRuns} / ${monglaWater.routeRuns}`, "video-route runs completed · 18 Dec 2026"], [`${monglaWater.untetheredSeconds} s`, "untethered in the submitted film"]],
     gallery: [["/media/mongla/perception-preview.webp", "Recorded Mirpur pool footage with a later Mongla detector overlay; not an in-water Mongla trial."], ["/media/mongla-docs/hud_murky.webp", "An archived operator display on a murky replay frame. Displayed confidence is not an accuracy evaluation."], ["/media/mongla/flow-lab.webp", "The optical-flow lab: bench investigation, not an underwater DVL validation."], ["/media/mongla-docs/mongla-plan.webp", "Unfinished hull CAD, retained as design context rather than the project preview."]] },
   duburi: { place: "irvine",
     figures: [["8th / 58", "RoboSub 2025"], ["8th / 58", "RoboSub 2026"], ["4,083 → 6,234", "best round, points"], ["Sep 2023", "joined, junior AI & MV"]],
@@ -85,7 +85,7 @@ const extra: Record<string, Pick<Project, "place" | "figures" | "gallery">> = {
 };
 /** The lead photo per project, chosen by looking at each image (see DESIGN.md). */
 const heroes: Record<string, [string, string]> = {
-  mongla: ["/media/mongla/perception-torpedo.webp", "Mongla's later detector on recorded RoboSub footage; replay, not an in-water Mongla trial"],
+  mongla: [monglaWater.image, monglaWater.imageAlt],
   duburi: ["/media/mongla-docs/robosub-deploy.webp", "Deploying the vehicle at RoboSub"],
   "mongla-sim": ["/media/mongla/sim-gate-course.webp", "The simulated gate course"],
   rupsha: ["/media/rupsha/rupsha-approach.svg", "Where the camera stops: side view of the rover approaching a tag"],
@@ -112,7 +112,7 @@ const benches: Record<string, [string, string, string]> = {
   pareidolia: ["haar", "The nine features a 2001 face detector checks first", "hover a feature"],
   "green-at-depth": ["colour-depth", "Sink a colour card through water", "drag the depth"],
   duburi: ["robosub", "Where the RoboSub points came from", "pick a year, hover a task"],
-  mongla: ["hull", "The Mongla hull, from its own CAD", "drag to turn it"],
+  mongla: ["hull", "Earlier hull design · preserved CAD", "Inspect the historical design, not the water-tested hull"],
   tools: ["query", "The start page's query grammar", "type a query"],
 };
 /** One line per track, in the voice, and the one number that matters. Every claim is sourced above or in the notes. */
@@ -121,7 +121,7 @@ const tracks: Record<string, [string, string]> = {
   gimbal: ["A filter with no memory, holding a rocket upright. Mostly.", "2 gists"],
   meghdhut: ["GPS-denied autonomy, building on earlier flight-control and visual-navigation work. Not flying yet.", "private"],
   duburi: ["From vision subteam to engineering lead. Water grades on a curve.", "8th / 58, twice"],
-  mongla: ["Bench: 30 + 30 Hz detectors and 3 Hz XFeat. Archived checkpoint: 4,742 tests, 0 dives.", `${commitCount("mongla")} commits`],
+  mongla: ["The Pi sent the intent; the board kept depth and heading. Five untethered runs completed the video route.", "18 Dec 2026"],
   "mongla-sim": ["A pool that never closes, refereed by a contract test.", "6 courses"],
   "green-at-depth": ["Sink a green arrow until the threshold starts seeing things.", "re-graded"],
   "interview-bottle": ["The test set was the training set. I graded myself and passed.", "re-graded"],

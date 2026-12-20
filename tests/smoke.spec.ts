@@ -252,6 +252,7 @@ test("professional PDFs preserve page limits, structure and public project links
       expect(info, name).toMatch(/^Tagged:\s+yes$/m);
       const urls = execFileSync("pdfinfo", ["-url", path], options);
       expect(urls, name).toContain(new URL("/notes/the-frame-age-problem", config.site).href);
+      expect(urls, name).toContain(new URL("/notes/mongla-water-tests/", config.site).href);
       expect(urls, name).not.toMatch(/https?:\/\/(?:localhost|127(?:\.\d+){3}|0\.0\.0\.0|\[::1\])(?=[:/])/);
       for (const layout of [false, true]) {
         const label = `${name}/${layout ? "layout" : "logical"}`;

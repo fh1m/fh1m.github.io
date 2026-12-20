@@ -14,7 +14,7 @@ export const ANECDOTES: Anecdote[] = [
   { line: "The 2026 Duburi team report describes two vehicles and a release handoff. The smaller one has a fallback if the expected signal never arrives. Even a plan for cooperation needs a plan for silence.", src: "BRACU Duburi TDR 2026; reported design, not a new test" },
   { line: "There is a heading-lock test clip called headlock_1st_time.mp4. A wonderfully literal filename. Keep the test, not just the finished-robot photograph.", src: "supplied heading-lock recording" },
   { line: "Dristy's K210 firmware sends a 22-byte result instead of streaming the whole picture. In 8 MiB, you get opinionated about what is worth sending.", src: "fh1m/Dristy firmware and packet format" },
-  { line: "Mongla's 15-second repeated-image bench kept two detector workers at 30 Hz each alongside 3 Hz XFeat. Useful completed bench work, still zero dives. The pool gets its own verdict.", src: "Mongla measured bars, 19 Nov 2026; inference-call sharing, not live-camera or water validation" },
+  { line: "Mongla’s Pi used to send one pause after another to hold depth. Each one disturbed the hold. The December film used one fewer command: let Hengla keep the target it already had.", src: "Mongla pool field log, 18 Dec 2026" },
   { line: "The Duburi reports record magnetic interference in 2025 and a DVL, inertial and compass-fusion design in 2026. More sensors do not excuse an undefined frame or an untested trust rule.", src: "BRACU Duburi TDR 2026; reported development" },
   { line: "He learned rockets before submarines. A bug in a rocket is a debris field; a bug in a submarine is a very quiet afternoon.", src: "AERD, then Duburi" },
 ];

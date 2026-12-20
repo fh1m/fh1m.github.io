@@ -22,7 +22,7 @@ export const projectContext: Record<string, { problem: string; approach: string;
   mongla: {
     problem: "Perception, estimation and mission logic share a computer, but the control loop cannot wait for whichever model or process happens to be busy. A capability also needs a launchable path, not merely a class somewhere in the source tree.",
     approach: "Mongla separates the ROS 2 autonomy computer from the real-time control board through MAVLink. My work covers perception, estimation, mission execution, tooling and the evidence behind the claims. The SROT board and Hengla firmware are Rakibul Islam's work; Bondor is his ground station, to which I contributed.",
-    boundary: "The stack is bench-validated and has zero dives. Hailo-8 timing, replayed footage and simulation answer particular questions; none of them substitutes for a depth loop or mission demonstrated in water. Measurements on this page are dated results, not live vehicle telemetry.",
+    boundary: "The December 2026 runs validate the tested mission, board control and cutoff path on this hull in a pool. They do not validate live underwater perception, localization, distance moves or position hold. Earlier replay, bench and simulation results retain their own scope.",
   },
   "mongla-sim": {
     problem: "A vehicle stack needs repeatable situations in which to exercise mission transitions without treating every run as a pool appointment. A simulator is useful only if its relationship to the autonomy stack is explicit.",
