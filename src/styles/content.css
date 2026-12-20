@@ -68,7 +68,7 @@
    so the native controls and caption stay in the same footprint. */
 .media-frame {
   --media-limit: var(--evidence-height);
-  inline-size: min(100%, var(--media-width, var(--evidence-width)), calc(var(--media-limit) * var(--media-aspect, 2)));
+  inline-size: min(100%, var(--media-width, var(--evidence-width)), max(12rem, calc(var(--media-limit) * var(--media-aspect, 2))));
   min-inline-size: 0;
   margin-inline: auto;
 }
@@ -76,14 +76,34 @@
 .media-frame[data-media="document"] { --media-limit: var(--document-height); }
 .media-frame[data-media="film"] { --media-limit: var(--player-height); }
 .media-frame[data-media="film"][data-portrait] { --media-width: var(--portrait-width); }
-.media-frame :is(.media-asset, video) { display: block; inline-size: 100%; block-size: auto; max-block-size: var(--media-limit); object-fit: contain; border-radius: var(--r-2); }
-.media-frame video { aspect-ratio: var(--media-aspect, auto); background: var(--black); }
-.media-frame .image-view { display: block; border-radius: var(--r-2); }
-.media-frame:has(figcaption) { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--caption-gap); }
-.media-frame figcaption {
-  margin:0; padding:.4rem .7rem; border-inline-start:2px solid var(--line-2);
-  background:var(--surface); max-inline-size:none;
-}
+.media-frame :is(.media-asset, video) { display:block; inline-size:100%; block-size:auto; max-block-size:var(--media-limit); object-fit:contain; border-radius:0; }
+.media-frame video { aspect-ratio:var(--media-aspect,auto); background:var(--black); }
+.media-frame .image-view { display:block; }
+.media-frame .image-view:focus-visible { outline-offset:-3px; }
+.media-frame figcaption { margin:var(--caption-gap) 0 0; padding-inline:.15rem; max-inline-size:var(--caption-measure); }
+.media-frame:has(media-window[data-state="closed"]) figcaption { display:none; }
+
+/* Window chrome belongs to material you can actually inspect, not nav thumbnails. */
+.media-window { display:block; min-inline-size:0; }
+.media-shell, .media-dialog { background:var(--black); border:1px solid var(--line-2); border-radius:var(--r-2); }
+.media-titlebar { display:flex; align-items:center; gap:.6rem; min-block-size:2.75rem; padding-inline:.25rem .8rem; background:var(--surface); border-block-end:1px solid var(--line-2); }
+.media-title { font:500 var(--t-2)/1.4 var(--interface); color:var(--dim); text-overflow:ellipsis; white-space:nowrap; overflow:hidden; min-inline-size:0; }
+.media-titlebar [hidden], .media-window [hidden] { display:none; }
+.media-actions { display:flex; align-items:center; flex:none; }
+.media-actions button { display:grid; place-items:center; inline-size:2.25rem; block-size:2.75rem; padding:0; border:0; background:none; color:var(--black); cursor:pointer; }
+.media-actions button span { display:grid; place-items:center; inline-size:1rem; block-size:1rem; line-height:1; border-radius:50%; background:var(--window-light); font-weight:700; }
+.media-actions button[data-command="close"] { --window-light:var(--action); }
+.media-actions button[data-command="minimize"] { --window-light:#ffcf8a; }
+.media-actions button[data-command="maximize"], .media-actions button[data-command="restore"] { --window-light:var(--success); }
+.media-actions button:is(:hover,:focus-visible) { background:var(--raised); }
+.media-actions button:focus-visible { outline-offset:-3px; }
+.media-reopen { flex:none; margin-inline-start:auto; min-block-size:2.5rem; border:0; background:none; color:var(--instrument); font:500 var(--t-2) var(--sans); cursor:pointer; }
+.media-port { min-inline-size:0; }
+.media-dialog { inline-size:min(90vw,86rem); max-block-size:calc(100dvh - 2 * var(--section-gap)); margin:auto; padding:0; color:var(--ink); box-shadow:0 18px 72px rgb(0 0 0 / .7); }
+.media-frame .media-dialog { inline-size:min(94vw, 86rem, max(15rem, calc((100dvh - 2 * var(--section-gap) - 4rem) * var(--media-aspect, 2) + 1.25rem))); }
+.media-dialog::backdrop { background:rgb(0 0 0 / .78); }
+.media-dialog .media-port { padding:var(--caption-gap); }
+.media-dialog :is(img,video,.media-preview) { display:block; inline-size:100%; block-size:auto; max-block-size:calc(100dvh - 2 * var(--section-gap) - 4rem); object-fit:contain; }
 .media-frame .media-label { display:block; color:var(--instrument); margin-block-end:.2rem; }
 .media-frame[data-plot] .media-asset { filter: invert(1) hue-rotate(180deg); background: #fff; }
 .media-preview[data-plot] { filter: invert(1) hue-rotate(180deg); }

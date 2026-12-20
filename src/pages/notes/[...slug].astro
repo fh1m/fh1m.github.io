@@ -27,7 +27,7 @@ const when = formatArchiveDate(d.date);
 // A cover image the body also shows would appear twice; the body's copy sits where the text points
 // at it, so that one stays and the cover goes text-only.
 const body = note.body ?? "";
-const coverSrc = d.hero && !body.includes(`"${d.hero}"`) ? d.hero : undefined;
+const coverSrc = d.hero && !d.heroInline && !body.includes(`"${d.hero}"`) ? d.hero : undefined;
 const cover = coverSrc ? { src:coverSrc, alt:d.heroAlt ?? d.title } : null;
 const minutes = Math.max(1, Math.round(body.replace(/^import .*$/gm, "").split(/\s+/).filter((w) => /[a-z0-9]/i.test(w)).length / 200));
 ---
@@ -41,7 +41,7 @@ const minutes = Math.max(1, Math.round(body.replace(/^import .*$/gm, "").split(/
         <p class="dek">{d.dek}</p>
         {d.repo && <p class="repo-link"><a href={`https://github.com/fh1m/${d.repo}`}>Source: fh1m/{d.repo} ↗</a></p>}
       </div>
-      {cover && <MediaImage src={cover.src} alt={cover.alt} kind="cover" plot={d.heroPlot} eager>{cover.alt}</MediaImage>}
+      {cover && <MediaImage src={cover.src} alt={cover.alt} title={d.title} kind="cover" plot={d.heroPlot} eager>{cover.alt}</MediaImage>}
     </header>
     <div class="reading-layout page-inset">
       <aside class="reading-tools" aria-label="Article navigation and sources">

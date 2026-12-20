@@ -1,0 +1,98 @@
+---
+interface Props { title: string }
+const { title } = Astro.props;
+---
+<media-window class="media-window">
+  <div class="media-shell">
+    <div class="media-titlebar">
+      <div class="media-actions" hidden>
+        <button type="button" data-command="close" aria-label="Close media"><span aria-hidden="true">×</span></button>
+        <button type="button" data-command="minimize" aria-label="Minimize media" aria-expanded="true"><span aria-hidden="true">−</span></button>
+        <button type="button" data-command="maximize" aria-label="Maximize media" aria-haspopup="dialog"><span aria-hidden="true">⤢</span></button>
+      </div>
+      <span class="media-title" title={title}>{title}</span>
+      <button type="button" class="media-reopen" data-command="reopen" hidden>Reopen</button>
+    </div>
+    <div class="media-port"><div class="media-payload"><slot /></div></div>
+  </div>
+  <dialog class="media-dialog" aria-label={title}>
+    <div class="media-titlebar">
+      <div class="media-actions">
+        <button type="button" data-command="close" aria-label="Close media"><span aria-hidden="true">×</span></button>
+        <button type="button" data-command="minimize" aria-label="Minimize media"><span aria-hidden="true">−</span></button>
+        <button type="button" data-command="restore" aria-label="Restore original size" autofocus><span aria-hidden="true">⤡</span></button>
+      </div>
+      <span class="media-title" title={title}>{title}</span>
+    </div>
+    <div class="media-port media-dialog-port"></div>
+  </dialog>
+</media-window>
+
+<script>
+  class MediaWindow extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute("data-ready")) return;
+      const shell = this.querySelector<HTMLElement>(".media-shell")!;
+      const origin = shell.querySelector<HTMLElement>(".media-port")!;
+      const payload = origin.querySelector<HTMLElement>(".media-payload")!;
+      const dialog = this.querySelector<HTMLDialogElement>("dialog")!;
+      const destination = dialog.querySelector<HTMLElement>(".media-dialog-port")!;
+      const row = shell.querySelector<HTMLElement>(".media-actions")!;
+      const minimize = row.querySelector<HTMLButtonElement>('[data-command="minimize"]')!;
+      const maximize = row.querySelector<HTMLButtonElement>('[data-command="maximize"]')!;
+      const reopen = shell.querySelector<HTMLButtonElement>(".media-reopen")!;
+      const player = payload.querySelector("video");
+      const setInline = (state: "open" | "minimized" | "closed") => {
+        this.dataset.state = state;
+        origin.hidden = state !== "open";
+        row.hidden = state === "closed";
+        reopen.hidden = state !== "closed";
+        minimize.setAttribute("aria-expanded", String(state === "open"));
+        minimize.setAttribute("aria-label", state === "open" ? "Minimize media" : "Expand media");
+        minimize.firstElementChild!.textContent = state === "open" ? "−" : "+";
+        if (state !== "open" && player && !player.paused) player.pause();
+      };
+      const move = (target: HTMLElement) => {
+        // Preserve the one player and its native state when the browser supports atomic moves.
+        if (typeof target.moveBefore === "function") target.moveBefore(payload, null);
+        else {
+          const playing = !!player && !player.paused;
+          target.append(payload);
+          if (playing) void player!.play().catch(() => {});
+        }
+      };
+      let returnState: "open" | "closed" | "minimized" = "open";
+      this.addEventListener("click", (event) => {
+        if (!(event.target instanceof Element)) return;
+        const action = event.target.closest<HTMLButtonElement>("button[data-command]");
+        if (!action) return;
+        const command = action.dataset.command;
+        if (dialog.open) {
+          returnState = command === "close" ? "closed" : command === "minimize" ? "minimized" : "open";
+          dialog.close();
+        } else if (command === "maximize") {
+          this.style.minBlockSize = `${shell.offsetHeight}px`;
+          setInline("open");
+          move(destination);
+          returnState = "open";
+          dialog.showModal();
+        } else if (command === "close") {
+          setInline("closed"); reopen.focus({ preventScroll:true });
+        } else if (command === "minimize") {
+          setInline(origin.hidden ? "open" : "minimized");
+        } else if (command === "reopen") {
+          setInline("open"); maximize.focus({ preventScroll:true });
+        }
+      });
+      dialog.addEventListener("close", () => {
+        move(origin);
+        this.style.removeProperty("min-block-size");
+        setInline(returnState);
+        (returnState === "closed" ? reopen : returnState === "minimized" ? minimize : maximize).focus({ preventScroll:true });
+      });
+      row.hidden = false;
+      this.setAttribute("data-ready", "");
+    }
+  }
+  customElements.define("media-window", MediaWindow);
+</script>

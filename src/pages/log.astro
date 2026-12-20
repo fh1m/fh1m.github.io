@@ -23,11 +23,6 @@ const mediaKind: Record<Media["tier"], string> = {
   Own:"Personal archive", Team:"Team archive", Doc:"Document", Sim:"Simulation",
   Water:"Water archive", Bench:"Bench experiment", CAD:"CAD render", Replay:"Recorded footage, replayed",
 };
-const openingScenes = [
-  { src:"/media/archive/fahim-portrait.webp", alt:"Fahim smiling outdoors beside a coastal path", caption:"Fahim, away from the workbench. Personal archive.", lead:true },
-  { src:"/media/notes/nvim-2022-07-05.webp", alt:"Fahim's July 2022 Neovim setup, with split buffers and a colourful status line", caption:"July 2022. The editor, early.", lead:false },
-  { src:"/media/aerd/cover.webp", alt:"The AERD team gathered around a white weather balloon on launch day", caption:"Balloon-launch day. AERD team archive.", lead:false },
-];
 ---
 <Base title="A life, still being worked out" description="Fahim Faisal's personal archive: early web work, college, tools, rocketry, studying in Germany, rovers, underwater vehicles, research and the things still unfinished.">
   <main id="main" class="log screens">
@@ -39,9 +34,7 @@ const openingScenes = [
         <p class="lede">Then rockets, cameras, a semester in Bad Honnef, a rover arm, and Bhapa—the campus cat who gave a small robot its name. Some threads became team projects; others are still unfinished. Here they are in order, with the old files and photographs kept alongside the newer work.</p>
         <a class="archive-start" href="#h-time">Follow the years <span aria-hidden="true">↓</span></a>
       </div>
-      <div class="life-mosaic">
-        {openingScenes.map((scene) => <MediaImage src={scene.src} alt={scene.alt} kind="cover" class={scene.lead ? "life-cover lead" : "life-cover"} eager={scene.lead}>{scene.caption}</MediaImage>)}
-      </div>
+      <MediaImage src="/media/archive/fahim-portrait.webp" alt="Fahim smiling outdoors beside a coastal path" title="Away from the workbench" kind="cover" eager>Personal archive.</MediaImage>
     </header>
 
     <section class="screen" aria-labelledby="h-time">
@@ -172,13 +165,10 @@ const openingScenes = [
   .study div { margin:1.2rem 0; line-height:1.7; }
   .study dt { font-weight:500; color:var(--ink-hi); }
   .study dd { margin: .2rem 0 0; color:var(--dim); }
-  .life-header { --pair-side:1.45fr; }
+  .life-header { --pair-copy:1.6fr; max-inline-size:var(--reading-frame); margin-inline:auto; }
   .life-intro { min-width:0; }
   .life-intro .lede { max-width:72ch; margin-bottom:.8rem; }
   .archive-start { display:inline-flex; align-items:center; gap:1rem; min-height:44px; font:500 var(--t-1)/1.4 var(--interface); color:var(--instrument); }
-  .life-mosaic { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gallery-gap); min-width:0; }
-  .life-mosaic > :global(.life-cover) { margin-block:0; }
-  .life-mosaic > :global(.lead) { grid-column:1 / -1; }
   @media(max-width:700px) { .repos li { grid-template-columns:1fr; } }
   @media(max-width:1100px) { .timeline { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   @media(max-width:600px) { .timeline { grid-template-columns:minmax(0,1fr); } }
