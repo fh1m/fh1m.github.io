@@ -1,161 +1,20 @@
 {
- "generatedAt": "2026-11-20T08:29:26.915Z",
- "generatedAtLabel": "2026-11-20",
+ "generatedAt": "2026-12-20T16:55:08.180Z",
+ "generatedAtLabel": "2026-12-20",
  "login": "fh1m",
  "since": "2023-05-07",
  "followers": 16,
  "publicRepos": 26,
  "ownRepos": 25,
  "archivedRepos": 3,
- "totalStars": 15,
- "contributionsLastYear": 2574,
- "commitsLastYear": 2148,
- "privateContributionsLastYear": 56,
+ "totalStars": 14,
+ "contributionsLastYear": 4891,
+ "commitsLastYear": 3651,
  "busiestDay": [
   "2026-10-14",
   341
  ],
  "days": [
-  [
-   "2025-11-16",
-   0
-  ],
-  [
-   "2025-11-17",
-   0
-  ],
-  [
-   "2025-11-18",
-   0
-  ],
-  [
-   "2025-11-19",
-   0
-  ],
-  [
-   "2025-11-20",
-   0
-  ],
-  [
-   "2025-11-21",
-   0
-  ],
-  [
-   "2025-11-22",
-   0
-  ],
-  [
-   "2025-11-23",
-   0
-  ],
-  [
-   "2025-11-24",
-   0
-  ],
-  [
-   "2025-11-25",
-   0
-  ],
-  [
-   "2025-11-26",
-   0
-  ],
-  [
-   "2025-11-27",
-   0
-  ],
-  [
-   "2025-11-28",
-   0
-  ],
-  [
-   "2025-11-29",
-   0
-  ],
-  [
-   "2025-11-30",
-   0
-  ],
-  [
-   "2025-12-01",
-   0
-  ],
-  [
-   "2025-12-02",
-   0
-  ],
-  [
-   "2025-12-03",
-   0
-  ],
-  [
-   "2025-12-04",
-   1
-  ],
-  [
-   "2025-12-05",
-   0
-  ],
-  [
-   "2025-12-06",
-   0
-  ],
-  [
-   "2025-12-07",
-   0
-  ],
-  [
-   "2025-12-08",
-   0
-  ],
-  [
-   "2025-12-09",
-   0
-  ],
-  [
-   "2025-12-10",
-   0
-  ],
-  [
-   "2025-12-11",
-   0
-  ],
-  [
-   "2025-12-12",
-   0
-  ],
-  [
-   "2025-12-13",
-   0
-  ],
-  [
-   "2025-12-14",
-   0
-  ],
-  [
-   "2025-12-15",
-   0
-  ],
-  [
-   "2025-12-16",
-   0
-  ],
-  [
-   "2025-12-17",
-   0
-  ],
-  [
-   "2025-12-18",
-   0
-  ],
-  [
-   "2025-12-19",
-   0
-  ],
-  [
-   "2025-12-20",
-   0
-  ],
   [
    "2025-12-21",
    0
@@ -1046,7 +905,7 @@
   ],
   [
    "2026-07-31",
-   6
+   8
   ],
   [
    "2026-08-01",
@@ -1054,11 +913,11 @@
   ],
   [
    "2026-08-02",
-   27
+   32
   ],
   [
    "2026-08-03",
-   13
+   17
   ],
   [
    "2026-08-04",
@@ -1070,7 +929,7 @@
   ],
   [
    "2026-08-06",
-   17
+   19
   ],
   [
    "2026-08-07",
@@ -1174,51 +1033,51 @@
   ],
   [
    "2026-09-01",
-   24
+   29
   ],
   [
    "2026-09-02",
-   10
+   18
   ],
   [
    "2026-09-03",
-   53
+   95
   ],
   [
    "2026-09-04",
-   23
+   46
   ],
   [
    "2026-09-05",
-   24
+   48
   ],
   [
    "2026-09-06",
-   28
+   56
   ],
   [
    "2026-09-07",
-   90
+   177
   ],
   [
    "2026-09-08",
-   30
+   52
   ],
   [
    "2026-09-09",
-   5
+   10
   ],
   [
    "2026-09-10",
-   37
+   68
   ],
   [
    "2026-09-11",
-   55
+   110
   ],
   [
    "2026-09-12",
-   6
+   12
   ],
   [
    "2026-09-13",
@@ -1226,19 +1085,19 @@
   ],
   [
    "2026-09-14",
-   17
+   34
   ],
   [
    "2026-09-15",
-   55
+   73
   ],
   [
    "2026-09-16",
-   5
+   9
   ],
   [
    "2026-09-17",
-   17
+   34
   ],
   [
    "2026-09-18",
@@ -1250,31 +1109,31 @@
   ],
   [
    "2026-09-20",
-   26
+   52
   ],
   [
    "2026-09-21",
-   34
+   68
   ],
   [
    "2026-09-22",
-   25
+   50
   ],
   [
    "2026-09-23",
-   69
+   138
   ],
   [
    "2026-09-24",
-   105
+   160
   ],
   [
    "2026-09-25",
-   80
+   158
   ],
   [
    "2026-09-26",
-   13
+   26
   ],
   [
    "2026-09-27",
@@ -1282,7 +1141,7 @@
   ],
   [
    "2026-09-28",
-   32
+   51
   ],
   [
    "2026-09-29",
@@ -1290,23 +1149,23 @@
   ],
   [
    "2026-09-30",
-   1
+   3
   ],
   [
    "2026-10-01",
-   52
+   80
   ],
   [
    "2026-10-02",
-   17
+   28
   ],
   [
    "2026-10-03",
-   23
+   42
   ],
   [
    "2026-10-04",
-   13
+   19
   ],
   [
    "2026-10-05",
@@ -1350,7 +1209,7 @@
   ],
   [
    "2026-10-15",
-   23
+   24
   ],
   [
    "2026-10-16",
@@ -1410,7 +1269,7 @@
   ],
   [
    "2026-10-30",
-   1
+   2
   ],
   [
    "2026-10-31",
@@ -1426,7 +1285,7 @@
   ],
   [
    "2026-11-03",
-   1
+   2
   ],
   [
    "2026-11-04",
@@ -1438,35 +1297,35 @@
   ],
   [
    "2026-11-06",
-   7
+   12
   ],
   [
    "2026-11-07",
-   74
+   141
   ],
   [
    "2026-11-08",
-   71
+   102
   ],
   [
    "2026-11-09",
-   73
+   85
   ],
   [
    "2026-11-10",
-   136
+   161
   ],
   [
    "2026-11-11",
-   28
+   37
   ],
   [
    "2026-11-12",
-   25
+   40
   ],
   [
    "2026-11-13",
-   1
+   2
   ],
   [
    "2026-11-14",
@@ -1482,138 +1341,372 @@
   ],
   [
    "2026-11-17",
-   31
+   32
   ],
   [
    "2026-11-18",
-   3
+   4
   ],
   [
    "2026-11-19",
-   35
+   42
   ],
   [
    "2026-11-20",
-   8
+   24
+  ],
+  [
+   "2026-11-21",
+   42
+  ],
+  [
+   "2026-11-22",
+   2
+  ],
+  [
+   "2026-11-23",
+   17
+  ],
+  [
+   "2026-11-24",
+   123
+  ],
+  [
+   "2026-11-25",
+   27
+  ],
+  [
+   "2026-11-26",
+   0
+  ],
+  [
+   "2026-11-27",
+   5
+  ],
+  [
+   "2026-11-28",
+   124
+  ],
+  [
+   "2026-11-29",
+   104
+  ],
+  [
+   "2026-11-30",
+   162
+  ],
+  [
+   "2026-12-01",
+   96
+  ],
+  [
+   "2026-12-02",
+   11
+  ],
+  [
+   "2026-12-03",
+   34
+  ],
+  [
+   "2026-12-04",
+   109
+  ],
+  [
+   "2026-12-05",
+   21
+  ],
+  [
+   "2026-12-06",
+   0
+  ],
+  [
+   "2026-12-07",
+   6
+  ],
+  [
+   "2026-12-08",
+   43
+  ],
+  [
+   "2026-12-09",
+   110
+  ],
+  [
+   "2026-12-10",
+   26
+  ],
+  [
+   "2026-12-11",
+   3
+  ],
+  [
+   "2026-12-12",
+   0
+  ],
+  [
+   "2026-12-13",
+   2
+  ],
+  [
+   "2026-12-14",
+   44
+  ],
+  [
+   "2026-12-15",
+   26
+  ],
+  [
+   "2026-12-16",
+   61
+  ],
+  [
+   "2026-12-17",
+   12
+  ],
+  [
+   "2026-12-18",
+   73
+  ],
+  [
+   "2026-12-19",
+   0
+  ],
+  [
+   "2026-12-20",
+   52
   ]
  ],
  "languages": [
   {
    "name": "Python",
    "color": "#3572A5",
-   "bytes": 13728205,
-   "share": 0.6322342547675337
+   "bytes": 15467228,
+   "share": 0.6446913263264599
   },
   {
    "name": "C",
    "color": "#555555",
-   "bytes": 3944491,
-   "share": 0.18165829602793984
+   "bytes": 3944882,
+   "share": 0.16442708472270387
   },
   {
    "name": "QML",
    "color": "#44a51c",
-   "bytes": 2348562,
-   "share": 0.10815990479784855
-  },
-  {
-   "name": "Shell",
-   "color": "#89e051",
-   "bytes": 328502,
-   "share": 0.015128723468191534
-  },
-  {
-   "name": "TypeScript",
-   "color": "#3178c6",
-   "bytes": 268235,
-   "share": 0.012353206797798359
-  },
-  {
-   "name": "JavaScript",
-   "color": "#f1e05a",
-   "bytes": 234253,
-   "share": 0.010788210904634589
+   "bytes": 2246918,
+   "share": 0.09365405007069118
   },
   {
    "name": "MDX",
    "color": "#fcb32c",
-   "bytes": 192602,
-   "share": 0.008870029398361732
+   "bytes": 449515,
+   "share": 0.018736286912796437
   },
   {
-   "name": "Lua",
-   "color": "#000080",
-   "bytes": 190562,
-   "share": 0.00877607990680579
+   "name": "TypeScript",
+   "color": "#3178c6",
+   "bytes": 442068,
+   "share": 0.018425887641048896
+  },
+  {
+   "name": "Shell",
+   "color": "#89e051",
+   "bytes": 336785,
+   "share": 0.014037574692560088
+  },
+  {
+   "name": "JavaScript",
+   "color": "#f1e05a",
+   "bytes": 334278,
+   "share": 0.013933080134446609
   },
   {
    "name": "Astro",
    "color": "#ff5a03",
-   "bytes": 155460,
-   "share": 0.007159503900630912
+   "bytes": 224853,
+   "share": 0.009372124002987703
+  },
+  {
+   "name": "Lua",
+   "color": "#000080",
+   "bytes": 160207,
+   "share": 0.006677606570277697
+  },
+  {
+   "name": "CSS",
+   "color": "#663399",
+   "bytes": 111008,
+   "share": 0.004626937338277269
   },
   {
    "name": "Roff",
    "color": "#ecdebe",
    "bytes": 95999,
-   "share": 0.0044211064901368
+   "share": 0.004001345466428362
   },
   {
-   "name": "CSS",
-   "color": "#663399",
-   "bytes": 81303,
-   "share": 0.003744301721555352
+   "name": "C++",
+   "color": "#f34b7d",
+   "bytes": 76402,
+   "share": 0.0031845206338197243
   },
   {
    "name": "Vim Script",
    "color": "#199f4b",
    "bytes": 50364,
-   "share": 0.0023194471532958657
-  },
-  {
-   "name": "C++",
-   "color": "#f34b7d",
-   "bytes": 49801,
-   "share": 0.0022935189357733182
+   "share": 0.002099227732280524
   },
   {
    "name": "HTML",
    "color": "#e34c26",
-   "bytes": 26595,
-   "share": 0.0012247974156521235
+   "bytes": 21873,
+   "share": 0.0009116910528983381
+  },
+  {
+   "name": "CMake",
+   "color": "#DA3434",
+   "bytes": 7436,
+   "share": 0.0003099407794702163
+  },
+  {
+   "name": "MATLAB",
+   "color": "#e16737",
+   "bytes": 6795,
+   "share": 0.00028322318403713285
   },
   {
    "name": "Dockerfile",
    "color": "#384d54",
    "bytes": 6224,
-   "share": 0.000286638056590292
+   "share": 0.0002594232667324673
   },
   {
    "name": "Makefile",
    "color": "#427819",
    "bytes": 4846,
-   "share": 0.00022317609611769844
+   "share": 0.00020198668871875583
   },
   {
    "name": "PowerShell",
    "color": "#012456",
    "bytes": 3942,
-   "share": 0.00018154357633016246
-  },
-  {
-   "name": "CMake",
-   "color": "#DA3434",
-   "bytes": 3792,
-   "share": 0.00017463552548046068
+   "share": 0.0001643069597460453
   },
   {
    "name": "PureBasic",
    "color": "#5a6986",
    "bytes": 57,
-   "share": 0.0000026250593228866717
+   "share": 0.000002375823618854536
   }
  ],
  "repos": [
+  {
+   "name": "mongla_ws",
+   "description": "An independent ROS 2 autonomy stack for autonomous underwater vehicles. Custom control board at 500 Hz, vision on a Hailo-8, and every capability claim carrying its evidence. Mongla is a research platform to push boundaries of underwater robotics. ",
+   "url": "https://github.com/fh1m/mongla_ws",
+   "archived": false,
+   "isFork": false,
+   "stars": 5,
+   "forks": 2,
+   "pushedAt": "2026-12-20T16:30:39Z",
+   "createdAt": "2026-04-18T12:35:52Z",
+   "language": "Python",
+   "color": "#3572A5",
+   "topics": [
+    "autonomous-underwater-vehicle",
+    "auv",
+    "bangladesh",
+    "mavlink",
+    "robotics",
+    "ros2",
+    "computer-vision",
+    "esp32",
+    "hailo-8",
+    "raspberry-pi-5"
+   ],
+   "commits": 1684
+  },
+  {
+   "name": "fh1m",
+   "description": "Config files for my GitHub profile.",
+   "url": "https://github.com/fh1m/fh1m",
+   "archived": false,
+   "isFork": false,
+   "stars": 0,
+   "forks": 0,
+   "pushedAt": "2026-12-20T03:03:49Z",
+   "createdAt": "2024-03-01T21:20:29Z",
+   "language": "JavaScript",
+   "color": "#f1e05a",
+   "topics": [
+    "config",
+    "github-config",
+    "profile",
+    "readme",
+    "robotics"
+   ],
+   "commits": 55
+  },
+  {
+   "name": ".dotfiles",
+   "description": "Sensei Robotics: a dual-display Hyprland + Quickshell workstation and documented Arch setup",
+   "url": "https://github.com/fh1m/.dotfiles",
+   "archived": false,
+   "isFork": false,
+   "stars": 4,
+   "forks": 0,
+   "pushedAt": "2026-12-16T00:38:55Z",
+   "createdAt": "2026-09-27T22:15:36Z",
+   "language": "Python",
+   "color": "#3572A5",
+   "topics": [
+    "arch-linux",
+    "dotfiles",
+    "hyprland",
+    "nvidia",
+    "quickshell",
+    "robotics",
+    "spotify",
+    "zenbook"
+   ],
+   "commits": 566
+  },
+  {
+   "name": "fh1m.github.io",
+   "description": "Fahim Faisal's personal engineering archive: robotics work, research notebooks, photographs, source-linked experiments and CV.",
+   "url": "https://github.com/fh1m/fh1m.github.io",
+   "archived": false,
+   "isFork": false,
+   "stars": 0,
+   "forks": 0,
+   "pushedAt": "2026-11-30T19:18:35Z",
+   "createdAt": "2026-01-06T21:11:49Z",
+   "language": "MDX",
+   "color": "#fcb32c",
+   "topics": [
+    "astro",
+    "interactive",
+    "portfolio",
+    "robotics",
+    "threejs",
+    "webgl"
+   ],
+   "commits": 90
+  },
+  {
+   "name": "mongla_sim",
+   "description": "Mongla Sim: Pixhawk-era AUV simulation, Gazebo/ArduSub SITL, 13 courses and an operator lab.",
+   "url": "https://github.com/fh1m/mongla_sim",
+   "archived": false,
+   "isFork": false,
+   "stars": 0,
+   "forks": 1,
+   "pushedAt": "2026-11-29T18:07:21Z",
+   "createdAt": "2026-08-26T20:37:22Z",
+   "language": "Python",
+   "color": "#3572A5",
+   "topics": [],
+   "commits": 46
+  },
   {
    "name": "Dristy",
    "description": "Dristy — K210 vision firmware, host API, and research",
@@ -1658,53 +1751,6 @@
     "webauthn"
    ],
    "commits": 21
-  },
-  {
-   "name": "mongla_ws",
-   "description": "An independent ROS 2 autonomy stack for autonomous underwater vehicles. Custom control board at 500 Hz, vision on a Hailo-8, and every capability claim carrying its evidence. Mongla is a research platform to push boundaries of underwater robotics. ",
-   "url": "https://github.com/fh1m/mongla_ws",
-   "archived": false,
-   "isFork": false,
-   "stars": 5,
-   "forks": 2,
-   "pushedAt": "2026-11-20T06:45:52Z",
-   "createdAt": "2026-04-18T12:35:52Z",
-   "language": "Python",
-   "color": "#3572A5",
-   "topics": [
-    "autonomous-underwater-vehicle",
-    "auv",
-    "bangladesh",
-    "mavlink",
-    "robotics",
-    "ros2",
-    "computer-vision",
-    "esp32",
-    "hailo-8",
-    "raspberry-pi-5"
-   ],
-   "commits": 1383
-  },
-  {
-   "name": "fh1m",
-   "description": "Config files for my GitHub profile.",
-   "url": "https://github.com/fh1m/fh1m",
-   "archived": false,
-   "isFork": false,
-   "stars": 1,
-   "forks": 0,
-   "pushedAt": "2026-11-20T05:08:19Z",
-   "createdAt": "2024-03-01T21:20:29Z",
-   "language": "JavaScript",
-   "color": "#f1e05a",
-   "topics": [
-    "config",
-    "github-config",
-    "profile",
-    "readme",
-    "robotics"
-   ],
-   "commits": 55
   },
   {
    "name": "dhara",
@@ -1815,28 +1861,6 @@
    "commits": 1
   },
   {
-   "name": "fh1m.github.io",
-   "description": "Fahim Faisal's personal engineering archive: robotics work, research notebooks, photographs, source-linked experiments and CV.",
-   "url": "https://github.com/fh1m/fh1m.github.io",
-   "archived": false,
-   "isFork": false,
-   "stars": 0,
-   "forks": 0,
-   "pushedAt": "2026-11-17T05:44:34Z",
-   "createdAt": "2026-01-06T21:11:49Z",
-   "language": "TypeScript",
-   "color": "#3178c6",
-   "topics": [
-    "astro",
-    "interactive",
-    "portfolio",
-    "robotics",
-    "threejs",
-    "webgl"
-   ],
-   "commits": 81
-  },
-  {
    "name": "duburi-rnd",
    "description": "BRACU Duburi 4.2 research workspace: ROS 2 perception, navigation and control experiments, with programme and contributor credit.",
    "url": "https://github.com/fh1m/duburi-rnd",
@@ -1866,7 +1890,7 @@
    "url": "https://github.com/fh1m/secure-terminal-p2p-chat",
    "archived": false,
    "isFork": false,
-   "stars": 0,
+   "stars": 1,
    "forks": 0,
    "pushedAt": "2026-11-16T06:02:22Z",
    "createdAt": "2026-04-12T08:19:23Z",
@@ -2029,30 +2053,6 @@
    "commits": 11
   },
   {
-   "name": ".dotfiles",
-   "description": "Sensei Robotics: a dual-display Hyprland + Quickshell workstation and documented Arch setup",
-   "url": "https://github.com/fh1m/.dotfiles",
-   "archived": false,
-   "isFork": false,
-   "stars": 5,
-   "forks": 0,
-   "pushedAt": "2026-10-24T08:35:48Z",
-   "createdAt": "2026-09-27T22:15:36Z",
-   "language": "QML",
-   "color": "#44a51c",
-   "topics": [
-    "arch-linux",
-    "dotfiles",
-    "hyprland",
-    "nvidia",
-    "quickshell",
-    "robotics",
-    "spotify",
-    "zenbook"
-   ],
-   "commits": 438
-  },
-  {
    "name": "rupsha_ws",
    "description": "An autonomy stack for a ground rover. The body being built is a small Ackermann chassis.",
    "url": "https://github.com/fh1m/rupsha_ws",
@@ -2074,21 +2074,6 @@
     "urc"
    ],
    "commits": 8
-  },
-  {
-   "name": "mongla_sim",
-   "description": "Mongla Sim: Pixhawk-era AUV simulation, Gazebo/ArduSub SITL, 13 courses and an operator lab.",
-   "url": "https://github.com/fh1m/mongla_sim",
-   "archived": false,
-   "isFork": false,
-   "stars": 0,
-   "forks": 1,
-   "pushedAt": "2026-09-01T19:47:36Z",
-   "createdAt": "2026-08-26T20:37:22Z",
-   "language": "Python",
-   "color": "#3572A5",
-   "topics": [],
-   "commits": 43
   },
   {
    "name": "duburi",

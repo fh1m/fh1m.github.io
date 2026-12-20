@@ -59,6 +59,19 @@ export const hailoSharing = {
   source: "https://github.com/fh1m/mongla_ws/blob/c957ba915e6f0574eff244c3e27eca42fa5fae9a/.claude/context/measured-bars.md?plain=1#L8603-L8673",
 } as const;
 
+/** December 18 field record, not a cumulative live counter or competition result. */
+export const monglaWater = {
+  href: "/notes/mongla-water-tests/",
+  image: "/media/mongla/sauvc-pool.webp",
+  imageAlt: "Mongla in the pool in the public SAUVC pre-qualification film, December 2026",
+  video: "/media/mongla/sauvc-pool.mp4",
+  date: "2026-12-18",
+  untetheredSeconds: 31.9,
+  routeRuns: 5,
+  thrusters: 7,
+  controlHz: 500,
+} as const;
+
 export const roles: Role[] = [
   {
     org: "BRACU Duburi", title: "Former Engineering Team Lead · previously Sub-Team Lead, AI & Machine Vision", dates: "Sep 2023 – Aug 2026", url: "https://bracuduburi.com/robosub/2026",
@@ -75,6 +88,7 @@ export const roles: Role[] = [
     org: "Mongla (independent)", title: "Author · autonomy stack for AUVs", dates: "Apr 2026 – present", url: "https://github.com/fh1m/mongla_ws",
     points: [
       "Independent ROS 2 autonomy stack: perception, estimation and a mission language over MAVLink to a 500 Hz control board.",
+      "Ran the mission-to-thruster control path untethered in water in December 2026. Five runs of the video route completed on 18 December; Team Compasless submitted the film for SAUVC 2027 pre-qualification.",
       `One Hailo-8 held two ${hailoSharing.requestedDetectorHz} Hz detection networks plus ${hailoSharing.requestedXfeatHz} Hz XFeat in a ${hailoSharing.durationS} s repeated-frame bench (${hailoSharing.date}); not a live ROS or accuracy result. The control board and firmware are Rakibul Islam's.`,
       "Every capability carries the file or the measurement behind it; the blocked rows stay visible.",
       "Contributor to the SROT control board's Hengla firmware and its Bondor ground station (Rakibul Islam's projects).",

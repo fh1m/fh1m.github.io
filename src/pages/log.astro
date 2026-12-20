@@ -3,14 +3,19 @@ import Base from "../layouts/Base.astro";
 import { chapters, type Media } from "../data/story";
 import stats from "../data/github.json";
 import mongla from "../data/mongla.json";
-import { education, roles } from "../data/facts";
+import { education, roles, monglaWater } from "../data/facts";
 import ArchiveFilm from "../components/ArchiveFilm.astro";
 import { dims } from "../data/media";
 import { getCollection } from "astro:content";
 const notes = await getCollection("notes");
 const repoSummaries = new Map(notes.filter((note) => note.data.kind === "project" && note.data.repo).map((note) => [note.data.repo!.toLowerCase(), note.data.dek] as const));
 const repos = [...stats.repos].filter((r) => r.name !== "fh1m").sort((a, b) => b.pushedAt.localeCompare(a.pushedAt));
-const water = mongla.water.events;
+const water = [
+  ...mongla.water.events.filter(e => e.id !== "W-MONGLA"),
+  { date: "2026-12-14", place: "Water polo pool, Bangladesh", status: "CURRENT_WATER", observed: "First water for the independent hull. Hand-driven from Bondor, with ropes; the depth loop closed but no Mongla mission ran." },
+  { date: "2026-12-15", place: "Water polo pool, Bangladesh", status: "CURRENT_WATER", observed: "The first untethered Mongla missions on Kutum and Hengla. The board carried its depth target and integrator between moves after the transition fix." },
+  { date: monglaWater.date, place: "Water polo pool, Bangladesh", status: "CURRENT_WATER", observed: "Five untethered runs completed the route. One became the SAUVC 2027 pre-qualification submission. Heading and depth control, not visual navigation." },
+];
 const chapterHref: Record<string, string> = { origin:"/everything", source: "/notes", sky: "/projects/aerd", water: "/projects/duburi", cat: "/projects/e-bhapa", ground: "/projects/mongol-tori", current: "/water", mongla: "/projects/mongla", dristy: "/projects/dristy", rupsha: "/projects/rupsha", den: "/projects/den", mohona: "/" };
 const statusLabel: Record<string, string> = { HISTORICAL_WATER: "in water, earlier vehicle", RECORDED_WATER_REPLAY: "real footage, replayed", CURRENT_WATER: "in water, this platform", NOT_YET: "not yet" };
 const mediaKind: Record<Media["tier"], string> = {
@@ -69,8 +74,8 @@ const openingScenes = [
     <section aria-labelledby="h-study"><h2 id="h-study">Study, without the shorthand</h2><dl class="study">{education.map((e) => <div><dt>{e.org}</dt><dd>{e.dates}. {e.degree}.{e.org === "BRAC University" ? " Degree not completed." : ""}{e.note && ` ${e.note}`}</dd></div>)}</dl></section>
 
     <section aria-labelledby="h-water" class="d-water">
-      <h2 id="h-water">Every time a vehicle in this lineage was in water</h2>
-      <p class="dim">From <a href="https://github.com/fh1m/mongla_ws/blob/main/docs/evidence/water.json">water.json</a> in mongla_ws: the project's own ledger of water contact, with evidence for each row.</p>
+      <h2 id="h-water">Water tests in this lineage</h2>
+      <p class="dim">From the <a href="https://github.com/fh1m/mongla_ws/blob/aba906fda8584b12a93482c63dbc3b2fb23fddbc/docs/evidence/lineage.md">project’s dated evidence ledger</a>. Read the <a href={monglaWater.href}>December field story and watch the submitted film</a>.</p>
       <div class="table-scroll" role="region" aria-label="Water-contact ledger; scroll horizontally on a narrow screen" tabindex="0">
       <table>
         <thead><tr><th>when</th><th>where</th><th>status</th><th>what happened</th></tr></thead>
@@ -82,7 +87,7 @@ const openingScenes = [
     <section aria-labelledby="h-gh" class="d-sight">
       <h2 id="h-gh">The last year, from GitHub</h2>
       <dl class="nums">
-        <div><dt class="num">{stats.contributionsLastYear.toLocaleString("en-US")}</dt><dd>public contributions, last 12 months</dd></div>
+        <div><dt class="num">{stats.contributionsLastYear.toLocaleString("en-US")}</dt><dd>GitHub calendar contributions, last 12 months</dd></div>
         <div><dt class="num">{stats.commitsLastYear.toLocaleString("en-US")}</dt><dd>of them commits</dd></div>
         <div><dt class="num">{stats.publicRepos}</dt><dd>public repositories</dd></div>
         <div><dt class="num">{mongla.provenance.commits.toLocaleString("en-US")}</dt><dd>commits on Mongla since {mongla.provenance.firstCommit.slice(0, 10)}</dd></div>

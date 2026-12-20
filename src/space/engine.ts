@@ -33,7 +33,7 @@ export interface World {
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-export function start(canvas: HTMLCanvasElement): World {
+export function start(canvas: HTMLCanvasElement, arrivalId: string): World {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
@@ -187,11 +187,12 @@ export function start(canvas: HTMLCanvasElement): World {
     centres.set(id, node.worldToLocal(sphere.center.clone()));
     if (!radii.has(id)) radii.set(id, sphere.radius);
   }
-  // One work subject comes forward on arrival, then returns to its existing
-  // orbit. The introduction and the observatory share the same vehicle.
-  const workObject = nodes.get("duburi")!;
+  // The selected subject returns to its original orbit when the visitor enters the map.
+  const workObject = nodes.get(arrivalId)!;
   const workScale = workObject.scale.x;
+  const arrivalScale = THREE.MathUtils.clamp((radii.get("duburi") ?? 1) / (radii.get(arrivalId) ?? 1), 0.7, arrivalId === "aerd" ? 1.5 : 2.8);
   const workStage = new THREE.Group(); cam.add(workStage); workStage.add(workObject);
+  workStage.visible = arrivalId !== "teahouse";
   workStage.rotation.set(.22, -.48, -.035);
   let workOpening = true;
   let workFlight: { t: number; position: THREE.Vector3; quaternion: THREE.Quaternion; scale: number } | null = null;
@@ -199,7 +200,7 @@ export function start(canvas: HTMLCanvasElement): World {
   const horizon = openingHorizon(texture("earth-detail"), texture("earth-clouds", true));
   cam.add(horizon.group, horizon.light);
   for (const b of ALL) {
-    if (b.id === "duburi") continue;
+    if (b.id === arrivalId) continue;
     const visual = visuals.get(b.id) ?? nodes.get(b.id);
     if (visual) { visual.userData.base = visual.scale.x; visual.scale.multiplyScalar(.001); visual.visible = false; }
   }
@@ -243,7 +244,7 @@ export function start(canvas: HTMLCanvasElement): World {
     const fitAngle = Math.min(Math.atan(tangent * freeFrame.height / h), Math.atan(tangent * freeFrame.width / h));
     const body = id ? byId[id] : undefined;
     const viewRadius = id ? (body?.kind === "planet" ? neighbourhoodRadii.get(id)! : sizeOf(id)) : 0;
-    const d1 = dist ?? (id ? Math.max(2, viewRadius / Math.sin(fitAngle) * 1.3) : 260 * Math.max(1, h / freeFrame.width));
+    const d1 = dist ?? (id ? Math.max(2, viewRadius / Math.sin(fitAngle) * (id === PROBE.id ? 0.8 : 1.3)) : 260 * Math.max(1, h / freeFrame.width));
     // look at a body from its sunlit side (the star is at the origin), a little off-axis
     let y1 = camState.yaw;
     const overview = !id || id === "timemachine";
@@ -313,9 +314,39 @@ export function start(canvas: HTMLCanvasElement): World {
     }
     return null;
   }
-  // panels that live somewhere without being a body of their own
+  // Load the attributed NASA model only when someone visits Voyager. Keep the
+  // original symbol if loading fails, and preserve its measured camera framing.
+  let voyagerRequested = false;
+  function loadVoyager() {
+    if (voyagerRequested) return;
+    voyagerRequested = true;
+    Promise.all([import("three/addons/loaders/GLTFLoader.js"), import("three/addons/loaders/DRACOLoader.js")])
+      .then(async ([{ GLTFLoader }, { DRACOLoader }]) => {
+        const decoder = new DRACOLoader().setDecoderPath("/media/draco/");
+        try {
+          const { scene: model } = await new GLTFLoader().setDRACOLoader(decoder).loadAsync("/media/space/voyager-nasa.glb");
+          const modelSphere = new THREE.Box3().setFromObject(model).getBoundingSphere(new THREE.Sphere());
+          const parent = nodes.get(PROBE.id)!;
+          const scale = sizeOf(PROBE.id) / modelSphere.radius;
+          model.scale.setScalar(scale);
+          model.position.copy(centres.get(PROBE.id)!).addScaledVector(modelSphere.center, -scale);
+          model.traverse((object) => { object.userData.obj = PROBE.id; });
+          parent.traverse((object) => {
+            if (object instanceof THREE.Mesh) {
+              object.geometry.dispose();
+              const materials = Array.isArray(object.material) ? object.material : [object.material];
+              materials.forEach((material) => material.dispose());
+            }
+          });
+          parent.clear(); parent.add(model);
+        } finally { decoder.dispose(); }
+      })
+      .catch((error) => { console.warn("Could not load the NASA Voyager model", error); voyagerRequested = false; });
+  }
+  // Panels that live somewhere without being a body of their own.
   const ALIAS: Record<string, string> = { graveyard: ROCKS[0].id, "heritage-jcbose": HOME.id, "heritage-snbose": HOME.id, "heritage-frkhan": HOME.id, "heritage-jrc": HOME.id };
   function choose(id: string) {
+    if (id === PROBE.id) loadVoyager();
     leaveWorkOpening();
     const b = byId[id];
     if (b?.kind === "planet") { go(b.zone!); return; }
@@ -337,8 +368,8 @@ export function start(canvas: HTMLCanvasElement): World {
     cam.aspect = w / h; cam.fov = w < h ? 58 : 40;
     const wide = w > 900 || (w >= 640 && w > h);
     const halfWidth = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * 12 * cam.aspect;
-    workStage.position.set(wide ? halfWidth * .43 : 0, wide ? .3 : -2.15, -12);
-    workStage.scale.setScalar(wide ? Math.min(3, halfWidth * .43) : 2.1);
+    workStage.position.set(wide ? halfWidth * (arrivalId === "aerd" ? .22 : .43) : 0, wide ? .3 : -2.15, -12);
+    workStage.scale.setScalar((wide ? Math.min(3, halfWidth * .43) : 2.1) * arrivalScale);
     horizon.group.position.set(wide ? 28 : 16, wide ? -17 : -25, wide ? -85 : -90);
     let left = 0, top = 0, right = w, bottom = h;
     if (shifted) {
@@ -396,8 +427,8 @@ export function start(canvas: HTMLCanvasElement): World {
       const n = nodes.get(b.id);
       if (n && !reduce && (b.kind === "planet" || b.kind === "home")) n.rotation.y += dt * 0.025;
       // Fade the whole visual, including a planet's atmosphere and rings, not its orbit hierarchy.
-      const on = (year === null || b.year <= year) && contextVisible.has(b.id) && (!workOpening || b.id === "duburi"), visual = visuals.get(b.id) ?? n;
-      if (visual && !(b.id === "duburi" && workFlight)) {
+      const on = (year === null || b.year <= year) && contextVisible.has(b.id) && (!workOpening || b.id === arrivalId), visual = visuals.get(b.id) ?? n;
+      if (visual && !(b.id === arrivalId && workFlight)) {
         const base = visual.userData.base ?? (visual.userData.base = visual.scale.x);
         const k = THREE.MathUtils.damp(visual.scale.x / base, on ? 1 : 0.001, 6, elapsed);
         visual.scale.setScalar(base * k); visual.visible = k > 0.01;
@@ -406,7 +437,7 @@ export function start(canvas: HTMLCanvasElement): World {
     if (moveOrbits) pivots.get("belt")!.rotation.y = orbitT * 0.004;
     if (workFlight) {
       workFlight.t = Math.min(1, workFlight.t + elapsed / .95);
-      const k = ease(workFlight.t), parent = pivots.get("duburi")!;
+      const k = ease(workFlight.t), parent = pivots.get(arrivalId)!;
       parent.getWorldPosition(workTarget); parent.getWorldQuaternion(workQuaternion);
       workObject.position.copy(workFlight.position).lerp(workTarget, k);
       workObject.quaternion.copy(workFlight.quaternion).slerp(workQuaternion, k);

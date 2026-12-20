@@ -3,8 +3,7 @@
  * its sources; team chapters split what I did / what the team did / what others did.
  * Binding constraints: fh1m-rebuild TRUTH_LEDGER and MEDIA_AUDIT (see PLAN.md, revision 2026-11-16).
  */
-import mongla from "./mongla.json";
-import { hailoSharing } from "./facts";
+import { hailoSharing, monglaWater } from "./facts";
 
 export type Domain = "water" | "air" | "ground" | "sight" | "time" | "workshop";
 
@@ -27,9 +26,6 @@ export interface Chapter {
   lesson: string;      // one line: what the water taught here
   heritage?: { bn: string; who: string; line: string; href: string };  // Bangladesh's engineering heritage, one poetic link
 }
-
-const mCommits = mongla.provenance.commits.toLocaleString("en-US");
-const mTests = mongla.tests.passed.toLocaleString("en-US");
 
 export const chapters: Chapter[] = [
   {
@@ -188,18 +184,20 @@ export const chapters: Chapter[] = [
     kicker: "The software I'd build if I controlled the whole architecture.",
     body: [
       "Mongla is named for the port on the Pasur river, the gateway to the Sundarbans. It's an independent ROS 2 autonomy stack for underwater vehicles: perception on a Hailo-8, a right-invariant EKF, and a mission language with explicit vision refusals, over MAVLink to a control board configured for a 500 Hz loop on a dedicated core. The board and its firmware (<a href=\"https://github.com/RakibulIslam1/srot-control-board\">SROT, Hengla</a>) are Rakibul Islam's.",
-      `The archive records ${mCommits} commits since 18 April 2026 and ${mTests} passing tests. In this record my own stack still has <span class="k fail">0 dives</span>: neither count is a water trial. The ledger keeps the retractions beside the results.`,
+      `In December we went from Bondor on ropes to untethered missions. On the video night, five runs of the route completed. The <a href="${monglaWater.href}">pool story and submitted SAUVC film</a> show what the control path earned, without counting the earlier Hailo-8 bench as water evidence.`,
       `A ${hailoSharing.durationS} s repeated-frame bench (${hailoSharing.date}) held two ${hailoSharing.requestedDetectorHz} Hz detector workers alongside ${hailoSharing.requestedXfeatHz} Hz XFeat on one Hailo-8. This measures inference-call sharing, not live ROS throughput or water performance.`,
-      "The bench below lets you take apart the unfinished hull design, including its five-thruster layout. This is CAD context, not a built or tested vehicle.",
+      "The cutaway below shows an earlier five-thruster CAD design. The hull in the pool video is the later seven-thruster platform; those are different records.",
     ],
     split: { me: "The autonomy stack: perception, estimation, missions, tooling, the measurements.", others: "Rakibul Islam: the SROT board, Hengla firmware, Bondor ground station." },
     media: [
+      { src: monglaWater.image, alt: monglaWater.imageAlt, caption: "In the water on 18 December 2026. The pre-qualification route used depth, heading and time, not visual guidance.", tier: "Water", wide: true },
       { src: "/media/mongla/perception-preview.webp", alt: "Recorded Mirpur pool footage with a later detector overlay around a gate", caption: "Recorded in Mirpur in 2025, replayed through the detector. The displayed score is not an accuracy evaluation or an in-water Mongla trial.", tier: "Replay" },
       { src: "/media/mongla-docs/mongla-iso.webp", alt: "Unfinished Mongla hull CAD: red fairings over a grey pressure can", caption: "Unfinished hull design, retained as CAD context—not a built or tested vehicle.", tier: "CAD" },
       { src: "/media/lab/latency-verdict.webp", alt: "Archived camera latency report with a sensor-limit verdict", caption: "An earlier bench report. Later source entries change capture-rate advice and timestamp boundaries; its printed verdict is not a permanent system limit.", tier: "Doc" },
     ],
     benches: [{ key: "hull", title: "Take the hull apart" }],
     notes: [
+      { href: monglaWater.href, label: "Three nights to swim untethered" },
       { href: "/notes/mongla", label: "Mongla, the tour" },
       { href: "/notes/the-engine-room", label: "the engine room" },
       { href: "/notes/mongla-sim", label: "the pool we built" },
@@ -268,7 +266,7 @@ export const chapters: Chapter[] = [
     kicker: "Hope is the decision to keep working on the better version while the current one is still broken.",
     body: [
       "I left BRAC University in August 2026, on principle, and kept building. My time in Duburi also ended that August. Since fall 2026 I study computer science and engineering at UIU.",
-      "What's next is the obvious and the hard: Mongla's first dive, Rupsha's first time outdoors, and the unglamorous list in between (a depth loop that has held in water, a thruster check that can fail, a velocity estimate with somewhere to go). The flight recorder below is the last year of public commits, rebuilt every day.",
+      `The first water tests are <a href="${monglaWater.href}">in the record</a>. What's next is turning bottom-track velocity into an in-water measurement instead of a promising bench result, and taking Rupsha outdoors. The flight recorder below shows public commits, not hours in the pool.`,
     ],
     media: [],
     benches: [{ key: "recorder", title: "The flight recorder" }],
