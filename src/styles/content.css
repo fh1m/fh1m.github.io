@@ -85,19 +85,36 @@
 
 /* Window chrome belongs to material you can actually inspect, not nav thumbnails. */
 .media-window { display:block; min-inline-size:0; }
-.media-shell, .media-dialog { background:var(--black); border:1px solid var(--line-2); border-radius:var(--r-2); }
-.media-titlebar { display:flex; align-items:center; gap:.6rem; min-block-size:2.75rem; padding-inline:.25rem .8rem; background:var(--surface); border-block-end:1px solid var(--line-2); }
-.media-title { font:500 var(--t-2)/1.4 var(--interface); color:var(--dim); text-overflow:ellipsis; white-space:nowrap; overflow:hidden; min-inline-size:0; }
+.media-shell, .media-dialog { container:media-pane / inline-size; background:var(--black); border:1px solid var(--line-2); border-radius:var(--r-2); }
+.media-titlebar {
+  --window-row:clamp(1.5rem, 9cqi, 1.875rem);
+  --window-key:clamp(1.5rem, 8cqi, 1.75rem);
+  --window-dot:clamp(.5rem, 3cqi, .625rem);
+  display:flex; align-items:center; gap:.3rem; min-block-size:var(--window-row);
+  padding-inline:.15rem .55rem; background:var(--surface); box-shadow:inset 0 -1px var(--line);
+}
+.media-title { font:500 .75rem/1.4 var(--interface); color:var(--dim); text-overflow:ellipsis; white-space:nowrap; overflow:hidden; min-inline-size:0; }
 .media-titlebar [hidden], .media-window [hidden] { display:none; }
+.media-window:not([data-ready]) .media-actions { visibility:hidden; }
 .media-actions { display:flex; align-items:center; flex:none; }
-.media-actions button { display:grid; place-items:center; inline-size:2.25rem; block-size:2.75rem; padding:0; border:0; background:none; color:var(--black); cursor:pointer; }
-.media-actions button span { display:grid; place-items:center; inline-size:1rem; block-size:1rem; line-height:1; border-radius:50%; background:var(--window-light); font-weight:700; }
+.media-actions button { display:grid; place-items:center; inline-size:var(--window-key); min-block-size:var(--window-row); block-size:var(--window-row); padding:0; border:0; background:none; color:var(--black); cursor:pointer; }
+.media-actions button span { display:grid; place-items:center; inline-size:var(--window-dot); block-size:var(--window-dot); line-height:1; border-radius:50%; background:var(--window-light); }
+.media-actions button svg { inline-size:80%; block-size:80%; opacity:0; }
+.media-actions:is(:hover,:focus-within) svg, .media-dialog .media-actions svg { opacity:1; }
 .media-actions button[data-command="close"] { --window-light:var(--action); }
 .media-actions button[data-command="minimize"] { --window-light:#ffcf8a; }
 .media-actions button[data-command="maximize"], .media-actions button[data-command="restore"] { --window-light:var(--success); }
 .media-actions button:is(:hover,:focus-visible) { background:var(--raised); }
 .media-actions button:focus-visible { outline-offset:-3px; }
-.media-reopen { flex:none; margin-inline-start:auto; min-block-size:2.5rem; border:0; background:none; color:var(--instrument); font:500 var(--t-2) var(--sans); cursor:pointer; }
+.media-reopen { flex:none; margin-inline-start:auto; min-block-size:var(--window-row); padding:.1rem .5rem; border:0; background:none; color:var(--instrument); font:500 .75rem var(--sans); cursor:pointer; }
+@container media-pane (max-width:15rem) {
+  .media-titlebar { gap:.2rem; padding-inline-end:.25rem; }
+  .media-title { font-size:.6875rem; }
+}
+@media(pointer:coarse) {
+  .media-titlebar { --window-row:2rem; --window-key:2rem; }
+  .media-actions button svg { opacity:1; }
+}
 .media-port { min-inline-size:0; }
 .media-dialog { inline-size:min(90vw,86rem); max-block-size:calc(100dvh - 2 * var(--section-gap)); margin:auto; padding:0; color:var(--ink); box-shadow:0 18px 72px rgb(0 0 0 / .7); }
 .media-frame .media-dialog { inline-size:min(94vw, 86rem, max(15rem, calc((100dvh - 2 * var(--section-gap) - 4rem) * var(--media-aspect, 2) + 1.25rem))); }

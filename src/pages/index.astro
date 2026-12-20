@@ -24,25 +24,10 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
 ---
 <Base chrome={false} bodyClass="game" description="Fahim Faisal, robotics engineer from Dhaka. Perception, control and embedded software from competition teams and independent autonomy work, with source code, technical writing and a working archive.">
   <main id="main" class="game-shell landing">
-    <picture class="poster-still">
-      <source media="(max-width:900px) and (orientation:portrait)" srcset="/world/observatory-map-phone.webp" width="585" height="1266" />
-      <img class="poster-img" src="/world/observatory-map-wide.webp" alt="Still observatory map: a star, four worlds, a lesson belt and stations. Choose a world below or use Find a place." width="2160" height="1440" loading="lazy" />
-    </picture>
-    <p class="poster-note">Still map · choose a world below or use Find a place.</p>
-    <picture class="opening-still" aria-hidden="true">
-      <source media="(min-width:640px) and (orientation:landscape)" srcset="/world/opening-work.webp" width="2160" height="1440" />
-      <source media="(max-width:900px)" srcset="/world/opening-work-phone.webp" width="585" height="1266" />
-      <img src="/world/opening-work.webp" alt="" width="2160" height="1440" fetchpriority="high" />
-    </picture>
-    <canvas id="world" aria-label="Interactive illustration of work from Fahim's archive. Use engineering work for ordinary page links, or open the observatory for four worlds and their stories."></canvas>
-    <div class="labels" id="labels" aria-hidden="true">
-      {labelIds.map((l) => <button type="button" hidden tabindex="-1" class:list={["lbl", l.cls]} data-lbl={l.id} {...("zone" in l && l.zone ? { "data-zone":l.zone } : { "data-focus":l.id })}>{l.label}</button>)}
-    </div>
-
     <nav class="hud" aria-label="Quick destinations and observatory controls">
       <a class="snd" href="/everything/">Work</a>
       <a class="snd" href="/notes/">Notebook</a>
-      <button class="snd" id="bunnu-toggle" type="button" aria-pressed="false"><svg class="cat-face" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10V3l6 4h4l6-4v7c4 11-20 11-16 0Z"/><path d="M8 12h1m6 0h1m-5 3 1 1 1-1M2 14l5 1m10 0 5-1"/></svg><span class="bunnu-label">Bunnu · cat: off</span></button>
+      <button class="snd" id="bunnu-toggle" type="button" aria-pressed="false" title="Toggle the observatory companion"><svg class="cat-face" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10V3l6 4h4l6-4v7c4 11-20 11-16 0Z"/><path d="M8 12h1m6 0h1m-5 3 1 1 1-1M2 14l5 1m10 0 5-1"/></svg><span>Bunnu</span></button>
       <button id="bunnu-story" class="snd" type="button" aria-label="Another story from Bunnu" hidden>Story</button>
       <button class="snd" id="snd" type="button" aria-pressed="true" title="Toggle sound"><span aria-hidden="true" class="sound-symbol">♪</span><span class="sr-only">Sound</span></button>
     <button id="bunnu-avatar" class="bunnu-avatar" type="button" aria-label="Bunnu the cat: explore and tell a story" hidden><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M15 42 10 9 31 25h18L70 9l-5 33c6 31-56 31-50 0Z" fill="var(--ink-hi)" stroke="var(--page)" stroke-width="3"/><path d="m21 42 9 2m20-2-9 2M35 54l5 4 5-4M5 52l22 3m26 0 22-3" fill="none" stroke="var(--page)" stroke-width="3"/></svg><span>Bunnu ↗</span></button>
@@ -51,18 +36,17 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
     <div class="left">
     <header class="intro" id="intro">
       <div class="nameplate">
-        <h1><a href="/about/" data-focus="fh1m">Fahim <span class="surname">Faisal</span></a></h1>
+        <h1><a href="/about/">Fahim Faisal</a></h1>
         <details class="rick">
           <summary aria-controls="rick-welcome" aria-label="A grumpy Rick has something to say" title="A mildly judgemental guest. Click for his advice."><img src="/media/space/rick-perched.svg" width="110" height="155" alt="" /></summary>
           <aside class="rick-note" id="rick-welcome" hidden><button class="rick-dismiss" type="button" aria-label="Dismiss Rick's welcome">×</button><q>To live is to risk it all.</q><cite>Rick Sanchez · <a href="https://mygeekwisdom.com/2023/11/18/to-live-is-to-risk-it-all-otherwise-youre-just-an-inert-chunk-of-randomly-assembled-molecules-drifting-wherever-the-universe-blows-you/">Rickmancing the Stone, S3 E2</a></cite><p>Fahim's route: rockets → RoboSub &amp; URC → independent autonomy. Measured evidence: <a href="/notes/the-frame-age-problem/">396.1 → 16.9 ms kernel-stamped frame age (bench)</a>.</p></aside>
         </details>
       </div>
       <p class="hello" lang="bn">আসেন, একটু ঘুরে দেখেন।</p>
-      <p class="hero-statement">Competition-tested engineering.<br />Evidence-led autonomy.</p>
-      <a class="resume-link" href="/cv/fahim-faisal-resume.pdf" download>One-page résumé <span aria-hidden="true">↓ PDF</span></a>
-      <nav class="cta" aria-label="Choose a route"><a class="pill engineering-cta" href="/everything/">See engineering work <span aria-hidden="true">↗</span></a><button class="pill ghost" id="explore" type="button">Explore the observatory</button><a class="pill ghost" href="/log/">My timeline</a></nav>
-      <a class="water-milestone" href={monglaWater.href}>Mongla in water · field notes and film</a>
-      <a class="opening-link" href="/?intro">A view from Voyager</a>
+      <p class="hero-statement">I’m a robotics engineer from Dhaka. I build the software that lets machines see and move.</p>
+      <nav class="cta" aria-label="Choose a route"><a class="pill engineering-cta" href="/everything/">Engineering work</a><button class="pill ghost" id="explore" type="button">Explore the observatory</button></nav>
+      <nav class="landing-links" aria-label="More about Fahim"><a href="/log/">Timeline</a><a href="/cv/fahim-faisal-resume.pdf" download>Résumé <span>PDF</span></a><a class="opening-link" href="/?intro">Voyager opening</a></nav>
+      <p class="stage-status sr-only" role="status" id="stage-status"></p>
     </header>
 
 
@@ -92,17 +76,27 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
 
     <aside class="arrival" aria-label="From the archive">
       <div class="work-subject">
-        <p>From the underwater years</p>
-        <h2><a href="/notes/duburi/">How Duburi learned to see</a></h2>
+        <p><time datetime={monglaWater.date}>18 December 2026</time></p>
+        <h2><a href={monglaWater.href}>Mongla in water</a></h2>
       </div>
       <figure class="work-proof">
-        <MediaWindow title="Archive photograph">
-          <img class="media-preview" id="work-image" src="/media/archive/vision-workbench.webp" alt="The BRACU Duburi team at the vision workbench in 2025" width="960" height="540" />
+        <MediaWindow title="Mongla / pool camera">
+          <img class="media-preview" id="work-image" src={monglaWater.image} alt={monglaWater.imageAlt} width="1200" height="676" fetchpriority="high" />
         </MediaWindow>
-        <figcaption id="work-caption">At the vision workbench, 2025.</figcaption>
+        <figcaption id="work-caption">Five untethered runs. <a href={`${monglaWater.href}#the-submitted-run`}>Watch the submitted film</a>.</figcaption>
       </figure>
     </aside>
     </div>
+    <picture class="poster-still">
+      <source media="(max-width:900px) and (orientation:portrait)" srcset="/world/observatory-map-phone.webp" width="585" height="1266" />
+      <img class="poster-img" src="/world/observatory-map-wide.webp" alt="Still observatory map: a star, four worlds, a lesson belt and stations. Choose a world below or use Find a place." width="2160" height="1440" loading="lazy" />
+    </picture>
+    <p class="poster-note">Still map · choose a world below or use Find a place.</p>
+    <canvas id="world" aria-label="The observatory: four worlds, their projects, a lesson belt and stations. Every destination is also listed in the index."></canvas>
+    <div class="labels" id="labels" aria-hidden="true">
+      {labelIds.map((l) => <button type="button" hidden tabindex="-1" class:list={["lbl", l.cls]} data-lbl={l.id} {...("zone" in l && l.zone ? { "data-zone":l.zone } : { "data-focus":l.id })}>{l.label}</button>)}
+    </div>
+
 
     <nav class="zones" id="zones" aria-label="Worlds">
       {ZONE_INFO.map((z) => <button type="button" data-zone={z.id} style={`--c:${z.colour}`} aria-keyshortcuts={keys[z.id]}><svg class="zone-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={zoneGlyphs[z.id]} /></svg><span class="n">{PLANETS.find((p) => p.id === z.id)!.label}</span><span class="bn" lang="bn">{z.bn}</span></button>)}
@@ -128,7 +122,7 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
 
 
     <Opening />
-    <noscript><style is:inline>#intro{opacity:1}#explore,#main #snd,#main #bunnu-toggle,#main #bunnu-story,#world,#index,#zones,#main .rick,#main .opening-link{display:none}</style></noscript>
+    <noscript><style is:inline>#explore,#main #snd,#main #bunnu-toggle,#world,#main .rick,#main .opening-link{display:none}</style></noscript>
   </main>
 </Base>
 <script>
@@ -137,20 +131,31 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
   import { ANECDOTES } from "../data/anecdotes";
   import "../scripts/live-stats";
   import { startPoster, wantsPoster } from "../game/poster";
-  import { chooseArrival } from "../space/arrival";
-  const arrival = chooseArrival();
-  document.getElementById("main")!.dataset.arrival = arrival.id;
-  const subject = document.querySelector<HTMLElement>(".work-subject")!;
-  subject.querySelector("p")!.textContent = arrival.chapter;
-  const subjectLink = subject.querySelector("a")!;
-  subjectLink.textContent = arrival.title; subjectLink.href = arrival.href;
-  const image = document.querySelector<HTMLImageElement>("#work-image")!;
-  const caption = document.getElementById("work-caption")!;
-  if (arrival.id !== "duburi") {
-    image.src = arrival.image; image.alt = arrival.alt;
-    caption.textContent = arrival.caption;
-  }
-  document.getElementById("world")!.setAttribute("aria-label", arrival.id === "teahouse" ? "Earth behind a personal photograph. Use the timeline for stories or open the observatory." : `Interactive illustration: ${arrival.title}. Use engineering work for ordinary page links, or open the observatory for more stories.`);
+  import type { World, ZoneId } from "../space/engine";
+  const shell = document.getElementById("main")!;
+  const canvas = document.querySelector<HTMLCanvasElement>("#world")!;
+  const explore = document.querySelector<HTMLButtonElement>("#explore")!;
+  const status = document.getElementById("stage-status")!;
+  const avatar = document.querySelector<HTMLButtonElement>("#bunnu-avatar")!;
+  const companion = document.querySelector<HTMLButtonElement>("#bunnu-toggle")!;
+  const storyButton = document.querySelector<HTMLButtonElement>("#bunnu-story")!;
+  let companionOn = localStorage.getItem("bunnu-enabled") === "1";
+  let session: Promise<World> | undefined;
+  let activeWorld: World | undefined;
+  let toggleGuide: ((enabled: boolean) => void) | undefined;
+  const syncCompanion = () => {
+    activeWorld?.setCompanion(companionOn);
+    avatar.hidden = !companionOn;
+    companion.setAttribute("aria-pressed", String(companionOn));
+    storyButton.hidden = !companionOn;
+  };
+  syncCompanion();
+  companion.addEventListener("click", () => {
+    companionOn = !companionOn;
+    localStorage.setItem("bunnu-enabled", companionOn ? "1" : "0");
+    syncCompanion();
+    toggleGuide?.(companionOn);
+  });
   const sfx = createSound(); sfx.scene("space");
   const guest = document.querySelector<HTMLDetailsElement>(".rick")!;
   const welcome = document.getElementById("rick-welcome")!;
@@ -158,16 +163,9 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
   const syncWelcome = () => { welcome.hidden = !guest.open; };
   guest.addEventListener("toggle", syncWelcome);
   welcome.querySelector("button")!.addEventListener("click", () => { guest.open = false; syncWelcome(); });
-  document.getElementById("explore")!.addEventListener("click", () => { guest.open = false; syncWelcome(); });
-  // the 3D planet, or (reduced motion, low-end, no WebGL2, ?poster) a still of it with the same UI on top
-  const poster = wantsPoster();
-  if (poster) { document.getElementById("main")!.classList.add("poster"); document.querySelector<HTMLImageElement>(".poster-img")!.loading = "eager"; }
-  // the engine (three.js) loads after the page has painted, so the opening photo comes first
-  const afterLoad = () => new Promise<void>((r) => (document.readyState === "complete" ? r() : addEventListener("load", () => r(), { once: true })));
-  const worldP = poster ? Promise.resolve(startPoster()) : afterLoad().then(() => import("../space/engine")).then((m) => m.start(document.getElementById("world") as HTMLCanvasElement, arrival.id));
   const opening = document.getElementById("opening")!;
   const beats = [...opening.querySelectorAll<HTMLElement>(".beat")];
-  const title = document.getElementById("intro")!, zonesEl = document.getElementById("zones")!;
+  const zonesEl = document.getElementById("zones")!;
   const reserveGuideSpace = () => {
     const bottom = parseFloat(getComputedStyle(zonesEl).bottom) || 0;
     const shell = document.getElementById("main")!;
@@ -186,33 +184,67 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
     beats.forEach((b, k) => b.classList.toggle("on", k === n));
     clearTimeout(timer); timer = window.setTimeout(next, n === 4 ? 6500 : 5200);
   };
-  const finish = async () => {
-    if (done) return; done = true; clearTimeout(timer);
-    opening.classList.add("gone"); setTimeout(() => opening.remove(), 1300);
-    title.classList.add("on");
-    const shell = document.getElementById("main")!;
-    const explore = document.getElementById("explore") as HTMLButtonElement;
-    const indexDetails = document.querySelector<HTMLDetailsElement>("#index details")!;
-    const closeIndex = () => { indexDetails.open = false; };
-    const revealObservatory = () => {
-      if (shell.classList.contains("exploring")) return;
+  const zones = new Set<string>(["air", "water", "earth", "fire"] satisfies ZoneId[]);
+  const destinations = new Set([...document.querySelectorAll<HTMLElement>("[data-obj]")].map(el => el.dataset.obj));
+  const enterObservatory = async () => {
+    if (session) return session;
+    explore.setAttribute("aria-busy", "true");
+    explore.setAttribute("aria-disabled", "true");
+    status.textContent = "Opening the observatory";
+    document.querySelector<HTMLImageElement>(".poster-img")!.loading = "eager";
+    session = (async () => {
+      let engine: typeof import("../space/engine") | undefined;
+      if (!wantsPoster()) {
+        try { engine = await import("../space/engine"); } catch { /* The still map remains usable. */ }
+      }
+      shell.classList.replace("landing", "exploring");
       guest.open = false; syncWelcome();
-      shell.classList.remove("landing"); shell.classList.add("exploring");
+      zonesEl.classList.add("on"); document.getElementById("index")!.classList.add("on");
       reserveGuideSpace();
       window.scrollTo({ top:0, behavior:"instant" });
-      document.getElementById("world")!.setAttribute("aria-label", "The observatory: four worlds, their projects, a lesson belt and stations. Every destination is also listed in the index.");
-      zonesEl.classList.add("on"); document.getElementById("index")!.classList.add("on");
+      try { if (engine) activeWorld = engine.start(canvas); } catch { /* Renderer unavailable. */ }
+      shell.classList.toggle("poster", !activeWorld);
+      activeWorld ??= startPoster();
+      const { go, greet } = wireObservatory(activeWorld);
+      syncCompanion();
+      const id = location.hash.slice(1);
+      if (zones.has(id)) go(id);
+      else if (destinations.has(id)) activeWorld.focus(id);
+      else {
+        activeWorld.go(null);
+        document.querySelector<HTMLElement>("#index summary")?.focus();
+        greet();
+      }
       explore.removeAttribute("aria-busy");
-      document.querySelector<HTMLElement>("#index summary")?.focus();
-    };
-    const enterObservatory = async () => {
-      if (shell.classList.contains("exploring")) return;
-      explore.disabled = true; explore.setAttribute("aria-busy", "true");
-      const ready = await worldP;
-      revealObservatory(); ready.go(null); greet();
-    };
+      status.textContent = "";
+      return activeWorld;
+    })();
+    return session;
+  };
+  const readFragment = () => {
+    const id = location.hash.slice(1);
+    if (!activeWorld) {
+      if (destinations.has(id) || zones.has(id)) void enterObservatory();
+    } else if (!id || zones.has(id)) activeWorld.go((id || null) as ZoneId | null);
+    else if (destinations.has(id)) activeWorld.focus(id);
+  };
+  const finish = () => {
+    if (done) return; done = true; clearTimeout(timer);
+    opening.classList.add("gone"); setTimeout(() => opening.remove(), 1300);
     explore.addEventListener("click", enterObservatory);
-    const world = await worldP; world.fallIn();
+    avatar.addEventListener("click", async () => {
+      const entering = !activeWorld;
+      await enterObservatory();
+      if (entering) storyButton.focus({ preventScroll:true });
+      storyButton.click();
+    });
+    addEventListener("hashchange", readFragment);
+    readFragment();
+  };
+  function wireObservatory(world: World) {
+    const poster = shell.classList.contains("poster");
+    const indexDetails = document.querySelector<HTMLDetailsElement>("#index details")!;
+    const closeIndex = () => { indexDetails.open = false; };
     const buttons = [...document.querySelectorAll<HTMLButtonElement>("button[data-zone]")];
     const go = (z: string) => { closeIndex(); world.go((z || null) as never); };
     buttons.forEach((b) => b.addEventListener("click", () => go(b.dataset.zone ?? "")));
@@ -229,7 +261,6 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
       nextFocus?.focus({ preventScroll: true });
     };
     world.onObject(id => {
-      revealObservatory();
       closeIndex(); plates.forEach(p => p.classList.remove("on"));
       const selected = panels.find(p => p.dataset.obj === id);
       if (selected?.dataset.domain) current = selected.dataset.domain;
@@ -242,13 +273,9 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
       selected?.querySelector<HTMLElement>(".close")?.focus({ preventScroll: true });
     });
     world.onHover((id, x, y) => { tip.textContent = id ? names[id] ?? "" : ""; tip.classList.toggle("on", !!id); tip.style.transform = `translate(${x + 16}px, ${y + 14}px)`; });
-    document.querySelectorAll<HTMLElement>("[data-focus]").forEach((b) => b.addEventListener("click", async (e) => {
-      if (b instanceof HTMLAnchorElement) {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-        e.preventDefault();
-      }
-      await enterObservatory(); world.focus(b.dataset.focus!);
-    }));
+    document.querySelectorAll<HTMLButtonElement>("button[data-focus]").forEach(b =>
+      b.addEventListener("click", () => world.focus(b.dataset.focus!)),
+    );
     panels.forEach((p) => p.querySelector(".close")!.addEventListener("click", closePanel));
     addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
@@ -259,18 +286,11 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
     const guide = document.getElementById("guide")!, gsay = document.getElementById("guide-say")!;
     let hideGuide = 0;
     const clearGuide = () => { clearTimeout(hideGuide); guide.classList.remove("on"); guide.hidden = true; };
-    const companion = document.getElementById("bunnu-toggle")!;
-    let companionOn = localStorage.getItem("bunnu-enabled") === "1";
     const visited = new Set<string>(JSON.parse(localStorage.getItem("bunnu-visited") || "[]"));
-    const storyButton = document.getElementById("bunnu-story") as HTMLButtonElement;
-    const avatar = document.getElementById("bunnu-avatar") as HTMLButtonElement;
-    const syncCompanion = () => { world.setCompanion(companionOn); if (!poster) avatar.hidden = !companionOn; companion.setAttribute("aria-pressed", String(companionOn)); companion.querySelector(".bunnu-label")!.textContent = `Bunnu · cat: ${companionOn ? "on" : "off"}`; storyButton.hidden = !companionOn; };
-    syncCompanion();
-    companion.addEventListener("click", () => {
-      companionOn = !companionOn; localStorage.setItem("bunnu-enabled", companionOn ? "1" : "0"); syncCompanion();
-      if (companionOn) speak(visited.size ? `Welcome back. We've visited ${visited.size} places together. Want another story? Click my ship.` : "I'm Bunnu, the cat. He built the robots; I supervised from the desk. Pick a world. I'll keep the notes.");
+    toggleGuide = (enabled) => {
+      if (enabled) speak(visited.size ? `Welcome back. We've visited ${visited.size} places together. Want another story? Click my ship.` : "I'm Bunnu, the cat. He built the robots; I supervised from the desk. Pick a world. I'll keep the notes.");
       else clearGuide();
-    });
+    };
     world.onObject((id) => { clearGuide(); visited.add(id); localStorage.setItem("bunnu-visited", JSON.stringify([...visited])); });
     const speak = (text: string, source = "", requested = false) => {
       if (!companionOn || !shell.classList.contains("exploring")) return;
@@ -327,7 +347,6 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
     world.onZone((z) => { clearGuide(); endMission(); if (z) { greeted = true; if (!toldZone.has(z)) { toldZone.add(z); speak(ZLINES[z]); } } });
     let greeted = false;
     const greet = () => { if (!greeted && companionOn) { greeted = true; speak("I'm Bunnu, the cat. Pick a world, or click my ship for a story from the logs. You can switch me off above; no hard feelings. Probably."); } };
-    if (shell.classList.contains("exploring")) greet();
 
     // labels that sit on the bodies themselves
     const lbls = new Map([...document.querySelectorAll<HTMLElement>("[data-lbl]")].map((b) => [b.dataset.lbl!, b]));
@@ -346,12 +365,10 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
     const nextStory = () => {
       if (!companionOn) { companion.click(); return; }
       greeted = true;
-      if (!shell.classList.contains("exploring")) { revealObservatory(); world.go(null); storyButton.focus({ preventScroll: true }); }
       const story = ANECDOTES[ai]; speak(story.line, story.src, true);
       ai = (ai + 1) % ANECDOTES.length; localStorage.setItem("bunnu-story", String(ai)); world.sound.pluck(660);
     };
     storyButton.addEventListener("click", nextStory);
-    if (!poster) avatar.addEventListener("click", nextStory);
     world.onBunnu?.(nextStory);
     // find anything in the index
     const find = document.getElementById("find") as HTMLInputElement;
@@ -384,15 +401,8 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
     const snd = document.getElementById("snd")!;
     snd.setAttribute("aria-pressed", String(world.sound.on()));
     snd.addEventListener("click", () => snd.setAttribute("aria-pressed", String(world.sound.toggle())));
-    const openFragment = async () => {
-      const id = location.hash.slice(1);
-      if (!id) { if (shell.classList.contains("exploring")) go(""); return; }
-      if (Object.hasOwn(names, id)) { await enterObservatory(); world.focus(id); }
-      else if (buttons.some(button => button.dataset.zone === id)) { await enterObservatory(); go(id); }
-    };
-    addEventListener("hashchange", openFragment);
-    await openFragment();
-  };
+    return { go, greet };
+  }
   const next = () => (i < beats.length - 1 ? show(i + 1) : finish());
   document.getElementById("op-next")?.addEventListener("click", next);
   document.getElementById("op-skip")?.addEventListener("click", finish);
@@ -403,11 +413,10 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
 <style>
   :global(body.game) { background:var(--black); }
   .game-shell.exploring { position:fixed; inset:0; overflow:hidden; }
-  .game-shell.landing { position:relative; min-block-size:100svh; display:flex; flex-direction:column; }
-  #world { position:absolute; inset:0; width:100%; height:100%; display:block; opacity:0; touch-action:none; transition:opacity .25s ease,transform .9s var(--ease); }
-  .landing #world { touch-action:pan-y; }
-  #world:global(.render-ready) { opacity:1; }
-  .game-shell::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / .55) 100%); }
+  .game-shell.landing { position:relative; min-block-size:100svh; display:flex; flex-direction:column; background:var(--page); }
+  #world { position:absolute; inset:0; width:100%; height:100%; display:block; visibility:hidden; touch-action:none; }
+  .exploring #world:global(.render-ready) { visibility:visible; }
+  .exploring::after { content:""; position:absolute; inset:0; z-index:1; pointer-events:none; background:radial-gradient(ellipse at center,transparent 55%,rgb(0 0 0 / .55) 100%); }
   .zones { position: absolute; z-index: 3; left: 50%; bottom: 1.6rem; transform: translate(-50%, 20px); display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; opacity: 0; transition: opacity .8s ease, transform .8s ease; pointer-events: none; }
   .zones:global(.on) { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
   .zones button { display:grid; justify-items:center; gap:.15rem; min-width:6.2rem; padding:.65rem 1.1rem .55rem; border:1px solid var(--line-2); border-radius:var(--r-2); background:var(--surface); color:var(--ink-hi); cursor:pointer; font:500 var(--t0) var(--sans); transition:background .18s,transform .18s; }
@@ -441,15 +450,13 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
     .hud { left: .6rem; right: .6rem; top: .6rem; justify-content: flex-end; gap: .4rem; }
     .skip-game { white-space: nowrap; }
     }
-  .poster-still,.poster-note,.poster-img { display:none; }
-  .poster.exploring .poster-still { display:block; position:absolute; inset:0; pointer-events:none; }
+  .poster-still,.poster-note { display:none; }
+  .exploring .poster-still { display:block; position:absolute; inset:0; pointer-events:none; }
+  .exploring:has(#world:global(.render-ready)):not(.poster) .poster-still { visibility:hidden; }
   .poster.exploring .poster-note { display:block; position:absolute; z-index:3; left:50%; bottom:var(--guide-clearance); width:calc(100% - 2rem); transform:translateX(-50%); margin:0; text-align:center; color:var(--dim); font:400 .75rem/1.5 var(--sans); pointer-events:none; }
   .poster.exploring:has(:is(.plate,.objpanel,.guide).on) .poster-note { display:none; }
   .poster.exploring:has(.bunnu-avatar:not([hidden])) .poster-note { left:6rem; right:1rem; width:auto; transform:none; }
-  .opening-still,.opening-still img { display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:71.5% 48%; pointer-events:none; }
-  .opening-still::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(3,5,10,.94) 0%, rgba(3,5,10,.75) 36%, rgba(3,5,10,.22) 74%, rgba(3,5,10,.38) 100%); }
-  .exploring .opening-still,.poster.landing .poster-img { display:none; }
-  .poster .poster-img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .poster-img { display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
   .poster #world { display: none; }
   .mission-row { display: flex; align-items: center; gap: .6rem; margin: .9rem 0 0; }
   .mission :global(.start), .mission :global(.ghost) { display: inline-block; font: 600 var(--t-1) var(--sans); color: #000; background: var(--c); border: 0; border-radius: var(--r-2); padding: .55rem 1.1rem; cursor: pointer; text-decoration: none; transition: transform .12s; }
@@ -493,13 +500,12 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
   @media (max-width: 520px) { .skip-game .long { display: none; } .skip-game .short { display: inline; } }
   .left { position: absolute; z-index: 4; left: 1.2rem; top: 1rem; bottom: 6rem; width: min(30rem, 40vw); display: flex; flex-direction: column; gap: .9rem; pointer-events: none; }
   .left > * { pointer-events: auto; }
-  .intro { position:relative; opacity:0; transition:opacity .18s ease; font-family:var(--sans); }
-  .intro:global(.on) { opacity: 1; }
+  .intro { position:relative; font-family:var(--sans); }
   .intro h1 a:focus-visible { outline:2px solid var(--instrument); outline-offset:4px; }
   .intro h1 { margin: 0 0 .5rem; font: 600 var(--t2)/1.1 var(--sans); }
   .intro h1 a { all:unset; cursor:pointer; color:#fff; }
   .intro h1 a:hover { color:var(--action); }
-  .intro p { margin:0 0 .5rem; font:400 var(--t-1)/1.55 var(--sans); color:var(--ink); max-width:52ch; text-shadow:0 1px 8px #000; }
+  .intro p { margin:0 0 .5rem; color:var(--ink); }
   .zones button.all { align-content: center; }
   .intro .cta { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; }
   .index { position:relative; flex:0 1 auto; min-height:0; width:17rem; display:flex; opacity:0; transition:opacity .3s ease; font-family:var(--sans); }
@@ -524,49 +530,53 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
   .landing :is(.labels,.index,.zones), .exploring .arrival { display:none; }
   .exploring .stage-front { display:contents; }
   .landing .stage-front {
-    flex:1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.67fr);
-    gap:var(--pair-gap); align-items:center;
+    flex:1; display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.15fr);
+    gap:var(--pair-gap); align-items:center; max-inline-size:76rem;
     position:relative; z-index:2; padding-block:var(--pair-gap);
     pointer-events:none;
   }
+  /* A streamed document can begin painting before the feature's caption arrives. */
+  .landing .stage-front:not(:has(#work-caption)) { visibility:hidden; }
   .landing .hud { position:relative; inset:auto; align-self:flex-end; flex-wrap:wrap; justify-content:flex-end; padding:var(--section-flow) var(--gutter) 0; min-inline-size:0; pointer-events:none; }
   .landing .hud > * { pointer-events:auto; }
+  .landing .hud :is(a:first-child,#snd) { display:none; }
+  .landing .hud .snd { background:none; }
   .landing .left { position:static; inline-size:auto; min-inline-size:0; }
   .landing .intro { inline-size:fit-content; max-inline-size:100%; }
-  .arrival { pointer-events:auto; justify-self:end; align-self:end; min-inline-size:0; inline-size:min(100%,26rem); display:grid; gap:var(--caption-gap); padding:var(--section-flow); background:var(--page); border-block-start:2px solid var(--instrument); }
-  .work-subject p { margin:0 0 .2rem; font:var(--caption-type); color:var(--dim); }
-  .work-subject h2 { margin:0; text-wrap:pretty; }
-  .work-subject a { color:var(--ink-hi); text-decoration-color:var(--instrument); }
+  .arrival { pointer-events:auto; min-inline-size:0; inline-size:min(100%, calc(48svh * 1200 / 676)); justify-self:end; display:grid; gap:var(--caption-gap); }
+  .work-subject p { margin:0 0 .25rem; font:var(--caption-type); color:var(--instrument); }
+  .work-subject h2 { margin:0; }
+  .work-subject a { color:var(--ink-hi); text-decoration-color:var(--line-2); }
+  .work-subject a:hover { text-decoration-color:var(--instrument); }
   .work-proof { margin:0; }
-  .work-proof :global(.media-shell) .media-preview { --cover-height:min(14rem,32svh); aspect-ratio:16/9; block-size:min(var(--cover-height), 55vw); max-block-size:none; object-fit:contain; }
+  .work-proof :global(.media-shell) .media-preview { aspect-ratio:1200/676; max-block-size:none; object-fit:contain; }
   .work-proof figcaption { color:var(--dim); }
   .work-proof:has(:global(media-window[data-state="closed"])) figcaption { display:none; }
   @media(max-width:760px) {
     .landing .stage-front { grid-template-columns:minmax(0,1fr); align-content:space-between; gap:var(--reading-section); }
-    .arrival { justify-self:start; }
-    .landing .intro { inline-size:100%; background:linear-gradient(90deg,rgb(0 0 0 / .8),transparent); }
+    .arrival { inline-size:100%; }
   }
   .landing .guide, .landing #bunnu-story, .landing .tip { display:none; }
   .landing .left > * { pointer-events:auto; }
-  .landing .intro h1 { font:700 clamp(2.5rem,4.6vw,4.4rem)/1.04 var(--display); letter-spacing:-.045em; }
-  .landing .intro p { font-size:var(--t0); line-height:1.55; max-width:60ch; }
-  .intro .hello { color:var(--ink); font-family:var(--bangla); margin:.8rem 0 1.1rem; }
-  .intro .cta { margin-top: 1.6rem; gap: .6rem; }
-  .opening-link { display:inline-block; margin-top:1.3rem; color:var(--dim); font-size:.85rem; text-underline-offset:.3em; }
-  .exploring .intro p, .exploring .intro .cta, .exploring .opening-link { display: none; }
+  .landing .intro h1 { font:700 clamp(2.5rem,4.5vw,4.25rem)/1.08 var(--display); letter-spacing:-.04em; }
+  .landing .hero-statement { font:var(--deck-type); max-inline-size:34ch; }
+  .intro .hello { color:var(--instrument); font-family:var(--bangla); margin:.75rem 0 .65rem; }
+  .landing .cta { align-items:center; margin-top:1.35rem; gap:.6rem; }
+  .landing-links { display:flex; flex-wrap:wrap; gap:.45rem 1.2rem; margin-top:1.15rem; font:500 var(--t-1)/1.5 var(--sans); }
+  .landing-links a { color:var(--dim); text-decoration-color:var(--line-2); }
+  .landing-links a:hover { color:var(--ink-hi); text-decoration-color:var(--instrument); }
+  .landing-links span { color:var(--instrument); font:400 .7rem var(--mono); }
+  .exploring .intro :is(p,.cta,.landing-links) { display:none; }
   .exploring .intro h1 { font-size: 1.15rem; }
   .snd { text-decoration:none; }
   .snd[hidden] { display:none; }
   #guide-source { display:block; margin-top:.6rem; color:var(--dim); line-height:1.5; }
   .map-note { font:400 .8rem/1.5 var(--sans); color:var(--dim); margin:0 0 .7rem; }
   .snd[aria-pressed="true"] { border-color:var(--instrument); }
-  .landing::after { background:linear-gradient(90deg,rgb(0 0 0 / .65),transparent 70%),radial-gradient(ellipse at center,transparent 55%,rgb(0 0 0 / .55) 100%); }
-  .landing .intro p:not(.hello) { color:var(--ink); }
   .nameplate { position:relative; display:flex; align-items:center; gap:.7rem; width:fit-content; }
   .landing .intro h1 { margin:0; font-weight:700; }
-  .surname { color:var(--ink-hi); }
   .rick { position:relative; z-index:5; flex:none; }
-  .rick summary { cursor:pointer; list-style:none; width:56px; height:79px; }
+  .rick summary { cursor:pointer; list-style:none; width:36px; height:51px; }
   .rick summary::-webkit-details-marker { display:none; }
   .rick summary img { display:block; width:100%; height:100%; }
   .rick summary:focus-visible { outline:2px solid var(--instrument); outline-offset:4px; }
@@ -578,20 +588,8 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
   .rick-note a { color:var(--instrument); }
   .rick-note p { font:400 .9rem/1.5 var(--sans); color:var(--ink); margin:.8rem 0 0; }
   .exploring .rick { display:none; }
-  .landing .intro p:not(.hello) { text-shadow:0 1px 8px #000; }
-  .landing .cta { align-items:center; gap:.7rem 1.2rem; }
-  .landing .cta .ghost { padding:.6rem 0; background:none; border:0; border-bottom:1px solid var(--line-2); border-radius:0; color:var(--ink-hi); }
-  .landing .cta .ghost { font-size:.8rem; }
-  .route-number { color:var(--instrument); font:400 .75rem var(--mono); }
-  .landing .engineering-cta { border-radius:2px; border:1px solid var(--action); padding:.8rem 1rem; font-weight:600; box-shadow:3px 3px 0 rgb(238 83 150 / .24); }
-  .landing #explore { background:transparent; color:var(--ink); box-shadow:none; }
-  .landing .intro .credibility { font-size:.9rem; line-height:1.5; border-left:2px solid var(--instrument); padding-left:.8rem; }
-  .resume-link { display:inline-block; margin-top:1rem; color:var(--instrument); font-size:.9rem; }
-  .resume-link span { font:400 .75rem var(--mono); margin-left:.4rem; }
-  .opening-link { margin-left:1rem; }
-  .water-milestone { display:inline-block; color:var(--instrument); font-size:.9rem; margin-top:.8rem; text-underline-offset:.3em; }
-  .exploring .water-milestone { display:none; }
-  .exploring .resume-link { display:none; }
+  .landing .engineering-cta { border-radius:2px; font-weight:600; }
+  .landing #explore[aria-busy="true"] { color:var(--dim); cursor:progress; }
   #bunnu-toggle { display:inline-flex; align-items:center; gap:.45rem; }
   .cat-face { flex:none; color:var(--action); }
   .bunnu-avatar { display:none; color:var(--ink-hi); cursor:pointer; }
@@ -611,9 +609,7 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
     .zones { width:calc(100% - 1.2rem); display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.25rem; bottom:.8rem; }
     .zones button { min-width:0; min-height:3.6rem; padding:.45rem .2rem; font-size:.8rem; }
     .rick { position:static; }
-    .rick summary { position:static; width:44px; height:62px; }
-    .landing::after { background:linear-gradient(180deg,rgb(0 0 0 / .65),transparent 72%),radial-gradient(ellipse at center,transparent 55%,rgb(0 0 0 / .55) 100%); }
-    .landing .intro p:not(.cta) { display: block; overflow: visible; font-size: 1rem; }
+    .rick summary { position:static; }
     .landing .intro .hello { font-size: .9rem; }
     .landing .intro h1 { font-size:clamp(2rem,8.8vw,2.8rem); }
     .exploring .left { top:var(--stage-top, 5rem); }
@@ -625,21 +621,17 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
     .exploring .left { display:grid; grid-template-columns:minmax(0,1fr) 10rem; gap:.5rem; align-items:start; }
     .exploring .index { width:10rem; }
     .exploring .index:has(details[open]) { grid-column:1/-1; width:auto; }
-    .opening-still img { object-position:center 68%; }
     .intro .cta { max-width: 35rem; }
     .landing .intro .cta { column-gap:.6rem; }
     .landing .intro .cta .pill { min-height:44px; }
-    .intro p:not(.cta) { font-size: var(--t-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     .intro .cta .pill { padding: .5rem .8rem; }
   }
   .left:has(.index details[open]) { z-index:7; }
   @media(min-width:640px) and (max-width:900px) and (orientation:landscape) {
     .exploring .left { left:.8rem; right:auto; width:calc(58vw - 1.6rem); }
-    .opening-still img { object-position:71.5% 48%; }
   }
   @media(max-width:360px) {
     .hud { gap:.25rem; }
     .hud .snd { min-width:44px; padding-inline:.4rem; }
   }
-  @media(prefers-reduced-motion:reduce) { #world { transition:none; } }
 </style>

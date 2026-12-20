@@ -18,12 +18,10 @@ The research run at `personal-observatory-design-cf152e` passed its finish gate.
 recommendation is a personally authored observatory with direct routes to work and the
 résumé, rather than making the spatial experience the only navigation.
 
-The local entrance selects a stable per-tab subject from Duburi, AERD, E-Bhapa,
-the Den and a personal timeline, avoiding an immediate repeat where storage is
-available. Each links to its own story; the non-WebGL fallback uses its corresponding
-archive image. The personal entry uses the real portrait instead of enlarging a
-schematic tea-house model. This is not release approval: desktop inspection shows the existing E-Bhapa,
-rocket and Den models remain simplified and need material, geometry and composition work.
+The entrance pairs Fahim’s introduction with one real, dated Mongla pool frame.
+It stays put while the page loads. The observatory starts on request and reveals
+its canvas after the first rendered scene; the still map stays available without
+WebGL or motion. This change does not alter the fidelity of the simplified models.
 The Bourdain illustration and the broader navigation, page and mobile passes are not done.
 The companion is visible when enabled; its caption reserves a measured gap above the
 world controls and moves clear of an open world/object panel. When the index is open,

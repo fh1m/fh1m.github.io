@@ -74,13 +74,38 @@ test("object navigation clears narration belonging to the previous world", async
   await expect(page.locator("#guide")).not.toHaveClass(/\bon\b/);
 });
 
-test("the homepage universe fills the viewport in animated and reduced-motion modes", async ({ page }) => {
+test("the homepage stays still until the animated or reduced-motion observatory is opened", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 960 });
+  const scripts: string[] = [];
+  page.on("request", r => { if (r.resourceType() === "script") scripts.push(r.url()); });
   for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await page.emulateMedia({ reducedMotion });
+    scripts.length = 0;
     await page.goto("/");
+    const hero = page.getByRole("heading", { name:"Fahim Faisal" });
+    await expect(hero).toBeVisible();
+    await expect(page.locator("#world")).toBeHidden();
+    await expect(page.locator(".poster-img")).toBeHidden();
+    await page.evaluate(() => document.fonts.ready);
+    const composition = page.locator(".stage-front");
+    const stable = await composition.boundingBox();
+    expect(scripts.filter(url => /\/(?:engine|three)[.-]/.test(url))).toEqual([]);
+    if (reducedMotion === "no-preference") {
+      const { promise:hold, resolve:release } = Promise.withResolvers<void>();
+      const engine = /\/engine[-.][^/]+\.js$/;
+      await page.route(engine, async route => { await hold; await route.continue(); });
+      try {
+        await Promise.all([page.waitForRequest(engine), page.locator("#explore").click()]);
+        await expect(page.locator("#explore")).toHaveAttribute("aria-busy", "true");
+        await expect(hero).toBeVisible();
+        expect(await composition.boundingBox()).toEqual(stable);
+        await expect(page.locator("#world")).toBeHidden();
+      } finally {
+        release();
+      }
+    } else await page.locator("#explore").click();
     if (reducedMotion === "no-preference") await expect(page.locator("#world")).toHaveAttribute("aria-busy", "false", { timeout:20_000 });
-    const background = page.locator(reducedMotion === "reduce" ? ".opening-still img" : "#world");
+    const background = page.locator(reducedMotion === "reduce" ? ".poster-img" : "#world");
     await expect(background).toBeVisible();
     await expect.poll(async () => {
       const box = await background.boundingBox();
@@ -105,7 +130,7 @@ test("the entrance keeps real evidence below its title without colliding with th
   for (const viewport of [{width:320,height:600}, {width:768,height:800}, {width:1024,height:510}]) {
     await page.setViewportSize(viewport);
     await page.goto("/?poster");
-    await expect(page.locator("#intro")).toHaveClass(/\bon\b/);
+    await expect(page.locator("#intro")).toBeVisible();
     const [intro, title, image, caption] = await Promise.all(
       ["#intro", ".work-subject a", "#work-image", "#work-caption"].map(s => page.locator(s).boundingBox()),
     );

@@ -13,12 +13,11 @@ import { createSound, type Sound } from "../game/audio";
 import { createArtefactFactory } from "./artefacts";
 import { oxocarbon } from "../data/palette";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { openingHorizon } from "./horizon";
 
 export type ZoneId = "air" | "water" | "earth" | "fire";
 export type Mode = "idle" | "fail" | "wrong" | "fixed";
 export interface World {
-  go: (z: ZoneId | null) => void; fallIn: () => void; sound: Sound;
+  go: (z: ZoneId | null) => void; sound: Sound;
   onZone: (cb: (z: ZoneId | null) => void) => void;
   onObject: (cb: (id: string) => void) => void; focus: (id: string) => void;
   setMode: (m: Mode) => void;
@@ -33,7 +32,7 @@ export interface World {
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-export function start(canvas: HTMLCanvasElement, arrivalId: string): World {
+export function start(canvas: HTMLCanvasElement): World {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
@@ -187,32 +186,6 @@ export function start(canvas: HTMLCanvasElement, arrivalId: string): World {
     centres.set(id, node.worldToLocal(sphere.center.clone()));
     if (!radii.has(id)) radii.set(id, sphere.radius);
   }
-  // The selected subject returns to its original orbit when the visitor enters the map.
-  const workObject = nodes.get(arrivalId)!;
-  const workScale = workObject.scale.x;
-  const arrivalScale = THREE.MathUtils.clamp((radii.get("duburi") ?? 1) / (radii.get(arrivalId) ?? 1), 0.7, arrivalId === "aerd" ? 1.5 : 2.8);
-  const workStage = new THREE.Group(); cam.add(workStage); workStage.add(workObject);
-  workStage.visible = arrivalId !== "teahouse";
-  workStage.rotation.set(.22, -.48, -.035);
-  let workOpening = true;
-  let workFlight: { t: number; position: THREE.Vector3; quaternion: THREE.Quaternion; scale: number } | null = null;
-  const workTarget = new THREE.Vector3(), workQuaternion = new THREE.Quaternion();
-  const horizon = openingHorizon(texture("earth-detail"), texture("earth-clouds", true));
-  cam.add(horizon.group, horizon.light);
-  for (const b of ALL) {
-    if (b.id === arrivalId) continue;
-    const visual = visuals.get(b.id) ?? nodes.get(b.id);
-    if (visual) { visual.userData.base = visual.scale.x; visual.scale.multiplyScalar(.001); visual.visible = false; }
-  }
-  let horizonBlend = 1;
-  sun.visible = false;
-  const leaveWorkOpening = () => {
-    if (!workOpening) return;
-    workOpening = false;
-    sun.visible = true;
-    workFlight = { t: 0, position: workObject.getWorldPosition(new THREE.Vector3()), quaternion: workObject.getWorldQuaternion(new THREE.Quaternion()), scale: workObject.getWorldScale(new THREE.Vector3()).x };
-    scene.attach(workObject);
-  };
   // A domain is its projects as well as its planet. Fit that neighbourhood on entry.
   const neighbourhoodRadii = new Map<string, number>();
   for (const planet of PLANETS) neighbourhoodRadii.set(planet.id, radii.get(planet.id)!);
@@ -223,7 +196,6 @@ export function start(canvas: HTMLCanvasElement, arrivalId: string): World {
 
   // Bunnu's ship: small, quick, a little cat in the canopy; she flies to whatever you choose
   const ship = buildShip(); ship.group.visible = false; scene.add(ship.group);
-  const workPickables = [workObject, ship.group];
   pickables.push(ship.group);
   const shipPos = new THREE.Vector3(20, 6, 20), shipVel = new THREE.Vector3();
 
@@ -250,11 +222,11 @@ export function start(canvas: HTMLCanvasElement, arrivalId: string): World {
     const overview = !id || id === "timemachine";
     contextVisible.clear();
     for (const candidate of ALL) if (overview || candidate.id === id || (body?.kind === "planet" && candidate.parent === id)) contextVisible.add(candidate.id);
-    overviewOrbits.visible = !workOpening && overview;
-    for (const orbit of moonOrbits) orbit.line.visible = !workOpening && (overview || orbit.parent === id);
-    pivots.get("belt")!.visible = !workOpening && (overview || body?.kind === "rock");
+    overviewOrbits.visible = overview;
+    for (const orbit of moonOrbits) orbit.line.visible = overview || orbit.parent === id;
+    pivots.get("belt")!.visible = overview || body?.kind === "rock";
     nodes.get("fh1m")!.visible = overview || id === "fh1m"; corona.visible = overview || id === "fh1m";
-    inspectionLight.intensity = workOpening ? 1.6 : !overview && id !== "fh1m" && body?.kind !== "planet" && body?.kind !== "home" ? 1.25 : 0;
+    inspectionLight.intensity = !overview && id !== "fh1m" && body?.kind !== "planet" && body?.kind !== "home" ? 1.25 : 0;
     if (body?.parent) {
       const outward = toLook.clone().sub(worldPos(body.parent));
       const want = Math.atan2(outward.z, outward.x) + 0.25;
@@ -263,7 +235,7 @@ export function start(canvas: HTMLCanvasElement, arrivalId: string): World {
       const want = Math.atan2(toLook.z, toLook.x) + Math.PI - 0.55;
       y1 = camState.yaw + Math.atan2(Math.sin(want - camState.yaw), Math.cos(want - camState.yaw));
     }
-    flight = { fromLook: look.clone(), toId: id, toLook, d0: camState.dist, d1, p0: camState.pitch, p1: body?.kind === "planet" ? 0.75 : body?.kind === "moon" ? 0.65 : id ? 0.32 : 0.55, y0: camState.yaw, y1, t: 0, dur: reduce ? 0.01 : dur };
+    flight = { fromLook: look.clone(), toId: id, toLook, d0: camState.dist, d1, p0: camState.pitch, p1: body?.kind === "planet" ? 0.75 : body?.kind === "moon" ? 0.65 : id ? 0.32 : 0.55, y0: camState.yaw, y1, t: 0, dur: !firstRendered || reduce ? 0.01 : dur };
     canvas.setAttribute("aria-busy", "true");
     follow = id;
   }
@@ -285,11 +257,6 @@ export function start(canvas: HTMLCanvasElement, arrivalId: string): World {
     if (drag) {
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
-      if (workOpening) {
-        workStage.rotation.y -= dx * .006;
-        workStage.rotation.x = THREE.MathUtils.clamp(workStage.rotation.x + dy * .004, -.25, .8);
-        drag.x = e.clientX; drag.y = e.clientY; return;
-      }
       camState.yaw -= dx * 0.005; camState.pitch = THREE.MathUtils.clamp(camState.pitch + dy * 0.004, 0.05, 1.45);
       drag.x = e.clientX; drag.y = e.clientY; return;
     }
@@ -297,7 +264,7 @@ export function start(canvas: HTMLCanvasElement, arrivalId: string): World {
   });
   canvas.addEventListener("pointerup", (e) => { const was = drag; drag = null; if (was && !was.moved) { const id = pick(e); if (id === "bunny-ship") bunnuCbs.forEach((f) => f()); else if (id) choose(id); } });
   canvas.addEventListener("wheel", (e) => {
-    if (e.ctrlKey || e.metaKey || workOpening) return;
+    if (e.ctrlKey || e.metaKey) return;
     e.preventDefault();
     const min = follow ? Math.max(2, sizeOf(follow) * 1.1) : 5;
     const max = 420 * Math.max(1, canvas.clientHeight / freeFrame.width);
@@ -306,7 +273,7 @@ export function start(canvas: HTMLCanvasElement, arrivalId: string): World {
   function pick(e: PointerEvent | MouseEvent) {
     const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, cam);
-    hits.length = 0; ray.intersectObjects(workOpening ? workPickables : pickables, true, hits);
+    hits.length = 0; ray.intersectObjects(pickables, true, hits);
     for (const hit of hits) {
       if (!visibleInScene(hit.object)) continue;
       if (hit.object.userData.ship) return "bunny-ship";
@@ -347,13 +314,11 @@ export function start(canvas: HTMLCanvasElement, arrivalId: string): World {
   const ALIAS: Record<string, string> = { graveyard: ROCKS[0].id, "heritage-jcbose": HOME.id, "heritage-snbose": HOME.id, "heritage-frkhan": HOME.id, "heritage-jrc": HOME.id };
   function choose(id: string) {
     if (id === PROBE.id) loadVoyager();
-    leaveWorkOpening();
     const b = byId[id];
     if (b?.kind === "planet") { go(b.zone!); return; }
     sound.whoosh(); objCbs.forEach((f) => f(id)); shift(true); flyTo(ALIAS[id] ?? id);
   }
   function go(z: ZoneId | null) {
-    leaveWorkOpening();
     zone = z; sound.whoosh(); sound.scene(z ?? "space");
     zoneCbs.forEach((f) => f(z)); shift(!!z); flyTo(z);
   }
@@ -367,10 +332,6 @@ export function start(canvas: HTMLCanvasElement, arrivalId: string): World {
     if (sizeChanged) { renderer.setSize(w, h, false); renderWidth = w; renderHeight = h; }
     cam.aspect = w / h; cam.fov = w < h ? 58 : 40;
     const wide = w > 900 || (w >= 640 && w > h);
-    const halfWidth = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * 12 * cam.aspect;
-    workStage.position.set(wide ? halfWidth * (arrivalId === "aerd" ? .22 : .43) : 0, wide ? .3 : -2.15, -12);
-    workStage.scale.setScalar((wide ? Math.min(3, halfWidth * .43) : 2.1) * arrivalScale);
-    horizon.group.position.set(wide ? 28 : 16, wide ? -17 : -25, wide ? -85 : -90);
     let left = 0, top = 0, right = w, bottom = h;
     if (shifted) {
       left = 16; right -= 16;
@@ -398,7 +359,7 @@ export function start(canvas: HTMLCanvasElement, arrivalId: string): World {
   let pendingResize = 0;
   const reframe = () => {
     if (pendingResize) return;
-    pendingResize = requestAnimationFrame(() => { pendingResize = 0; if (resize() && !workOpening) flyTo(follow, undefined, .25); });
+    pendingResize = requestAnimationFrame(() => { pendingResize = 0; if (resize()) flyTo(follow, undefined, .25); });
   };
   addEventListener("resize", reframe);
   new ResizeObserver(reframe).observe(document.querySelector(".hud")!);
@@ -427,32 +388,17 @@ export function start(canvas: HTMLCanvasElement, arrivalId: string): World {
       const n = nodes.get(b.id);
       if (n && !reduce && (b.kind === "planet" || b.kind === "home")) n.rotation.y += dt * 0.025;
       // Fade the whole visual, including a planet's atmosphere and rings, not its orbit hierarchy.
-      const on = (year === null || b.year <= year) && contextVisible.has(b.id) && (!workOpening || b.id === arrivalId), visual = visuals.get(b.id) ?? n;
-      if (visual && !(b.id === arrivalId && workFlight)) {
+      const on = (year === null || b.year <= year) && contextVisible.has(b.id), visual = visuals.get(b.id) ?? n;
+      if (visual) {
         const base = visual.userData.base ?? (visual.userData.base = visual.scale.x);
-        const k = THREE.MathUtils.damp(visual.scale.x / base, on ? 1 : 0.001, 6, elapsed);
+        const target = on ? 1 : 0.001;
+        const k = firstRendered ? THREE.MathUtils.damp(visual.scale.x / base, target, 6, elapsed) : target;
         visual.scale.setScalar(base * k); visual.visible = k > 0.01;
       }
     }
     if (moveOrbits) pivots.get("belt")!.rotation.y = orbitT * 0.004;
-    if (workFlight) {
-      workFlight.t = Math.min(1, workFlight.t + elapsed / .95);
-      const k = ease(workFlight.t), parent = pivots.get(arrivalId)!;
-      parent.getWorldPosition(workTarget); parent.getWorldQuaternion(workQuaternion);
-      workObject.position.copy(workFlight.position).lerp(workTarget, k);
-      workObject.quaternion.copy(workFlight.quaternion).slerp(workQuaternion, k);
-      workObject.scale.setScalar(THREE.MathUtils.lerp(workFlight.scale, workScale, k));
-      if (workFlight.t === 1) {
-        parent.add(workObject); workObject.position.set(0, 0, 0);
-        workObject.quaternion.identity(); workObject.scale.setScalar(workScale); workFlight = null;
-      }
-    }
     for (const m of shaderMats) if (m.uniforms.uTime) m.uniforms.uTime.value = t;
     corona.material.rotation = t * 0.02;
-    horizonBlend = THREE.MathUtils.damp(horizonBlend, workOpening ? 1 : 0, 5, elapsed);
-    horizon.group.visible = horizonBlend > .005; horizon.light.visible = horizon.group.visible;
-    horizon.group.scale.setScalar(horizonBlend); horizon.light.intensity = 2.3 * horizonBlend;
-    if (!reduce && horizon.group.visible) { horizon.ground.rotation.y += dt * .003; horizon.clouds.rotation.y += dt * .004; }
 
     // camera
     if (flight) {
@@ -505,10 +451,13 @@ export function start(canvas: HTMLCanvasElement, arrivalId: string): World {
       worldPos(id, v3); const d = v3.distanceTo(cam.position); v3.project(cam);
       const b = byId[id];
       const near = b?.kind === "moon" ? follow === id || (zone === b.zone && d < 140) : b?.kind === "station" || id === "fh1m" ? camState.dist > 60 || follow === id : true;
+      // Keep the central map readable; the two adjacent stations are also in the index.
+      const centralStation = id === "library" || id === "cv";
       const r = (sizeOf(id) / d) * (h / 2) / Math.tan((cam.fov * Math.PI) / 360);
       const projected = screen.get(id)!;
       projected.x = (v3.x * 0.5 + 0.5) * w; projected.y = (-v3.y * 0.5 + 0.5) * h;
-      projected.z = d; projected.r = r; projected.visible = v3.z > -1 && v3.z < 1 && visibleInScene(n) && near;
+      projected.z = d; projected.r = r;
+      projected.visible = v3.z > -1 && v3.z < 1 && visibleInScene(n) && near && (!centralStation || follow === id);
     }
     frameCbs.forEach((f) => f(screen));
     frame = requestAnimationFrame(tick);
@@ -523,7 +472,6 @@ export function start(canvas: HTMLCanvasElement, arrivalId: string): World {
   return {
     sound,
     go,
-    fallIn: () => { flyTo(null, undefined, 0.8); },
     focus: (id) => choose(id),
     setMode: (m) => { mode = m; modeT = 0; if (m === "fixed") sound.chime(); else if (m === "wrong") sound.pluck(220); else if (m === "fail") sound.pluck(330); },
     setYear: (y) => { year = y; },

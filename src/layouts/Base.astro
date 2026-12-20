@@ -37,18 +37,6 @@ const colour = elements.find((e) => e.id === nation)?.colour;
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Fahim Faisal: competition-tested engineering and evidence-led autonomy. An illustrated Duburi team vehicle over Earth." />
     <meta name="twitter:card" content="summary_large_image" />
-    <script is:inline>
-      // Native navigation keeps URLs, Back and ordinary links; only the arrival is spatial.
-      addEventListener("pagereveal", (event) => {
-        const transition = event.viewTransition;
-        const from = window.navigation?.activation?.from?.url;
-        if (!transition?.types || !from) return;
-        const previous = new URL(from);
-        if (previous.origin !== location.origin) return;
-        if (previous.pathname === "/" && location.pathname !== "/") transition.types.add("enter-place");
-        else if (previous.pathname !== "/" && location.pathname === "/") transition.types.add("leave-place");
-      });
-    </script>
   </head>
   <body class={bodyClass} style={colour ? `--c:${colour}` : undefined}>
     <a class="skip" href="#main">Skip to content</a>

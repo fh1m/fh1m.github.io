@@ -8,23 +8,19 @@ import { createSound } from "./audio";
 
 export function startPoster(): World {
   const zoneCbs: ((z: ZoneId | null) => void)[] = [], objCbs: ((id: string) => void)[] = [];
-  const bunnuCbs: (() => void)[] = [];
-  const avatar = document.getElementById("bunnu-avatar")!;
-  avatar.addEventListener("click", () => bunnuCbs.forEach(cb => cb()));
   const sound = createSound();
   return {
     sound,
     go: (z) => { sound.scene(z ?? "space"); zoneCbs.forEach((f) => f(z)); },
-    fallIn: () => {},
     focus: (id) => objCbs.forEach((f) => f(id)),
     setMode: (_m: Mode) => {},
     setYear: () => {},
-    setCompanion: (enabled) => { avatar.hidden = !enabled; },
+    setCompanion: () => {},
     onZone: (cb) => zoneCbs.push(cb),
     onObject: (cb) => objCbs.push(cb),
     onHover: () => {},
     onFrame: () => {},
-    onBunnu: (cb) => bunnuCbs.push(cb),
+    onBunnu: () => {},
   };
 }
 

@@ -15,7 +15,7 @@ Fahim Faisal's personal observatory and working archive. A direct entrance leads
 
 Work and Notebook remain visible in the shared navigation on phones; the one-page résumé is a direct header link. The destination menu retains the timeline, interactive lab, domain pages, lessons and professional documents.
 
-Reduced motion, low-end devices and browsers without WebGL2 get separate sharp entrance and responsive observatory stills, with the same navigation, panels, missions and cat-story controls; three.js never loads. The time machine still changes its readable chapters, while its status explicitly identifies the map as a still rather than claiming a visual year filter. Without JavaScript the entrance keeps ordinary work, timeline, profile and résumé links; reading pages retain their content.
+The entrance is a fixed editorial layout with a real frame from Mongla's pool trial. Three.js loads only when the observatory is opened, including via a direct world or project link. Reduced motion, low-end devices and browsers without WebGL2 use a responsive still map with the same navigation, panels, missions and cat-story controls. The time machine still changes its readable chapters without claiming to animate the still. Without JavaScript the entrance keeps ordinary work, timeline, profile and résumé links; reading pages retain their content.
 
 ## Stack
 
@@ -76,7 +76,7 @@ Mongla's [December pool story](/notes/mongla-water-tests/) separates tested miss
 
 The observatory's Mongla miniature depicts two camera inputs, compute and a control interface. Its panel names that illustrative scope and leads with a frame from the real December swim. Earlier hull CAD remains labelled design context, not a cover. Bunnu's canopy contains the cat pilot; repeated eye, ear and fin parts share geometry and materials.
 
-The work-led entrance keeps the four-world observatory and returns its foreground vehicle to the existing orbit on entry. The Duburi navigation illustration is based on the supplied single-enclosure, six-thruster photograph; it is not CAD. The 2025 workbench still at the entrance links to the complete story and playable clip. Adaptive rendering does not reduce the drawing buffer below one pixel per CSS pixel. Bunnu's toggle controls both the 3D ship and narration; the poster renderer provides a keyboard-operable cat/story control. The water mission qualifies the archived latency report consistently with the long-form articles.
+The Mongla entrance photograph links to the complete pool story and film. Adaptive observatory rendering does not reduce the drawing buffer below one pixel per CSS pixel. Bunnu's toggle controls both the 3D ship and narration; the poster renderer provides a keyboard-operable cat/story control. The water mission qualifies the archived latency report consistently with the long-form articles.
 
 The 2025 workbench also records two isolated version-7 identity probes using the unchanged Kalman, IoU, feature-bank and assignment definitions on CPU with OpenCV 4.12. Expiration can invalidate returned display indices, and omitted feature rows can assign another track's appearance evidence to the wrong ID. No model weights, camera or vehicle are exercised by those probes; their results are not a historical tracking-accuracy score.
 
