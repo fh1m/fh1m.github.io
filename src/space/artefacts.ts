@@ -87,7 +87,7 @@ export function createArtefactFactory() {
       case "duburi":
         parts.push(...duburiParts());
         break;
-      case "mongla":
+      case "arati":
         // A pipeline exhibit, not invented vehicle geometry or unfinished hull CAD.
         add(box, ivory, 0, -0.3, 0, 2.6, 0.08, 1.15);
         for (const y of [0, 0.5]) {
@@ -108,7 +108,7 @@ export function createArtefactFactory() {
         bar([-0.72, -0.13, 0.22], [-0.48, -0.13, 0.22], 0.05, cyan);
         bar([0.48, -0.13, 0.22], [0.69, -0.13, 0.22], 0.05, blue);
         break;
-      case "mongla-sim":
+      case "arati-sim":
         add(box, wire, 0, 0.1, 0, 2.2, 1.7, 1.7);
         add(box, blue, 0, -0.78, 0, 2.2, 0.05, 1.7);
         for (const x of [-0.6, 0.6]) add(box, ivory, x, 0, -0.4, 0.08, 1.3, 0.08);

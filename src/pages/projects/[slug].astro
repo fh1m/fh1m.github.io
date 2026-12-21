@@ -33,8 +33,8 @@ const context = projectContext[p.slug];
         <h1>{p.title}</h1>
         {p.line && <p class="line">{p.line}</p>}
         <p class="sum">{context?.problem ?? p.summary}</p>
-        {(p.slug === "mongla" || p.slug === "meghdhut") && <nav class="cover-evidence" aria-label={p.slug === "meghdhut" ? "Related completed public work, not flight validation" : "Mongla engineering evidence"}>
-          {p.slug === "mongla" && <><a href="/notes/compasless-photon-to-thrust/">Compasless and the whole chain</a><a href="/notes/mongla-depth-control/">Hengla depth firmware</a><a href="/notes/srot-power-and-hull/">SROT power subsystem</a><a href="/notes/mongla-hold-anchor/">Camera position hold (software tests)</a></>}
+        {(p.slug === "arati" || p.slug === "meghdhut") && <nav class="cover-evidence" aria-label={p.slug === "meghdhut" ? "Related completed public work, not flight validation" : "Arati engineering evidence"}>
+          {p.slug === "arati" && <><a href="/notes/compasless-photon-to-thrust/">Compasless and the whole chain</a><a href="/notes/arati-depth-control/">Hengla depth firmware</a><a href="/notes/srot-power-and-hull/">SROT power subsystem</a><a href="/notes/arati-hold-anchor/">Camera position hold (software tests)</a></>}
           {p.notes.map(n => <a href={n.href}>{n.label} →</a>)}
         </nav>}
         <p class="role-line"><span>My part</span> {p.role}</p>

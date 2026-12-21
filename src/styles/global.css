@@ -22,7 +22,7 @@
   --pixel: var(--mono);
   --bangla: "Tiro Bangla", "Noto Serif Bengali", serif;
 
-  /* Compact Mongla-style reading, with separate display and measurement faces. */
+  /* Compact Arati-style reading, with separate display and measurement faces. */
   --t-2:.8125rem; --t-1:.875rem; --t0:1rem; --t1:1.125rem; --t2:1.3125rem; --t3:1.5rem; --t4:1.875rem; --t5:2.25rem; --t6:2.75rem;
   --s-1:var(--t-1); --s0:var(--t0); --s1:var(--t1); --s2:var(--t2); --s3:var(--t3); --s4:var(--t4); --s5:var(--t5); --s6:var(--t6);
   --body-size:1.0625rem;

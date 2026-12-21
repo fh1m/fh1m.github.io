@@ -1,5 +1,5 @@
 /**
- * Alive is not working (mongla_ws commit 82c4e70). Twenty seconds of a detector node whose
+ * Alive is not working (arati_ws commit 82c4e70). Twenty seconds of a detector node whose
  * accelerator is still held by an old process: the model load logs FATAL at 2 s and returns,
  * and the node keeps running, publishing, answering parameters and consuming 30 fps of camera,
  * with zero detections. Three monitoring policies, and when each one would tell anyone.

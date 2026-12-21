@@ -12,7 +12,7 @@ import { MISSIONS } from "../game/missions";
 import WorkList from "../components/WorkList.astro";
 import gh from "../data/github.json";
 import { getCollection } from "astro:content";
-import { monglaWater } from "../data/facts";
+import { aratiWater } from "../data/facts";
 const notes = await getCollection("notes");
 const repoSummaries = new Map(notes.filter((note) => note.data.kind === "project" && note.data.repo).map((note) => [note.data.repo!.toLowerCase(), note.data.dek] as const));
 const repos = [...gh.repos].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
@@ -30,12 +30,12 @@ const ago = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { month: 
 
     <section class="screen pair milestone" aria-labelledby="pool-title">
       <div>
-        <p class="s-meta"><time datetime={monglaWater.date}>18 December 2026</time></p>
-        <h2 id="pool-title"><a href={monglaWater.href}>Mongla’s first untethered runs</a></h2>
+        <p class="s-meta"><time datetime={aratiWater.date}>18 December 2026</time></p>
+        <h2 id="pool-title"><a href={aratiWater.href}>Arati’s first untethered runs</a></h2>
         <p>From the Pi to the thrusters: five complete runs on the video route. Follow the pool tests, the fixes, and the film submitted for SAUVC pre-qualification.</p>
-        <p><a href="/notes/compasless-photon-to-thrust/">Why we started Compasless</a> · <a href="/notes/mongla-depth-control/">Depth firmware</a> · <a href="/notes/srot-power-and-hull/">Power subsystem</a></p>
+        <p><a href="/notes/compasless-photon-to-thrust/">Why we started Compasless</a> · <a href="/notes/arati-depth-control/">Depth firmware</a> · <a href="/notes/srot-power-and-hull/">Power subsystem</a></p>
       </div>
-      <MediaImage src={monglaWater.image} alt={monglaWater.imageAlt} title="Mongla · pool camera" kind="cover" href={`${monglaWater.href}#the-submitted-run`} eager>Frame from the submitted film. <a href={`${monglaWater.href}#the-submitted-run`}>Watch the run</a>.</MediaImage>
+      <MediaImage src={aratiWater.image} alt={aratiWater.imageAlt} title="Arati · pool camera" kind="cover" href={`${aratiWater.href}#the-submitted-run`} eager>Frame from the submitted film. <a href={`${aratiWater.href}#the-submitted-run`}>Watch the run</a>.</MediaImage>
     </section>
 
     <section class="screen problem-paths" aria-labelledby="h-problems">

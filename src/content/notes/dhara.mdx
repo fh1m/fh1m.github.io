@@ -99,7 +99,7 @@ Even with the right units and timestamps, a finite position difference gives an 
 
 For a one-dimensional, constant-acceleration example, position is `x0 + v0*t + 0.5*a*t*t`. Subtract two positions and divide by their interval: the result equals velocity at the interval's midpoint. The newer-endpoint velocity differs by half the acceleration times the interval.
 
-With an assumed acceleration of 0.4 m/s² over 0.2 s, that difference is **0.04 m/s**. This is a constructed kinematic example, not an acceleration measured on Mongla or a result in the archived camera experiments. It explains why the corrected helper is named and documented as an *interval-average* calculation rather than an instantaneous-velocity estimator.
+With an assumed acceleration of 0.4 m/s² over 0.2 s, that difference is **0.04 m/s**. This is a constructed kinematic example, not an acceleration measured on Arati or a result in the archived camera experiments. It explains why the corrected helper is named and documented as an *interval-average* calculation rather than an instantaneous-velocity estimator.
 
 Nor is a shorter interval automatically better. Differencing can amplify pose noise. In the simple scalar case of two independent position errors with the same standard deviation, velocity uncertainty grows as the square root of two times position uncertainty, divided by the interval. Assuming 1 mm independent position uncertainty and a 20 ms interval gives about **0.071 m/s** standard deviation. Those assumptions are not measurements of this camera; correlated pose errors would need their covariance included.
 

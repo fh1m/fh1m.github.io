@@ -5,12 +5,12 @@ date: "2026-11"
 series: water
 part: 1
 kind: essay
-hero: /media/mongla-docs/pool-glide.webp
+hero: /media/arati-docs/pool-glide.webp
 heroAlt: "An underwater vehicle gliding over a pool floor, seen from above"
 sources:
   - { label: "Kaatze (1989), Complex permittivity of water as a function of frequency and temperature", href: "https://doi.org/10.1021/je00058a001" }
   - { label: "Skin depth, the textbook form δ ≈ 503·√(ρ/f)", href: "https://en.wikipedia.org/wiki/Skin_effect" }
-  - { label: "The Mongla site: everything down here fights you", href: "https://fh1m.github.io/mongla_ws/" }
+  - { label: "The Arati site: everything down here fights you", href: "https://compasless.github.io/arati_ws/" }
 ---
 import Fig from "../../components/note/Fig.astro";
 import Explore from "../../components/note/Explore.astro";
@@ -40,9 +40,9 @@ For this untethered operating goal, the practical consequences are:
 
 - **Position has to come from the inside.** An IMU integrates acceleration into velocity and velocity into position, and it drifts, because integrating noise accumulates it. So everything local that can be measured gets fused in to pull it back: depth from pressure, [velocity from a camera pointed at the floor](/notes/turning-a-camera-into-a-sensor), heading from the attitude estimator, and occasional fixes from recognising something.
 - **The vehicle has to be right on its own.** There's no one to notice it's confused, so it must notice itself, and say so in its logs.
-- **The reflexes can't depend on the thinking.** If the computer that runs the neural network stalls, the loop that holds depth must not. That's why [Mongla](/notes/mongla) keeps its 500 Hz control loop on a separate board.
+- **The reflexes can't depend on the thinking.** If the computer that runs the neural network stalls, the loop that holds depth must not. That's why [Arati](/notes/arati) keeps its 500 Hz control loop on a separate board.
 
-<Fig src="/media/mongla-docs/pool-top.webp" alt="An underwater vehicle in a pool seen from above, with a tether trailing to the deck" caption="A tethered pool run. The wire provides a communication path; it is not a successful radio-through-water experiment." />
+<Fig src="/media/arati-docs/pool-top.webp" alt="An underwater vehicle in a pool seen from above, with a tether trailing to the deck" caption="A tethered pool run. The wire provides a communication path; it is not a successful radio-through-water experiment." />
 
 ## What does get through
 

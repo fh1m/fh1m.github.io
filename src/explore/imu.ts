@@ -1,10 +1,10 @@
 /**
- * Twenty real seconds of a control board sitting still (mongla_ws
- * src/mongla_localization/test/data/board_still_2026-09-15.json, 1,000 rows, accelerometer in the
+ * Twenty real seconds of a control board sitting still (arati_ws
+ * src/arati_localization/test/data/board_still_2026-09-15.json, 1,000 rows, accelerometer in the
  * sensor's own axes). Brush a window; its statistics are computed here, from those rows.
  * Rest is the recorded setup, not something a scalar acceleration norm proves.
  */
-import data from "../data/mongla.json";
+import data from "../data/arati.json";
 import { C, s, svg, set, h, readout, handle, axis, poke } from "./kit";
 
 export function mount(root: HTMLElement) {

@@ -16,11 +16,11 @@ export interface Lesson {
   refs: { label: string; href: string }[];
 }
 
-const C = (h: string) => ({ label: h, href: `https://github.com/fh1m/mongla_ws/commit/${h}` });
+const C = (h: string) => ({ label: h, href: `https://github.com/Compasless/arati_ws/commit/${h}` });
 
 export const lessons: Lesson[] = [
   {
-    id: "LL-01", slug: "the-kill-switch-that-said-clear", element: "water", project: "mongla", date: "2026-09-07",
+    id: "LL-01", slug: "the-kill-switch-that-said-clear", element: "water", project: "arati", date: "2026-09-07",
     title: "The kill switch that said \"clear\"",
     driving: "Reading the firmware for features nobody was using turned up a whole second board: an ESP32 beside the thruster battery, whose knob makes or breaks propulsion power and reports over a radio link.",
     believed: "KILL = 0 on the wire means thruster power is safely off-limits until someone clears it.",
@@ -30,7 +30,7 @@ export const lessons: Lesson[] = [
     refs: [C("2eb06f3")],
   },
   {
-    id: "LL-02", slug: "the-ack-that-lies", element: "water", project: "mongla", date: "2026-09-03",
+    id: "LL-02", slug: "the-ack-that-lies", element: "water", project: "arati", date: "2026-09-03",
     title: "The acknowledgement that lies",
     driving: "Raising the board's attitude telemetry from its 10 Hz default, measured on firmware rev 14.",
     believed: "Ask for 100 Hz and the board either does it or says DENIED.",
@@ -40,7 +40,7 @@ export const lessons: Lesson[] = [
     refs: [C("a9dc790")],
   },
   {
-    id: "LL-03", slug: "a-mailbox-not-a-queue", element: "water", project: "mongla", date: "2026-09-03",
+    id: "LL-03", slug: "a-mailbox-not-a-queue", element: "water", project: "arati", date: "2026-09-03",
     title: "A mailbox, not a queue",
     driving: "Asking the camera driver for a frame after the consumer had been busy for 400 ms.",
     believed: "Drain the queue and take the last frame, as every reference recommends, and you're caught up.",
@@ -50,7 +50,7 @@ export const lessons: Lesson[] = [
     refs: [C("50d69a8"), { label: "the frame-age note", href: "/notes/the-frame-age-problem" }],
   },
   {
-    id: "LL-04", slug: "clahe-five-times-retracted", element: "water", project: "mongla", date: "2026-09-05",
+    id: "LL-04", slug: "clahe-five-times-retracted", element: "water", project: "arati", date: "2026-09-05",
     title: "Five times the detections, retracted the next day",
     driving: "The 2025 gate model found the gate in 1.5 % of real video frames, though all 25 archived training runs reported mAP50 = 0.995. The gate clip was 3.7× blurrier at the same brightness.",
     believed: "Contrast enhancement (CLAHE) recovers 5× the detections on blurry water.",
@@ -60,7 +60,7 @@ export const lessons: Lesson[] = [
     refs: [C("04ba3ac"), C("fd9757d")],
   },
   {
-    id: "LL-05", slug: "the-wrong-camera-both-ways", element: "water", project: "mongla", date: "2026-09-07",
+    id: "LL-05", slug: "the-wrong-camera-both-ways", element: "water", project: "arati", date: "2026-09-07",
     title: "The calibration was wired to the wrong camera, both ways",
     driving: "Checking that a flat-port correction would actually reach the running system, because \"a config change that reaches nothing\" was already on the record three times.",
     believed: "The forward camera publishes the forward camera's calibration.",
@@ -70,7 +70,7 @@ export const lessons: Lesson[] = [
     refs: [C("3d40aaf")],
   },
   {
-    id: "LL-06", slug: "the-blur-was-a-shutter", element: "water", project: "mongla", date: "2026-09-07",
+    id: "LL-06", slug: "the-blur-was-a-shutter", element: "water", project: "arati", date: "2026-09-07",
     title: "The blur was a 200 ms shutter",
     driving: "Two complaints on the bench: \"barely finds the board\" and \"lots of motion blur\".",
     believed: "The detector struggles with this prop.",
@@ -80,7 +80,7 @@ export const lessons: Lesson[] = [
     refs: [C("b46b112"), { label: "the camera-loops note", href: "/notes/nobody-asked-what-the-camera-decided" }],
   },
   {
-    id: "LL-07", slug: "a-detector-with-no-model", element: "fire", project: "mongla", date: "2026-09-06",
+    id: "LL-07", slug: "a-detector-with-no-model", element: "fire", project: "arati", date: "2026-09-06",
     title: "A detector with no model, reporting healthy",
     driving: "On the vehicle, detections published nothing while the camera and lock ran at 30 Hz, parameters answered and QoS matched.",
     believed: "Everything said healthy, so the problem is downstream.",
@@ -100,7 +100,7 @@ export const lessons: Lesson[] = [
     refs: [C("9470355")],
   },
   {
-    id: "LL-09", slug: "the-sign-not-the-size", element: "water", project: "mongla", date: "2026-09-07",
+    id: "LL-09", slug: "the-sign-not-the-size", element: "water", project: "arati", date: "2026-09-07",
     title: "The sign was wrong, not the size",
     driving: "Optical-flow de-rotation measured three ways on the vehicle. The shipped gains were −1.000 on roll and pitch.",
     believed: "The gains need re-tuning.",
@@ -110,7 +110,7 @@ export const lessons: Lesson[] = [
     refs: [C("07824b4"), C("355e1e3")],
   },
   {
-    id: "LL-10", slug: "zero-is-not-unset", element: "water", project: "mongla", date: "2026-09-07",
+    id: "LL-10", slug: "zero-is-not-unset", element: "water", project: "arati", date: "2026-09-07",
     title: "Zero is not \"unset\"",
     driving: "The velocity-from-the-floor sensor read 2–10 % of the true distance through the launch path. Four causes were proposed and retracted the same day.",
     believed: "The gyro is noisy at rest; the lever arm explains it; refused intervals lose travel.",
@@ -120,7 +120,7 @@ export const lessons: Lesson[] = [
     refs: [C("c175499"), C("d1dd627")],
   },
   {
-    id: "LL-11", slug: "the-guard-that-could-not-fail", element: "fire", project: "mongla", date: "2026-08-07",
+    id: "LL-11", slug: "the-guard-that-could-not-fail", element: "fire", project: "arati", date: "2026-08-07",
     title: "The guard that could not fail",
     driving: "Firmware rev 8 stopped reporting depth output while the depth controller isn't running, a fix we had asked for.",
     believed: "The arming check verifies the depth loop has settled.",
@@ -130,7 +130,7 @@ export const lessons: Lesson[] = [
     refs: [C("f27a747"), C("10b8e28")],
   },
   {
-    id: "LL-12", slug: "age-since-arrival", element: "water", project: "mongla", date: "2026-09-04",
+    id: "LL-12", slug: "age-since-arrival", element: "water", project: "arati", date: "2026-09-04",
     title: "Age since arrival is not age since capture",
     driving: "Tracing the camera's kernel timestamp through inference to the control host.",
     believed: "The control loop's \"frame age\" is the age of the frame.",
@@ -170,7 +170,7 @@ export const lessons: Lesson[] = [
     refs: [{ label: "fh1m/rupsha_ws", href: "https://github.com/fh1m/rupsha_ws" }],
   },
   {
-    id: "LL-16", slug: "one-device-one-turn", element: "fire", project: "mongla", date: "2026-09-03",
+    id: "LL-16", slug: "one-device-one-turn", element: "fire", project: "arati", date: "2026-09-03",
     title: "Two cameras, one accelerator, one turn each",
     driving: "Running the forward and downward cameras through one Hailo-8.",
     believed: "The dual-camera path works; it's just slow to start.",

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Snapshot real measurements out of a local mongla_ws clone into src/data/mongla.json.
- * The site never invents a Mongla number: machine-readable files are copied as-is,
+ * Snapshot real measurements out of a local arati_ws clone into src/data/arati.json.
+ * The site never invents a Arati number: machine-readable files are copied as-is,
  * and the few tables that only exist in prose are copied with the file:line they came from.
  *
- *   MONGLA_WS=~/tmp/presence-work/mongla_ws node scripts/snapshot-mongla.mjs
+ *   ARATI_WS=~/tmp/presence-work/arati_ws node scripts/snapshot-arati.mjs
  *
  * CI does not run this (the clone is local); the JSON is committed with its commit hash.
  */
@@ -12,8 +12,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 
-const WS = process.env.MONGLA_WS;
-if (!WS) { console.error("set MONGLA_WS to a mongla_ws clone"); process.exit(1); }
+const WS = process.env.ARATI_WS;
+if (!WS) { console.error("set ARATI_WS to a arati_ws clone"); process.exit(1); }
 const j = (p) => JSON.parse(readFileSync(join(WS, p), "utf8"));
 const commit = execFileSync("git", ["-C", WS, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 const committed = execFileSync("git", ["-C", WS, "log", "-1", "--format=%cI"], { encoding: "utf8" }).trim();
@@ -21,8 +21,8 @@ const commits = Number(execFileSync("git", ["-C", WS, "rev-list", "--count", "HE
 const first = execFileSync("git", ["-C", WS, "log", "--reverse", "--format=%cI", "--max-parents=0"], { encoding: "utf8" }).trim().split("\n")[0];
 
 const robosub = j("docs/data/robosub.json");
-const cal = (n) => { const c = j(`src/mongla_vision/config/calibration/${n}.json`); return { w: c.image_width, h: c.image_height, K: c.camera_matrix, dist: c.distortion_coefficients, holdoutRmsPx: c.holdout_rms_px, trainRmsPx: c.train_rms_px }; };
-const still = j("src/mongla_localization/test/data/board_still_2026-09-15.json");
+const cal = (n) => { const c = j(`src/arati_vision/config/calibration/${n}.json`); return { w: c.image_width, h: c.image_height, K: c.camera_matrix, dist: c.distortion_coefficients, holdoutRmsPx: c.holdout_rms_px, trainRmsPx: c.train_rms_px }; };
+const still = j("src/arati_localization/test/data/board_still_2026-09-15.json");
 const col = (name) => still.columns.indexOf(name);
 const imu = still.rows.map((r) => [r[col("t_s")], r[col("ax_sensor")], r[col("ay_sensor")], r[col("az_sensor")]]);
 const water = j("docs/evidence/water.json");
@@ -32,7 +32,7 @@ const board = j("docs/data/board.json");
 const flow = j(".claude/context/perception/flow_runs_2026-09-07.json");
 
 const out = {
-  provenance: { repo: "https://github.com/fh1m/mongla_ws", commit, committed, commits, firstCommit: first },
+  provenance: { repo: "https://github.com/Compasless/arati_ws", commit, committed, commits, firstCommit: first },
   robosub,
   calibration: { forward: cal("pi_forward_1280x720"), downward: cal("pi_downward_1280x720") },
   imuStill: { what: still.what, columns: ["t_s", "ax", "ay", "az"], rows: imu },
@@ -69,5 +69,5 @@ const out = {
     },
   },
 };
-writeFileSync(new URL("../src/data/mongla.json", import.meta.url), JSON.stringify(out) + "\n");
-console.log(`mongla.json from ${commit.slice(0, 7)} (${commits} commits): ${imu.length} IMU rows, ${out.water.events.length} water events`);
+writeFileSync(new URL("../src/data/arati.json", import.meta.url), JSON.stringify(out) + "\n");
+console.log(`arati.json from ${commit.slice(0, 7)} (${commits} commits): ${imu.length} IMU rows, ${out.water.events.length} water events`);

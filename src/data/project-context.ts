@@ -19,12 +19,12 @@ export const projectContext: Record<string, { problem: string; approach: string;
     approach: "I joined AI & Machine Vision in September 2023, later led the vision sub-team, and led engineering for the 2026 two-vehicle campaign. The work included detectors, data pipelines, edge deployment and development tools. The 2026 technical report describes Duburi 4.5 and Dubomini 2.0, their shared autonomy work and inter-vehicle coordination; mechanics, electronics and vehicle control were team contributions.",
     boundary: "The 2025 and 2026 competition outcomes belong to BRACU Duburi. My public research repository is not the entirety of either competition stack. Later detections drawn over old pool footage are replays, not evidence that today's detector ran on the vehicle in that year's competition.",
   },
-  mongla: {
+  arati: {
     problem: "Perception, estimation and mission logic share a computer, but the control loop cannot wait for whichever model or process happens to be busy. A capability also needs a launchable path, not merely a class somewhere in the source tree.",
-    approach: "Mongla separates the ROS 2 autonomy computer from the real-time control board through MAVLink. My work covers perception, estimation, mission execution, tooling and the evidence behind the claims. The SROT board and Hengla firmware are Rakibul Islam's work; Bondor is his ground station, to which I contributed.",
+    approach: "Arati separates the ROS 2 autonomy computer from the real-time control board through MAVLink. My work covers perception, estimation, mission execution, tooling and the evidence behind the claims. The SROT board and Hengla firmware are Rakibul Islam's work; Bondor is his ground station, to which I contributed.",
     boundary: "The December 2026 runs validate the tested mission, board control and cutoff path on this hull in a pool. They do not validate live underwater perception, localization, distance moves or position hold. Earlier replay, bench and simulation results retain their own scope.",
   },
-  "mongla-sim": {
+  "arati-sim": {
     problem: "A vehicle stack needs repeatable situations in which to exercise mission transitions without treating every run as a pool appointment. A simulator is useful only if its relationship to the autonomy stack is explicit.",
     approach: "The workspace combines Gazebo with ArduSub software-in-the-loop, course geometry, a simulated DVL and an operator lab. The site records six courses in its inspected snapshot. A contract test checks the boundary between simulator and autonomy rather than assuming that similar-looking interfaces agree.",
     boundary: "Rendered water is still simulation. A simulated DVL is not a measured physical sensor, and finishing a course is not an underwater trial. Repository descriptions may change ahead of this dated evidence; the snapshot's scope stays visible instead of silently growing its claim.",

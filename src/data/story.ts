@@ -3,7 +3,7 @@
  * its sources; team chapters split what I did / what the team did / what others did.
  * Binding constraints: fh1m-rebuild TRUTH_LEDGER and MEDIA_AUDIT (see PLAN.md, revision 2026-11-16).
  */
-import { hailoSharing, monglaWater } from "./facts";
+import { hailoSharing, aratiWater } from "./facts";
 
 export type Domain = "water" | "air" | "ground" | "sight" | "time" | "workshop";
 
@@ -179,32 +179,32 @@ export const chapters: Chapter[] = [
     heritage: { bn: "সত্যেন্দ্রনাথ বসু", who: "Satyendra Nath Bose", line: "In 1924, teaching at Dhaka University, he counted light particles a new way and posted the paper to Einstein. Every boson carries his name. Counting honestly, from Dhaka, has a precedent.", href: "https://en.wikipedia.org/wiki/Satyendra_Nath_Bose" },
   },
   {
-    id: "mongla", n: 6, when: "Apr 2026 →", bn: "মোংলা", bnGloss: "Mongla, the port", domain: "water",
-    title: "Mongla",
+    id: "arati", n: 6, when: "Apr 2026 →", bn: "আরতি", bnGloss: "Arati, hope", domain: "water",
+    title: "Arati",
     kicker: "The software I'd build if I controlled the whole architecture.",
     body: [
-      "Mongla is named for the port on the Pasur river, the gateway to the Sundarbans. It's an independent ROS 2 autonomy stack for underwater vehicles: perception on a Hailo-8, a right-invariant EKF, and a mission language with explicit vision refusals, over MAVLink to a control board configured for a 500 Hz loop on a dedicated core. The board and its firmware (<a href=\"https://github.com/RakibulIslam1/srot-control-board\">SROT, Hengla</a>) are Rakibul Islam's.",
-      `In December we went from Bondor on ropes to untethered missions. On the video night, five runs of the route completed. The <a href="${monglaWater.href}">pool story and submitted SAUVC film</a> show what the control path earned, without counting the earlier Hailo-8 bench as water evidence.`,
+      "Arati is named for Arati of Satyajit Ray's <i>Mahanagar</i>, who carries the same resignation letter to work twice; the second time, the decision is hers (<a href=\"https://compasless.github.io/arati_ws/why-arati.html\">why Arati</a>). It's a Compasless ROS 2 autonomy stack for underwater vehicles: perception on a Hailo-8, a right-invariant EKF, and a mission language with explicit vision refusals, over MAVLink to a control board configured for a 500 Hz loop on a dedicated core. The board and its firmware (<a href=\"https://github.com/Compasless/srot-control-board\">SROT, Hengla</a>) are Rakibul Islam's.",
+      `In December we went from Bondor on ropes to untethered missions. On the video night, five runs of the route completed. The <a href="${aratiWater.href}">pool story and submitted SAUVC film</a> show what the control path earned, without counting the earlier Hailo-8 bench as water evidence.`,
       `A ${hailoSharing.durationS} s repeated-frame bench (${hailoSharing.date}) held two ${hailoSharing.requestedDetectorHz} Hz detector workers alongside ${hailoSharing.requestedXfeatHz} Hz XFeat on one Hailo-8. This measures inference-call sharing, not live ROS throughput or water performance.`,
       "The cutaway below shows an earlier five-thruster CAD design. The hull in the pool video is the later seven-thruster platform; those are different records.",
     ],
     split: { me: "The autonomy stack: perception, estimation, missions, tooling, the measurements.", others: "Rakibul Islam: the SROT board, Hengla firmware, Bondor ground station." },
     media: [
-      { src: monglaWater.image, alt: monglaWater.imageAlt, caption: "In the water on 18 December 2026. The pre-qualification route used depth, heading and time, not visual guidance.", tier: "Water", wide: true },
-      { src: "/media/mongla/perception-preview.webp", alt: "Recorded Mirpur pool footage with a later detector overlay around a gate", caption: "Recorded in Mirpur in 2025, replayed through the detector. The displayed score is not an accuracy evaluation or an in-water Mongla trial.", tier: "Replay" },
-      { src: "/media/mongla-docs/mongla-iso.webp", alt: "Unfinished Mongla hull CAD: red fairings over a grey pressure can", caption: "Unfinished hull design, retained as CAD context—not a built or tested vehicle.", tier: "CAD" },
+      { src: aratiWater.image, alt: aratiWater.imageAlt, caption: "In the water on 18 December 2026. The pre-qualification route used depth, heading and time, not visual guidance.", tier: "Water", wide: true },
+      { src: "/media/arati/perception-preview.webp", alt: "Recorded Mirpur pool footage with a later detector overlay around a gate", caption: "Recorded in Mirpur in 2025, replayed through the detector. The displayed score is not an accuracy evaluation or an in-water Arati trial.", tier: "Replay" },
+      { src: "/media/arati-docs/arati-iso.webp", alt: "Unfinished Arati hull CAD: red fairings over a grey pressure can", caption: "Unfinished hull design, retained as CAD context—not a built or tested vehicle.", tier: "CAD" },
       { src: "/media/lab/latency-verdict.webp", alt: "Archived camera latency report with a sensor-limit verdict", caption: "An earlier bench report. Later source entries change capture-rate advice and timestamp boundaries; its printed verdict is not a permanent system limit.", tier: "Doc" },
     ],
     benches: [{ key: "hull", title: "Take the hull apart" }],
     notes: [
-      { href: monglaWater.href, label: "Three nights to swim untethered" },
-      { href: "/notes/mongla", label: "Mongla, the tour" },
+      { href: aratiWater.href, label: "Three nights to swim untethered" },
+      { href: "/notes/arati", label: "Arati, the tour" },
       { href: "/notes/the-engine-room", label: "the engine room" },
-      { href: "/notes/mongla-sim", label: "the pool we built" },
+      { href: "/notes/arati-sim", label: "the pool we built" },
       { href: "/notes/the-71-transposes", label: "the 71 transposes" },
     ],
     lesson: "A capability is only real if the path to it is.",
-    heritage: { bn: "ফজলুর রহমান খান", who: "Fazlur Rahman Khan", line: "Born in Dhaka in 1929, he made skyscrapers tall by making structure the decision rather than the decoration: the tube. Mongla's board and computer split is the same kind of choice, at a smaller scale.", href: "https://en.wikipedia.org/wiki/Fazlur_Rahman_Khan" },
+    heritage: { bn: "ফজলুর রহমান খান", who: "Fazlur Rahman Khan", line: "Born in Dhaka in 1929, he made skyscrapers tall by making structure the decision rather than the decoration: the tube. Arati's board and computer split is the same kind of choice, at a smaller scale.", href: "https://en.wikipedia.org/wiki/Fazlur_Rahman_Khan" },
   },
   {
     id: "dristy", n: 7, when: "Sep 2026", bn: "দৃষ্টি", bnGloss: "sight", domain: "sight",
@@ -212,7 +212,7 @@ export const chapters: Chapter[] = [
     kicker: "A mailbox, not a queue.",
     body: [
       "Dristy is open firmware for a Kendryte K210 camera that does the seeing itself and sends compact serial responses rather than a video stream. Tiny neural nets on the KPU, classical vision on two RISC-V cores, 8 MiB of SRAM placed by hand. The host still needs the packet envelope and metadata; a target coordinate is not the whole wire protocol.",
-      "It's the same idea as Mongla's board split at a smaller scale: keep the heavy thinking away from the thing that has to be on time. And it carries the same rule printed on its README: keep the newest frame, throw the rest away.",
+      "It's the same idea as Arati's board split at a smaller scale: keep the heavy thinking away from the thing that has to be on time. And it carries the same rule printed on its README: keep the newest frame, throw the rest away.",
       "Every detector I ever trained is a deeper, more opaque descendant of the 2001 face detector on this bench. Step through its first nine questions, computed on my own 2023 face.",
     ],
     media: [
@@ -229,16 +229,16 @@ export const chapters: Chapter[] = [
     title: "Upstream, on dry land",
     kicker: "Same fundamentals, a different vehicle.",
     body: [
-      "Rupsha is the river that flows past Khulna and becomes the Pasur, the river Mongla stands on. So Rupsha is the rover stack: upstream of Mongla, on dry land, carrying the same water. A small Ackermann chassis, one driven axle, a steering servo, a camera, an IMU and GPS; a Pi 5 that thinks and an ESP32 board that owns the loop.",
+      "Rupsha is the river that flows past Khulna. It names the rover stack: Arati's split, on dry land. A small Ackermann chassis, one driven axle, a steering servo, a camera, an IMU and GPS; a Pi 5 that thinks and an ESP32 board that owns the loop.",
       "Every claim is FIELD, BENCH, BUILT or BLOCKED, and nothing is FIELD yet: the chassis is being built. In Gazebo, an ArUco tag reads about 3 % long, every frame to 4.5 m, flickering at 6 m, never at 8 m, and the whole stack finished a marker leg 1.69 m from the tag.",
     ],
     media: [
       { src: "/media/rupsha/range.svg", alt: "How far a 20 cm tag is seen: never at 8 m, flickering at 6 m, every frame at 4.5 and 3 m", caption: "Tag range, in simulation.", tier: "Sim", wide: true },
-      { src: "/media/rupsha/rupsha-split.svg", alt: "The split between the Pi and the board in the rover stack", caption: "The same split as Mongla: the Pi thinks, the board drives.", tier: "Own" },
+      { src: "/media/rupsha/rupsha-split.svg", alt: "The split between the Pi and the board in the rover stack", caption: "The same split as Arati: the Pi thinks, the board drives.", tier: "Own" },
     ],
     notes: [],
     lesson: "Nothing is FIELD until it has been outdoors.",
-    heritage: { bn: "রূপসা → পশুর → মোংলা", who: "the rivers", line: "Rupsha runs past Khulna and becomes the Pasur; the Pasur carries the port of Mongla to the Sundarbans and the Bay. The projects took the rivers' names in the same order: the rover upstream, the underwater vehicle at the port.", href: "https://en.wikipedia.org/wiki/Rupsa_River" },
+    heritage: { bn: "মহানগর", who: "Satyajit Ray, from Narendranath Mitra", line: "In Mahanagar (1963), Arati sells door to door, finds she is good at it, and resigns for a colleague her boss has wronged. Thousands queued in Dhaka to see it in 1964. The underwater project took her name when two engineers began again.", href: "https://compasless.github.io/arati_ws/why-arati.html" },
   },
   {
     id: "den", n: 9, when: "always", bn: "ঘর", bnGloss: "home", domain: "workshop",
@@ -266,7 +266,7 @@ export const chapters: Chapter[] = [
     kicker: "Hope is the decision to keep working on the better version while the current one is still broken.",
     body: [
       "I left BRAC University in August 2026, on principle, and kept building. My time in Duburi also ended that August. Since fall 2026 I study computer science and engineering at UIU.",
-      `The first water tests are <a href="${monglaWater.href}">in the record</a>. What's next is turning bottom-track velocity into an in-water measurement instead of a promising bench result, and taking Rupsha outdoors. The flight recorder below shows public commits, not hours in the pool.`,
+      `The first water tests are <a href="${aratiWater.href}">in the record</a>. What's next is turning bottom-track velocity into an in-water measurement instead of a promising bench result, and taking Rupsha outdoors. The flight recorder below shows public commits, not hours in the pool.`,
     ],
     media: [],
     benches: [{ key: "recorder", title: "The flight recorder" }],

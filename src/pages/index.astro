@@ -11,7 +11,7 @@ import Opening from "../components/game/Opening.astro";
 import Panels from "../components/game/Panels.astro";
 import { ZONE_INFO } from "../game/zones";
 import { PLANETS, MOONS, STATIONS, ROCKS, HOME, PROBE } from "../space/system";
-import { monglaWater } from "../data/facts";
+import { aratiWater } from "../data/facts";
 const keys: Record<string, string> = { air: "1", water: "2", earth: "3", fire: "4" };
 const zoneGlyphs: Record<string, string> = {
   air: "M3 8h11c3 0 3-4 0-4-1.5 0-2.3.8-2.5 2M3 12h15c3 0 3 4 0 4-1.5 0-2.3-.8-2.5-2M3 16h6",
@@ -87,27 +87,27 @@ const mapPins = { air:[49.7,60.5], water:[32.2,46.5], earth:[57.8,34.1], fire:[8
     <section class="home-record page-frame page-inset" aria-label="Latest field report">
     <div class="arrival">
       <div class="work-subject">
-        <p><time datetime={monglaWater.date}>18 December 2026</time></p>
-        <h2><a href={monglaWater.href}>Mongla in water</a></h2>
+        <p><time datetime={aratiWater.date}>18 December 2026</time></p>
+        <h2><a href={aratiWater.href}>Arati in water</a></h2>
         <p class="record-deck">Three pool nights turned a hand-driven dive into an untethered run. The field report follows the fixes between sessions and separates what the team measured from what the camera showed.</p>
       </div>
       <figure class="work-proof">
-        <MediaWindow title="Mongla / pool camera">
-          <img class="media-preview" id="work-image" src={monglaWater.image} alt={monglaWater.imageAlt} width="1200" height="676" loading="lazy" />
+        <MediaWindow title="Arati / pool camera">
+          <img class="media-preview" id="work-image" src={aratiWater.image} alt={aratiWater.imageAlt} width="1200" height="676" loading="lazy" />
         </MediaWindow>
-        <figcaption id="work-caption">Five untethered runs. <a href={`${monglaWater.href}#the-submitted-run`}>Watch the submitted film</a>.</figcaption>
+        <figcaption id="work-caption">Five untethered runs. <a href={`${aratiWater.href}#the-submitted-run`}>Watch the submitted film</a>.</figcaption>
       </figure>
     </div>
     </section>
     <section class="home-record selected-work page-frame page-inset" id="selected-work" aria-labelledby="selected-title">
       <h2 id="selected-title">Selected engineering work</h2>
-      <p>Four notes on building Mongla, and the work that taught me to test it.</p>
+      <p>Four notes on building Arati, and the work that taught me to test it.</p>
       <ul class="selected-list">
-        <li><a href="/notes/compasless-photon-to-thrust/">Compasless: from photon to thrust</a><span>Why Rakibul Islam and I started Compasless, and what we built together on Mongla.</span></li>
-        <li><a href="/notes/mongla-depth-control/">Getting Mongla to stop diving</a><span>Control firmware, pool traces, and a tuning model that disagreed with the real hull.</span></li>
+        <li><a href="/notes/compasless-photon-to-thrust/">Compasless: from photon to thrust</a><span>Why Rakibul Islam and I started Compasless, and what we built together on Arati.</span></li>
+        <li><a href="/notes/arati-depth-control/">Getting Arati to stop diving</a><span>Control firmware, pool traces, and a tuning model that disagreed with the real hull.</span></li>
         <li><a href="/notes/srot-power-and-hull/">What the power board knows</a><span>From ESP32-C3 power-board telemetry through Hengla to the ROS 2 operator display.</span></li>
-        <li><a href="/notes/mongla-hold-anchor/">Which point did the robot hold?</a><span>Camera timing, uncertainty, and why passing software tests is not a wet XY hold.</span></li>
-        <li><a href="/notes/duburi/">BRACU Duburi: seeing underwater</a><span>Team competition work, underwater perception, and the years before Mongla.</span></li>
+        <li><a href="/notes/arati-hold-anchor/">Which point did the robot hold?</a><span>Camera timing, uncertainty, and why passing software tests is not a wet XY hold.</span></li>
+        <li><a href="/notes/duburi/">BRACU Duburi: seeing underwater</a><span>Team competition work, underwater perception, and the years before Arati.</span></li>
         <li><a href="/everything/">Browse the full archive</a><span>Flight, rovers, vision, embedded systems, and public repositories.</span></li>
       </ul>
     </section>

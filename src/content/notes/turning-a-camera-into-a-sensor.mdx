@@ -5,12 +5,12 @@ date: "2026-11"
 series: water
 part: 5
 kind: essay
-repo: mongla_ws
-hero: /media/mongla/flow-lab.webp
-heroAlt: "The Mongla site's optical-flow explainer: floor dots and height and speed sliders"
+repo: arati_ws
+hero: /media/arati/flow-lab.webp
+heroAlt: "The Arati site's optical-flow explainer: floor dots and height and speed sliders"
 sources:
-  - { label: "measured-bars.md §13: the bottom camera as a DVL", href: "https://github.com/fh1m/mongla_ws/blob/main/.claude/context/measured-bars.md" }
-  - { label: "Raw slides: flow_runs_2026-09-07.json", href: "https://github.com/fh1m/mongla_ws/blob/main/.claude/context/perception/flow_runs_2026-09-07.json" }
+  - { label: "measured-bars.md §13: the bottom camera as a DVL", href: "https://github.com/Compasless/arati_ws/blob/main/.claude/context/measured-bars.md" }
+  - { label: "Raw slides: flow_runs_2026-09-07.json", href: "https://github.com/Compasless/arati_ws/blob/main/.claude/context/perception/flow_runs_2026-09-07.json" }
   - { label: "Ferrera et al. (2019), real-time monocular VO in turbid water", href: "https://doi.org/10.3390/s19030687" }
 ---
 import Fig from "../../components/note/Fig.astro";
@@ -18,7 +18,7 @@ import Explore from "../../components/note/Explore.astro";
 import Pull from "../../components/note/Pull.astro";
 import FlowRecords from "../../components/note/FlowRecords.astro";
 
-A bottom-lock Doppler velocity log reads speed relative to the seabed from acoustic frequency shifts. It provides a velocity reference where GPS cannot reach—not an absolute position fix. Mongla's low-cost design does not include one.
+A bottom-lock Doppler velocity log reads speed relative to the seabed from acoustic frequency shifts. It provides a velocity reference where GPS cannot reach—not an absolute position fix. Arati's low-cost design does not include one.
 
 What it does have is a camera pointed at the floor. When the vehicle moves, the floor slides across the image. The question is how to turn pixels per second into metres per second.
 
@@ -62,6 +62,6 @@ The fix that ended it wasn't a better heuristic. It was a button. The operator k
 
 Every number above was taken in air. Through water the focal length changes (measured: 741 px against 513.94 in air, a ratio of 1.44; see [the flat port](/notes/one-lens-two-fields-of-view) for why water changes it at all), and the rectified water path has produced no measured velocity yet. The project calls it verified as arithmetic, not as a sensor, and keeps that line in the ledger until a slide runs through it.
 
-<Fig src="/media/mongla-docs/pool-glide.webp" alt="An underwater vehicle over a tiled pool floor" caption="A tiled pool floor is a gift to optical flow: texture everywhere. A sandy lake bed isn't." />
+<Fig src="/media/arati-docs/pool-glide.webp" alt="An underwater vehicle over a tiled pool floor" caption="A tiled pool floor is a gift to optical flow: texture everywhere. A sandy lake bed isn't." />
 
 Next in the series, from the other end of the problem: [why radio can't help](/notes/why-radar-doesnt-work-underwater) closes the loop on why this camera had to become a sensor at all. Or move on to [Time](/notes#time), where every one of these measurements turns out to arrive late.
