@@ -15,7 +15,7 @@ Fahim Faisal's personal observatory and working archive. A direct entrance leads
 
 Work and Notebook remain visible in the shared navigation on phones; the one-page résumé is a direct header link. The destination menu retains the timeline, interactive lab, domain pages, lessons and professional documents.
 
-The entrance is a fixed editorial layout with a real frame from Mongla's pool trial. Three.js loads only when the observatory is opened, including via a direct world or project link. Reduced motion, low-end devices and browsers without WebGL2 use a responsive still map with the same navigation, panels, missions and cat-story controls. The time machine still changes its readable chapters without claiming to animate the still. Without JavaScript the entrance keeps ordinary work, timeline, profile and résumé links; reading pages retain their content.
+The entrance shows a labelled map of the four worlds, ordinary links to the archive and a real frame from Mongla's pool trial. Three.js loads only when the observatory is opened, including via a direct world or project link. Reduced motion, low-end devices and browsers without WebGL2 use a responsive still map with the same panels, missions and cat-story controls. Without JavaScript the map links open the corresponding project listings; the work, timeline, profile and résumé remain available.
 
 ## Stack
 

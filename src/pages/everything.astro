@@ -25,7 +25,7 @@ const ago = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { month: 
         <h1 class="s-h1">Engineering work</h1>
         <p class="s-dek">Perception, control and embedded software. From the first test to what actually worked.</p>
       </div>
-      <nav class="index-paths" aria-label="Browse the work">{elements.map(el => <a href={`#h-${el.id}`}>{el.name}</a>)}<a href="#h-r">Public repositories</a><a href="/about/">Experience, press and papers</a><a href="/log/">Timeline</a><a href="/cv/fahim-faisal-resume.pdf">Résumé</a></nav>
+      <nav class="index-paths" aria-label="Browse this page"><a href="#pool-title">Latest field report</a><a href="#h-problems">Selected case studies</a>{elements.map(el => <a href={`#h-${el.id}`}>{el.name}</a>)}<a href="#h-r">Public repositories</a></nav>
     </header>
 
     <section class="screen pair milestone" aria-labelledby="pool-title">
@@ -38,7 +38,7 @@ const ago = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { month: 
     </section>
 
     <section class="screen problem-paths" aria-labelledby="h-problems">
-      <h2 class="s-h2" id="h-problems">What that work is useful for</h2>
+      <h2 class="s-h2" id="h-problems">Selected case studies</h2>
       <div class="problem-stories">
         <article class="lead-story pair">
           <div>

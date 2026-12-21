@@ -7,15 +7,15 @@ interface Props { crumb?: { href: string; label: string; bn?: string }; progress
 const { crumb, progress = false, narrow = false } = Astro.props;
 const here = Astro.url.pathname.replace(/\/$/, "");
 const primary = [
-  { href:"/log", label:"Timeline", active:here === "/log" },
   { href:"/everything", label:"Work", active:/^\/(everything|projects|air|water|earth|fire)(\/|$)/.test(here) },
   { href:"/notes", label:"Notebook", active:/^\/(notes|lessons)(\/|$)/.test(here) },
+  { href:"/log", label:"Timeline", active:here === "/log" },
   { href:"/about", label:"About & CV", active:/^\/(about|cv|resume)(\/|$)/.test(here) },
 ];
 const groups = [
-  { title:"Explore", links:[["/", "Home & observatory"], ["/lab", "Interactive lab"], ["/lessons", "What I got wrong"]] },
-  { title:"Work by environment", links:[["/air", "Air · flight and control"], ["/water", "Water · underwater work"], ["/earth", "Earth · rovers and small robots"], ["/fire", "Fire · sensing and tools"]] },
-  { title:"More", links:[["/now", "Now"], ["/cv", "Professional documents"]] },
+  { title:"Projects by field", links:[["/air", "Flight and control"], ["/water", "Underwater robotics"], ["/earth", "Rovers and small robots"], ["/fire", "Vision, sensing and software"], ["/everything#h-r", "Public repositories"]] },
+  { title:"Stories and experiments", links:[["/", "Home and solar system"], ["/lab", "Interactive lab"], ["/lessons", "Lessons from things that failed"]] },
+  { title:"Background and evidence", links:[["/about#h-res", "Team achievements"], ["/about#h-press", "Press and mentions"], ["/about#h-pub", "Publications"], ["/cv", "Technical CV"], ["/now", "Current work"]] },
 ];
 ---
 <nav class="sbar" aria-label="Site">
@@ -39,6 +39,7 @@ const groups = [
   document.addEventListener("pointerdown", (event) => {
     if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
   });
+  menu?.querySelectorAll("a").forEach(link => link.addEventListener("click", () => { menu.open = false; }));
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !menu?.open) return;
     menu.open = false;
@@ -74,12 +75,16 @@ const groups = [
   .contents a:hover, .contents a[aria-current="page"] { background:var(--raised); color:var(--instrument); }
   .contents summary:hover, .contents[open] summary { color:var(--instrument); border-color:var(--instrument); background:var(--surface); }
   .mobile-main { display:none; }
+  @media(min-width:761px) {
+    .menu-panel { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:42rem; padding:.75rem; }
+    .menu-panel > div:not(.mobile-main) + div { border-inline-start:1px solid var(--line); }
+  }
   .progress { position:absolute; left:0; right:0; bottom:-1px; height:2px; background:var(--line); }
   .progress span { display:block; height:100%; background:var(--instrument); transform-origin:left; transform:scaleX(0); }
   @media(max-width:1100px) { .identity small, .crumb { display:none; } }
   @media(max-width:700px) {
     .bar-inner { gap:.7rem; }
-    .identity small, .crumb, .primary a:first-child, .primary a:last-child { display:none; }
+    .identity small, .crumb, .primary a:nth-child(n+3) { display:none; }
     .primary { gap:.7rem; }
     .primary a, .document-link { font-size:.8125rem; }
     .contents summary { padding-inline:.6rem; font-size:.8125rem; }
