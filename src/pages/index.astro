@@ -21,8 +21,9 @@ const zoneGlyphs: Record<string, string> = {
 };
 const moonsOf = (z: string) => MOONS.filter((m) => m.parent === z);
 const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS.map((p) => ({ id: p.id, label: p.label, cls: "planet", zone: p.zone })), ...MOONS.map((m) => ({ id: m.id, label: m.label, cls: "moon" })), ...STATIONS.map((s) => ({ id: s.id, label: s.label, cls: "station" })), { id: HOME.id, label: "Home", cls: "station" }, { id: PROBE.id, label: "Voyager 1", cls: "station" }];
+const mapPins = { air:[49.7,60.5], water:[32.2,46.5], earth:[57.8,34.1], fire:[85.5,52.6] } as const;
 ---
-<Base chrome={false} bodyClass="game" description="Fahim Faisal, robotics engineer from Dhaka. Perception, control and embedded software from competition teams and independent autonomy work, with source code, technical writing and a working archive.">
+<Base bodyClass="game" description="Fahim Faisal, robotics engineer from Dhaka. Perception, control and embedded software from competition teams and independent autonomy work, with source code, technical writing and a working archive.">
   <main id="main" class="game-shell landing">
     <nav class="hud" aria-label="Quick destinations and observatory controls">
       <a class="snd" href="/everything/">Work</a>
@@ -43,9 +44,9 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
         </details>
       </div>
       <p class="hello" lang="bn">আসেন, একটু ঘুরে দেখেন।</p>
-      <p class="hero-statement">I’m a robotics engineer from Dhaka. I build the software that lets machines see and move.</p>
-      <nav class="cta" aria-label="Choose a route"><a class="pill engineering-cta" href="/everything/">Engineering work</a><button class="pill ghost" id="explore" type="button">Explore the observatory</button></nav>
-      <nav class="landing-links" aria-label="More about Fahim"><a href="/log/">Timeline</a><a href="/cv/fahim-faisal-resume.pdf" download>Résumé <span>PDF</span></a><a class="opening-link" href="/?intro">Voyager opening</a></nav>
+      <p class="hero-statement">I’m a robotics engineer from Dhaka. I work on how robots see and move, from flight computers to underwater autonomy.</p>
+      <nav class="cta" aria-label="Choose a route"><button class="pill engineering-cta" id="explore" type="button">Explore the solar system</button><a class="pill ghost" href="/everything/">Browse projects</a></nav>
+      <nav class="landing-links" aria-label="More from the observatory"><a class="opening-link" href="/?intro">Voyager opening</a></nav>
       <p class="stage-status sr-only" role="status" id="stage-status"></p>
     </header>
 
@@ -73,20 +74,31 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
       </details>
     </nav>
     </div>
-
-    <aside class="arrival" aria-label="From the archive">
+    <figure class="landing-map">
+      <div class="map-field">
+        <img src="/world/observatory-map-wide.webp" width="2160" height="1440" fetchpriority="high" alt="An orange star, four worlds and an asteroid belt. Each world leads to a different part of the work archive." />
+        {ZONE_INFO.map(z => (
+          <a class="map-pin" style={`--pin-x:${mapPins[z.id][0]}%;--pin-y:${mapPins[z.id][1]}%;--c:${z.colour}`} data-map-zone={z.id} href={`/${z.id}/`}>{PLANETS.find(p => p.id === z.id)!.label}</a>
+        ))}
+      </div>
+      <figcaption>Four worlds for flight, underwater work, robots on land, and sensing tools.</figcaption>
+    </figure>
+    </div>
+    <section class="home-record page-frame page-inset" aria-label="Latest field report">
+    <div class="arrival">
       <div class="work-subject">
         <p><time datetime={monglaWater.date}>18 December 2026</time></p>
         <h2><a href={monglaWater.href}>Mongla in water</a></h2>
+        <p class="record-deck">Three pool nights turned a hand-driven dive into an untethered run. The field report follows the fixes between sessions and separates what the team measured from what the camera showed.</p>
       </div>
       <figure class="work-proof">
         <MediaWindow title="Mongla / pool camera">
-          <img class="media-preview" id="work-image" src={monglaWater.image} alt={monglaWater.imageAlt} width="1200" height="676" fetchpriority="high" />
+          <img class="media-preview" id="work-image" src={monglaWater.image} alt={monglaWater.imageAlt} width="1200" height="676" loading="lazy" />
         </MediaWindow>
         <figcaption id="work-caption">Five untethered runs. <a href={`${monglaWater.href}#the-submitted-run`}>Watch the submitted film</a>.</figcaption>
       </figure>
-    </aside>
     </div>
+    </section>
     <picture class="poster-still">
       <source media="(max-width:900px) and (orientation:portrait)" srcset="/world/observatory-map-phone.webp" width="585" height="1266" />
       <img class="poster-img" src="/world/observatory-map-wide.webp" alt="Still observatory map: a star, four worlds, a lesson belt and stations. Choose a world below or use Find a place." width="2160" height="1440" loading="lazy" />
@@ -198,6 +210,9 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
         try { engine = await import("../space/engine"); } catch { /* The still map remains usable. */ }
       }
       shell.classList.replace("landing", "exploring");
+      const homeLink = shell.querySelector<HTMLAnchorElement>(".nameplate h1 a")!;
+      homeLink.href = "/";
+      homeLink.setAttribute("aria-label", "Fahim Faisal, portfolio home");
       guest.open = false; syncWelcome();
       zonesEl.classList.add("on"); document.getElementById("index")!.classList.add("on");
       reserveGuideSpace();
@@ -232,6 +247,16 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
     if (done) return; done = true; clearTimeout(timer);
     opening.classList.add("gone"); setTimeout(() => opening.remove(), 1300);
     explore.addEventListener("click", enterObservatory);
+    document.querySelectorAll<HTMLAnchorElement>("[data-map-zone]").forEach(link => {
+      link.addEventListener("click", event => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        history.pushState(null, "", `#${link.dataset.mapZone}`);
+        void enterObservatory().then(() => {
+          document.querySelector<HTMLButtonElement>(`#zones [data-zone="${link.dataset.mapZone}"]`)?.focus({ preventScroll:true });
+        });
+      });
+    });
     avatar.addEventListener("click", async () => {
       const entering = !activeWorld;
       await enterObservatory();
@@ -413,7 +438,7 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
 <style>
   :global(body.game) { background:var(--black); }
   .game-shell.exploring { position:fixed; inset:0; overflow:hidden; }
-  .game-shell.landing { position:relative; min-block-size:100svh; display:flex; flex-direction:column; background:var(--page); }
+  .game-shell.landing { position:relative; min-block-size:calc(100svh - var(--header-height)); background:#020408; }
   #world { position:absolute; inset:0; width:100%; height:100%; display:block; visibility:hidden; touch-action:none; }
   .exploring #world:global(.render-ready) { visibility:visible; }
   .exploring::after { content:""; position:absolute; inset:0; z-index:1; pointer-events:none; background:radial-gradient(ellipse at center,transparent 55%,rgb(0 0 0 / .55) 100%); }
@@ -527,34 +552,46 @@ const labelIds = [{ id: "fh1m", label: "Fahim Faisal", cls: "star" }, ...PLANETS
   .lbl.star { font:600 16px/1.2 var(--display); color:var(--action); }
   .lbl.station { color:var(--ink); }
   .lbl:hover { color: #fff; text-decoration: underline; }
-  .landing :is(.labels,.index,.zones), .exploring .arrival { display:none; }
+  .landing :is(.labels,.index,.zones), .exploring :is(.landing-map,.home-record) { display:none; }
+  :global(body.game:has(.exploring) .sbar) { display:none; }
   .exploring .stage-front { display:contents; }
   .landing .stage-front {
-    flex:1; display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.15fr);
-    gap:var(--pair-gap); align-items:center; max-inline-size:76rem;
+    display:grid; grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);
+    gap:var(--pair-gap); align-items:center; max-inline-size:88rem;
     position:relative; z-index:2; padding-block:var(--pair-gap);
-    pointer-events:none;
   }
-  /* A streamed document can begin painting before the feature's caption arrives. */
-  .landing .stage-front:not(:has(#work-caption)) { visibility:hidden; }
-  .landing .hud { position:relative; inset:auto; align-self:flex-end; flex-wrap:wrap; justify-content:flex-end; padding:var(--section-flow) var(--gutter) 0; min-inline-size:0; pointer-events:none; }
-  .landing .hud > * { pointer-events:auto; }
-  .landing .hud :is(a:first-child,#snd) { display:none; }
-  .landing .hud .snd { background:none; }
+  /* Reserve a stable composition while the static HTML is still streaming. */
+  .landing .stage-front:not(:has(.landing-map figcaption)) { visibility:hidden; }
+  .landing .hud { z-index:3; top:var(--section-flow); right:max(var(--gutter), calc((100% - 88rem) / 2 + var(--gutter))); left:auto; flex-wrap:nowrap; }
+  .landing .hud :is(a,#snd) { display:none; }
+  .landing .hud .snd { background:var(--page); }
   .landing .left { position:static; inline-size:auto; min-inline-size:0; }
   .landing .intro { inline-size:fit-content; max-inline-size:100%; }
-  .arrival { pointer-events:auto; min-inline-size:0; inline-size:min(100%, calc(48svh * 1200 / 676)); justify-self:end; display:grid; gap:var(--caption-gap); }
+  .landing-map { margin:0; min-inline-size:0; }
+  .map-field { position:relative; }
+  .map-field img { display:block; inline-size:100%; block-size:auto; aspect-ratio:3/2; }
+  .map-pin {
+    position:absolute; left:var(--pin-x); top:var(--pin-y); transform:translate(-50%,20%);
+    display:grid; place-items:center; min-block-size:2rem; padding:.15rem .45rem;
+    font:600 var(--t-1)/1 var(--display); color:var(--ink-hi); text-decoration-color:var(--c);
+    text-shadow:0 1px 3px #000,0 1px 8px #000; border-radius:var(--r-2);
+  }
+  .map-pin:is(:hover,:focus-visible) { color:var(--c); background:var(--page); }
+  .landing-map figcaption { margin-block-start:var(--caption-gap); font:var(--caption-type); color:var(--dim); }
+  .home-record { inline-size:100%; max-inline-size:88rem; padding-block-end:var(--reading-section); }
+  .arrival { display:grid; grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr); align-items:start; gap:var(--pair-gap); border-block-start:1px solid var(--line-2); padding-block-start:var(--reading-section); }
   .work-subject p { margin:0 0 .25rem; font:var(--caption-type); color:var(--instrument); }
   .work-subject h2 { margin:0; }
+  .work-subject .record-deck { margin-block-start:.55rem; max-inline-size:45ch; color:var(--dim); font:var(--deck-type); }
   .work-subject a { color:var(--ink-hi); text-decoration-color:var(--line-2); }
   .work-subject a:hover { text-decoration-color:var(--instrument); }
-  .work-proof { margin:0; }
+  .work-proof { margin:0; min-inline-size:0; }
   .work-proof :global(.media-shell) .media-preview { aspect-ratio:1200/676; max-block-size:none; object-fit:contain; }
   .work-proof figcaption { color:var(--dim); }
   .work-proof:has(:global(media-window[data-state="closed"])) figcaption { display:none; }
   @media(max-width:760px) {
-    .landing .stage-front { grid-template-columns:minmax(0,1fr); align-content:space-between; gap:var(--reading-section); }
-    .arrival { inline-size:100%; }
+    .landing .stage-front, .arrival { grid-template-columns:minmax(0,1fr); gap:var(--reading-section); }
+    .landing .stage-front { padding-block-start:4rem; }
   }
   .landing .guide, .landing #bunnu-story, .landing .tip { display:none; }
   .landing .left > * { pointer-events:auto; }

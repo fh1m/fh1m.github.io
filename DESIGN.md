@@ -18,10 +18,10 @@ The research run at `personal-observatory-design-cf152e` passed its finish gate.
 recommendation is a personally authored observatory with direct routes to work and the
 résumé, rather than making the spatial experience the only navigation.
 
-The entrance pairs Fahim’s introduction with one real, dated Mongla pool frame.
-It stays put while the page loads. The observatory starts on request and reveals
-its canvas after the first rendered scene; the still map stays available without
-WebGL or motion. This change does not alter the fidelity of the simplified models.
+The entrance pairs Fahim’s introduction with a labelled sky map and puts the
+dated Mongla pool report immediately below. The site header offers direct
+routes that do not require the observatory. The map stays put during startup;
+the optional renderer reveals its canvas only after drawing a scene.
 The Bourdain illustration and the broader navigation, page and mobile passes are not done.
 The companion is visible when enabled; its caption reserves a measured gap above the
 world controls and moves clear of an open world/object panel. When the index is open,

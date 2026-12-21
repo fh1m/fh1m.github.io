@@ -86,6 +86,7 @@ test("the homepage stays still until the animated or reduced-motion observatory 
     await expect(hero).toBeVisible();
     await expect(page.locator("#world")).toBeHidden();
     await expect(page.locator(".poster-img")).toBeHidden();
+    await expect(page.locator(".landing-map img")).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     const composition = page.locator(".stage-front");
     const stable = await composition.boundingBox();
@@ -131,13 +132,13 @@ test("the entrance keeps real evidence below its title without colliding with th
     await page.setViewportSize(viewport);
     await page.goto("/?poster");
     await expect(page.locator("#intro")).toBeVisible();
-    const [intro, title, image, caption] = await Promise.all(
-      ["#intro", ".work-subject a", "#work-image", "#work-caption"].map(s => page.locator(s).boundingBox()),
+    const [intro, map, record, image, caption] = await Promise.all(
+      ["#intro", ".landing-map", ".home-record", "#work-image", "#work-caption"].map(s => page.locator(s).boundingBox()),
     );
-    expect(intro && title && image && caption).toBeTruthy();
-    expect(image!.y).toBeGreaterThan(title!.y + title!.height);
+    expect(intro && map && record && image && caption).toBeTruthy();
+    expect(record!.y).toBeGreaterThanOrEqual(map!.y + map!.height - 1);
     expect(caption!.y).toBeGreaterThan(image!.y + image!.height);
-    expect(intro!.y + intro!.height <= title!.y || intro!.x + intro!.width <= title!.x).toBe(true);
+    expect(intro!.y + intro!.height <= map!.y || intro!.x + intro!.width <= map!.x).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
   }
 });
@@ -238,6 +239,9 @@ test("notes: every explorable on every note mounts, zero errors", async ({ page 
 test("without JavaScript the content is complete", async ({ browser }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage();
+  await page.goto("/");
+  await page.locator(".landing-map a[data-map-zone='water']").click();
+  await expect(page).toHaveURL(/\/water\/?$/);
   await page.goto("/projects/mongla");
   await expect(page.getByRole("heading", { name:"Mongla", exact:true })).toBeVisible();
   await page.goto("/lessons/the-kill-switch-that-said-clear");
@@ -437,8 +441,8 @@ test("the observatory remains usable after leaving for work and returning throug
   await page.locator(".hud").getByRole("link", { name:"Work", exact:true }).click();
   await expect(page).toHaveURL(/\/everything\/?$/);
   await page.getByRole("link", { name:"Fahim Faisal, home", exact:true }).click();
-  await page.locator("#explore").click();
-  await page.locator('.zones button[data-zone="water"]').click();
+  await page.locator(".landing-map a[data-map-zone='water']").click();
+  await expect(page).toHaveURL(/\/#water$/);
   await expect(page.locator('.plate[data-plate="water"].on')).toBeVisible();
   await page.locator('.things [data-focus="mongla"]').click();
   await expect(page.locator('.objpanel[data-obj="mongla"].on')).toBeVisible();
