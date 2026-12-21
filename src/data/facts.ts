@@ -5,7 +5,7 @@
  *
  * Sources:
  *   cv26   = the 2026 CV PDF (main branch, static/fahim-faisal-cv.pdf)
- *   mongla = https://fh1m.github.io/mongla_ws/ (RoboSub records read from RoboNation score sheets)
+ *   arati = https://compasless.github.io/arati_ws/ (RoboSub records read from RoboNation score sheets)
  *   repo   = the named GitHub repository
  *   user   = Fahim's direct rebuild clarifications, including his August 2026 departure
  */
@@ -33,7 +33,7 @@ export interface Education {
 
 export const education: Education[] = [
   { org: "United International University (UIU)", degree: "B.Sc. Computer Science and Engineering", dates: "Fall 2026 – present", current: true, source: "user" },
-  { org: "BRAC University", degree: "B.Sc. Computer Science, minor in Electrical and Electronic Engineering", dates: "Sep 2023 – Aug 2026", note: "Left in August 2026, a decision made on principle.", source: "cv26, user, mongla" },
+  { org: "BRAC University", degree: "B.Sc. Computer Science, minor in Electrical and Electronic Engineering", dates: "Sep 2023 – Aug 2026", note: "Left in August 2026, a decision made on principle.", source: "cv26, user, arati" },
   { org: "IU International University of Applied Sciences", degree: "B.Sc. Autonomous Systems (one semester, on campus)", dates: "2024", note: "Bad Honnef, Germany.", source: "cv26" },
 ];
 
@@ -56,15 +56,15 @@ export const hailoSharing = {
   measuredDownwardHz: 30.1,
   measuredXfeatHz: 3.1,
   input: "one repeated downward frame",
-  source: "https://github.com/fh1m/mongla_ws/blob/c957ba915e6f0574eff244c3e27eca42fa5fae9a/.claude/context/measured-bars.md?plain=1#L8603-L8673",
+  source: "https://github.com/Compasless/arati_ws/blob/c957ba915e6f0574eff244c3e27eca42fa5fae9a/.claude/context/measured-bars.md?plain=1#L8603-L8673",
 } as const;
 
 /** December 18 field record, not a cumulative live counter or competition result. */
-export const monglaWater = {
-  href: "/notes/mongla-water-tests/",
-  image: "/media/mongla/sauvc-pool.webp",
-  imageAlt: "Mongla in the pool in the public SAUVC pre-qualification film, December 2026",
-  video: "/media/mongla/sauvc-pool.mp4",
+export const aratiWater = {
+  href: "/notes/arati-water-tests/",
+  image: "/media/arati/sauvc-pool.webp",
+  imageAlt: "Arati in the pool in the public SAUVC pre-qualification film, December 2026",
+  video: "/media/arati/sauvc-pool.mp4",
   date: "2026-12-18",
   untetheredSeconds: 31.9,
   routeRuns: 5,
@@ -82,10 +82,10 @@ export const roles: Role[] = [
       "The 2026 two-vehicle design pairs Duburi 4.5 and Dubomini 2.0 with a shared ROS 2 stack and an in-house inter-vehicle link; YOLO26 replaced YOLOv11 for NMS-free inference on a Jetson Orin Nano.",
       "Co-author of the team's Technical Design Reports for RoboSub 2025 and 2026.",
     ],
-    source: "cv26, mongla, user",
+    source: "cv26, arati, user",
   },
   {
-    org: "Mongla (independent)", title: "Author · autonomy stack for AUVs", dates: "Apr 2026 – present", url: "https://github.com/fh1m/mongla_ws",
+    org: "Arati (independent)", title: "Author · autonomy stack for AUVs", dates: "Apr 2026 – present", url: "https://github.com/Compasless/arati_ws",
     points: [
       "Independent ROS 2 autonomy stack: perception, estimation and a mission language over MAVLink to a 500 Hz control board.",
       "Ran the mission-to-thruster control path untethered in water in December 2026. Five runs of the video route completed on 18 December; Team Compasless submitted the film for SAUVC 2027 pre-qualification.",
@@ -93,7 +93,7 @@ export const roles: Role[] = [
       "Every capability carries the file or the measurement behind it; the blocked rows stay visible.",
       "Contributor to the SROT control board's Hengla firmware and its Bondor ground station (Rakibul Islam's projects).",
     ],
-    source: "mongla, repo",
+    source: "arati, repo",
   },
   {
     org: "Dubotech", title: "Junior Autonomous Engineer", dates: "Oct 2025 – Feb 2026",
@@ -144,8 +144,8 @@ export interface Result {
 }
 
 export const results: Result[] = [
-  { year: 2026, event: "RoboSub 2026", team: "BRACU Duburi", result: "8th of 58 teams", detail: "Best round 6,234 points (semi-final 2). Two vehicles qualified for the semi-finals. Engineering lead.", source: "mongla, cv26" },
-  { year: 2025, event: "RoboSub 2025", team: "BRACU Duburi", result: "8th of 58 teams, Entrepreneurship award", detail: "Best round 4,083 points (semi-final 1). Direct-qualified for the semi-finals. Vision sub-team lead.", source: "mongla, cv26" },
+  { year: 2026, event: "RoboSub 2026", team: "BRACU Duburi", result: "8th of 58 teams", detail: "Best round 6,234 points (semi-final 2). Two vehicles qualified for the semi-finals. Engineering lead.", source: "arati, cv26" },
+  { year: 2025, event: "RoboSub 2025", team: "BRACU Duburi", result: "8th of 58 teams, Entrepreneurship award", detail: "Best round 4,083 points (semi-final 1). Direct-qualified for the semi-finals. Vision sub-team lead.", source: "arati, cv26" },
   { year: 2025, event: "University Rover Challenge 2025", team: "BRACU Mongol-Tori", result: "Global top 10, as reported by BRAC University", detail: "Autonomous subteam: typing arm, vision unit, dataset pipeline.", source: "cv26, bracu.ac.bd news" },
 ];
 

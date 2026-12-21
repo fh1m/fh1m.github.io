@@ -1,9 +1,9 @@
 /**
  * What each of the machine's forms is, in real hardware and real numbers. Every figure has a source:
- * the 2024 gimbal gists, Mongla's snapshot (src/data/mongla.json), the E-Bhapa repo, Dristy.
+ * the 2024 gimbal gists, Arati's snapshot (src/data/arati.json), the E-Bhapa repo, Dristy.
  */
 import { domainColours } from "../data/palette";
-import { monglaWater } from "../data/facts";
+import { aratiWater } from "../data/facts";
 export interface ZoneInfo {
   id: "air" | "water" | "earth" | "fire"; name: string; bn: string; colour: string;
   form: string; line: string; real: string; specs: [string, string][]; source: { label: string; href: string };
@@ -20,11 +20,11 @@ export const ZONE_INFO: ZoneInfo[] = [
     source: { label: "the two gists, 12 and 13 Sep 2024", href: "https://gist.github.com/fh1m/139d52f53c70b3b8b7f45b944ee0ea1c" },
   },
   {
-    id:"water", objects:["duburi","mongla","mongla-sim","green-at-depth","interview-bottle"], name:"Water", bn:"জল", colour:domainColours.water, form:"A stack for an underwater vehicle",
+    id:"water", objects:["duburi","arati","arati-sim","green-at-depth","interview-bottle"], name:"Water", bn:"জল", colour:domainColours.water, form:"A stack for an underwater vehicle",
     line: "Ordinary Wi-Fi and GNSS are not dependable through-water links. An untethered mission has to use the observations and links it actually has, including their age and limits.",
-    real: "On 18 December 2026, Mongla’s ROS 2 mission runner and Rakibul Islam’s Hengla firmware ran the control path untethered in water.",
-    specs: [["Thrusters", `${monglaWater.thrusters}`], ["Board loop", `${monglaWater.controlHz} Hz`], ["Video route", `${monglaWater.routeRuns} / ${monglaWater.routeRuns} runs completed`], ["Untethered in film", `${monglaWater.untetheredSeconds} s`], ["SAUVC 2027", "Pre-qualification video submitted"]],
-    source: { label: "Watch the run and read what changed", href: monglaWater.href },
+    real: "On 18 December 2026, Arati’s ROS 2 mission runner and Rakibul Islam’s Hengla firmware ran the control path untethered in water.",
+    specs: [["Thrusters", `${aratiWater.thrusters}`], ["Board loop", `${aratiWater.controlHz} Hz`], ["Video route", `${aratiWater.routeRuns} / ${aratiWater.routeRuns} runs completed`], ["Untethered in film", `${aratiWater.untetheredSeconds} s`], ["SAUVC 2027", "Pre-qualification video submitted"]],
+    source: { label: "Watch the run and read what changed", href: aratiWater.href },
   },
   {
     id:"earth", objects:["mongol-tori","e-bhapa","four-leds","rupsha"], name:"Earth", bn:"মাটি", colour:domainColours.earth, form:"A rover with a typing arm",

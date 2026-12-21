@@ -5,14 +5,14 @@ date: "2026-11-08"
 series: build
 part: 4
 kind: essay
-repo: mongla_ws
-hero: /media/mongla/pid-lab.webp
-heroAlt: "The interactive PID panel on the Mongla site: a step response curve and gain sliders"
+repo: arati_ws
+hero: /media/arati/pid-lab.webp
+heroAlt: "The interactive PID panel on the Arati site: a step response curve and gain sliders"
 sources:
-  - { label: "f24b01c: the original closed-loop depth simulation", href: "https://github.com/fh1m/mongla_ws/commit/f24b01ce59813e0e1c578e43bfb89f41ae97abee" }
-  - { label: "Pinned roadmap G1: prior DEPTH_HOLD tests versus unvalidated AUTO", href: "https://github.com/fh1m/mongla_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/ROADMAP.md" }
+  - { label: "f24b01c: the original closed-loop depth simulation", href: "https://github.com/Compasless/arati_ws/commit/f24b01ce59813e0e1c578e43bfb89f41ae97abee" }
+  - { label: "Pinned roadmap G1: prior DEPTH_HOLD tests versus unvalidated AUTO", href: "https://github.com/Compasless/arati_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/ROADMAP.md" }
   - { label: "MAVLink common messages", href: "https://mavlink.io/en/messages/common.html" }
-  - { label: "srot-control-board (Hengla firmware)", href: "https://github.com/RakibulIslam1/srot-control-board" }
+  - { label: "srot-control-board (Hengla firmware)", href: "https://github.com/Compasless/srot-control-board" }
 ---
 import Fig from "../../components/note/Fig.astro";
 import Bars from "../../components/note/Bars.astro";
@@ -27,7 +27,7 @@ The September experiment ran the board's depth-control code against a Fossen dyn
 
 The boundary in question is one USB-C cable between the Pi, which thinks, and the control board, which acts. Everything the Pi says crosses it as MAVLink 2 frames, and the frame for the most ordinary thing the vehicle is ever asked to do is small enough to read byte by byte. There's no thrust in it: no motor, no angle, no depth. It says what the Pi wants; how the hull achieves it is the board's business.
 
-<Explore id="wire" n="fig 1" title="move_forward, as it leaves the Pi" hint="drag the seconds and the gain" caption="One COMMAND_LONG frame, packed the way pymavlink packs it: little-endian, trailing zeros truncated, an X.25 checksum seeded with the message's own crc_extra. At 3 s and gain 40 it reproduces Mongla's published frame exactly: 44 bytes, CRC 0x1EFD." />
+<Explore id="wire" n="fig 1" title="move_forward, as it leaves the Pi" hint="drag the seconds and the gain" caption="One COMMAND_LONG frame, packed the way pymavlink packs it: little-endian, trailing zeros truncated, an X.25 checksum seeded with the message's own crc_extra. At 3 s and gain 40 it reproduces Arati's published frame exactly: 44 bytes, CRC 0x1EFD." />
 
 That's the good news about a boundary like this: it's narrow enough to be inspected. The bad news is below.
 
@@ -66,6 +66,6 @@ The integral term earns its place in the constant-buoyancy experiment. With a co
 
 Overshoot behaves like a physical system should, recorded as numbers rather than shapes: target 0.5 m gave 0.202 m of overshoot at a peak descent of 0.42 m/s; target 1.0 m gave 0.307 m.
 
-<Fig src="/media/mongla/pid-lab.webp" alt="The Mongla site's PID panel: a response curve with overshoot and the three gain controls" caption="The control-loop explainer on the Mongla site: P, I, D, a current that pushes sideways, and the loop rate." wide />
+<Fig src="/media/arati/pid-lab.webp" alt="The Arati site's PID panel: a response curve with overshoot and the three gain controls" caption="The control-loop explainer on the Arati site: P, I, D, a current that pushes sideways, and the loop rate." wide />
 
 The useful result is an exercised software boundary: positive-down input to the depth controller must not be confused with negative-below-surface telemetry. The plant's drag, thrust and buoyancy assumptions still need physical identification. The roadmap therefore keeps the AUTO depth-loop checks as prerequisites for real automatic motion; this simulation does not close them. For the other frame convention in the same stack, read [constructing estimator truth](/notes/scoring-an-estimator-against-a-truth-that-did-not-exist/).

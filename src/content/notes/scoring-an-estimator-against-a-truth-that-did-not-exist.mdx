@@ -5,15 +5,15 @@ date: "2026-09-23"
 series: truth
 part: 5
 kind: essay
-repo: mongla_ws
-hero: /media/mongla/sim-bluerov-gate.webp
+repo: arati_ws
+hero: /media/arati/sim-bluerov-gate.webp
 heroAlt: "A simulated vehicle approaching a gate in a simulated pool"
 sources:
   - { label: "Fossen, Handbook of Marine Craft Hydrodynamics and Motion Control", href: "https://www.fossen.biz/wiley/" }
-  - { label: "cc8037c: the original truth harness and nominal baseline", href: "https://github.com/fh1m/mongla_ws/commit/cc8037c94abd1462e90798d05b2644a0fb1fd899" }
-  - { label: "0039212: correcting the ideal initial position", href: "https://github.com/fh1m/mongla_ws/commit/0039212cd60670838e130f1be51a330409602c33" }
-  - { label: "Pinned synthetic-sensor and scoring source", href: "https://github.com/fh1m/mongla_ws/blob/3c7632d7b938abad6acf7fc00fccd5b35943ef4a/tools/control_bench/localization_truth.py" }
-  - { label: "mongla_ws", href: "https://github.com/fh1m/mongla_ws" }
+  - { label: "cc8037c: the original truth harness and nominal baseline", href: "https://github.com/Compasless/arati_ws/commit/cc8037c94abd1462e90798d05b2644a0fb1fd899" }
+  - { label: "0039212: correcting the ideal initial position", href: "https://github.com/Compasless/arati_ws/commit/0039212cd60670838e130f1be51a330409602c33" }
+  - { label: "Pinned synthetic-sensor and scoring source", href: "https://github.com/Compasless/arati_ws/blob/3c7632d7b938abad6acf7fc00fccd5b35943ef4a/tools/control_bench/localization_truth.py" }
+  - { label: "arati_ws", href: "https://github.com/Compasless/arati_ws" }
 ---
 import Fig from "../../components/note/Fig.astro";
 import Pull from "../../components/note/Pull.astro";
@@ -31,7 +31,7 @@ The pinned revision schedules IMU and velocity observations at 50 Hz, with depth
 
 Generating an accelerometer reading needs more than differentiating the body's velocity components. In a rotating body frame, the source includes the transport term `ω × v`, then subtracts gravity expressed in the body frame. Omitting that term would feed the filter an acceleration error during turns and could make an apparent estimator defect originate in the harness.
 
-<Fig src="/media/mongla/sim-bluerov-gate.webp" alt="A simulated vehicle near a gate in the simulator" caption="Visual context from the simulator, not the scoring harness's observation stream. The numerical study reads plant state directly and synthesises observations; it does not recover ground truth from the rendered water." wide />
+<Fig src="/media/arati/sim-bluerov-gate.webp" alt="A simulated vehicle near a gate in the simulator" caption="Visual context from the simulator, not the scoring harness's observation stream. The numerical study reads plant state directly and synthesises observations; it does not recover ground truth from the rendered water." wide />
 
 ## The frame seam that cost −1,988 degrees
 

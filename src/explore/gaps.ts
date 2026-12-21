@@ -1,12 +1,12 @@
 /**
- * Two real findings from RoboSub 2025 footage (mongla_ws detection-continuity.md):
+ * Two real findings from RoboSub 2025 footage (arati_ws detection-continuity.md):
  *  1. 71 detection gaps: p50 0.155 s, p90 0.651 s, p99 2.418 s, max 4.00 s, and the lock ladder's
  *     rungs with the fraction of gaps each covers.
  *  2. The tracker's track-creation threshold (0.6, inherited from pedestrian benchmarks) sat above
  *     99.4 % of real underwater scores, so the tracker emitted nothing.
  * Between the measured percentiles, the curve is interpolated in log-time, and says so.
  */
-import data from "../data/mongla.json";
+import data from "../data/arati.json";
 import { C, s, svg, set, h, scrub, sentence, readout, choice, axis, poke } from "./kit";
 
 export function mount(root: HTMLElement) {

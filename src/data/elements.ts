@@ -5,7 +5,7 @@
 import { lessons, type Element } from "./lessons";
 import commitsData from "./commits.json";
 import { domainColours } from "./palette";
-import { hailoSharing, monglaWater } from "./facts";
+import { hailoSharing, aratiWater } from "./facts";
 /** Commit counts come from the snapshot (scripts/mine-commits.mjs), never typed in. */
 export const commitCount = (key: string) => (commitsData.projects as Record<string, { commits: unknown[] }>)[key].commits.length.toLocaleString("en-US");
 
@@ -24,12 +24,12 @@ export const projects: Project[] = [
   { slug: "meghdhut", element: "air", title: "Meghdhut", years: "2026 →", role: "author", status: "private · early", private: true, summary: "A private GPS-denied drone-autonomy workspace: engineering foundations and a harness, with no flight claimed. Related completed public investigations below document earlier flight-control code and recorded-input visual-guidance replay; they are not Meghdhut flight results.", notes: [{ href: "/notes/rockets", label: "Earlier flight-control and trajectory work" }, { href: "/notes/dhrubotara", label: "Public visual-guidance replay and geometry investigation" }] },
   // Water
   { slug: "duburi", element: "water", title: "BRACU Duburi", years: "Sep 2023 – Aug 2026", role: "former engineering lead; previously vision lead", status: "team · competed", repo: "fh1m/duburi-rnd", commitsKey: "duburi", summary: "Bangladesh's autonomous underwater vehicle team. I joined the vision subteam in 2023, led it, and in 2026 was Team Lead (Engineering) for a two-vehicle campaign. The team's 2026 report describes a shared stack and an in-house link for Duburi 4.5 and Dubomini 2.0. 8th of 58 at RoboSub in 2025 and 2026. I left BRAC University and Duburi in August 2026. The research codebase for Duburi 4.2 is public.", notes: [{ href: "/notes/duburi", label: "how Duburi learned to see" }] },
-  { slug: "mongla", element: "water", title: "Mongla", years: "2026 →", role: "autonomy author (board and firmware: Rakibul Islam)", status: "water-tested · control", repo: "fh1m/mongla_ws", commitsKey: "mongla", summary: "An independent ROS 2 autonomy stack for underwater vehicles. Its mission-to-thruster control path ran untethered in water in December 2026. Team Compasless submitted the video for SAUVC 2027 pre-qualification; the run did not use visual guidance or position control.", notes: [{ href: monglaWater.href, label: "Three nights to swim untethered · film and field notes" }, { href: "/notes/mongla/", label: "The architecture and earlier bench work" }, { href: hailoSharing.source, label: "Measured accelerator-sharing bench · 2026-11-19" }, { href: "/notes/the-engine-room/", label: "The engine room" }] },
-  { slug: "mongla-sim", element: "water", title: "Mongla Sim", years: "2026", role: "author", status: "sim", repo: "fh1m/mongla_sim", commitsKey: "mongla-sim", summary: "Gazebo and ArduSub SITL with six courses, a native DVL and an operator lab; refereed against the autonomy by a contract test.", notes: [{ href: "/notes/mongla-sim", label: "the pool we built" }] },
+  { slug: "arati", element: "water", title: "Arati", years: "2026 →", role: "autonomy author (board and firmware: Rakibul Islam)", status: "water-tested · control", repo: "Compasless/arati_ws", commitsKey: "arati", summary: "An independent ROS 2 autonomy stack for underwater vehicles. Its mission-to-thruster control path ran untethered in water in December 2026. Team Compasless submitted the video for SAUVC 2027 pre-qualification; the run did not use visual guidance or position control.", notes: [{ href: aratiWater.href, label: "Three nights to swim untethered · film and field notes" }, { href: "/notes/arati/", label: "The architecture and earlier bench work" }, { href: hailoSharing.source, label: "Measured accelerator-sharing bench · 2026-11-19" }, { href: "/notes/the-engine-room/", label: "The engine room" }] },
+  { slug: "arati-sim", element: "water", title: "Arati Sim", years: "2026", role: "author", status: "sim", repo: "fh1m/arati_sim", commitsKey: "arati-sim", summary: "Gazebo and ArduSub SITL with six courses, a native DVL and an operator lab; refereed against the autonomy by a contract test.", notes: [{ href: "/notes/arati-sim", label: "the pool we built" }] },
   { slug: "green-at-depth", element: "water", title: "Green, at depth", years: "2023 → 2026", role: "author", status: "re-graded", repo: "fh1m/green-at-depth", summary: "A 2023 colour threshold, sunk metre by metre through a model of water. Its first failure is a hallucination, not blindness.", notes: [{ href: "/notes/green-at-depth", label: "the note" }] },
   { slug: "interview-bottle", element: "water", title: "The interview bottle", years: "2023 → 2026", role: "author", status: "re-graded", repo: "fh1m/interview-bottle", summary: "The team's entry task, graded properly: the test set was the training set.", notes: [{ href: "/notes/interview-bottle", label: "the note" }] },
   // Earth
-  { slug: "rupsha", element: "earth", title: "Rupsha", years: "2026 →", role: "author", status: "sim · chassis in build", repo: "fh1m/rupsha_ws", commitsKey: "rupsha", summary: "A rover stack named for the river upstream of Mongla: same fundamentals, a different vehicle. Nothing is FIELD yet.", notes: [] },
+  { slug: "rupsha", element: "earth", title: "Rupsha", years: "2026 →", role: "author", status: "sim · chassis in build", repo: "fh1m/rupsha_ws", commitsKey: "rupsha", summary: "A rover stack named for the river upstream of Arati: same fundamentals, a different vehicle. Nothing is FIELD yet.", notes: [] },
   { slug: "mongol-tori", element: "earth", title: "A rover arm that types", years: "2024 – 2025", role: "IK, vision unit, OCR, dataset", status: "team · competed", summary: "My BRACU Mongol-Tori work: key detection, OCR, a separate vision unit and two-link arm control for the URC typing task.", notes: [{ href: "/notes/rovers", label: "the note" }] },
   { slug: "e-bhapa", element: "earth", title: "E-Bhapa", years: "2024 → 2026", role: "author", status: "re-graded", repo: "fh1m/E-Bhapa", summary: "One night, one sensor and a campus cat for a role model. The later audit finds a drive adapter that cannot command independent wheel speeds.", notes: [{ href: "/notes/e-bhapa", label: "the note" }] },
   { slug: "four-leds", element: "earth", title: "Four LEDs", years: "2024 → 2026", role: "author", status: "re-graded", repo: "fh1m/four-leds", summary: "A 2024 camera-and-Arduino rig, revisited as a delayed control loop. The later model asks what binary direction lights leave for the person to figure out.", notes: [{ href: "/notes/four-leds", label: "the note" }] },
@@ -42,17 +42,17 @@ export const projects: Project[] = [
   { slug: "tools", element: "fire", title: "Small sharp tools", years: "2023 – 2026", role: "author", status: "tools + course prototypes", summary: "A start page, a WebAuthn course prototype, and a terminal chat whose plaintext and encrypted traffic can be inspected.", notes: [{ href: "/notes/passless", label: "passless" }, { href: "/notes/secure-p2p-chat", label: "what Wireshark sees" }] },
 ];
 
-/** Numbers copied from sources (mongla.json, READMEs, the TRUTH ledger); galleries are real media only. */
+/** Numbers copied from sources (arati.json, READMEs, the TRUTH ledger); galleries are real media only. */
 const extra: Record<string, Pick<Project, "place" | "figures" | "gallery">> = {
-  mongla: { place: "mongla",
-    figures: [[`${monglaWater.controlHz} Hz`, "Hengla board loop"], [`${monglaWater.thrusters}`, "thrusters on the water-tested hull"], [`${monglaWater.routeRuns} / ${monglaWater.routeRuns}`, "video-route runs completed · 18 Dec 2026"], [`${monglaWater.untetheredSeconds} s`, "untethered in the submitted film"]],
-    gallery: [["/media/mongla/perception-preview.webp", "Recorded Mirpur pool footage with a later Mongla detector overlay; not an in-water Mongla trial."], ["/media/mongla-docs/hud_murky.webp", "An archived operator display on a murky replay frame. Displayed confidence is not an accuracy evaluation."], ["/media/mongla/flow-lab.webp", "The optical-flow lab: bench investigation, not an underwater DVL validation."], ["/media/mongla-docs/mongla-plan.webp", "Unfinished hull CAD, retained as design context rather than the project preview."]] },
+  arati: { place: "arati",
+    figures: [[`${aratiWater.controlHz} Hz`, "Hengla board loop"], [`${aratiWater.thrusters}`, "thrusters on the water-tested hull"], [`${aratiWater.routeRuns} / ${aratiWater.routeRuns}`, "video-route runs completed · 18 Dec 2026"], [`${aratiWater.untetheredSeconds} s`, "untethered in the submitted film"]],
+    gallery: [["/media/arati/perception-preview.webp", "Recorded Mirpur pool footage with a later Arati detector overlay; not an in-water Arati trial."], ["/media/arati-docs/hud_murky.webp", "An archived operator display on a murky replay frame. Displayed confidence is not an accuracy evaluation."], ["/media/arati/flow-lab.webp", "The optical-flow lab: bench investigation, not an underwater DVL validation."], ["/media/arati-docs/arati-plan.webp", "Unfinished hull CAD, retained as design context rather than the project preview."]] },
   duburi: { place: "irvine",
     figures: [["8th / 58", "RoboSub 2025"], ["8th / 58", "RoboSub 2026"], ["4,083 → 6,234", "best round, points"], ["Sep 2023", "joined, junior AI & MV"]],
-    gallery: [["/media/mongla-docs/team-bd-flag.webp", "Walking in with the flag of Bangladesh."], ["/media/mongla-docs/robosub-tent.webp", "The pit. Most of RoboSub happens under a tent."], ["/media/mongla-docs/pool-dual-auvs.webp", "Two vehicles in the pool. Both the programme's."], ["/media/mongla-docs/robosub-torpedo.webp", "The vehicle's own camera at RoboSub, facing the torpedo board. The boxes and the display are today's Mongla detector, run on that footage later."], ["/media/mongla-docs/robosub-octagon.webp", "The same camera looking up at the octagon. Today's detector finds it at 0.91."], ["/media/duburi/pool-test.webp", "On the deck, dry, which is where vehicles spend most of their lives."], ["/media/duburi26/dubomini-render.webp", "Dubomini, the team's small second vehicle: eight T200s around a rectangular hull. Render: BRACU Duburi."], ["/media/duburi26/team-flag.webp", "BRACU Duburi with the flag. Photo: BRACU Duburi."], ["/media/duburi26/tent-brief.webp", "Under the tent at RoboSub 2026, before a run. Photo: BRACU Duburi."]] },
-  "mongla-sim": { place: "mongla",
-    figures: [["6", "courses"], [commitCount("mongla-sim"), "commits"]],
-    gallery: [["/media/mongla-docs/water-clear.webp", "Clear water."], ["/media/mongla-docs/water-murky.webp", "The same gate, one turbidity parameter later."], ["/media/mongla/sim-slalom.webp", "Slalom."], ["/media/mongla/sim-bins-torpedo.webp", "Bins and torpedo."]] },
+    gallery: [["/media/arati-docs/team-bd-flag.webp", "Walking in with the flag of Bangladesh."], ["/media/arati-docs/robosub-tent.webp", "The pit. Most of RoboSub happens under a tent."], ["/media/arati-docs/pool-dual-auvs.webp", "Two vehicles in the pool. Both the programme's."], ["/media/arati-docs/robosub-torpedo.webp", "The vehicle's own camera at RoboSub, facing the torpedo board. The boxes and the display are today's Arati detector, run on that footage later."], ["/media/arati-docs/robosub-octagon.webp", "The same camera looking up at the octagon. Today's detector finds it at 0.91."], ["/media/duburi/pool-test.webp", "On the deck, dry, which is where vehicles spend most of their lives."], ["/media/duburi26/dubomini-render.webp", "Dubomini, the team's small second vehicle: eight T200s around a rectangular hull. Render: BRACU Duburi."], ["/media/duburi26/team-flag.webp", "BRACU Duburi with the flag. Photo: BRACU Duburi."], ["/media/duburi26/tent-brief.webp", "Under the tent at RoboSub 2026, before a run. Photo: BRACU Duburi."]] },
+  "arati-sim": { place: "arati",
+    figures: [["6", "courses"], [commitCount("arati-sim"), "commits"]],
+    gallery: [["/media/arati-docs/water-clear.webp", "Clear water."], ["/media/arati-docs/water-murky.webp", "The same gate, one turbidity parameter later."], ["/media/arati/sim-slalom.webp", "Slalom."], ["/media/arati/sim-bins-torpedo.webp", "Bins and torpedo."]] },
   rupsha: { place: "khulna",
     figures: [["~3 %", "tag range long, Gazebo"], ["4.5 m", "seen every frame"], ["8 m", "never seen"], ["0", "FIELD claims"]],
     gallery: [["/media/rupsha/range.svg", "A 20 cm tag, a 70° lens: seen every frame at 4.5 m, never at 8."], ["/media/rupsha/rupsha-failsafe.svg", "The Pi goes quiet. The board holds 3.6 s later."], ["/media/rupsha/rupsha-split.svg", "Two computers, one cable."], ["/media/rupsha/rupsha-states.svg", "One marker leg, four states."]] },
@@ -85,9 +85,9 @@ const extra: Record<string, Pick<Project, "place" | "figures" | "gallery">> = {
 };
 /** The lead photo per project, chosen by looking at each image (see DESIGN.md). */
 const heroes: Record<string, [string, string]> = {
-  mongla: [monglaWater.image, monglaWater.imageAlt],
-  duburi: ["/media/mongla-docs/robosub-deploy.webp", "Deploying the vehicle at RoboSub"],
-  "mongla-sim": ["/media/mongla/sim-gate-course.webp", "The simulated gate course"],
+  arati: [aratiWater.image, aratiWater.imageAlt],
+  duburi: ["/media/arati-docs/robosub-deploy.webp", "Deploying the vehicle at RoboSub"],
+  "arati-sim": ["/media/arati/sim-gate-course.webp", "The simulated gate course"],
   rupsha: ["/media/rupsha/rupsha-approach.svg", "Where the camera stops: side view of the rover approaching a tag"],
   dristy: ["/media/dristy/object.webp", "On-device detection on the K210's LCD: tvmonitor 61%"],
   den: ["/media/den/arete-main.webp", "The main screen of Arete, the laptop"],
@@ -112,7 +112,7 @@ const benches: Record<string, [string, string, string]> = {
   pareidolia: ["haar", "The nine features a 2001 face detector checks first", "hover a feature"],
   "green-at-depth": ["colour-depth", "Sink a colour card through water", "drag the depth"],
   duburi: ["robosub", "Where the RoboSub points came from", "pick a year, hover a task"],
-  mongla: ["hull", "Earlier hull design · preserved CAD", "Inspect the historical design, not the water-tested hull"],
+  arati: ["hull", "Earlier hull design · preserved CAD", "Inspect the historical design, not the water-tested hull"],
   tools: ["query", "The start page's query grammar", "type a query"],
 };
 /** One line per track, in the voice, and the one number that matters. Every claim is sourced above or in the notes. */
@@ -121,8 +121,8 @@ const tracks: Record<string, [string, string]> = {
   gimbal: ["A filter with no memory, holding a rocket upright. Mostly.", "2 gists"],
   meghdhut: ["GPS-denied autonomy, building on earlier flight-control and visual-navigation work. Not flying yet.", "private"],
   duburi: ["From vision subteam to engineering lead. Water grades on a curve.", "8th / 58, twice"],
-  mongla: ["The Pi sent the intent; the board kept depth and heading. Five untethered runs completed the video route.", "18 Dec 2026"],
-  "mongla-sim": ["A pool that never closes, refereed by a contract test.", "6 courses"],
+  arati: ["The Pi sent the intent; the board kept depth and heading. Five untethered runs completed the video route.", "18 Dec 2026"],
+  "arati-sim": ["A pool that never closes, refereed by a contract test.", "6 courses"],
   "green-at-depth": ["Sink a green arrow until the threshold starts seeing things.", "re-graded"],
   "interview-bottle": ["The test set was the training set. I graded myself and passed.", "re-graded"],
   rupsha: ["A rover that has only ever driven inside a computer. It says so on the label.", "0 FIELD claims"],

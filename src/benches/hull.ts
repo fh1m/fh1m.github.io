@@ -1,6 +1,6 @@
 /**
- * The Mongla hull, from its own CAD (hull.mgla, packed by mongla_ws tools/site/pack_hull.py):
- *   'MGLA' | u16 version | u16 indexBytes | u32 verts | u32 tris | f32 centre[3] | f32 scale
+ * The Arati hull, from its own CAD (hull.arti, packed by arati_ws tools/site/pack_hull.py):
+ *   'ARTI' | u16 version | u16 indexBytes | u32 verts | u32 tris | f32 centre[3] | f32 scale
  *   [v3+: u16 nParts | f32 dir[3]*nParts] | i16 pos[3]*verts | [v2+: u8 col[3]*verts] | [v3+: u8 part*verts] | idx
  * Positions are normalised int16 inside the bounding sphere. Drag the fader to take it apart.
  */
@@ -17,7 +17,7 @@ const STOPS = [
 
 function parse(buf: ArrayBuffer) {
   const dv = new DataView(buf);
-  if (String.fromCharCode(dv.getUint8(0), dv.getUint8(1), dv.getUint8(2), dv.getUint8(3)) !== "MGLA") throw new Error("not a hull container");
+  if (String.fromCharCode(dv.getUint8(0), dv.getUint8(1), dv.getUint8(2), dv.getUint8(3)) !== "ARTI") throw new Error("not a hull container");
   const version = dv.getUint16(4, true), idxBytes = dv.getUint16(6, true);
   const nv = dv.getUint32(8, true), nt = dv.getUint32(12, true);
   let off = 16 + 12 + 4, dirs = new Float32Array(0), nParts = 0;
@@ -36,7 +36,7 @@ export function mount(el: HTMLElement, bus: EventTarget) {
   el.prepend(holder);
   const gl2 = (() => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } })();
   if (!gl2) {
-    holder.innerHTML = `<img src="/media/mongla-docs/mongla-iso.webp" alt="The Mongla hull CAD" style="width:100%;height:100%;object-fit:cover" />`;
+    holder.innerHTML = `<img src="/media/arati-docs/arati-iso.webp" alt="The Arati hull CAD" style="width:100%;height:100%;object-fit:cover" />`;
     say("WebGL2 isn't available here, so this is the CAD as a still. The same mesh, rendered at 2800 px.");
     return;
   }
@@ -44,7 +44,7 @@ export function mount(el: HTMLElement, bus: EventTarget) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
   renderer.setClearColor(0x02040a);
   renderer.domElement.setAttribute("role", "img");
-  renderer.domElement.setAttribute("aria-label", "The Mongla AUV hull, rendered from its CAD mesh, taking itself apart as the fader moves");
+  renderer.domElement.setAttribute("aria-label", "The Arati AUV hull, rendered from its CAD mesh, taking itself apart as the fader moves");
   holder.append(renderer.domElement);
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x02040a, 3.2, 6.5);
@@ -83,7 +83,7 @@ export function mount(el: HTMLElement, bus: EventTarget) {
     render();
   };
 
-  fetch("/media/hull.mgla").then((r) => { if (!r.ok) throw new Error(`hull ${r.status}`); return r.arrayBuffer(); }).then((buf) => {
+  fetch("/media/hull.arti").then((r) => { if (!r.ok) throw new Error(`hull ${r.status}`); return r.arrayBuffer(); }).then((buf) => {
     const m = parse(buf);
     base = new Float32Array(m.nv * 3);
     for (let i = 0; i < m.nv * 3; i++) base[i] = m.pos[i] / 32767;
@@ -104,6 +104,6 @@ export function mount(el: HTMLElement, bus: EventTarget) {
   slider(el, { label: "take it apart", min: 0, max: 1, step: 0.01, value: 0, fmt: (v) => `${Math.round(v * 100)} %`, id: "hull-x" }, (v) => { explode = v; apply(); });
   const note = document.createElement("p");
   note.className = "bench-note";
-  note.innerHTML = 'The CAD itself, packed by <a href="https://github.com/fh1m/mongla_ws">mongla_ws</a>: not a render made for this page. Stops from the Mongla teardown.';
+  note.innerHTML = 'The CAD itself, packed by <a href="https://github.com/Compasless/arati_ws">arati_ws</a>: not a render made for this page. Stops from the Arati teardown.';
   el.append(note);
 }

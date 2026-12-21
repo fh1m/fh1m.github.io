@@ -22,9 +22,9 @@ const TRY: Record<string, { id?: string; bench?: string; title: string; hint: st
 };
 const LINK: Record<string, { lesson: string; project: string; photo?: [string, string] }> = {
   air: { lesson: "a-filter-with-no-memory", project: "gimbal" },
-  water: { lesson: "a-mailbox-not-a-queue", project: "mongla", photo: ["/media/lab/latency-verdict.webp", "Archived bench report, not a current performance guarantee. Later measurements and timestamp corrections qualify its sensor-limit verdict."] },
+  water: { lesson: "a-mailbox-not-a-queue", project: "arati", photo: ["/media/lab/latency-verdict.webp", "Archived bench report, not a current performance guarantee. Later measurements and timestamp corrections qualify its sensor-limit verdict."] },
   earth: { lesson: "uint8-and-the-polite-crawl", project: "e-bhapa", photo: ["/media/e-bhapa/e-bhapa-upright.webp", "E-Bhapa: one ultrasonic sensor and a lot of confidence."] },
-  fire: { lesson: "a-detector-with-no-model", project: "mongla", photo: ["/media/mongla-docs/cores.webp", "Mongla's compute, core by core."] },
+  fire: { lesson: "a-detector-with-no-model", project: "arati", photo: ["/media/arati-docs/cores.webp", "Arati's compute, core by core."] },
 };
 export const getStaticPaths = () => MISSIONS.map((m) => ({ params: { zone: m.zone }, props: { m } }));
 const { m } = Astro.props as { m: Mission };

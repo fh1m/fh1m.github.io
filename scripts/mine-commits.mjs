@@ -3,7 +3,7 @@
  * Snapshot the real commit history of each project into src/data/commits.json.
  * Every row is [date, short hash, type, scope, subject]; the site links each to GitHub.
  * Local clones only (no API rate limits, full history):
- *   MONGLA_WS=…/mongla_ws MINE_ROOT=…/mine DOTFILES=~/.dotfiles node scripts/mine-commits.mjs
+ *   ARATI_WS=…/arati_ws MINE_ROOT=…/mine DOTFILES=~/.dotfiles node scripts/mine-commits.mjs
  */
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
@@ -11,8 +11,8 @@ import { join } from "node:path";
 
 const root = process.env.MINE_ROOT;
 const projects = [
-  { slug: "mongla", repo: "fh1m/mongla_ws", element: "water", path: process.env.MONGLA_WS },
-  { slug: "mongla-sim", repo: "fh1m/mongla_sim", element: "water", path: root && join(root, "mongla_sim") },
+  { slug: "arati", repo: "Compasless/arati_ws", element: "water", path: process.env.ARATI_WS },
+  { slug: "arati-sim", repo: "fh1m/arati_sim", element: "water", path: root && join(root, "arati_sim") },
   { slug: "duburi", repo: "fh1m/duburi-rnd", element: "water", path: root && join(root, "duburi-rnd") },
   { slug: "rupsha", repo: "fh1m/rupsha_ws", element: "earth", path: root && join(root, "rupsha_ws") },
   { slug: "dristy", repo: "fh1m/Dristy", element: "fire", path: root && join(root, "Dristy") },

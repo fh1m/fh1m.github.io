@@ -1,11 +1,11 @@
 ---
-title: "Getting Mongla to stop diving"
+title: "Getting Arati to stop diving"
 dek: "SROT firmware, a noisy pressure sensor, and three different reasons a vehicle can be at the right depth and still fail the mission."
 date: "2026-12-21"
 series: machines
 part: 13
 kind: story
-repo: mongla_ws
+repo: arati_ws
 sources:
   - { label: "Fahim’s SROT changes: hold through the mode switch", href: "https://github.com/Compasless/srot-control-board/pull/192" }
   - { label: "Fused pressure and vertical acceleration", href: "https://github.com/Compasless/srot-control-board/pull/193" }
@@ -13,12 +13,12 @@ sources:
   - { label: "Rise-back metric and noise sweep", href: "https://github.com/Compasless/srot-control-board/pull/212" }
   - { label: "Fused-rate arrival test", href: "https://github.com/Compasless/srot-control-board/pull/217" }
   - { label: "Firmware defaults from the pool", href: "https://github.com/Compasless/srot-control-board/pull/218" }
-  - { label: "Mongla: surface completion and the float line", href: "https://github.com/fh1m/mongla_ws/pull/788" }
-  - { label: "Mongla: flown settings and measurement ledger", href: "https://github.com/fh1m/mongla_ws/pull/790" }
-  - { label: "Mongla: live scoring from CTRL_TRACE", href: "https://github.com/fh1m/mongla_ws/pull/797" }
+  - { label: "Arati: surface completion and the float line", href: "https://github.com/Compasless/arati_ws/pull/788" }
+  - { label: "Arati: flown settings and measurement ledger", href: "https://github.com/Compasless/arati_ws/pull/790" }
+  - { label: "Arati: live scoring from CTRL_TRACE", href: "https://github.com/Compasless/arati_ws/pull/797" }
 ---
 
-On 15 December, Rakibul saw Mongla bob each time we sent it a move. We were asking the hull to do something new horizontally, not to change depth. On 18 December, the opposite problem showed up: a hull that **was** holding depth never reported that the dive had arrived. The two failures look similar from the deck. In the trace they live on opposite sides of the controller. I worked on both in [Hengla](https://github.com/Compasless/srot-control-board), the firmware of the SROT board that Rakibul led.
+On 15 December, Rakibul saw Arati bob each time we sent it a move. We were asking the hull to do something new horizontally, not to change depth. On 18 December, the opposite problem showed up: a hull that **was** holding depth never reported that the dive had arrived. The two failures look similar from the deck. In the trace they live on opposite sides of the controller. I worked on both in [Hengla](https://github.com/Compasless/srot-control-board), the firmware of the SROT board that Rakibul led.
 
 ## The mode change that forgot where it was
 
@@ -34,7 +34,7 @@ I moved the problem into [a cascade in `src/control/depth_control.cpp`](https://
 
 Differencing pressure over 100 ms magnified centimetres of noise into apparent speeds above the arrival gate. Two `set_depth` calls timed out on 18 December even though the hull held about 0.20 m. [#193](https://github.com/Compasless/srot-control-board/pull/193) fused the timestamped Bar30 depth with ICM acceleration into depth and vertical rate; [#217](https://github.com/Compasless/srot-control-board/pull/217) used that rate for completion, with the windowed pressure rate as a fallback. The fixture checked a stationary noisy hold, an actually moving vehicle, and a vehicle 8 cm off target. Restoring the old rate source made the noisy-hold test fail again.
 
-Surfacing exposed the other side of the contract. The [Mongla host](https://github.com/fh1m/mongla_ws/pull/788) accepted surface completion at −0.17 m and disarmed; the heavy hull sank. Zeroed at its float line, it read approximately −0.004 to −0.04 m. I tightened the host’s `SURFACED_M` from 0.20 to 0.06 m and added a regression. That is a tolerance for this zeroing procedure, not a universal threshold for other hulls.
+Surfacing exposed the other side of the contract. The [Arati host](https://github.com/Compasless/arati_ws/pull/788) accepted surface completion at −0.17 m and disarmed; the heavy hull sank. Zeroed at its float line, it read approximately −0.004 to −0.04 m. I tightened the host’s `SURFACED_M` from 0.20 to 0.06 m and added a regression. That is a tolerance for this zeroing procedure, not a universal threshold for other hulls.
 
 ## What the model got wrong
 
@@ -44,4 +44,4 @@ Surfacing exposed the other side of the contract. The [Mongla host](https://gith
 | 18 December pool, gain and output-slew changes | The heave command’s 1–3 Hz band share fell from 59% to 6%; a separate 0.3 m hold had 1.1 cm depth standard deviation | This is command-spectrum evidence and one hold, not an independently measured depth accuracy figure |
 | 18 December pool, fused arrival rate | The firmware report records subsequent dives arriving within 1.5 cm of target | It is relative to the board’s depth reference, not a calibrated absolute depth claim |
 
-The model liked velocity P at 2.0. In water that setting generated a 1.7 Hz heave oscillation; on four offset vertical thrusters, heave can show up as roll and pitch. The flown defaults took velocity P down to 1.0 and reduced the rate at which the command could change. I kept the documented disagreement between the fixture and the hull instead of changing either result to match. The [film and field record](/notes/mongla-water-tests/) show the complete route. The later [Batighor hold scorer](https://github.com/fh1m/mongla_ws/pull/797) moved the comparison into a 20-second, board-clocked view with explicit no-trace and collecting states, so the next team can see the difference between “quiet” and “we weren’t recording.”
+The model liked velocity P at 2.0. In water that setting generated a 1.7 Hz heave oscillation; on four offset vertical thrusters, heave can show up as roll and pitch. The flown defaults took velocity P down to 1.0 and reduced the rate at which the command could change. I kept the documented disagreement between the fixture and the hull instead of changing either result to match. The [film and field record](/notes/arati-water-tests/) show the complete route. The later [Batighor hold scorer](https://github.com/Compasless/arati_ws/pull/797) moved the comparison into a 20-second, board-clocked view with explicit no-trace and collecting states, so the next team can see the difference between “quiet” and “we weren’t recording.”

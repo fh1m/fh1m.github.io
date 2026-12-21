@@ -2,8 +2,8 @@
 import Base from "../layouts/Base.astro";
 import { chapters, type Media } from "../data/story";
 import stats from "../data/github.json";
-import mongla from "../data/mongla.json";
-import { education, roles, monglaWater } from "../data/facts";
+import arati from "../data/arati.json";
+import { education, roles, aratiWater } from "../data/facts";
 import ArchiveFilm from "../components/ArchiveFilm.astro";
 import MediaImage from "../components/MediaImage.astro";
 import EvidenceRegion from "../components/EvidenceRegion.astro";
@@ -12,12 +12,12 @@ const notes = await getCollection("notes");
 const repoSummaries = new Map(notes.filter((note) => note.data.kind === "project" && note.data.repo).map((note) => [note.data.repo!.toLowerCase(), note.data.dek] as const));
 const repos = [...stats.repos].filter((r) => r.name !== "fh1m").sort((a, b) => b.pushedAt.localeCompare(a.pushedAt));
 const water = [
-  ...mongla.water.events.filter(e => e.id !== "W-MONGLA"),
-  { date: "2026-12-14", place: "Water polo pool, Bangladesh", status: "CURRENT_WATER", observed: "First water for the independent hull. Hand-driven from Bondor, with ropes; the depth loop closed but no Mongla mission ran." },
-  { date: "2026-12-15", place: "Water polo pool, Bangladesh", status: "CURRENT_WATER", observed: "The first untethered Mongla missions on Kutum and Hengla. The board carried its depth target and integrator between moves after the transition fix." },
-  { date: monglaWater.date, place: "Water polo pool, Bangladesh", status: "CURRENT_WATER", observed: "Five untethered runs completed the route. One became the SAUVC 2027 pre-qualification submission. Heading and depth control, not visual navigation." },
+  ...arati.water.events.filter(e => e.id !== "W-ARATI"),
+  { date: "2026-12-14", place: "Water polo pool, Bangladesh", status: "CURRENT_WATER", observed: "First water for the independent hull. Hand-driven from Bondor, with ropes; the depth loop closed but no Arati mission ran." },
+  { date: "2026-12-15", place: "Water polo pool, Bangladesh", status: "CURRENT_WATER", observed: "The first untethered Arati missions on Kutum and Hengla. The board carried its depth target and integrator between moves after the transition fix." },
+  { date: aratiWater.date, place: "Water polo pool, Bangladesh", status: "CURRENT_WATER", observed: "Five untethered runs completed the route. One became the SAUVC 2027 pre-qualification submission. Heading and depth control, not visual navigation." },
 ];
-const chapterHref: Record<string, string> = { origin:"/everything", source: "/notes", sky: "/projects/aerd", water: "/projects/duburi", cat: "/projects/e-bhapa", ground: "/projects/mongol-tori", current: "/water", mongla: "/projects/mongla", dristy: "/projects/dristy", rupsha: "/projects/rupsha", den: "/projects/den", mohona: "/" };
+const chapterHref: Record<string, string> = { origin:"/everything", source: "/notes", sky: "/projects/aerd", water: "/projects/duburi", cat: "/projects/e-bhapa", ground: "/projects/mongol-tori", current: "/water", arati: "/projects/arati", dristy: "/projects/dristy", rupsha: "/projects/rupsha", den: "/projects/den", mohona: "/" };
 const statusLabel: Record<string, string> = { HISTORICAL_WATER: "in water, earlier vehicle", RECORDED_WATER_REPLAY: "real footage, replayed", CURRENT_WATER: "in water, this platform", NOT_YET: "not yet" };
 const mediaKind: Record<Media["tier"], string> = {
   Own:"Personal archive", Team:"Team archive", Doc:"Document", Sim:"Simulation",
@@ -69,7 +69,7 @@ const mediaKind: Record<Media["tier"], string> = {
 
     <section aria-labelledby="h-water" class="screen d-water">
       <h2 id="h-water">Water tests in this lineage</h2>
-      <p class="dim">From the <a href="https://github.com/fh1m/mongla_ws/blob/aba906fda8584b12a93482c63dbc3b2fb23fddbc/docs/evidence/lineage.md">project’s dated evidence ledger</a>. Read the <a href={monglaWater.href}>December field story and watch the submitted film</a>.</p>
+      <p class="dim">From the <a href="https://github.com/Compasless/arati_ws/blob/aba906fda8584b12a93482c63dbc3b2fb23fddbc/docs/evidence/lineage.md">project’s dated evidence ledger</a>. Read the <a href={aratiWater.href}>December field story and watch the submitted film</a>.</p>
       <EvidenceRegion label="Water-contact ledger" columns={4}>
         <table>
           <thead><tr><th scope="col">When</th><th scope="col">Where</th><th scope="col">Status</th><th scope="col">What happened</th></tr></thead>
@@ -84,7 +84,7 @@ const mediaKind: Record<Media["tier"], string> = {
         <div><dt class="num">{stats.contributionsLastYear.toLocaleString("en-US")}</dt><dd>GitHub calendar contributions, last 12 months</dd></div>
         <div><dt class="num">{stats.commitsLastYear.toLocaleString("en-US")}</dt><dd>of them commits</dd></div>
         <div><dt class="num">{stats.publicRepos}</dt><dd>public repositories</dd></div>
-        <div><dt class="num">{mongla.provenance.commits.toLocaleString("en-US")}</dt><dd>commits on Mongla since {mongla.provenance.firstCommit.slice(0, 10)}</dd></div>
+        <div><dt class="num">{arati.provenance.commits.toLocaleString("en-US")}</dt><dd>commits on Arati since {arati.provenance.firstCommit.slice(0, 10)}</dd></div>
       </dl>
       <aside class="bench" aria-label="Bench: the flight recorder">
         <h3><span class="tag">bench</span> The flight recorder</h3>

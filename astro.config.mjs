@@ -12,7 +12,7 @@ export default defineConfig({
   integrations: [mdx()],
   // the old site's addresses keep working
   redirects: { "/work": "/everything", "/writing": "/notes", "/now": "/about#now", "/lab": "/missions/air",
-    "/work/mongla": "/projects/mongla", "/work/duburi": "/projects/duburi", "/work/air-gnc": "/projects/aerd", "/work/mongoltori-arm": "/projects/mongol-tori", "/work/dristy": "/projects/dristy",
+    "/work/arati": "/projects/arati", "/work/duburi": "/projects/duburi", "/work/air-gnc": "/projects/aerd", "/work/mongoltori-arm": "/projects/mongol-tori", "/work/dristy": "/projects/dristy",
     "/work/passless": "/projects/tools", "/work/secure-p2p-chat": "/projects/tools", "/work/cipher-project": "/everything", "/work/arduino-vision": "/everything", "/work/track-and-predict": "/everything", "/work/calib-challenge": "/everything" },
   build: { inlineStylesheets: "always" },
   vite: {

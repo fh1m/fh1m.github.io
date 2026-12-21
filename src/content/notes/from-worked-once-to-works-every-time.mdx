@@ -5,19 +5,19 @@ date: "2026-09"
 series: build
 part: 3
 kind: essay
-repo: mongla_ws
+repo: arati_ws
 hero: /media/lab/vehicle-estop.webp
 heroAlt: "A bench desktop capture with emergency-stop messages beside open vision windows"
 sources:
-  - { label: "Pinned bench ledger, section 25: zero-valued ESC frames and the health verdict", href: "https://github.com/fh1m/mongla_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md#L1984-L2044" }
-  - { label: "Mongla source snapshot cited by the original essay, 74d7d42", href: "https://github.com/fh1m/mongla_ws/tree/74d7d42" }
+  - { label: "Pinned bench ledger, section 25: zero-valued ESC frames and the health verdict", href: "https://github.com/Compasless/arati_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md#L1984-L2044" }
+  - { label: "Arati source snapshot cited by the original essay, 74d7d42", href: "https://github.com/Compasless/arati_ws/tree/74d7d42" }
 ---
 import Fig from "../../components/note/Fig.astro";
 import Pull from "../../components/note/Pull.astro";
 
 A demo needs the thing to work once, in front of people, under conditions you chose. A competition run needs it to work the first time, under conditions the pool chose. Almost everything I've learned about reliability lives in that gap.
 
-Competition experience supplies the question here; later source and bench audits supply the examples. They are different bodies of evidence. The Mongla examples below do not establish underwater mission reliability, and a successful shutdown message is not a measurement of a stopped actuator.
+Competition experience supplies the question here; later source and bench audits supply the examples. They are different bodies of evidence. The Arati examples below do not establish underwater mission reliability, and a successful shutdown message is not a measurement of a stopped actuator.
 
 The first half of the gap is [reachability](/notes/a-capability-is-only-real): a module written, reviewed, merged and never reached. The fix is a decision made at write time. A module is either imported by something that runs, or it carries a written reason naming the consumer it's waiting for. There's no third state.
 

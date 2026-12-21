@@ -1,27 +1,27 @@
 # Media credits
 
 Every third-party asset vendored into this site, with its source. Repo/sim
-images are the author’s own (fh1m/mongla_ws). GitHub repo cards are generated
+images are the author’s own (Compasless/arati_ws). GitHub repo cards are generated
 by GitHub. Press thumbnails are the publications’ own OpenGraph images, used to
 credit and link their coverage of the teams the author worked on.
 
 | File | Source |
 | --- | --- |
 | `media/avatar.jpg` | github.com/fh1m |
-| `media/mongla/sim-pool-overview.webp` | fh1m/mongla_ws |
-| `media/mongla/sim-gate-course.webp` | fh1m/mongla_ws |
-| `media/mongla/sim-bins-torpedo.webp` | fh1m/mongla_ws |
-| `media/mongla/sim-slalom.webp` | fh1m/mongla_ws |
-| `media/mongla/sim-bluerov-gate.webp` | fh1m/mongla_ws |
-| `media/mongla/machine.png` | fh1m/mongla_ws |
-| `media/mongla/fundamentals.png` | fh1m/mongla_ws |
-| `media/mongla/ledger.png` | fh1m/mongla_ws |
-| `media/mongla/banner.png` | fh1m/mongla_ws |
-| `media/mongla/wire-frame.webp` | fh1m/mongla_ws |
-| `media/mongla/pid-lab.webp` | fh1m/mongla_ws |
-| `media/mongla/flow-lab.webp` | fh1m/mongla_ws |
-| `media/mongla/brain-run.webp` | fh1m/mongla_ws |
-| `media/repos/mongla_ws.png` | github.com/fh1m/mongla_ws |
+| `media/arati/sim-pool-overview.webp` | Compasless/arati_ws |
+| `media/arati/sim-gate-course.webp` | Compasless/arati_ws |
+| `media/arati/sim-bins-torpedo.webp` | Compasless/arati_ws |
+| `media/arati/sim-slalom.webp` | Compasless/arati_ws |
+| `media/arati/sim-bluerov-gate.webp` | Compasless/arati_ws |
+| `media/arati/machine.png` | Compasless/arati_ws |
+| `media/arati/fundamentals.png` | Compasless/arati_ws |
+| `media/arati/ledger.png` | Compasless/arati_ws |
+| `media/arati/banner.png` | Compasless/arati_ws |
+| `media/arati/wire-frame.webp` | Compasless/arati_ws |
+| `media/arati/pid-lab.webp` | Compasless/arati_ws |
+| `media/arati/flow-lab.webp` | Compasless/arati_ws |
+| `media/arati/brain-run.webp` | Compasless/arati_ws |
+| `media/repos/arati_ws.png` | github.com/Compasless/arati_ws |
 | `media/repos/duburi-codebase_RND.png` | github.com/fh1m/duburi-codebase_RND |
 | `media/repos/duburi-sim_ws.png` | github.com/fh1m/duburi-sim_ws |
 | `media/repos/cipher-project.png` | github.com/fh1m/cipher-project |
@@ -150,9 +150,9 @@ The opening Earth uses these maps with an authored, subdued material and an illu
 
 ## Editorial crops and personal photographs
 
-`media/mongla/perception-preview.webp` is a 1200×800 editorial crop of `media/mongla-docs/mirpur-gate.webp`: recorded 2025 Mirpur footage with a later Mongla detector overlay. Cropped from x=130, y=300, width=1440, height=960 to emphasize the gate and detection rather than the unfinished hull CAD. No in-water Mongla trial is implied; the uncropped frame remains in the technical article.
+`media/arati/perception-preview.webp` is a 1200×800 editorial crop of `media/arati-docs/mirpur-gate.webp`: recorded 2025 Mirpur footage with a later Arati detector overlay. Cropped from x=130, y=300, width=1440, height=960 to emphasize the gate and detection rather than the unfinished hull CAD. No in-water Arati trial is implied; the uncropped frame remains in the technical article.
 
-`media/mongla/perception-torpedo.webp` is a 1200×825 editorial crop of the existing `media/mongla-docs/robosub-torpedo.webp`, using x=420, y=300, width=1280, height=880; WebP quality 94. It retains the target and detector boxes while removing most of the tiny operator chrome. The camera footage is from the BRACU Duburi programme at RoboSub; the overlay is a later Mongla replay, not a Mongla vehicle trial or an accuracy evaluation. The complete original remains in the article and gallery. No detections, scores or scene content were added.
+`media/arati/perception-torpedo.webp` is a 1200×825 editorial crop of the existing `media/arati-docs/robosub-torpedo.webp`, using x=420, y=300, width=1280, height=880; WebP quality 94. It retains the target and detector boxes while removing most of the tiny operator chrome. The camera footage is from the BRACU Duburi programme at RoboSub; the overlay is a later Arati replay, not a Arati vehicle trial or an accuracy evaluation. The complete original remains in the article and gallery. No detections, scores or scene content were added.
 
 `media/den/radio-panel.webp` is a 716×802 detail of the existing `media/den/radio-lab.webp` desktop capture from fh1m's public `.dotfiles` Digital Den gallery. Crop: x=12, y=48, width=716, height=802; WebP re-encoded at quality 90. The original remains unchanged. Cropping removes unused wallpaper, not receiver data; the panel's relative/uncalibrated label is retained.
 
@@ -186,7 +186,7 @@ The notebook article, project preview and life chronology use the readable compa
 
 ## Retired benchmark illustration
 
-On 20 November 2026, `mongla-docs/frame-budget.svg` was removed from the published asset tree and its original bytes preserved in `research/publication-backups/2026-11-20/frame-budget.svg` beside the site checkout. Its “every span measured” photon-to-thrust claim combined incomparable boundaries and included the cautioned B-61 figures. The frame-age article now links the immutable primary ledger and distinguishes kernel-stamp age, inference-call timing and physical end-to-end latency. No active Mongla repository or original supplied asset was modified.
+On 20 November 2026, `arati-docs/frame-budget.svg` was removed from the published asset tree and its original bytes preserved in `research/publication-backups/2026-11-20/frame-budget.svg` beside the site checkout. Its “every span measured” photon-to-thrust claim combined incomparable boundaries and included the cautioned B-61 figures. The frame-age article now links the immutable primary ledger and distinguishes kernel-stamp age, inference-call timing and physical end-to-end latency. No active Arati repository or original supplied asset was modified.
 
 ## Perched entrance guest
 
@@ -202,6 +202,6 @@ On 20 November 2026, `mongla-docs/frame-budget.svg` was removed from the publish
 
 `media/archive/perception-preview-01.webp` through `perception-preview-12.webp` are full-frame 1280×720, quality-94 WebP conversions of the supplied `r_&_d/Perception_previews_01.jpeg` through `Perception_previews_12.jpeg`. EXIF orientation is honoured; no overlays, detections, scores or scene content were added or removed. The undated captured UI says `NAVIGATION v2` and `SuperGlue`; an exact matching source revision is not established. These are historical visual previews, not outputs of the Dhrubotara, Matra or Dhara CPU investigations and not ground-truth pose measurements.
 
-## Mongla in water, December 2026
+## Arati in water, December 2026
 
-`media/mongla/sauvc-pool.mp4`: Team Compasless, filmed 18 December 2026. Full-length portfolio derivative (1280×720, 30 fps, H.264, 44.13 s) of the [project site's public web encode](https://fh1m.me/mongla_ws/assets/video/sauvc-2027-prequal.mp4), with its original stereo AAC soundtrack copied without re-encoding; no shot was removed or added. The [original file exactly as submitted](https://github.com/fh1m/mongla_ws/releases/tag/sauvc-2027-prequal) remains at the project release. `media/mongla/sauvc-pool.webp` is an underwater close-up from 34.4 s, just before the cutoff (cropped from the split-screen film, resized to 1200×676). Neither is CAD, a reenactment or a competition qualification claim.
+`media/arati/sauvc-pool.mp4`: Team Compasless, filmed 18 December 2026. Full-length portfolio derivative (1280×720, 30 fps, H.264, 44.13 s) of the [project site's public web encode](https://compasless.github.io/arati_ws/assets/video/sauvc-2027-prequal.mp4), with its original stereo AAC soundtrack copied without re-encoding; no shot was removed or added. The [original file exactly as submitted](https://github.com/Compasless/arati_ws/releases/tag/sauvc-2027-prequal) remains at the project release. `media/arati/sauvc-pool.webp` is an underwater close-up from 34.4 s, just before the cutoff (cropped from the split-screen film, resized to 1200×676). Neither is CAD, a reenactment or a competition qualification claim.

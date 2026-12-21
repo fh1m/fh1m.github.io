@@ -5,13 +5,13 @@ date: "2026-09-23"
 series: truth
 part: 6
 kind: essay
-repo: mongla_ws
-hero: /media/mongla-docs/water-clear.webp
+repo: arati_ws
+hero: /media/arati-docs/water-clear.webp
 heroAlt: "A simulated gate in clear water"
 sources:
-  - { label: "3c7632d: the timing experiment, tighter-measurement control and retractions", href: "https://github.com/fh1m/mongla_ws/commit/3c7632d7b938abad6acf7fc00fccd5b35943ef4a" }
-  - { label: "0039212: the preceding result and its initialisation correction", href: "https://github.com/fh1m/mongla_ws/commit/0039212cd60670838e130f1be51a330409602c33" }
-  - { label: "Pinned synthetic-sensor and scoring implementation", href: "https://github.com/fh1m/mongla_ws/blob/3c7632d7b938abad6acf7fc00fccd5b35943ef4a/tools/control_bench/localization_truth.py" }
+  - { label: "3c7632d: the timing experiment, tighter-measurement control and retractions", href: "https://github.com/Compasless/arati_ws/commit/3c7632d7b938abad6acf7fc00fccd5b35943ef4a" }
+  - { label: "0039212: the preceding result and its initialisation correction", href: "https://github.com/Compasless/arati_ws/commit/0039212cd60670838e130f1be51a330409602c33" }
+  - { label: "Pinned synthetic-sensor and scoring implementation", href: "https://github.com/Compasless/arati_ws/blob/3c7632d7b938abad6acf7fc00fccd5b35943ef4a/tools/control_bench/localization_truth.py" }
 ---
 import Fig from "../../components/note/Fig.astro";
 import Pull from "../../components/note/Pull.astro";
@@ -30,7 +30,7 @@ An absolute landmark fix observes something the velocity aid cannot: where the t
 
 It also depends on the landmark being placed in a known frame. Recognising a prop is not itself a position fix; the geometry, calibration and landmark location have to supply that observation first.
 
-<Fig src="/media/mongla-docs/water-clear.webp" alt="A rendered gate in the clear-water simulator" caption="The visual setting, not the experiment's ground truth. This study supplied synthetic world-position fixes; it did not measure successful image-based resection through this gate." wide />
+<Fig src="/media/arati-docs/water-clear.webp" alt="A rendered gate in the clear-water simulator" caption="The visual setting, not the experiment's ground truth. This study supplied synthetic world-position fixes; it did not measure successful image-based resection through this gate." wide />
 
 ## More observations, with the same healthy aiding
 

@@ -33,15 +33,15 @@ const years: { y: number | "now"; ch: string[]; guide: string }[] = [
   { y: 2023, ch: ["sky", "water"], guide: "Rockets in February, water in September. The green-arrow detector worked on his desk and failed in water: the first time a test environment lied to him." },
   { y: 2024, ch: ["cat", "current"], guide: "E-Bhapa, built in one night. Its real lesson arrived two years later, on re-reading: the compiler won't argue for you." },
   { y: 2025, ch: ["ground"], guide: "The rover's arm learned to type for the University Rover Challenge, and RoboSub was graded on a curve set by water." },
-  { y: 2026, ch: ["mongla", "dristy", "rupsha"], guide: "Mongla went from hand-driven pool checks to untethered control. Five route runs on the video night; one of the cameras was less reliable than the hull." },
+  { y: 2026, ch: ["arati", "dristy", "rupsha"], guide: "Arati went from hand-driven pool checks to untethered control. Five route runs on the video night; one of the cameras was less reliable than the hull." },
   { y: "now", ch: ["mohona"], guide: "The control loops have had their pool day. The downward camera and position estimates still need theirs." },
 ];
 // the tea house menu: ideas borrowed, and what each one changed. Short and true, never the point.
 const teaMenu = [
   { idea: "Become one with the data", from: "Andrej Karpathy", did: "Duburi's vision pipeline starts by throwing data away: about 5,000 raw pool frames, blur- and exposure-checked down to about 3,500, before any model is chosen." },
-  { idea: "Delete code", from: "George Hotz", did: "Mongla deletes what nothing launches. A capability is only real if the path to it is." },
+  { idea: "Delete code", from: "George Hotz", did: "Arati deletes what nothing launches. A capability is only real if the path to it is." },
   { idea: "Reduce until it can't be reduced", from: "Rick Rubin", did: "Dristy answers in 22 bytes instead of a video stream." },
-  { idea: "Don't fool yourself; you're the easiest person to fool", from: "Richard Feynman", did: "Mongla held its heading and still drifted sideways. A compass can be right without the track being straight." },
+  { idea: "Don't fool yourself; you're the easiest person to fool", from: "Richard Feynman", did: "Arati held its heading and still drifted sideways. A compass can be right without the track being straight." },
   { idea: "There are no accidents", from: "Master Oogway", did: "Every failure gets a lesson report and the commit that killed it. The belt is the filing cabinet." },
   { idea: "Look for a new angle", from: "Hiro Hamada", did: "The frame-age bug only cracked when he stopped timing the model and started reading the camera's sequence counter." },
   { idea: "If you only do what you can do, you'll never be more than you are now", from: "Master Shifu", did: "Rockets, then rovers, then submarines, then firmware. Each one started out beyond him." },
@@ -57,7 +57,7 @@ const strip = (h: string) => h.replace(/<[^>]+>/g, "");
       <p class="kicker"><span class="bn" lang="bn">{z.bn}</span> {z.name}, {p.years}</p>
       <h2 id={`obj-${slug}`}>{p.title}</h2>
       <p class="links"><a href={`/projects/${p.slug}`}>The whole story</a>{p.repo && <a href={`https://github.com/${p.repo}`}>Code on GitHub</a>}{p.private && <span>Private for now</span>}</p>
-      {slug === "mongla" && <p class="model-note">Illustrative pipeline miniature: two camera inputs, inference and control. It is not a vehicle model.</p>}
+      {slug === "arati" && <p class="model-note">Illustrative pipeline miniature: two camera inputs, inference and control. It is not a vehicle model.</p>}
       {p.hero && <MediaAsset src={p.hero} alt={p.heroAlt ?? p.title} deferred />}
       {p.line && <p class="pline">{p.line}</p>}
       <p class="sum">{p.summary}</p>

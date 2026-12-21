@@ -1,10 +1,10 @@
 /**
  * What water does to colour. Beer–Lambert per channel with veiling light,
  * k = pure-water absorption (Pope & Fry 1997) ×4 for a pool. The same model as fh1m/green-at-depth.
- * Venue dots are REAL: mean red ÷ green over 119 frames of 2025 footage (mongla_ws tools/studies/colour_loss.py).
+ * Venue dots are REAL: mean red ÷ green over 119 frames of 2025 footage (arati_ws tools/studies/colour_loss.py).
  * Where a dot sits on the model curve is an inference ("as if the camera did nothing"), and is labelled so.
  */
-import data from "../data/mongla.json";
+import data from "../data/arati.json";
 import { C, s, svg, set, h, scrub, sentence, readout, handle, axis, scale, poke } from "./kit";
 
 const K = [0.2224 * 4, 0.0447 * 4, 0.0094 * 4];

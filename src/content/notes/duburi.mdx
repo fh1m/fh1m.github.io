@@ -100,7 +100,7 @@ As engineering lead, the scope was wider than the vision model. Subsystems had t
 
 I am a co-author of *[Color is Also Class Evidence: Re-evaluating Domain Generalization for Underwater Object Detection](https://openreview.net/forum?id=qiFAySNAsW)*, listed in my CV as an OpenReview 2025 publication. The question connects directly to this work: removing an underwater colour shift may also remove information that distinguishes the task classes.
 
-That is not a universal argument against colour correction. It is a reason to evaluate the preprocessing, training distribution and class definitions together. I keep the publication record separate from the later campaign footage and later [Mongla experiments](/notes/mongla/); a year on a publication entry does not establish that it evaluated a subsequent year's competition.
+That is not a universal argument against colour correction. It is a reason to evaluate the preprocessing, training distribution and class definitions together. I keep the publication record separate from the later campaign footage and later [Arati experiments](/notes/arati/); a year on a publication entry does not establish that it evaluated a subsequent year's competition.
 
 For the implementation history, the [2025 team technical report](https://robonation.org/app/uploads/sites/4/2025/07/RS25_TDR_BRAC-University-Duburi_compressed.pdf) provides the vehicle architecture and planned task sequence. The supplied 2026 report provides the later platform split. A technical design report records a team's design and testing account; the competition score sheets answer the narrower question of what earned points in the run.
 
@@ -118,7 +118,7 @@ For the implementation history, the [2025 team technical report](https://robonat
   { src: "/media/certs/robosub-2026.webp", alt: "RoboSub 2026 certificate of participation for Muhammad Fahim Faisal, BRACU Duburi", caption: "29th RoboSub, July 2026, Irvine, California." },
 ]} />
 
-<Explore id="robosub" n="fig 1" title="Where the points came from" hint="pick a year, point at a bar" caption="RoboNation's published score sheets, read round by round by a script in mongla_ws, never typed in." />
+<Explore id="robosub" n="fig 1" title="Where the points came from" hint="pick a year, point at a bar" caption="RoboNation's published score sheets, read round by round by a script in arati_ws, never typed in." />
 
 Same placing in 2025 and 2026, roughly 53% more points in the best round. I led the 2025 vision sub-team and the 2026 engineering team. Both campaigns finished short of the finals wild-card line. A placing describes the result of the whole team and competition field; it does not isolate the effect of a detector, a controller or one person's work.
 
@@ -132,6 +132,6 @@ The [2025 workbench record](/notes/the-2025-workbench/) brings the supplied team
 
 <ArchiveFilm name="vision-lab" caption="A 2025 team-film excerpt: dataset work with teammates. The original on-screen captions are retained; this is working footage, not an autonomous-run recording." />
 
-What carries into [Mongla](/notes/mongla/) is the habit of inspecting the entire interface, including its awkward cases. [The frame-age problem](/notes/the-frame-age-problem/) asks whether a new message can contain an old observation. [Tracking without detection](/notes/tracking-without-detection/) separates identity maintenance from fresh visual evidence. [Green, at depth](/notes/green-at-depth/) returns to the small threshold that started my vision work and asks where its apparent success stops.
+What carries into [Arati](/notes/arati/) is the habit of inspecting the entire interface, including its awkward cases. [The frame-age problem](/notes/the-frame-age-problem/) asks whether a new message can contain an old observation. [Tracking without detection](/notes/tracking-without-detection/) separates identity maintenance from fresh visual evidence. [Green, at depth](/notes/green-at-depth/) returns to the small threshold that started my vision work and asks where its apparent success stops.
 
 For a deeper technical route, the [ByteTrack paper](https://arxiv.org/abs/2110.06864) explains association through lower-confidence detections; [ROS 2 Humble's documentation](https://docs.ros.org/en/humble/) supplies the communication and execution model behind the vehicle architecture. Neither a tracking algorithm nor a middleware choice validates a vehicle by itself. That proof has to survive the timing, calibration and conditions of the machine using it.
