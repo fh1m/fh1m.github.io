@@ -133,7 +133,7 @@ test("the entrance keeps real evidence below its title without colliding with th
     await page.goto("/?poster");
     await expect(page.locator("#intro")).toBeVisible();
     const [intro, map, record, image, caption] = await Promise.all(
-      ["#intro", ".landing-map", ".home-record", "#work-image", "#work-caption"].map(s => page.locator(s).boundingBox()),
+      [page.locator("#intro"), page.locator(".landing-map"), page.getByRole("region", { name:"Latest field report" }), page.locator("#work-image"), page.locator("#work-caption")].map(locator => locator.boundingBox()),
     );
     expect(intro && map && record && image && caption).toBeTruthy();
     expect(record!.y).toBeGreaterThanOrEqual(map!.y + map!.height - 1);
@@ -147,6 +147,34 @@ test("the entrance keeps real evidence below its title without colliding with th
     expect(wrapped).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
   }
+});
+
+test("the settled map stops drawing but wakes for zoom and keyboard navigation", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion:"no-preference" });
+  await page.addInitScript(() => {
+    Reflect.set(window, "mapDraws", 0);
+    const draw = WebGL2RenderingContext.prototype.drawElements;
+    WebGL2RenderingContext.prototype.drawElements = function (...args) {
+      if (this.canvas instanceof HTMLCanvasElement && this.canvas.id === "world") Reflect.set(window, "mapDraws", Reflect.get(window, "mapDraws") + 1);
+      return draw.apply(this, args);
+    };
+  });
+  await page.goto("/");
+  await page.locator("#explore").click();
+  await expect(page.locator("#world")).toHaveAttribute("aria-busy", "false", { timeout:20_000 });
+  const draws = () => page.evaluate(() => Number(Reflect.get(window, "mapDraws")));
+  const start = await draws();
+  expect(start).toBeGreaterThan(0);
+  await page.evaluate(async () => {
+    for (let i = 0; i < 8; i++) await new Promise(requestAnimationFrame);
+  });
+  expect(await draws()).toBe(start);
+  await page.mouse.move(8,300);
+  await page.mouse.wheel(0,80);
+  await expect.poll(draws).toBeGreaterThan(start);
+  await page.locator('#zones [data-zone="water"]').focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator('.plate[data-plate="water"]')).toBeVisible();
 });
 
 test("the whole-system map keeps all four worlds in view through phone rotation and zoom", async ({ page }) => {

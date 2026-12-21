@@ -45,8 +45,8 @@ const mapPins = { air:[49.7,60.5], water:[32.2,46.5], earth:[57.8,34.1], fire:[8
       </div>
       <p class="hello" lang="bn">আসেন, একটু ঘুরে দেখেন।</p>
       <p class="hero-statement">I’m a robotics engineer from Dhaka. I work on how robots see and move, from flight computers to underwater autonomy.</p>
-      <nav class="cta" aria-label="Choose a route"><button class="pill engineering-cta" id="explore" type="button">Explore the solar system</button><a class="pill ghost" href="/everything/">Browse projects</a></nav>
-      <nav class="landing-links" aria-label="More from the observatory"><a class="opening-link" href="/?intro">Voyager opening</a></nav>
+      <nav class="cta" aria-label="Choose a route"><a class="pill engineering-cta" href="#selected-work">See selected work</a><button class="pill ghost" id="explore" type="button">Explore the solar system</button></nav>
+      <nav class="landing-links" aria-label="More from the observatory"><a href="/about/#contributions">My contributions</a><a href="/log/">Timeline</a><a class="opening-link" href="/?intro">Voyager opening</a></nav>
       <p class="stage-status sr-only" role="status" id="stage-status"></p>
     </header>
 
@@ -98,6 +98,18 @@ const mapPins = { air:[49.7,60.5], water:[32.2,46.5], earth:[57.8,34.1], fire:[8
         <figcaption id="work-caption">Five untethered runs. <a href={`${monglaWater.href}#the-submitted-run`}>Watch the submitted film</a>.</figcaption>
       </figure>
     </div>
+    </section>
+    <section class="home-record selected-work page-frame page-inset" id="selected-work" aria-labelledby="selected-title">
+      <h2 id="selected-title">Selected engineering work</h2>
+      <p>Four notes on building Mongla, and the work that taught me to test it.</p>
+      <ul class="selected-list">
+        <li><a href="/notes/compasless-photon-to-thrust/">Compasless: from photon to thrust</a><span>Why Rakibul Islam and I started Compasless, and what we built together on Mongla.</span></li>
+        <li><a href="/notes/mongla-depth-control/">Getting Mongla to stop diving</a><span>Control firmware, pool traces, and a tuning model that disagreed with the real hull.</span></li>
+        <li><a href="/notes/srot-power-and-hull/">What the power board knows</a><span>From ESP32-C3 power-board telemetry through Hengla to the ROS 2 operator display.</span></li>
+        <li><a href="/notes/mongla-hold-anchor/">Which point did the robot hold?</a><span>Camera timing, uncertainty, and why passing software tests is not a wet XY hold.</span></li>
+        <li><a href="/notes/duburi/">BRACU Duburi: seeing underwater</a><span>Team competition work, underwater perception, and the years before Mongla.</span></li>
+        <li><a href="/everything/">Browse the full archive</a><span>Flight, rovers, vision, embedded systems, and public repositories.</span></li>
+      </ul>
     </section>
     <picture class="poster-still">
       <source media="(max-width:900px) and (orientation:portrait)" srcset="/world/observatory-map-phone.webp" width="585" height="1266" />
@@ -589,8 +601,16 @@ const mapPins = { air:[49.7,60.5], water:[32.2,46.5], earth:[57.8,34.1], fire:[8
   .work-proof :global(.media-shell) .media-preview { aspect-ratio:1200/676; max-block-size:none; object-fit:contain; }
   .work-proof figcaption { color:var(--dim); }
   .work-proof:has(:global(media-window[data-state="closed"])) figcaption { display:none; }
+  .selected-work { border-block-start:1px solid var(--line-2); padding-block-start:var(--reading-section); }
+  .selected-work > p { max-inline-size:62ch; color:var(--dim); }
+  .selected-list { list-style:none; padding:0; margin:var(--section-flow) 0 0; }
+  .selected-list li { display:grid; grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr); gap:.3rem var(--pair-gap); padding-block:.75rem; border-block-start:1px solid var(--line); }
+  .selected-list a { color:var(--ink-hi); font-weight:600; text-decoration-color:var(--instrument); }
+  .selected-list a:hover { color:var(--action); }
+  .selected-list span { color:var(--dim); }
   @media(max-width:760px) {
-    .landing .stage-front, .arrival { grid-template-columns:minmax(0,1fr); gap:var(--reading-section); }
+    .landing .stage-front, .arrival, .selected-list li { grid-template-columns:minmax(0,1fr); }
+    .landing .stage-front, .arrival { gap:var(--reading-section); }
     .landing .stage-front { padding-block-start:4rem; }
   }
   .landing .guide, .landing #bunnu-story, .landing .tip { display:none; }

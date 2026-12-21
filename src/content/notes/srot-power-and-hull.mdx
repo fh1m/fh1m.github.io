@@ -1,0 +1,31 @@
+---
+title: "What the power board knows"
+dek: "SROT’s independent thruster cutoff, why the radio can go quiet without power going away, and why hull pressure needed temperature beside it."
+date: "2026-12-21"
+series: machines
+part: 15
+kind: story
+sources:
+  - { label: "Rakibul’s power-board firmware and bench record", href: "https://github.com/Compasless/srot_power_subsystem/blob/d2dcaa6d221c/docs/VALIDATION.md" }
+  - { label: "Fahim’s power-board change: thermally contextualized pressure", href: "https://github.com/Compasless/srot_power_subsystem/pull/4" }
+  - { label: "Hengla receiver and HULL_C", href: "https://github.com/Compasless/srot-control-board/pull/213" }
+  - { label: "SROT: ESC evidence while underway", href: "https://github.com/Compasless/srot-control-board/pull/214" }
+  - { label: "SROT: report what the control loop believes", href: "https://github.com/Compasless/srot-control-board/pull/219" }
+  - { label: "Mongla: expose the evidence source to operators", href: "https://github.com/fh1m/mongla_ws/pull/795" }
+---
+
+One of the most important parts of [the SAUVC footage](/notes/mongla-water-tests/#the-submitted-run) is the last: a diver operates the magnetic thruster cutoff. The switch does not ask my ROS 2 mission to stop. Rakibul Islam, our hardware lead, built the separate [SROT power subsystem](https://github.com/Compasless/srot_power_subsystem) and brought up its firmware. My work on that repository was the hull-temperature measurement path; on Hengla and the companion I also worked on what the operator can know when telemetry goes missing. These are different contributions to the same system.
+
+## Switching power and reporting it are not the same thing
+
+The power board drives the thruster enable locally from the Hall sensor. It starts off, qualifies magnet presence before enabling and does not wait for an RF link to turn power off. Separately it broadcasts the local state and calibrated pack voltage. A queued packet is not a received packet, and a receiver saying nothing is not an electrical measurement. The [bench record](https://github.com/Compasless/srot_power_subsystem/blob/d2dcaa6d221c/docs/VALIDATION.md) compares an average 14.3476 V against a 14.34 V meter reference after calibration. That is a single calibration point, not a claimed pack-voltage error across the operating range. Local switching also does not turn firmware into a safety certification.
+
+In the 18 December log the direct ESP-NOW path stopped reporting at roughly 15 cm depth in that setup. SROT had fresh ESC telemetry while the vehicle was already armed, but the companion showed the power state as unseen. I worked on the [firmware evidence path](https://github.com/Compasless/srot-control-board/pull/219) and the [matching Mongla decoder](https://github.com/fh1m/mongla_ws/pull/795) so the operator can distinguish a fresh report from the power board, a cut, unknown, and a clear state witnessed by ESCs. The output-inhibit latch is another reported field; a display label cannot clear it. This was an observability change, not permission to arm without a fresh direct report or a replacement for the physical switch. The demonstrated cutoff is in the film; the later reporting paths have their own firmware and host tests.
+
+## Why measure air temperature on a power board?
+
+A closed air volume warms as the electronics run. The ideal gas relation at approximately fixed volume gives a first-order pressure sensitivity of `p/T`. Around 101 kPa and 293 K, that is about 0.34 kPa per °C. A few tenths of a kilopascal in the hull gauge can therefore occur without a leak. Cooling can send the trace the other way. Neither that calculation nor a pressure trend replaces the separate leak input or a seal test. The inside-air measurement is also not the Bar30 outside-water depth measurement in [the depth story](/notes/mongla-depth-control/).
+
+My [power-board patch](https://github.com/Compasless/srot_power_subsystem/pull/4) carried the BME280 temperature already computed for pressure compensation. In `include/bme280_compensation.h` and `src/hull_pressure.cpp` the compensation path supplies the reading; `shared/espnow_proto.h` defines a separate versioned four-byte temperature frame, with signed hundredths of a degree. `src/main.cpp` sends it beside the existing pressure packet. No change to the existing pressure payload was needed. An older receiver can ignore the new type; the receiving [Hengla change](https://github.com/Compasless/srot-control-board/pull/213) exposes it as `HULL_C` for the companion. The new readings add context; the firmware does not infer a leak from a temperature-corrected number.
+
+The patch record reports ten native tests and a successful ESP32-C3 build, including Bosch’s worked example at **25.08 °C**. That checks compensation arithmetic and protocol behavior, not in-hull sensor accuracy, thermal equilibrium, or waterproofing. The operational rule I take away is simpler than any dashboard: preserve the local safety action, and tell people exactly which sensor or link vouches for what they see.

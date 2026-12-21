@@ -61,11 +61,8 @@
 }
 
 * { box-sizing: border-box; }
-html { font-size:100%; -webkit-text-size-adjust:100%; background:var(--black); scroll-behavior:smooth; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
-@view-transition { navigation:auto; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration:180ms; }
-@media (prefers-reduced-motion:reduce) { @view-transition { navigation:none; } }
+html { font-size:100%; -webkit-text-size-adjust:100%; background:var(--black); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
 body { margin:0; background:var(--black); color:var(--ink); font:400 var(--body-size)/var(--lh) var(--sans); text-rendering:optimizeLegibility; -webkit-font-smoothing:antialiased; font-feature-settings:"calt" 1; }
 @media(max-width:900px) { :root { --body-size:1rem; } }
 body:not(.game):not(.cv-page) { background:var(--page); }

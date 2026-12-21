@@ -76,7 +76,7 @@ Mongla's [December pool story](/notes/mongla-water-tests/) separates tested miss
 
 The observatory's Mongla miniature depicts two camera inputs, compute and a control interface. Its panel names that illustrative scope and leads with a frame from the real December swim. Earlier hull CAD remains labelled design context, not a cover. Bunnu's canopy contains the cat pilot; repeated eye, ear and fin parts share geometry and materials.
 
-The Mongla entrance photograph links to the complete pool story and film. Adaptive observatory rendering does not reduce the drawing buffer below one pixel per CSS pixel. Bunnu's toggle controls both the 3D ship and narration; the poster renderer provides a keyboard-operable cat/story control. The water mission qualifies the archived latency report consistently with the long-form articles.
+The Mongla entrance photograph links to the complete pool story and film. The observatory caps its drawing buffer separately from layout; labels and pointer coordinates remain in CSS pixels. Bunnu’s toggle controls both the 3D ship and narration; the poster renderer provides a keyboard-operable cat/story control.
 
 The 2025 workbench also records two isolated version-7 identity probes using the unchanged Kalman, IoU, feature-bank and assignment definitions on CPU with OpenCV 4.12. Expiration can invalidate returned display indices, and omitted feature rows can assign another track's appearance evidence to the wrong ID. No model weights, camera or vehicle are exercised by those probes; their results are not a historical tracking-accuracy score.
 
