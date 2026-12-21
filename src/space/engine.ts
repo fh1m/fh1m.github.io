@@ -35,7 +35,7 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 
 export function start(canvas: HTMLCanvasElement): World {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  let renderScale = 1;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   const scene = new THREE.Scene(); scene.background = new THREE.Color("#020306");
@@ -52,7 +52,7 @@ export function start(canvas: HTMLCanvasElement): World {
 
   const loading = new THREE.LoadingManager();
   let assetsReady = false, firstRendered = false;
-  loading.onLoad = () => { assetsReady = true; };
+  loading.onLoad = () => { assetsReady = true; wake(); };
   const loader = new THREE.TextureLoader(loading), textures = new Map<string, THREE.Texture>();
   const texture = (name: string, data = false) => {
     let map = textures.get(name);
@@ -209,7 +209,7 @@ export function start(canvas: HTMLCanvasElement): World {
   };
   const sizeOf = (id: string) => radii.get(id) ?? 1;
   const freeFrame = { left:0, top:0, width:1, height:1 };
-  function flyTo(id: string | null, dist?: number, dur = 1.8) {
+  function flyTo(id: string | null, dist?: number, dur = .95) {
     const toLook = id ? worldPos(id) : new THREE.Vector3();
     const halfVertical = THREE.MathUtils.degToRad(cam.fov / 2);
     const tangent = Math.tan(halfVertical), h = canvas.clientHeight;
@@ -238,6 +238,7 @@ export function start(canvas: HTMLCanvasElement): World {
     flight = { fromLook: look.clone(), toId: id, toLook, d0: camState.dist, d1, p0: camState.pitch, p1: body?.kind === "planet" ? 0.75 : body?.kind === "moon" ? 0.65 : id ? 0.32 : 0.55, y0: camState.yaw, y1, t: 0, dur: !firstRendered || reduce ? 0.01 : dur };
     canvas.setAttribute("aria-busy", "true");
     follow = id;
+    wake();
   }
 
   const sound = createSound();
@@ -252,23 +253,27 @@ export function start(canvas: HTMLCanvasElement): World {
     return true;
   };
   let drag: { x: number; y: number; moved: boolean } | null = null;
+  let hover: PointerEvent | null = null;
   canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, moved: false }; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener("pointermove", (e) => {
     if (drag) {
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
       camState.yaw -= dx * 0.005; camState.pitch = THREE.MathUtils.clamp(camState.pitch + dy * 0.004, 0.05, 1.45);
-      drag.x = e.clientX; drag.y = e.clientY; return;
+      drag.x = e.clientX; drag.y = e.clientY; wake(); return;
     }
-    const id = pick(e); hoverCbs.forEach((f) => f(id, e.clientX, e.clientY)); canvas.style.cursor = id ? "pointer" : "grab";
+    hover = e; wake();
   });
   canvas.addEventListener("pointerup", (e) => { const was = drag; drag = null; if (was && !was.moved) { const id = pick(e); if (id === "bunny-ship") bunnuCbs.forEach((f) => f()); else if (id) choose(id); } });
+  canvas.addEventListener("pointercancel", () => { drag = null; hover = null; });
+  canvas.addEventListener("pointerleave", () => { hover = null; hoverCbs.forEach(f => f(null, 0, 0)); });
   canvas.addEventListener("wheel", (e) => {
     if (e.ctrlKey || e.metaKey) return;
     e.preventDefault();
     const min = follow ? Math.max(2, sizeOf(follow) * 1.1) : 5;
     const max = 420 * Math.max(1, canvas.clientHeight / freeFrame.width);
     camState.dist = THREE.MathUtils.clamp(camState.dist * Math.exp(e.deltaY * 0.0012), min, max);
+    wake();
   }, { passive: false });
   function pick(e: PointerEvent | MouseEvent) {
     const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -305,7 +310,7 @@ export function start(canvas: HTMLCanvasElement): World {
               materials.forEach((material) => material.dispose());
             }
           });
-          parent.clear(); parent.add(model);
+          parent.clear(); parent.add(model); wake();
         } finally { decoder.dispose(); }
       })
       .catch((error) => { console.warn("Could not load the NASA Voyager model", error); voyagerRequested = false; });
@@ -326,10 +331,15 @@ export function start(canvas: HTMLCanvasElement): World {
   // Measure after the UI callback opens its panel. The canvas stays full-bleed;
   // only its camera's principal point and fitting rectangle change.
   let shifted = false, renderWidth = 0, renderHeight = 0;
+  const sizeBuffer = (w: number, h: number) => {
+    // Cap raster work independently of CSS layout and the camera's hit coordinates.
+    const ratio = Math.min(devicePixelRatio, 1.5, Math.sqrt(1_500_000 / (w * h))) * renderScale;
+    renderer.setDrawingBufferSize(w, h, ratio);
+  };
   const resize = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     const sizeChanged = w !== renderWidth || h !== renderHeight;
-    if (sizeChanged) { renderer.setSize(w, h, false); renderWidth = w; renderHeight = h; }
+    if (sizeChanged) { sizeBuffer(w, h); renderWidth = w; renderHeight = h; }
     cam.aspect = w / h; cam.fov = w < h ? 58 : 40;
     const wide = w > 900 || (w >= 640 && w > h);
     let left = 0, top = 0, right = w, bottom = h;
@@ -370,12 +380,20 @@ export function start(canvas: HTMLCanvasElement): World {
   const screen = new Map(labelled.map(id => [id, { x: 0, y: 0, z: 0, r: 0, visible: false }]));
   const v3 = new THREE.Vector3(), shipTarget = new THREE.Vector3(), shipOffset = new THREE.Vector3(), shipJitter = new THREE.Vector3();
 
-  let last = performance.now(), running = true, tAcc = 0, orbitT = 0, firstFrame = true, frameMs = 16, frameN = 0, frame = 0;
+  let last = performance.now(), tAcc = 0, orbitT = 0, firstFrame = true, frameMs = 16, frameN = 0, frame = 0;
+  function wake() {
+    if (frame || document.hidden) return;
+    last = performance.now() - 16;
+    frame = requestAnimationFrame(tick);
+  }
   function tick(now: number) {
-    if (!running) return;
-    const elapsed = (now - last) / 1000, dt = Math.min(.05, elapsed); last = now; const t = (tAcc += reduce ? 0 : dt);
-    // Hold the map steady for close inspection; resume its orbits in the whole-system view.
-    const moveOrbits = firstFrame || (!reduce && !follow); firstFrame = false;
+    frame = 0;
+    if (document.hidden || !assetsReady) return;
+    const elapsed = Math.max(1 / 120, (now - last) / 1000), dt = Math.min(.05, elapsed);
+    last = now; const t = (tAcc += reduce ? 0 : dt);
+    const moveOrbits = firstFrame || (!reduce && !follow && (flight !== null || ship.group.visible));
+    firstFrame = false;
+    let fading = false;
     if (moveOrbits && !reduce) orbitT += dt;
     for (const b of ALL) {
       const pv = pivots.get(b.id); if (!pv) continue;
@@ -392,7 +410,10 @@ export function start(canvas: HTMLCanvasElement): World {
       if (visual) {
         const base = visual.userData.base ?? (visual.userData.base = visual.scale.x);
         const target = on ? 1 : 0.001;
-        const k = firstRendered ? THREE.MathUtils.damp(visual.scale.x / base, target, 6, elapsed) : target;
+        const damped = firstRendered ? THREE.MathUtils.damp(visual.scale.x / base, target, 6, elapsed) : target;
+        const unsettled = Math.abs(damped - target) > .005;
+        fading ||= unsettled;
+        const k = unsettled ? damped : target;
         visual.scale.setScalar(base * k); visual.visible = k > 0.01;
       }
     }
@@ -410,42 +431,49 @@ export function start(canvas: HTMLCanvasElement): World {
       camState.yaw = flight.y0 + (flight.y1 - flight.y0) * k;
       if (flight.t >= 1) { flight = null; if (firstRendered) canvas.setAttribute("aria-busy", "false"); }
     } else if (follow) look.lerp(worldPos(follow, v3), 1 - Math.exp(-dt * 8));
-    if (!drag && !flight && !follow && !reduce) camState.yaw += dt * 0.005;
+    if (!drag && !flight && !follow && !reduce && ship.group.visible) camState.yaw += dt * 0.005;
     cam.position.set(look.x + Math.cos(camState.yaw) * Math.cos(camState.pitch) * camState.dist, look.y + Math.sin(camState.pitch) * camState.dist, look.z + Math.sin(camState.yaw) * Math.cos(camState.pitch) * camState.dist);
     cam.lookAt(look);
 
     // Bunnu: spring toward a point beside the target, a little bob, banks into turns
-    if (follow) worldPos(follow, shipTarget); else shipTarget.set(0, 0, 0);
-    shipOffset.set(Math.cos(t * 0.7), 0.6 + Math.sin(t * 1.3) * 0.25, Math.sin(t * 0.7)).multiplyScalar(follow ? sizeOf(follow) * 1.7 + 0.15 : 16);
-    shipTarget.add(shipOffset);
-    if (reduce) { shipPos.copy(shipTarget); shipVel.set(0, 0, 0); }
-    else {
-      const acc = shipTarget.sub(shipPos).multiplyScalar(4).addScaledVector(shipVel, -2.6);
-      if (mode === "fail" || mode === "wrong") acc.add(shipJitter.set(Math.sin(t * 9), Math.cos(t * 7), Math.sin(t * 11)).multiplyScalar(mode === "wrong" ? 18 : 9));
-      shipVel.addScaledVector(acc, dt); shipPos.addScaledVector(shipVel, dt);
+    if (ship.group.visible) {
+      if (follow) worldPos(follow, shipTarget); else shipTarget.set(0, 0, 0);
+      shipOffset.set(Math.cos(t * 0.7), 0.6 + Math.sin(t * 1.3) * 0.25, Math.sin(t * 0.7)).multiplyScalar(follow ? sizeOf(follow) * 1.7 + 0.15 : 16);
+      shipTarget.add(shipOffset);
+      if (reduce) { shipPos.copy(shipTarget); shipVel.set(0, 0, 0); }
+      else {
+        const acc = shipTarget.sub(shipPos).multiplyScalar(4).addScaledVector(shipVel, -2.6);
+        if (mode === "fail" || mode === "wrong") acc.add(shipJitter.set(Math.sin(t * 9), Math.cos(t * 7), Math.sin(t * 11)).multiplyScalar(mode === "wrong" ? 18 : 9));
+        shipVel.addScaledVector(acc, dt); shipPos.addScaledVector(shipVel, dt);
+      }
+      ship.group.position.copy(shipPos);
+      if (shipVel.lengthSq() > 0.01) ship.group.lookAt(v3.copy(shipPos).add(shipVel));
+      ship.group.rotateZ(THREE.MathUtils.clamp(-shipVel.x * 0.02, -0.5, 0.5));
+      ship.flame.scale.z = 0.6 + Math.min(2, shipVel.length() * 0.08) + Math.sin(t * 40) * 0.08;
+      ship.group.scale.setScalar(follow ? THREE.MathUtils.clamp(sizeOf(follow) * 0.13, 0.12, 0.9) : 0.8);
     }
-    ship.group.position.copy(shipPos);
-    if (shipVel.lengthSq() > 0.01) ship.group.lookAt(v3.copy(shipPos).add(shipVel));
-    ship.group.rotateZ(THREE.MathUtils.clamp(-shipVel.x * 0.02, -0.5, 0.5));
-    ship.flame.scale.z = 0.6 + Math.min(2, shipVel.length() * 0.08) + Math.sin(t * 40) * 0.08;
-    ship.group.scale.setScalar(follow ? THREE.MathUtils.clamp(sizeOf(follow) * 0.13, 0.12, 0.9) : 0.8);
     modeT += dt; if (mode === "fixed" && modeT > 3) mode = "idle";
 
+    // Recover slowly rather than resizing the buffer on every transient slow frame.
+    frameMs = frameMs * .95 + Math.min(60, elapsed * 1000) * .05;
+    if (++frameN % 30 === 0) {
+      const nextScale = frameMs > 23 ? Math.max(.72, renderScale - .14) : frameMs < 17 ? Math.min(1, renderScale + .07) : renderScale;
+      if (nextScale !== renderScale) { renderScale = nextScale; sizeBuffer(renderWidth, renderHeight); }
+    }
     renderer.render(scene, cam);
-    if (assetsReady && !firstRendered) {
+    if (!firstRendered) {
       firstRendered = true; canvas.classList.add("render-ready");
       if (!flight) canvas.setAttribute("aria-busy", "false");
     }
-    // adaptive resolution: if frames run long for a while, render fewer pixels; recover when fast
-    frameMs = frameMs * 0.95 + dt * 1000 * 0.05;
-    if (++frameN % 60 === 0) {
-      const pr = renderer.getPixelRatio();
-      if (frameMs > 24 && pr > 1) { renderer.setPixelRatio(Math.max(1, pr - 0.25)); resize(); }
-      else if (frameMs < 14 && pr < Math.min(devicePixelRatio, 1.5)) { renderer.setPixelRatio(Math.min(Math.min(devicePixelRatio, 1.5), pr + 0.25)); resize(); }
-    }
 
-    // project labels
-    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (hover) {
+      const e = hover; hover = null;
+      const id = pick(e);
+      hoverCbs.forEach(f => f(id, e.clientX, e.clientY));
+      canvas.style.cursor = id ? "pointer" : "grab";
+    }
+    // Project labels in CSS pixels, not in drawing-buffer pixels.
+    const w = renderWidth, h = renderHeight;
     for (const id of labelled) {
       const n = nodes.get(id); if (!n) continue;
       worldPos(id, v3); const d = v3.distanceTo(cam.position); v3.project(cam);
@@ -460,22 +488,21 @@ export function start(canvas: HTMLCanvasElement): World {
       projected.visible = v3.z > -1 && v3.z < 1 && visibleInScene(n) && near && (!centralStation || follow === id);
     }
     frameCbs.forEach((f) => f(screen));
-    frame = requestAnimationFrame(tick);
+    if (flight || fading || (ship.group.visible && !reduce)) frame = requestAnimationFrame(tick);
   }
-  frame = requestAnimationFrame(tick);
+  wake();
   document.addEventListener("visibilitychange", () => {
-    cancelAnimationFrame(frame);
-    running = !document.hidden;
-    if (running) { last = performance.now(); frame = requestAnimationFrame(tick); }
+    cancelAnimationFrame(frame); frame = 0;
+    wake();
   });
 
   return {
     sound,
     go,
     focus: (id) => choose(id),
-    setMode: (m) => { mode = m; modeT = 0; if (m === "fixed") sound.chime(); else if (m === "wrong") sound.pluck(220); else if (m === "fail") sound.pluck(330); },
-    setYear: (y) => { year = y; },
-    setCompanion: (enabled) => { ship.group.visible = enabled; },
+    setMode: (m) => { mode = m; modeT = 0; if (m === "fixed") sound.chime(); else if (m === "wrong") sound.pluck(220); else if (m === "fail") sound.pluck(330); wake(); },
+    setYear: (y) => { year = y; wake(); },
+    setCompanion: (enabled) => { ship.group.visible = enabled; wake(); },
     onZone: (cb) => zoneCbs.push(cb),
     onObject: (cb) => objCbs.push(cb),
     onHover: (cb) => hoverCbs.push(cb),

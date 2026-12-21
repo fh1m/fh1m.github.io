@@ -65,6 +65,7 @@ const langs = (gh.languages as { name: string; color: string; share: number }[])
     <section class="screen" id="contributions" aria-labelledby="h-contributions">
       <h2 class="s-h2" id="h-contributions">What I worked on</h2>
       <p class="s-txt">Team results belong to the team. These are my responsibilities, not a claim to have built every part.</p>
+      <p class="s-txt"><a href="/notes/compasless-photon-to-thrust/">Compasless</a> is the open robotics initiative I started with Mongla hardware lead Rakibul Islam. My work spans <a href="/notes/mongla-depth-control/">Hengla control firmware and pool validation</a>, <a href="/notes/srot-power-and-hull/">power-board telemetry</a>, and <a href="/notes/mongla-hold-anchor/">Mongla’s ROS 2 camera-to-control path</a>.</p>
       <div class="contributions">{roles.map((r) => <article><div class="role-heading"><h3>{r.url ? <a href={r.url}>{r.org}</a> : r.org}</h3><span class="s-meta">{r.dates}</span></div><p class="position">{r.title.replaceAll(" · ", "; ")}</p><ul>{r.points.map((p) => <li>{p}</li>)}</ul></article>)}</div>
     </section>
 
