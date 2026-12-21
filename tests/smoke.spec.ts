@@ -392,6 +392,7 @@ test("maximizing a playing film keeps one player; minimizing pauses and reopenin
   await page.goto("/notes/mongla-water-tests/#the-submitted-run");
   const panel = page.locator("article media-window").first();
   const video = panel.locator("video");
+  await expect(video).toHaveJSProperty("muted", false);
   const time = () => video.evaluate(el => (el as HTMLVideoElement).currentTime);
   await video.evaluate(el => (el as HTMLVideoElement).play());
   await expect.poll(time).toBeGreaterThan(.25);
