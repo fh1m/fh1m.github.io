@@ -5,12 +5,12 @@ date: "2026-11"
 series: time
 part: 4
 kind: essay
-repo: mongla_ws
+repo: arati_ws
 hero: /media/lab/detect-flare.webp
 heroAlt: "A flare detected in hazy water"
 sources:
-  - { label: "detection-continuity.md: never losing the lock", href: "https://github.com/fh1m/mongla_ws/blob/main/.claude/context/perception/detection-continuity.md" }
-  - { label: "Later tracker and target-selection audit: measured bars, section 88", href: "https://github.com/fh1m/mongla_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md" }
+  - { label: "detection-continuity.md: never losing the lock", href: "https://github.com/Compasless/arati_ws/blob/main/.claude/context/perception/detection-continuity.md" }
+  - { label: "Later tracker and target-selection audit: measured bars, section 88", href: "https://github.com/Compasless/arati_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md" }
   - { label: "OC-SORT (Cao et al., 2023)", href: "https://arxiv.org/abs/2203.14360" }
   - { label: "EMAP: ego-motion-aware prediction (2024)", href: "https://arxiv.org/abs/2404.03110" }
 ---
@@ -21,7 +21,7 @@ import Bars from "../../components/note/Bars.astro";
 
 A detector doesn't fire every frame. Underwater, against murk, motion blur and sunlight dancing on the floor, it drops out for stretches, then finds the target again. If the controller only acts when the detector fires, the vehicle stutters, and on a bad stretch it gives up on a target that never left.
 
-So you build a *lock ladder*: a few rungs that keep the target alive through a gap, each less certain than the last, ending in an honest LOST. The question is how long each rung should hold. Six constants guarded Mongla's lock, and every one had been sized from the detection *rate* and from each other. None had been sized from how long a real gap lasts, because nobody had ever measured one.
+So you build a *lock ladder*: a few rungs that keep the target alive through a gap, each less certain than the last, ending in an honest LOST. The question is how long each rung should hold. Six constants guarded Arati's lock, and every one had been sized from the detection *rate* and from each other. None had been sized from how long a real gap lasts, because nobody had ever measured one.
 
 ## Measuring a blink
 

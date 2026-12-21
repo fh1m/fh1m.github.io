@@ -44,7 +44,7 @@ export const MISSIONS: Mission[] = [
     fix: "When the driver's buffers are full it keeps the oldest frames and throws away every new one, so draining the queue hands you the least-old fossil. A thread that keeps only the newest frame makes the picture current.",
     numbers: "Frame age: 396.1 ms as shipped, 348.1 ms with the standard fix, 16.9 ms with a keep-up thread.",
     bunnu: "The rule he kept: measure how old the data is, not only how fast the code runs. Throughput can look healthy while the robot steers by the past.",
-    ref: { label: "commit 50d69a8", href: "https://github.com/fh1m/mongla_ws/commit/50d69a8" },
+    ref: { label: "commit 50d69a8", href: "https://github.com/Compasless/arati_ws/commit/50d69a8" },
     report: "/missions/water",
   },
   {
@@ -64,7 +64,7 @@ export const MISSIONS: Mission[] = [
   },
   {
     zone: "fire", title: "Find the missing detections",
-    setup: "Inside Mongla's Hailo-8 accelerator (not the K210). The camera runs, topics publish and every health check is green.",
+    setup: "Inside Arati's Hailo-8 accelerator (not the K210). The camera runs, topics publish and every health check is green.",
     fail: "Detections: none, for ever.",
     hypotheses: [
       { text: "The camera's dead.", right: false, reply: "The camera delivers thirty frames a second. The input is fine." },
@@ -73,7 +73,7 @@ export const MISSIONS: Mission[] = [
     ],
     fix: "A node that can't do its job must exit or shout. Now it does, and the alarm watches the output rate instead of whether the process is alive.",
     bunnu: "The rule he kept: alarm on output, not on liveness. A process can be up, answering and useless.",
-    ref: { label: "commit 82c4e70", href: "https://github.com/fh1m/mongla_ws/commit/82c4e70" },
+    ref: { label: "commit 82c4e70", href: "https://github.com/Compasless/arati_ws/commit/82c4e70" },
     report: "/missions/fire",
   },
 ];

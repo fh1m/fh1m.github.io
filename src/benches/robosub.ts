@@ -1,10 +1,10 @@
 /**
  * Where the points came from: BRAC U's RoboSub rounds, task by task, from RoboNation's published
- * score sheets (snapshotted in src/data/mongla.json from mongla_ws docs/data/robosub.json).
+ * score sheets (snapshotted in src/data/arati.json from arati_ws docs/data/robosub.json).
  * Pick a year; hover or focus a segment to read it.
  */
 import { readout, buttons, emit } from "./ui";
-import data from "../data/mongla.json";
+import data from "../data/arati.json";
 
 type Task = { task: string; points: number };
 const GROUPS: [RegExp, string, string][] = [
@@ -72,7 +72,7 @@ export function mount(el: HTMLElement, bus: EventTarget) {
   ], "Year");
   const note = document.createElement("p");
   note.className = "bench-note";
-  note.innerHTML = 'RoboNation\'s published score sheets, read by <a href="https://github.com/fh1m/mongla_ws/blob/main/docs/data/robosub.json">a script</a>, never typed in. In 2025 the third-chance run cleared the wild-card line and still wasn\'t enough: seven teams made the finals.';
+  note.innerHTML = 'RoboNation\'s published score sheets, read by <a href="https://github.com/Compasless/arati_ws/blob/main/docs/data/robosub.json">a script</a>, never typed in. In 2025 the third-chance run cleared the wild-card line and still wasn\'t enough: seven teams made the finals.';
   el.append(note);
   draw();
 }

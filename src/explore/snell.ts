@@ -1,9 +1,9 @@
 /**
  * A flat port shrinks the field of view. Snell: n_w·sin θ_w = sin θ_a.
- * The air FOV is computed from each camera's real calibration matrix (mongla_ws config/calibration).
+ * The air FOV is computed from each camera's real calibration matrix (arati_ws config/calibration).
  * Ranging comparisons live in the article's native table: ray-traced model tests, not pool measurements.
  */
-import data from "../data/mongla.json";
+import data from "../data/arati.json";
 import { C, s, svg, set, scrub, sentence, readout, choice, poke } from "./kit";
 
 const deg = (r: number) => (r * 180) / Math.PI, rad = (d: number) => (d * Math.PI) / 180;

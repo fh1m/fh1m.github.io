@@ -1,8 +1,8 @@
 /**
  * Everything the Pi says to the board for "move forward": one MAVLink 2 COMMAND_LONG frame.
  * Built here exactly as pymavlink packs it (little-endian, trailing zeros truncated, X.25 CRC
- * seeded with COMMAND_LONG's crc_extra = 152). With 3 s at gain 40 it reproduces Mongla's own
- * published frame: 44 bytes, CRC 0x1EFD (mongla_ws tools/site/wire_frame.py).
+ * seeded with COMMAND_LONG's crc_extra = 152). With 3 s at gain 40 it reproduces Arati's own
+ * published frame: 44 bytes, CRC 0x1EFD (arati_ws tools/site/wire_frame.py).
  */
 import { C, h, scrub, sentence, readout, choice, poke } from "./kit";
 

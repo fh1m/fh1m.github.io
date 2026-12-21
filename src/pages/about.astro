@@ -27,7 +27,7 @@ const certs = [
   { img: "/media/certs/robosub-2026.webp", cap: "RoboSub 2026, 29th annual, participation" },
 ];
 const now = [
-  ["Mongla", "The mission-to-thruster path is water-tested on the independent hull. Next: measure bottom-track velocity and close the position loop in water."],
+  ["Arati", "The mission-to-thruster path is water-tested on the independent hull. Next: measure bottom-track velocity and close the position loop in water."],
   ["Vision that survives murk", "Domain generalization for underwater detection: the “Color is Also Class Evidence” line of work."],
   ["Cheap sensing, honest estimates", "Turning a downward camera into a velocity sensor, so a vehicle doesn't need a DVL to know it moved."],
 ];
@@ -38,7 +38,7 @@ const life: [string, string, string][] = [
   ["2024", "A semester in Germany", "Autonomous Systems at IU, Bad Honnef. Back home, a thrust-vector gimbal that had to hold still on command."],
   ["2025", "A rover arm that types", "Inverse kinematics and OCR for Mongol-Tori at the University Rover Challenge; vision lead at RoboSub."],
   ["2026", "Leading, then leaving", "Engineering lead for two vehicles at RoboSub 2026. Left BRAC University and Duburi in August 2026; started again at UIU."],
-  ["2026", "A stack of my own, in the pool", "In December, Mongla ran untethered on SROT and Team Compasless submitted the film for SAUVC 2027 pre-qualification."],
+  ["2026", "A stack of my own, in the pool", "In December, Arati ran untethered on SROT and Team Compasless submitted the film for SAUVC 2027 pre-qualification."],
 ];
 // a year of contributions as a weekly heatmap (53 columns × 7 rows)
 const days = gh.days as [string, number][];
@@ -65,7 +65,7 @@ const langs = (gh.languages as { name: string; color: string; share: number }[])
     <section class="screen" id="contributions" aria-labelledby="h-contributions">
       <h2 class="s-h2" id="h-contributions">What I worked on</h2>
       <p class="s-txt">Team results belong to the team. These are my responsibilities, not a claim to have built every part.</p>
-      <p class="s-txt"><a href="/notes/compasless-photon-to-thrust/">Compasless</a> is the open robotics initiative I started with Mongla hardware lead Rakibul Islam. My work spans <a href="/notes/mongla-depth-control/">Hengla control firmware and pool validation</a>, <a href="/notes/srot-power-and-hull/">power-board telemetry</a>, and <a href="/notes/mongla-hold-anchor/">Mongla’s ROS 2 camera-to-control path</a>.</p>
+      <p class="s-txt"><a href="/notes/compasless-photon-to-thrust/">Compasless</a> is the open robotics initiative I started with Arati hardware lead Rakibul Islam. My work spans <a href="/notes/arati-depth-control/">Hengla control firmware and pool validation</a>, <a href="/notes/srot-power-and-hull/">power-board telemetry</a>, and <a href="/notes/arati-hold-anchor/">Arati’s ROS 2 camera-to-control path</a>.</p>
       <div class="contributions">{roles.map((r) => <article><div class="role-heading"><h3>{r.url ? <a href={r.url}>{r.org}</a> : r.org}</h3><span class="s-meta">{r.dates}</span></div><p class="position">{r.title.replaceAll(" · ", "; ")}</p><ul>{r.points.map((p) => <li>{p}</li>)}</ul></article>)}</div>
     </section>
 
@@ -73,10 +73,10 @@ const langs = (gh.languages as { name: string; color: string; share: number }[])
       <h2 class="s-h2" id="h-experiments">Measurements with the fine print</h2>
       <p class="s-txt">These are dated experiments, not counters that improve when the page refreshes. Open the notebook for the method, failed attempts and limits.</p>
       <ol class="evidence">
-        <li><a href="/notes/mongla-water-tests/"><span class="reading">5 / 5</span><span><b>Mongla in water.</b> Five untethered runs completed the video route on 18 December 2026. The film was submitted for SAUVC 2027 pre-qualification; it demonstrates control, not visual navigation or competition qualification.</span></a></li>
+        <li><a href="/notes/arati-water-tests/"><span class="reading">5 / 5</span><span><b>Arati in water.</b> Five untethered runs completed the video route on 18 December 2026. The film was submitted for SAUVC 2027 pre-qualification; it demonstrates control, not visual navigation or competition qualification.</span></a></li>
         <li><a href="/notes/the-frame-age-problem"><span class="reading">396.1 → 16.9 ms</span><span><b>How old is the frame?</b> A latest-frame capture thread replaced queued consumption. Throughput alone had hidden the delay.</span></a></li>
         <li><a href="/notes/turning-a-camera-into-a-sensor"><span class="reading">1.09 cm</span><span><b>Camera-based motion, on the bench.</b> Maximum distance-magnitude error in three 30 cm manual slides in air. Not a general velocity-accuracy figure or an underwater DVL validation.</span></a></li>
-        <li><a href="/notes/mongla"><span class="reading">30 / 30 / 3 Hz</span><span><b>Three networks, one accelerator.</b> Two detector workers held {hailoSharing.requestedDetectorHz} Hz each alongside {hailoSharing.requestedXfeatHz} Hz XFeat in a {hailoSharing.durationS} s repeated-frame bench ({hailoSharing.date}). This measured inference-call sharing, not live ROS throughput or detection accuracy.</span></a></li>
+        <li><a href="/notes/arati"><span class="reading">30 / 30 / 3 Hz</span><span><b>Three networks, one accelerator.</b> Two detector workers held {hailoSharing.requestedDetectorHz} Hz each alongside {hailoSharing.requestedXfeatHz} Hz XFeat in a {hailoSharing.durationS} s repeated-frame bench ({hailoSharing.date}). This measured inference-call sharing, not live ROS throughput or detection accuracy.</span></a></li>
         <li><a href="/notes/from-worked-once-to-works-every-time"><span class="reading">958 / 958</span><span><b>A reassuring zero, with nothing attached.</b> Every ESC telemetry frame reported zero. A message count did not establish that a propeller was present.</span></a></li>
       </ol>
       <p class="s-txt"><a href="/everything">Browse every project</a> or <a href="/lessons">the ideas that did not survive testing</a>.</p>

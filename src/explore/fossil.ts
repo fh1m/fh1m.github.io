@@ -4,7 +4,7 @@
  * what the physical sensor exposed. The measured values remain separate from its
  * zero-initial-age frame lattice and ideal reader scheduling.
  */
-import data from "../data/mongla.json";
+import data from "../data/arati.json";
 import { C, s, svg, h, scrub, sentence, readout, choice, poke } from "./kit";
 
 export function mount(root: HTMLElement) {

@@ -1,0 +1,42 @@
+---
+title: "Which point did the robot hold?"
+dek: "A Arati ROS 2 and SROT firmware case study: capture time, slow camera observations, and how to tell a true hold from a silent re-anchor."
+date: "2026-12-21"
+series: machines
+part: 14
+kind: story
+repo: arati_ws
+sources:
+  - { label: "Arati #805: live frame and scorer contract fixes", href: "https://github.com/Compasless/arati_ws/pull/805" }
+  - { label: "SROT #224: completion with a slow camera", href: "https://github.com/Compasless/srot-control-board/pull/224" }
+  - { label: "SROT #225: hold anchor, lost state and tests", href: "https://github.com/Compasless/srot-control-board/pull/225" }
+  - { label: "Arati #807: strict pause and arc test", href: "https://github.com/Compasless/arati_ws/pull/807" }
+  - { label: "Arati #799: velocity fallback and one-time fusion", href: "https://github.com/Compasless/arati_ws/pull/799" }
+  - { label: "Arati #808: optical-flow and visual-odometry survey", href: "https://github.com/Compasless/arati_ws/pull/808" }
+---
+
+The [SAUVC run](/notes/arati-water-tests/) used depth and heading control with timed moves. It did not show the robot holding an XY point. The next code changes asked what I would need to see in a log before being willing to make that claim. My work crossed the downward camera, Arati’s ROS 2 manager, and the C++ movement logic on SROT. As of the 20 December changes cited here, this bottom-tracking sequence had been built and tested in software, **not flown in water**.
+
+## A frame name stopped the measurements before the estimator
+
+The optical-flow publisher generated `downward_cam` messages. The manager expected `arati` on that input and refused them all. A test building its own message with the manager’s preferred frame hadn’t exercised the producer. I linked the test to the actual message constructor. The same pass found that the scorer silently omitted `move_distance` legs and tried to read `yaw` from a message with `yaw_deg`. The [fix](https://github.com/Compasless/arati_ws/pull/805) added a test with a real MCAP bag and made the forward-camera launch stop starting downward flow by default. These were mismatches between working pieces, not a bad flow algorithm.
+
+Capture time matters independently of naming. Use heading for the exposure interval, not the heading when the callback happens. A rotating camera can explain pixel movement without the hull translating. [#807](https://github.com/Compasless/arati_ws/pull/807) also found that a planned 15°/s arc could reject its own observations: with a 240 ms frame baseline, a 0.03 rad inter-frame rotation gate allows about 7.16°/s. A 6°/s turn lasting 15 s preserves the 90° target while staying inside that documented test envelope. It doesn’t prove the water will provide texture or good height measurements.
+
+## A healthy camera can still be slow
+
+The firmware once reset the 400 ms arrival dwell on every tick lacking a fresh camera observation. With a measurement stamped at the midpoint of its interval, `B`, and delivered `D` later, its age just before the next update is roughly `1.5B + D`. At 160 ms between captures and 20 ms delivery latency, that can cross the 250 ms freshness bar every cycle, even at rest on the goal. I changed the logic to pause rather than reset dwell when stale, require three **distinct** camera observations for a measured arrival, and return a named velocity-loss result if starved.
+
+| Simulated camera interval | Old completion | Revised completion |
+|---|---|---|
+| 120 ms | 0.40 s | 0.40 s, three observations |
+| 140 ms | 0.40 s, two observations | 0.44 s, three observations |
+| 160–240 ms | Still running after 6 s | 0.50–0.80 s, three observations |
+
+This is the [stationary goal fixture](https://github.com/Compasless/srot-control-board/pull/224), not a claimed underwater response time. A short fallback can bridge a missing flow sample, but a velocity model trained on that same camera is not an independent position measurement. The host [uses it once per fresh sample and inflates its variance](https://github.com/Compasless/arati_ws/pull/799) when it fills a flow gap; the model is not allowed to certify a hold by itself.
+
+## Holding and acquiring a new point are different events
+
+An integrated displacement can exhaust its uncertainty allowance or lose heading or flow. The old implementation could acquire a new origin, keep depth and heading, and still finish a timed hold. In [SROT #225](https://github.com/Compasless/srot-control-board/pull/225) I added telemetry for the anchor ID, reacquisitions, reported displacement uncertainty and most recent capture. Losses carry a cause. The host [publishes that state](https://github.com/Compasless/arati_ws/pull/807) on `/arati/pos_hold`; strict `require_xy` pauses require one unchanged anchor and sufficient report coverage. No telemetry is unknown, not success. The commanded `HOLD` uses the endpoint of the path; pilot release in `POS_HOLD` still deliberately brakes first.
+
+The 120-second stationary software sweep is revealing: at 0.005 m/s reported velocity standard deviation there was no re-anchor; at 0.020 there were four; at 0.050 there were 29. The injected variable was the **reported uncertainty**, not a measured ocean current. Before claiming an underwater hold I want the same anchor visible through the interval, the capture and gap history beside it, and an independent observation of what the hull did. My [flow survey](https://github.com/Compasless/arati_ws/pull/808) explains why sparse, gyro-compensated flow stays the first path for that evaluation rather than replacing a known interface with an unbenchmarked learned estimator.

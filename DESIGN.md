@@ -19,7 +19,7 @@ recommendation is a personally authored observatory with direct routes to work a
 résumé, rather than making the spatial experience the only navigation.
 
 The entrance pairs Fahim’s introduction with a labelled sky map and puts the
-dated Mongla pool report immediately below. The site header offers direct
+dated Arati pool report immediately below. The site header offers direct
 routes that do not require the observatory. The map stays put during startup;
 the optional renderer reveals its canvas only after drawing a scene.
 The Bourdain illustration and the broader navigation, page and mobile passes are not done.
@@ -158,8 +158,8 @@ The private evidence lives in `../research/archive-audit-2026-11-26/`. This is a
 - **Companion state is inconsistent.** The scene still renders Bunnu's ship when the control says “Bunnu · cat: off”; source inspection confirms the toggle changes narration without controlling the ship's visibility. The ship also intrudes into several close model views. Its visual and narrative state must agree.
 - **Discovery works better than its presentation.** Notebook search, direct résumé links and complete archive routes are useful and remain. The new Work introduction, however, stacks three text explanations before the projects on a phone. The directory, Notebook and lesson index still depend heavily on repeated rules, small headings and similar text blocks.
 - **Not everything needs replacement.** The contributions page begins with a recognisable team work-area photograph. The timeline preserves ordinary life alongside the work. The frame-age and Dhrubotara articles already distinguish observation boundaries, controlled experiments and original recordings; tables, source rails and keyboard-operable explainers are sound foundations. The white professional-document treatment is deliberately different from the dark site.
-- **The Mongla typography reference is already the same family pairing.** The inspected live reference uses Manrope headings and Zed Sans body text. Therefore a family-name swap is not an explanation for the portfolio's weak hierarchy. Composition, weight, readable size, link emphasis, line measure and the balance of prose with actual artefacts require attention.
-- **One credibility defect remains in a mission caption.** `src/pages/missions/[zone].astro` describes the archived latency screenshot as “Measured on live hardware, both cameras: the verdict is the one you want.” The long-form articles qualify that report and cite later benchmark/timestamp cautions. The mission's unqualified endorsement must be corrected before publication; do not copy the old photon-latency headline from the live Mongla reference.
+- **The Arati typography reference is already the same family pairing.** The inspected live reference uses Manrope headings and Zed Sans body text. Therefore a family-name swap is not an explanation for the portfolio's weak hierarchy. Composition, weight, readable size, link emphasis, line measure and the balance of prose with actual artefacts require attention.
+- **One credibility defect remains in a mission caption.** `src/pages/missions/[zone].astro` describes the archived latency screenshot as “Measured on live hardware, both cameras: the verdict is the one you want.” The long-form articles qualify that report and cite later benchmark/timestamp cautions. The mission's unqualified endorsement must be corrected before publication; do not copy the old photon-latency headline from the live Arati reference.
 
 The visual inventory includes 54 root-level supplied images and 97 additional media files across the nested archive, including the 12 perception previews. Contact sheets preserve filenames and proportions; originals are untouched. The remaining mapping dashboard was also inspected at full size. The six supplied film/test recordings were viewed as frame sequences: the early team introduction, two dataset/workbench extracts, the engine test, the pool heading clip and the reference-camera recording.
 
@@ -197,11 +197,11 @@ The entrance universe stays edge-to-edge behind the introduction. Keep the canva
 
 Oxocarbon Dark is the selected palette: neutral charcoal layers, bright neutral prose, pink primary actions and blue navigation/focus. Domain and data colors come from the same established family, not unrelated background hues. Photographs should be large enough to inspect; diagrams must say whether they are measured, simulated or illustrative. Press is a dated source list, never a wall of endorsement logos.
 
-The shared type roles take the Mongla site's separation of display, prose and data without copying its vehicle-specific palette: Manrope headings, Zed Sans reading and interface text, IBM Plex Mono measurements/code and Tiro Bangla. Professional documents use conventional Plex Sans. Zed Sans must not be replaced by Zed Mono for body text. Important links remain visibly actionable. Wide technical material has labelled, focusable horizontal regions on phones; the document itself must not widen. Gallery images preserve native proportions and open at full resolution.
+The shared type roles take the Arati site's separation of display, prose and data without copying its vehicle-specific palette: Manrope headings, Zed Sans reading and interface text, IBM Plex Mono measurements/code and Tiro Bangla. Professional documents use conventional Plex Sans. Zed Sans must not be replaced by Zed Mono for body text. Important links remain visibly actionable. Wide technical material has labelled, focusable horizontal regions on phones; the document itself must not widen. Gallery images preserve native proportions and open at full resolution.
 
 ## Reference-led fieldbook revision
 
-The reopened brief calls for an engineer's observatory and fieldbook: a personal world with a direct route into useful, verifiable work. The visual research includes desktop views of all seven supplied references, phone views of Teenage Engineering and Basement, and comparison with the live home, directory, Notebook, contributions and Mongla pages.
+The reopened brief calls for an engineer's observatory and fieldbook: a personal world with a direct route into useful, verifiable work. The visual research includes desktop views of all seven supplied references, phone views of Teenage Engineering and Basement, and comparison with the live home, directory, Notebook, contributions and Arati pages.
 
 - [Teenage Engineering](https://teenage.engineering/): let real artefacts carry the composition; use exact functional labels and restrained instrument details. Do not imitate its product identity or borrow its product photography.
 - [Basement](https://basement.studio/): make the interactive world feel inhabited, then clearly explain the work. Its room is inspiration for personal detail, not a reason to force a heavy scene on every reader.
@@ -267,7 +267,7 @@ These are contextual checks, not a detector of AI authorship or categorical bans
 - Scale by job: the evidence image is large; supporting images are smaller and grouped by
   orientation; a sequence of images reads left to right in story order.
 - Before using any image, look at it. Filenames lie (`robosub25-1.webp` is a CFD render).
-- Images of the university programme's vehicles belong to Duburi, not Mongla.
+- Images of the university programme's vehicles belong to Duburi, not Arati.
 - Held media (see MEDIA_AUDIT) is never used.
 
 ## Canonical tokens

@@ -1,7 +1,7 @@
 import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
 
-/** Notes: long-form field notes, project re-grades and essays from the Mongla notebook. */
+/** Notes: long-form field notes, project re-grades and essays from the Arati notebook. */
 const notes = defineCollection({
   loader: glob({ pattern: "**/*.mdx", base: "./src/content/notes" }),
   schema: z.object({

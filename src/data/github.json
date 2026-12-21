@@ -1600,9 +1600,9 @@
  ],
  "repos": [
   {
-   "name": "mongla_ws",
-   "description": "An independent ROS 2 autonomy stack for autonomous underwater vehicles. Custom control board at 500 Hz, vision on a Hailo-8, and every capability claim carrying its evidence. Mongla is a research platform to push boundaries of underwater robotics. ",
-   "url": "https://github.com/fh1m/mongla_ws",
+   "name": "arati_ws",
+   "description": "An independent ROS 2 autonomy stack for autonomous underwater vehicles. Custom control board at 500 Hz, vision on a Hailo-8, and every capability claim carrying its evidence. Arati is a research platform to push boundaries of underwater robotics. ",
+   "url": "https://github.com/Compasless/arati_ws",
    "archived": false,
    "isFork": false,
    "stars": 5,
@@ -1693,9 +1693,9 @@
    "commits": 90
   },
   {
-   "name": "mongla_sim",
-   "description": "Mongla Sim: Pixhawk-era AUV simulation, Gazebo/ArduSub SITL, 13 courses and an operator lab.",
-   "url": "https://github.com/fh1m/mongla_sim",
+   "name": "arati_sim",
+   "description": "Arati Sim: Pixhawk-era AUV simulation, Gazebo/ArduSub SITL, 13 courses and an operator lab.",
+   "url": "https://github.com/fh1m/arati_sim",
    "archived": false,
    "isFork": false,
    "stars": 0,

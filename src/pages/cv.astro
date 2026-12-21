@@ -1,12 +1,12 @@
 ---
 import Base from "../layouts/Base.astro";
-import { person, education, roles, publications, skills, monglaWater } from "../data/facts";
-const experience = roles.filter((r) => !r.org.startsWith("Mongla"));
+import { person, education, roles, publications, skills, aratiWater } from "../data/facts";
+const experience = roles.filter((r) => !r.org.startsWith("Arati"));
 const concise = Astro.props.concise === true;
 const resumeOrder = ["BRACU Duburi", "Amateur Experimental Rocketry (AERD)", "Dubotech", "BRACU Mongol-Tori"];
 const selectedExperience = concise ? resumeOrder.flatMap(org => experience.filter(r => r.org === org)) : experience;
 const projects = [
-  { name: "Mongla · underwater autonomy", url: monglaWater.href, detail: "Developed the ROS 2 mission runner and control integration. On 18 Dec 2026, five untethered pool runs completed the video route on Rakibul Islam’s SROT/Hengla control platform. Team Compasless submitted the film for SAUVC 2027 pre-qualification; depth and heading control, not vision navigation." },
+  { name: "Arati · underwater autonomy", url: aratiWater.href, detail: "Developed the ROS 2 mission runner and control integration. On 18 Dec 2026, five untethered pool runs completed the video route on Rakibul Islam’s SROT/Hengla control platform. Team Compasless submitted the film for SAUVC 2027 pre-qualification; depth and heading control, not vision navigation." },
   { name: "Camera capture latency", url: "/notes/the-frame-age-problem", detail: "Replaced queued camera consumption with latest-frame capture, reducing kernel-stamped frame age from 396.1 ms to 16.9 ms in a controlled stall benchmark. Evaluated buffering policies against the kernel timestamps rather than using throughput as a proxy for freshness." },
   { name: "Optical-flow velocity: bench evaluation", url: "/notes/turning-a-camera-into-a-sensor", detail: "Evaluated downward-camera optical flow on three axial 30 cm manual slides in air: 0.13–1.09 cm integrated-distance-magnitude error. This is a small bench evaluation, not full trajectory accuracy or underwater DVL validation." },
   { name: "Visual-navigation investigations: Dhrubotara / Matra / Dhara", url: "/notes/dhrubotara", detail: "Evaluated reference matching, depth-scale normalization and capture-time velocity units with controlled CPU experiments and recorded-input replay; not flight validation." },
@@ -14,7 +14,7 @@ const projects = [
   { name: "Rupsha", url: "https://github.com/fh1m/rupsha_ws", detail: "Developed a ROS 2 autonomy stack for an Ackermann rover and evaluated behavior in Gazebo. Physical chassis remains in build; simulation results are not represented as field deployment." },
 ];
 const resumeProjects = [
-  { name: "Mongla · underwater autonomy", url: monglaWater.href, detail: "Built ROS 2 mission and control integration for an independent AUV. Five untethered runs completed the pool route on SROT/Hengla (18 Dec 2026); Team Compasless submitted the SAUVC 2027 pre-qualification video." },
+  { name: "Arati · underwater autonomy", url: aratiWater.href, detail: "Built ROS 2 mission and control integration for an independent AUV. Five untethered runs completed the pool route on SROT/Hengla (18 Dec 2026); Team Compasless submitted the SAUVC 2027 pre-qualification video." },
   { name: "Camera capture latency", url: "/notes/the-frame-age-problem", detail: "Reduced kernel-stamped frame age from 396.1 ms to 16.9 ms in a controlled camera-stall benchmark." },
 ];
 const rolePoints = (r: (typeof roles)[number]) => !concise ? r.points : r.org === "BRACU Duburi" ? [r.points[0], "Built the CNN perception stack and dataset pipeline; deployed edge inference and integrated perception into the shared ROS 2 vehicle stack."] : r.points.slice(0, r.org === "Amateur Experimental Rocketry (AERD)" ? 2 : 1);

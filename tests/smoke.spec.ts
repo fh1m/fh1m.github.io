@@ -53,15 +53,15 @@ test("observatory: personal entrance, optional Voyager opening, and project navi
 
 test("project deep links reopen the observatory destination after visiting its story", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#mongla");
-  const panel = page.locator('.objpanel[data-obj="mongla"].on');
+  await page.goto("/#arati");
+  const panel = page.locator('.objpanel[data-obj="arati"].on');
   await expect(page.locator("#main")).toHaveClass(/exploring/);
-  await expect(panel.getByRole("heading", { name: "Mongla", exact: true })).toBeVisible();
+  await expect(panel.getByRole("heading", { name: "Arati", exact: true })).toBeVisible();
   await panel.getByRole("link", { name: "The whole story", exact: true }).click();
-  await expect(page).toHaveURL(/[/]projects[/]mongla[/]?$/);
+  await expect(page).toHaveURL(/[/]projects[/]arati[/]?$/);
   await page.goBack();
-  await expect(page).toHaveURL(/[/]#mongla$/);
-  await expect(page.locator('.objpanel[data-obj="mongla"].on h2')).toBeVisible();
+  await expect(page).toHaveURL(/[/]#arati$/);
+  await expect(page.locator('.objpanel[data-obj="arati"].on h2')).toBeVisible();
 });
 
 test("object navigation clears narration belonging to the previous world", async ({ page }) => {
@@ -69,8 +69,8 @@ test("object navigation clears narration belonging to the previous world", async
   await page.addInitScript(() => localStorage.setItem("bunnu-enabled", "1"));
   await page.goto("/#fire");
   await expect(page.locator("#guide.on")).toBeVisible();
-  await page.goto("/#mongla");
-  await expect(page.locator('.objpanel[data-obj="mongla"].on')).toBeVisible();
+  await page.goto("/#arati");
+  await expect(page.locator('.objpanel[data-obj="arati"].on')).toBeVisible();
   await expect(page.locator("#guide")).not.toHaveClass(/\bon\b/);
 });
 
@@ -237,7 +237,7 @@ test("the index reaches everything: every entry opens its own panel or world, an
   await page.locator("#index summary").click();
   await page.locator("#find").fill("dristy");
   await expect(page.locator('.tree li:not([hidden]) [data-focus="dristy"]')).toBeVisible();
-  await expect(page.locator('.tree [data-focus="mongla"]')).toBeHidden();
+  await expect(page.locator('.tree [data-focus="arati"]')).toBeHidden();
   expect(errors).toEqual([]);
 });
 
@@ -276,8 +276,8 @@ test("without JavaScript the content is complete", async ({ browser }) => {
   await page.goto("/");
   await page.locator(".landing-map a[data-map-zone='water']").click();
   await expect(page).toHaveURL(/\/water\/?$/);
-  await page.goto("/projects/mongla");
-  await expect(page.getByRole("heading", { name:"Mongla", exact:true })).toBeVisible();
+  await page.goto("/projects/arati");
+  await expect(page.getByRole("heading", { name:"Arati", exact:true })).toBeVisible();
   await page.goto("/lessons/the-kill-switch-that-said-clear");
   await expect(page.locator(".s-struck")).toBeVisible();
   await page.goto("/notes/the-2025-workbench");
@@ -332,7 +332,7 @@ test("professional PDFs preserve page limits, structure and public project links
       expect(info, name).toMatch(/^Tagged:\s+yes$/m);
       const urls = execFileSync("pdfinfo", ["-url", path], options);
       expect(urls, name).toContain(new URL("/notes/the-frame-age-problem", config.site).href);
-      expect(urls, name).toContain(new URL("/notes/mongla-water-tests/", config.site).href);
+      expect(urls, name).toContain(new URL("/notes/arati-water-tests/", config.site).href);
       expect(urls, name).not.toMatch(/https?:\/\/(?:localhost|127(?:\.\d+){3}|0\.0\.0\.0|\[::1\])(?=[:/])/);
       for (const layout of [false, true]) {
         const label = `${name}/${layout ? "layout" : "logical"}`;
@@ -405,10 +405,10 @@ test("long code and the water ledger remain usable without widening a phone page
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
-test("Mongla prose and tables share one reading edge and the film fits a short window", async ({ page }) => {
+test("Arati prose and tables share one reading edge and the film fits a short window", async ({ page }) => {
   for (const viewport of [{ width:1568, height:650 }, { width:320, height:600 }]) {
     await page.setViewportSize(viewport);
-    await page.goto("/notes/mongla-water-tests/");
+    await page.goto("/notes/arati-water-tests/");
     const body = page.locator("article.prose");
     const paragraph = await body.locator(":scope > p").first().boundingBox();
     const table = body.getByRole("table").first();
@@ -427,7 +427,7 @@ test("Mongla prose and tables share one reading edge and the film fits a short w
 });
 
 test("maximizing a playing film keeps one player; minimizing pauses and reopening restores it", async ({ page }) => {
-  await page.goto("/notes/mongla-water-tests/#the-submitted-run");
+  await page.goto("/notes/arati-water-tests/#the-submitted-run");
   const panel = page.locator("article media-window").first();
   const video = panel.locator("video");
   await expect(video).toHaveJSProperty("muted", false);
@@ -478,8 +478,8 @@ test("the observatory remains usable after leaving for work and returning throug
   await page.locator(".landing-map a[data-map-zone='water']").click();
   await expect(page).toHaveURL(/\/#water$/);
   await expect(page.locator('.plate[data-plate="water"].on')).toBeVisible();
-  await page.locator('.things [data-focus="mongla"]').click();
-  await expect(page.locator('.objpanel[data-obj="mongla"].on')).toBeVisible();
+  await page.locator('.things [data-focus="arati"]').click();
+  await expect(page.locator('.objpanel[data-obj="arati"].on')).toBeVisible();
 });
 
 for (const motion of ["no-preference", "reduce"] as const) {

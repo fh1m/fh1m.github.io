@@ -5,12 +5,12 @@ date: "2026-09-24"
 series: build
 part: 2
 kind: essay
-repo: mongla_ws
+repo: arati_ws
 hero: /media/lab/config-table-1.webp
 heroAlt: "A table of subsystems that configure themselves from one editable file"
 sources:
-  - { label: "Capability map: every claim with its evidence", href: "https://fh1m.github.io/mongla_ws/capability-map.html" }
-  - { label: "Pinned reachability audit, 24 September 2026", href: "https://github.com/fh1m/mongla_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md#48-the-standing-rule-no-capability-ships-unreachable" }
+  - { label: "Capability map: every claim with its evidence", href: "https://compasless.github.io/arati_ws/capability-map.html" }
+  - { label: "Pinned reachability audit, 24 September 2026", href: "https://github.com/Compasless/arati_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md#48-the-standing-rule-no-capability-ships-unreachable" }
   - { label: "ROS launch architecture: actions, inclusion, conditions and runtime entities", href: "https://docs.ros.org/en/lyrical/p/launch/doc/source/architecture.html" }
 ---
 import Fig from "../../components/note/Fig.astro";
@@ -22,7 +22,7 @@ Loop closure had code, tests and a launch-file connection. The September 2026 so
 <svg viewBox="0 0 900 220" role="img" aria-labelledby="rc-t">
   <title id="rc-t">A conceptual launch graph: the documented bring-up path includes vision.launch.py and reaches perception, control and estimation. A loop-closure connection placed only in vision_pi.launch.py is outside that path.</title>
   <style>{`.t{font:13px var(--mono);fill:var(--chalk)}.d{font:12px var(--mono);fill:var(--dim)}`}</style>
-  <rect x="30" y="90" width="160" height="40" rx="4" fill="none" stroke="var(--measured)" /><text x="46" y="115" class="t">mongla bringup</text>
+  <rect x="30" y="90" width="160" height="40" rx="4" fill="none" stroke="var(--measured)" /><text x="46" y="115" class="t">arati bringup</text>
   <line x1="190" y1="110" x2="270" y2="110" stroke="var(--measured)" />
   <rect x="270" y="90" width="150" height="40" rx="4" fill="none" stroke="var(--measured)" /><text x="282" y="115" class="t">vision.launch.py</text>
   {["perception", "control", "estimation"].map((n, i) => <g><line x1="420" y1="110" x2="500" y2={50 + i * 60} stroke="var(--measured)" /><rect x="500" y={32 + i * 60} width="150" height="36" rx="4" fill="none" stroke="var(--measured)" /><text x="516" y={55 + i * 60} class="t">{n}</text></g>)}

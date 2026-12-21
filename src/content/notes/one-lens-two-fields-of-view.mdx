@@ -5,12 +5,12 @@ date: "2026-09-16"
 series: water
 part: 3
 kind: essay
-repo: mongla_ws
-hero: /media/mongla-docs/water-clear.webp
+repo: arati_ws
+hero: /media/arati-docs/water-clear.webp
 heroAlt: "A simulated gate in clear water"
 sources:
-  - { label: "Calibration matrices: mongla_ws src/mongla_vision/config/calibration", href: "https://github.com/fh1m/mongla_ws/tree/main/src/mongla_vision/config/calibration" }
-  - { label: "Pinned ROADMAP audit A1: ray-traced ranging tests and their correction", href: "https://github.com/fh1m/mongla_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/ROADMAP.md" }
+  - { label: "Calibration matrices: arati_ws src/arati_vision/config/calibration", href: "https://github.com/Compasless/arati_ws/tree/main/src/arati_vision/config/calibration" }
+  - { label: "Pinned ROADMAP audit A1: ray-traced ranging tests and their correction", href: "https://github.com/Compasless/arati_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/ROADMAP.md" }
   - { label: "Treibitz, Schechner, Kunz & Singh (2012), Flat Refractive Geometry", href: "https://doi.org/10.1109/TPAMI.2011.105" }
 ---
 import Explore from "../../components/note/Explore.astro";
@@ -24,7 +24,7 @@ That matters to two different questions: how much a downward camera can see, and
 
 Light changes speed when it crosses from water into the air inside the housing, and a ray that crosses at an angle bends. Snell's law says how much: <code>n<sub>water</sub> · sin θ<sub>water</sub> = sin θ<sub>air</sub></code>, with n about 1.333 for water.
 
-The sensor still accepts rays out to its own half-angle θ<sub>air</sub>. Run that backwards and the widest ray it can catch *from the water* comes in at a smaller angle. The cone doesn't move or blur; it shrinks. Drag the index from 1.000 (the lab) towards 1.333 (the pool) and watch it happen to Mongla's two real cameras:
+The sensor still accepts rays out to its own half-angle θ<sub>air</sub>. Run that backwards and the widest ray it can catch *from the water* comes in at a smaller angle. The cone doesn't move or blur; it shrinks. Drag the index from 1.000 (the lab) towards 1.333 (the pool) and watch it happen to Arati's two real cameras:
 
 <Explore id="snell" n="fig 1" title="The cone a flat port leaves you" hint="drag the numbers" caption="Air field of view from the measured calibration matrices; water field of view computed by the simplified Snell model. The range examples are ray-traced model tests from audit A1, not taped measurements in a pool." src="Calibration: <code>pi_forward_1280x720.json</code> (fx 851.2, 73.9° wide) and <code>pi_downward_1280x720.json</code> (fx 1027.9, 63.8° wide)." />
 
@@ -32,7 +32,7 @@ For the downward camera the model gives 63.8° in air and 46.7° in water. That 
 
 ## It's worse than a smaller cone
 
-If refraction only shrank the field of view, you could fix it with one number: compute an in-water focal length and use it everywhere. Mongla's mission language did exactly that, and it was wrong in a more interesting way.
+If refraction only shrank the field of view, you could fix it with one number: compute an in-water focal length and use it everywhere. Arati's mission language did exactly that, and it was wrong in a more interesting way.
 
 The angular relationship is nonlinear. On the forward camera at 640 px, the model's effective focal length is about 567 px near the centre and 634 px near the edge. One pinhole focal length cannot represent the complete flat-port mapping. A ranging error can therefore depend on where the target appears, even when the camera and target dimensions are unchanged.
 

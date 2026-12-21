@@ -5,19 +5,19 @@ date: "2026-11"
 series: time
 part: 5
 kind: essay
-repo: mongla_ws
-hero: /media/mongla/brain-run.webp
-heroAlt: "The Mongla site's explainer of what the vehicle sees, believes and does"
+repo: arati_ws
+hero: /media/arati/brain-run.webp
+heroAlt: "The Arati site's explainer of what the vehicle sees, believes and does"
 sources:
   - { label: "Barrau & Bonnabel (2017), the invariant EKF as a stable observer", href: "https://arxiv.org/abs/1410.1465" }
   - { label: "Hartley et al. (2020), contact-aided invariant EKF", href: "https://arxiv.org/abs/1904.09251" }
-  - { label: "The Mongla site: the correction that arrives from the past", href: "https://fh1m.github.io/mongla_ws/" }
+  - { label: "The Arati site: the correction that arrives from the past", href: "https://compasless.github.io/arati_ws/" }
 ---
 import Fig from "../../components/note/Fig.astro";
 import Explore from "../../components/note/Explore.astro";
 import Pull from "../../components/note/Pull.astro";
 
-Mongla estimates its own position with a right-invariant extended Kalman filter. It predicts forward on the board's IMU, and corrects with whatever cheap measurement arrives: depth from pressure, [velocity from the floor](/notes/turning-a-camera-into-a-sensor), heading, and occasional position fixes from recognising a prop.
+Arati estimates its own position with a right-invariant extended Kalman filter. It predicts forward on the board's IMU, and corrects with whatever cheap measurement arrives: depth from pressure, [velocity from the floor](/notes/turning-a-camera-into-a-sensor), heading, and occasional position fixes from recognising a prop.
 
 That last kind of correction has a problem nobody writes on the box. A camera exposes a frame, the Hailo-8 finds the prop, the result crosses two processes and a queue, and it lands in the filter. By then the vehicle has moved. The fix is perfectly correct about where the vehicle *was*.
 
@@ -41,10 +41,10 @@ That only works if the timestamp is real. A message that says *the prop is here*
 
 A vehicle's orientation lives on a curved space: rotations don't add like numbers. An ordinary EKF linearises around its current guess, and after a fast turn it can become confidently wrong, which is the worst way to be wrong. The invariant form keeps the filter's error behaviour independent of where the vehicle happens to be pointing. In practice that means it doesn't get overconfident after a turn, which is exactly when the late fixes above do their damage.
 
-<Fig src="/media/mongla/brain-run.webp" alt="The Mongla site's panel of what the vehicle sees, believes and does" caption="See, believe, do: the estimator is the middle column, and every input to it has a different age." wide />
+<Fig src="/media/arati/brain-run.webp" alt="The Arati site's panel of what the vehicle sees, believes and does" caption="See, believe, do: the estimator is the middle column, and every input to it has a different age." wide />
 
 ## The DVL question
 
-Does Mongla need the expensive sensor? A spec sheet can't answer that. Only whether the cheap estimate clears the bar the mission needs, measured in water, can. The camera's three 30 cm manual slides in air reached a maximum distance-magnitude error of 1.09 cm; that is not the same as validated underwater velocity accuracy. At the time of that record, the board could not accept an external velocity measurement. A promising bench result still needed an integration path and an in-water evaluation.
+Does Arati need the expensive sensor? A spec sheet can't answer that. Only whether the cheap estimate clears the bar the mission needs, measured in water, can. The camera's three 30 cm manual slides in air reached a maximum distance-magnitude error of 1.09 cm; that is not the same as validated underwater velocity accuracy. At the time of that record, the board could not accept an external velocity measurement. A promising bench result still needed an integration path and an in-water evaluation.
 
 That's the end of [Time](/notes#time) for now. The next series is about whether any of these numbers can be trusted at all: [Measuring honestly](/notes/trust-issues).

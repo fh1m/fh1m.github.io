@@ -27,7 +27,7 @@ A robot doesn't *see*. It has a sensor that turns light into numbers, and a prog
 
 A flight controller or a Raspberry Pi *can* run vision. Usually you shouldn't make it. If the main computer does vision, it has to ingest JPEG or YUV at tens of frames a second, and a stall in OpenCV stalls attitude control: you end up debugging why your PID is late. If the camera does vision, it sends a few bytes (an id, x, y, a size), and the robot's loop stays boring and fast. Dristy is the same idea as a GPS module: a specialist that speaks a short protocol.
 
-It's also the same idea as Mongla's board split, at a smaller scale: keep the slow, heavy thinking away from the thing that has to be on time.
+It's also the same idea as Arati's board split, at a smaller scale: keep the slow, heavy thinking away from the thing that has to be on time.
 
 ## What it does, shown rather than claimed
 
@@ -63,7 +63,7 @@ The K210 has two 64-bit RISC-V cores, a convolution engine (the KPU), 8 MiB of S
   { v: "0x55 0xAA", l: "the industry-common packet framing, so stock tools still work" },
 ]} />
 
-One rule runs through all of it, the same one that runs through Mongla:
+One rule runs through all of it, the same one that runs through Arati:
 
 <Pull>Keep the newest frame, throw the rest away. Dristy is a mailbox, not a queue.</Pull>
 
