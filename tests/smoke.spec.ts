@@ -139,6 +139,12 @@ test("the entrance keeps real evidence below its title without colliding with th
     expect(record!.y).toBeGreaterThanOrEqual(map!.y + map!.height - 1);
     expect(caption!.y).toBeGreaterThan(image!.y + image!.height);
     expect(intro!.y + intro!.height <= map!.y || intro!.x + intro!.width <= map!.x).toBe(true);
+    const wrapped = await page.locator(".map-pin").evaluateAll(pins => pins.filter(pin => {
+      const text = document.createRange();
+      text.selectNodeContents(pin);
+      return text.getClientRects().length !== 1;
+    }).map(pin => pin.textContent));
+    expect(wrapped).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
   }
 });
