@@ -572,7 +572,7 @@ const mapPins = { air:[49.7,60.5], water:[32.2,46.5], earth:[57.8,34.1], fire:[8
   .map-field img { display:block; inline-size:100%; block-size:auto; aspect-ratio:3/2; }
   .map-pin {
     position:absolute; left:var(--pin-x); top:var(--pin-y); transform:translate(-50%,20%);
-    display:grid; place-items:center; min-block-size:2rem; padding:.15rem .45rem;
+    display:grid; place-items:center; inline-size:max-content; min-block-size:2rem; padding:.15rem .45rem;
     font:600 var(--t-1)/1 var(--display); color:var(--ink-hi); text-decoration-color:var(--c);
     text-shadow:0 1px 3px #000,0 1px 8px #000; border-radius:var(--r-2);
   }
