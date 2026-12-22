@@ -38,7 +38,7 @@ Evidence-first: every significant claim links to a commit, a measurement or a do
 - Voice: personal, candid, understated. No heroic origin story, no claims of world-class ability.
 - Education shown: UIU only (B.Sc. CSE, from Fall 2026). BRAC University appears only through the BRACU Duburi team history. Never mention credit transfer.
 - Attribution: SROT board, Hengla firmware and Bondor credit must follow the repositories' commit history. Until that check is done, use the conservative live wording (Rakibul Islam's).
-- Mongla has been renamed Arati, a Compasless project. Its pool runs in December 2026 validate the control path only, not perception, localization or position hold.
+- Arati is a Compasless project. Its pool runs in December 2026 validate the control path only, not perception, localization or position hold.
 
 ## Evidence on Hand
 
