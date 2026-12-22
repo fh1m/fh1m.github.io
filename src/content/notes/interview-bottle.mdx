@@ -14,8 +14,8 @@ sources:
   - { label: "TensorFlow's original model-zoo configuration", href: "https://github.com/tensorflow/models/blob/master/research/object_detection/configs/tf2/ssd_mobilenet_v2_320x320_coco17_tpu-8.config" }
   - { label: "Goyal et al. (2017): linear learning-rate scaling and warm-up", href: "https://arxiv.org/abs/1706.02677" }
 ---
-import Fig from "../../components/note/Fig.astro";
-import Pull from "../../components/note/Pull.astro";
+import Fig from "@/components/note/Fig";
+import Pull from "@/components/note/Pull";
 
 The screenshots are dated 3 December 2023. They come from my object-detection task for BRACU Duburi: take a water-bottle dataset, label it, train a detector, and show it working. I used Kaggle photographs, LabelImg and SSD MobileNet v2 through the TensorFlow Object Detection API. The original README says I “followed all the instructions,” then shows seven screenshots.
 
@@ -49,7 +49,7 @@ The actual replay reads a final logged learning rate of 0.796 and regularization
 
 The complete contact sheet is more useful than one selected overlay. Most training bottles are upright and prominent, but the backgrounds are not uniformly white: there are domestic photographs, black and checkerboard backgrounds, and an outdoor desert image. Validation includes a bottle lying horizontally. That is a condition worth examining—not an isolated rotation experiment establishing what caused one error.
 
-<details class="evidence-disclosure wide">
+<details className="evidence-disclosure wide">
 <summary>Inspect all 15 training and 10 validation images</summary>
 <Fig src="/media/notes/interview-bottle-splits.webp" alt="All 25 decoded dataset records: three rows of training images and two rows of validation images, with their stored annotation boxes in teal" caption="Every preserved training and validation record, in split order. Teal boxes are stored annotations, not predictions. The photographs come from the original Kaggle collection; this new contact sheet is generated directly from the TFRecords without loading the detector." />
 </details>

@@ -1,8 +1,0 @@
----
-import MediaImage from "../MediaImage.astro";
-interface Props { src: string; alt: string; caption?: string; credit?: string; wide?: boolean; plot?: boolean }
-const { src, alt, caption, credit, wide, plot } = Astro.props;
----
-<MediaImage src={src} alt={alt} wide={wide} plot={plot}>
-  {caption && <span set:html={caption} />}{credit && <span class="credit"> · {credit}</span>}
-</MediaImage>

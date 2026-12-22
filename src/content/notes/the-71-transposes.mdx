@@ -13,9 +13,9 @@ sources:
   - { label: "torch.nn.functional.pixel_unshuffle", href: "https://pytorch.org/docs/stable/generated/torch.nn.functional.pixel_unshuffle.html" }
   - { label: "Pinned export, throughput and single-call measurements: section 28", href: "https://github.com/Compasless/arati_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md" }
 ---
-import Fig from "../../components/note/Fig.astro";
-import Term from "../../components/note/Term.astro";
-import Pull from "../../components/note/Pull.astro";
+import Fig from "@/components/note/Fig";
+import Term from "@/components/note/Term";
+import Pull from "@/components/note/Pull";
 
 XFeat is a lightweight feature extractor and matcher. Hailo-8 accelerates compatible neural graphs, but compatibility is not automatic: the compiler rejected the graph produced by the original export.
 
@@ -28,17 +28,17 @@ XFeat is a lightweight feature extractor and matcher. Hailo-8 accelerates compat
 
 The tempting move is to fight 213 operations. The useful move was noticing they aren't 213 problems, or even 71. They're **one**: a helper called `_unfold2d(x, ws=8)`, written with `Tensor.unfold`, which PyTorch traces as a pile of five-dimensional slicing. That operation has a name, *space-to-depth*: fold each 8 × 8 patch of pixels into 64 channels. PyTorch already has it as `pixel_unshuffle`, and the chip supports that natively. One substitution, and the graph parses.
 
-<figure class="wide">
+<figure className="wide">
 <svg viewBox="0 0 900 230" role="img" aria-labelledby="s2d-t">
   <title id="s2d-t">Space-to-depth: an 8 by 8 patch of a single-channel image becomes one pixel with 64 channels. The image shrinks 8 times in each direction and gains 64 times the channels; no values change.</title>
   <style>{`.c{fill:#0b1a10;stroke:var(--measured);stroke-width:.6}.h{fill:var(--measured);opacity:.75}.t{font:13px var(--mono);fill:var(--dim)}`}</style>
   {Array.from({ length: 64 }, (_, i) => <rect class={i % 9 === 0 ? "h" : "c"} x={40 + (i % 8) * 18} y={30 + Math.floor(i / 8) * 18} width="16" height="16" />)}
-  <text x="40" y="204" class="t">8 × 8 patch, 1 channel</text>
-  <path d="M220 100 H 360" stroke="var(--dim)" stroke-width="1.5" marker-end="url(#ar)" />
+  <text x="40" y="204" className="t">8 × 8 patch, 1 channel</text>
+  <path d="M220 100 H 360" stroke="var(--dim)" strokeWidth="1.5" markerEnd="url(#ar)" />
   <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--dim)" /></marker></defs>
-  <text x="230" y="90" class="t">pixel_unshuffle(8)</text>
+  <text x="230" y="90" className="t">pixel_unshuffle(8)</text>
   {Array.from({ length: 64 }, (_, i) => <rect class={i % 9 === 0 ? "h" : "c"} x={400 + i * 7.4} y={92} width="6.4" height="16" />)}
-  <text x="400" y="140" class="t">1 pixel, 64 channels. Same numbers, new address.</text>
+  <text x="400" y="140" className="t">1 pixel, 64 channels. Same numbers, new address.</text>
 </svg>
 <figcaption>What 213 unsupported operations were actually doing: moving numbers, not changing them. That's why an exact substitute could exist.</figcaption>
 </figure>

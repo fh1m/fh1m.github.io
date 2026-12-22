@@ -11,9 +11,9 @@ heroAlt: "The torpedo board underwater, its openings boxed by the detector"
 sources:
   - { label: "Pinned bank profiling and feature-sharing comparison: section 33", href: "https://github.com/Compasless/arati_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md" }
 ---
-import Fig from "../../components/note/Fig.astro";
-import Bars from "../../components/note/Bars.astro";
-import Pull from "../../components/note/Pull.astro";
+import Fig from "@/components/note/Fig";
+import Bars from "@/components/note/Bars";
+import Pull from "@/components/note/Pull";
 
 The number that should have moved didn't. A recognition lookup cost 42.3 ms at `top_k = 1024`, 36.3 ms at 512, 13.3 ms at 256. Halving the keypoints from 1024 to 512 cut the multiply-accumulates in the matcher by about three quarters, and the time by 14 %.
 
@@ -29,18 +29,18 @@ The number that should have moved didn't. A recognition lookup cost 42.3 ms at `
 
 `Anchor.locate()` detects features internally. That's fine for one reference photograph. But `CheckpointBank.locate()` asks several references about the *same* frame, and each of them called the full detector on identical pixels. A four-wide shortlist ran the neural backbone four times on one image, plus once more for the signature path: **five backbone passes per lookup, four of them recomputing something already in memory.**
 
-<figure class="wide">
+<figure className="wide">
 <svg viewBox="0 0 900 220" role="img" aria-labelledby="bank-t">
   <title id="bank-t">Before: one camera frame fed into the detector five times, once per reference and once for the signature. After: the frame goes through the detector once and the features are handed to all references.</title>
   <style>{`.b{fill:none;stroke:var(--dim);stroke-opacity:.45}.d{fill:none;stroke:var(--failure)}.g{fill:none;stroke:var(--measured)}.t{font:12px var(--mono);fill:var(--dim)}`}</style>
-  <text x="20" y="20" class="t">before</text>
-  <rect class="b" x="20" y="40" width="80" height="140" rx="3" /><text x="34" y="114" class="t">frame</text>
-  {[0,1,2,3,4].map((i) => <g><line x1="100" y1="110" x2="160" y2={50 + i * 30} stroke="var(--failure)" /><rect class="d" x="160" y={38 + i * 30} width="110" height="24" rx="3" /><text x="170" y={55 + i * 30} class="t">backbone #{i + 1}</text></g>)}
-  <text x="480" y="20" class="t">after</text>
-  <rect class="b" x="480" y="40" width="80" height="140" rx="3" /><text x="494" y="114" class="t">frame</text>
+  <text x="20" y="20" className="t">before</text>
+  <rect className="b" x="20" y="40" width="80" height="140" rx="3" /><text x="34" y="114" className="t">frame</text>
+  {[0,1,2,3,4].map((i) => <g><line x1="100" y1="110" x2="160" y2={50 + i * 30} stroke="var(--failure)" /><rect className="d" x="160" y={38 + i * 30} width="110" height="24" rx="3" /><text x="170" y={55 + i * 30} className="t">backbone #{i + 1}</text></g>)}
+  <text x="480" y="20" className="t">after</text>
+  <rect className="b" x="480" y="40" width="80" height="140" rx="3" /><text x="494" y="114" className="t">frame</text>
   <line x1="560" y1="110" x2="600" y2="110" stroke="var(--measured)" />
-  <rect class="g" x="600" y="96" width="110" height="28" rx="3" /><text x="614" y="115" class="t">backbone ×1</text>
-  {[0,1,2,3].map((i) => <g><line x1="710" y1="110" x2="770" y2={55 + i * 36} stroke="var(--measured)" /><rect class="b" x="770" y={43 + i * 36} width="100" height="24" rx="3" /><text x="782" y={60 + i * 36} class="t">ref {i + 1}</text></g>)}
+  <rect className="g" x="600" y="96" width="110" height="28" rx="3" /><text x="614" y="115" className="t">backbone ×1</text>
+  {[0,1,2,3].map((i) => <g><line x1="710" y1="110" x2="770" y2={55 + i * 36} stroke="var(--measured)" /><rect className="b" x="770" y={43 + i * 36} width="100" height="24" rx="3" /><text x="782" y={60 + i * 36} className="t">ref {i + 1}</text></g>)}
 </svg>
 <figcaption>Detect once, hand the features to every reference. The arithmetic is identical; it just stops being repeated.</figcaption>
 </figure>

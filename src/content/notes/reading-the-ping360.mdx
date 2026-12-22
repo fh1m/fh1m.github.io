@@ -10,7 +10,7 @@ sources:
   - { label: "Blue Robotics: ping-python", href: "https://github.com/bluerobotics/ping-python" }
   - { label: "Junayed's sonar data and upstream reference repository", href: "https://github.com/junayed/Sonar-Data-Collection-Analysis-AI-Ping360-Bluerobotics" }
 ---
-import Fig from "../../components/note/Fig.astro";
+import Fig from "@/components/note/Fig";
 
 I wanted more than a sonar picture. I wanted to understand the Ping360 well enough that we could eventually write our own firmware rather than depend entirely on Blue Robotics' implementation. The preserved work is the investigation on the way to that goal: a logger, two viewers, a detection display, and changes to lower-level reference tools. It is not a completed replacement firmware release.
 
@@ -42,7 +42,7 @@ Each answers a different question. The live view helps inspect what the acquisit
 
 The preserved image is unusually useful because it is not a glamorous successful scan:
 
-<details class="evidence-disclosure wide">
+<details className="evidence-disclosure wide">
 <summary>Inspect the archived viewer capture · no visible returns</summary>
 <Fig src="/media/archive/sonar-view-2025.webp" alt="The preserved Ping360 viewer with an empty polar plot and uniformly blue intensity heatmap" caption="The supplied December 2025 viewer capture. No returns are visible here; this frame documents the interface, not successful object detection or a clear surrounding environment." />
 </details>
@@ -61,15 +61,15 @@ range           = c × round-trip time / 2
 
 The factor of two is physical: sound travels out to a reflector and back. The sound-speed assumption also matters. The prototype uses 1500 m/s. That is an assumption for conversion, not a measurement of the water's actual sound speed, which depends on conditions.
 
-<figure class="wide">
+<figure className="wide">
 <svg viewBox="0 0 960 260" role="img" aria-labelledby="sonar-flight-title sonar-flight-desc">
 <title id="sonar-flight-title">A sonar range comes from a round trip</title>
 <desc id="sonar-flight-desc">An outgoing acoustic path from a sonar to a surface and a returning echo. The measured delay contains both paths, so range is half of sound speed times delay. The sample period is expressed in 25-nanosecond ticks.</desc>
 <defs><marker id="sonar-out-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="var(--instrument)"/></marker><marker id="sonar-back-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="var(--estimate)"/></marker></defs>
-<rect x="45" y="70" width="55" height="120" rx="5" fill="var(--surface)" stroke="var(--line-2)"/><path d="M420 45V215" stroke="var(--ink)" stroke-width="4"/>
-<path d="M110 100H410" stroke="var(--instrument)" stroke-width="3" fill="none" marker-end="url(#sonar-out-arrow)"/><path d="M410 170H110" stroke="var(--estimate)" stroke-width="3" fill="none" marker-end="url(#sonar-back-arrow)"/>
-<g font-family="var(--sans)" font-size="17" fill="var(--ink)"><text x="44" y="225">sonar</text><text x="378" y="240">reflector</text><text x="190" y="83">outbound pulse</text><text x="196" y="154">returning echo</text><text x="500" y="75">Each sample adds another interval of delay.</text><text x="500" y="184">A full sweep combines many such scan lines.</text></g>
-<g font-family="var(--mono)" font-size="17" fill="var(--ink)"><text x="500" y="113">Δt = P × 25 ns</text><text x="500" y="147">r = c × i × Δt / 2</text></g>
+<rect x="45" y="70" width="55" height="120" rx="5" fill="var(--surface)" stroke="var(--line-2)"/><path d="M420 45V215" stroke="var(--ink)" strokeWidth="4"/>
+<path d="M110 100H410" stroke="var(--instrument)" strokeWidth="3" fill="none" markerEnd="url(#sonar-out-arrow)"/><path d="M410 170H110" stroke="var(--estimate)" strokeWidth="3" fill="none" markerEnd="url(#sonar-back-arrow)"/>
+<g fontFamily="var(--sans)" fontSize="17" fill="var(--ink)"><text x="44" y="225">sonar</text><text x="378" y="240">reflector</text><text x="190" y="83">outbound pulse</text><text x="196" y="154">returning echo</text><text x="500" y="75">Each sample adds another interval of delay.</text><text x="500" y="184">A full sweep combines many such scan lines.</text></g>
+<g fontFamily="var(--mono)" fontSize="17" fill="var(--ink)"><text x="500" y="113">Δt = P × 25 ns</text><text x="500" y="147">r = c × i × Δt / 2</text></g>
 </svg>
 <figcaption>A time-of-flight explanation, not a model of beam width, multipath or the vehicle's movement during a sweep.</figcaption>
 </figure>

@@ -14,10 +14,10 @@ sources:
   - { label: "MAVLink common messages", href: "https://mavlink.io/en/messages/common.html" }
   - { label: "srot-control-board (Hengla firmware)", href: "https://github.com/Compasless/srot-control-board" }
 ---
-import Fig from "../../components/note/Fig.astro";
-import Bars from "../../components/note/Bars.astro";
-import Pull from "../../components/note/Pull.astro";
-import Explore from "../../components/note/Explore.astro";
+import Fig from "@/components/note/Fig";
+import Bars from "@/components/note/Bars";
+import Pull from "@/components/note/Pull";
+import Explore from "@/components/note/Explore";
 
 The standing gap at this host-integration checkpoint was the board's automatic depth loop under this stack and hull. A forward-motion primitive could depend on it even when the requested action sounded purely horizontal. An in-air check near zero depth did not exercise that dependency meaningfully.
 
@@ -35,17 +35,17 @@ That's the good news about a boundary like this: it's narrow enough to be inspec
 
 Three attempts flew the simulated hull to **+20 metres** (above the water, in a pool 1.6 m deep) before the cause surfaced.
 
-<figure class="wide">
+<figure className="wide">
 <svg viewBox="0 0 900 230" role="img" aria-labelledby="sg-t">
   <title id="sg-t">Inside the firmware, depth is positive metres down: 1.5 means 1.5 metres below the surface. The telemetry channel reports depth negative below the surface: minus 1.5. Passing one straight into a consumer that expects the other turns 1.5 metres deep into 1.5 metres above the water.</title>
   <style>{`.t{font:13px var(--mono);fill:var(--dim)}.m{font:15px var(--mono);fill:var(--chalk)}`}</style>
-  <line x1="40" y1="70" x2="860" y2="70" stroke="var(--medium)" /><text x="44" y="62" class="t">surface, 0 m</text>
+  <line x1="40" y1="70" x2="860" y2="70" stroke="var(--medium)" /><text x="44" y="62" className="t">surface, 0 m</text>
   <line x1="200" y1="70" x2="200" y2="190" stroke="var(--measured)" /><circle cx="200" cy="170" r="7" fill="var(--measured)" />
-  <text x="216" y="150" class="m">firmware: +1.5</text><text x="216" y="172" class="t">positive is down</text>
+  <text x="216" y="150" className="m">firmware: +1.5</text><text x="216" y="172" className="t">positive is down</text>
   <line x1="520" y1="70" x2="520" y2="190" stroke="var(--measured)" /><circle cx="520" cy="170" r="7" fill="var(--measured)" />
-  <text x="536" y="150" class="m">telemetry: −1.5</text><text x="536" y="172" class="t">negative is below</text>
-  <circle cx="760" cy="30" r="7" fill="none" stroke="var(--failure)" /><text x="640" y="22" class="t">what the controller heard</text>
-  <path d="M520 170 Q 700 120 756 36" fill="none" stroke="var(--failure)" stroke-dasharray="4 4" />
+  <text x="536" y="150" className="m">telemetry: −1.5</text><text x="536" y="172" className="t">negative is below</text>
+  <circle cx="760" cy="30" r="7" fill="none" stroke="var(--failure)" /><text x="640" y="22" className="t">what the controller heard</text>
+  <path d="M520 170 Q 700 120 756 36" fill="none" stroke="var(--failure)" strokeDasharray="4 4" />
 </svg>
 <figcaption>Neither function was wrong on its own. The bug lived in the handshake between them.</figcaption>
 </figure>

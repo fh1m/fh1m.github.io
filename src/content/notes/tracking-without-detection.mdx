@@ -14,10 +14,10 @@ sources:
   - { label: "OC-SORT (Cao et al., 2023)", href: "https://arxiv.org/abs/2203.14360" }
   - { label: "EMAP: ego-motion-aware prediction (2024)", href: "https://arxiv.org/abs/2404.03110" }
 ---
-import Fig from "../../components/note/Fig.astro";
-import Explore from "../../components/note/Explore.astro";
-import Pull from "../../components/note/Pull.astro";
-import Bars from "../../components/note/Bars.astro";
+import Fig from "@/components/note/Fig";
+import Explore from "@/components/note/Explore";
+import Pull from "@/components/note/Pull";
+import Bars from "@/components/note/Bars";
 
 A detector doesn't fire every frame. Underwater, against murk, motion blur and sunlight dancing on the floor, it drops out for stretches, then finds the target again. If the controller only acts when the detector fires, the vehicle stutters, and on a bad stretch it gives up on a target that never left.
 

@@ -17,10 +17,10 @@ sources:
   - { label: "The original V1 gimbal controller", href: "https://gist.github.com/fh1m/e3a64a4dc321eee82a6d761142e63ba2" }
   - { label: "The revised two-axis controller", href: "https://gist.github.com/fh1m/139d52f53c70b3b8b7f45b944ee0ea1c" }
 ---
-import Fig from "../../components/note/Fig.astro";
-import Gallery from "../../components/note/Gallery.astro";
-import Pull from "../../components/note/Pull.astro";
-import Explore from "../../components/note/Explore.astro";
+import Fig from "@/components/note/Fig";
+import Gallery from "@/components/note/Gallery";
+import Pull from "@/components/note/Pull";
+import Explore from "@/components/note/Explore";
 
 I worked with Amateur Experimental Rocketry Dhaka from February 2023 to February 2025. My corner of the team was attitude, guidance, navigation and control, trajectory prediction, parachute development and procurement. It was an awkwardly useful combination: the controller can ask for anything; procurement tells it what actually exists.
 
@@ -86,39 +86,39 @@ From September 2024 to February 2025, I also worked with BRAC University's LASSE
 
 A gimbal changes the direction of thrust relative to the rocket. If the thrust line does not pass through the centre of mass, it creates a turning moment. In a simplified planar geometry, its magnitude is `|τ| = T ℓ |sin δ|`: thrust `T`, distance `ℓ` from the centre of mass to the pivot, and gimbal angle `δ`.
 
-<figure class="wide">
+<figure className="wide">
 <svg viewBox="0 0 1000 360" role="img" aria-labelledby="tvc-title tvc-desc">
   <title id="tvc-title">A gimbal creates a moment; a controller must close the whole loop</title>
   <desc id="tvc-desc">Left: a schematic rocket, its centre of mass, a pivot below it and a thrust vector tilted away from the body axis. Right: a conceptual loop from estimated attitude to a controller, actuator and vehicle, then back through sensing. This explains the mechanism, not the historical electronics or dimensions.</desc>
   <defs><marker id="tvc-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="context-stroke" /></marker></defs>
   <style>{`.tvc-label{font:15px var(--mono);fill:var(--ink)}.tvc-heading{font:600 18px var(--display);fill:var(--ink-hi)}.tvc-box{fill:var(--surface);stroke:var(--line)}.tvc-flow{fill:none;stroke:var(--instrument);stroke-width:2;marker-end:url(#tvc-arrow)}`}</style>
-  <text x="20" y="28" class="tvc-heading">The mechanical leverage</text>
-  <path d="M260 55 224 105V275H296V105Z" class="tvc-box" />
-  <path d="M260 45V320" stroke="var(--line)" stroke-dasharray="5 5" />
+  <text x="20" y="28" className="tvc-heading">The mechanical leverage</text>
+  <path d="M260 55 224 105V275H296V105Z" className="tvc-box" />
+  <path d="M260 45V320" stroke="var(--line)" strokeDasharray="5 5" />
   <circle cx="260" cy="165" r="5" fill="var(--instrument)" />
   <path d="M260 165 340 95H395" stroke="var(--instrument)" fill="none" />
-  <text x="345" y="83" class="tvc-label">centre of mass</text>
+  <text x="345" y="83" className="tvc-label">centre of mass</text>
   <path d="M200 165V285" stroke="var(--ink)" />
   <path d="M193 165H207M193 285H207" stroke="var(--ink)" />
-  <text x="177" y="230" class="tvc-label">ℓ</text>
+  <text x="177" y="230" className="tvc-label">ℓ</text>
   <path d="M248 285H272L279 314H241Z" transform="rotate(23 260 285)" fill="var(--raised)" stroke="var(--ink)" />
   <circle cx="260" cy="285" r="4" fill="var(--action)" />
-  <path d="M260 285 311 165" fill="none" stroke="var(--action)" stroke-width="3" marker-end="url(#tvc-arrow)" />
-  <text x="319" y="211" class="tvc-label" style="fill:var(--action)">thrust T</text>
-  <text x="284" y="263" class="tvc-label">δ</text>
-  <text x="20" y="345" class="tvc-label">Moment magnitude: T ℓ |sin δ|</text>
-  <text x="530" y="28" class="tvc-heading">The loop around it</text>
-  <rect x="530" y="70" width="160" height="70" rx="5" class="tvc-box" />
-  <text x="610" y="99" text-anchor="middle" class="tvc-label">sensing +</text><text x="610" y="122" text-anchor="middle" class="tvc-label">estimation</text>
-  <rect x="790" y="70" width="180" height="70" rx="5" class="tvc-box" />
-  <text x="880" y="99" text-anchor="middle" class="tvc-label">controller</text><text x="880" y="122" text-anchor="middle" class="tvc-label">error → command</text>
-  <rect x="790" y="235" width="180" height="70" rx="5" class="tvc-box" />
-  <text x="880" y="264" text-anchor="middle" class="tvc-label">actuator</text><text x="880" y="287" text-anchor="middle" class="tvc-label">command → angle</text>
-  <rect x="530" y="235" width="160" height="70" rx="5" class="tvc-box" />
-  <text x="610" y="264" text-anchor="middle" class="tvc-label">vehicle</text><text x="610" y="287" text-anchor="middle" class="tvc-label">force → motion</text>
-  <g class="tvc-flow"><path d="M690 105H790" /><path d="M880 140V235" /><path d="M790 270H690" /><path d="M610 235V140" /></g>
-  <text x="730" y="90" text-anchor="middle" class="tvc-label">state</text>
-  <text x="740" y="345" text-anchor="middle" class="tvc-label">Conceptual, not the archived wiring</text>
+  <path d="M260 285 311 165" fill="none" stroke="var(--action)" strokeWidth="3" markerEnd="url(#tvc-arrow)" />
+  <text x="319" y="211" className="tvc-label" style={{fill:"var(--action)"}}>thrust T</text>
+  <text x="284" y="263" className="tvc-label">δ</text>
+  <text x="20" y="345" className="tvc-label">Moment magnitude: T ℓ |sin δ|</text>
+  <text x="530" y="28" className="tvc-heading">The loop around it</text>
+  <rect x="530" y="70" width="160" height="70" rx="5" className="tvc-box" />
+  <text x="610" y="99" textAnchor="middle" className="tvc-label">sensing +</text><text x="610" y="122" textAnchor="middle" className="tvc-label">estimation</text>
+  <rect x="790" y="70" width="180" height="70" rx="5" className="tvc-box" />
+  <text x="880" y="99" textAnchor="middle" className="tvc-label">controller</text><text x="880" y="122" textAnchor="middle" className="tvc-label">error → command</text>
+  <rect x="790" y="235" width="180" height="70" rx="5" className="tvc-box" />
+  <text x="880" y="264" textAnchor="middle" className="tvc-label">actuator</text><text x="880" y="287" textAnchor="middle" className="tvc-label">command → angle</text>
+  <rect x="530" y="235" width="160" height="70" rx="5" className="tvc-box" />
+  <text x="610" y="264" textAnchor="middle" className="tvc-label">vehicle</text><text x="610" y="287" textAnchor="middle" className="tvc-label">force → motion</text>
+  <g className="tvc-flow"><path d="M690 105H790" /><path d="M880 140V235" /><path d="M790 270H690" /><path d="M610 235V140" /></g>
+  <text x="730" y="90" textAnchor="middle" className="tvc-label">state</text>
+  <text x="740" y="345" textAnchor="middle" className="tvc-label">Conceptual, not the archived wiring</text>
 </svg>
 <figcaption>A mechanism and a control loop. Dimensions are schematic; the turning sign depends on the chosen axes.</figcaption>
 </figure>

@@ -13,9 +13,9 @@ sources:
   - { label: "DINOv2, the feature model used by the archived experiment", href: "https://github.com/facebookresearch/dinov2" }
   - { label: "OpenCV: optical flow", href: "https://docs.opencv.org/4.x/d4/dee/tutorial_optical_flow.html" }
 ---
-import Fig from "../../components/note/Fig.astro";
-import Gallery from "../../components/note/Gallery.astro";
-import Pull from "../../components/note/Pull.astro";
+import Fig from "@/components/note/Fig";
+import Gallery from "@/components/note/Gallery";
+import Pull from "@/components/note/Pull";
 
 A portfolio tends to keep the final filename and lose the folder around it. Mine has `pid_v1.py` through `pid_v13.py`, backups, four versions of a Pixhawk controller, and a directory called `dino`. None of that is a release history. It is a workbench that was still being worked on.
 
@@ -151,17 +151,17 @@ The modular depth work tries to calibrate monocular output with sensor reference
 
 More importantly, range to a target, pressure-derived depth below the surface, and DVL altitude above the bottom are different quantities. Sharing the unit “metres” does not make them observations of the same state.
 
-<figure class="wide">
+<figure className="wide">
 <svg viewBox="0 0 960 300" role="img" aria-labelledby="depth-quantities-title depth-quantities-desc">
 <title id="depth-quantities-title">Depth, altitude and target range describe different distances</title>
 <desc id="depth-quantities-desc">A vehicle between a water surface and a bottom, with one vertical distance upward to the surface, another downward to the bottom, and an oblique distance to a target. The three distances require a geometric relationship before they can constrain a shared state.</desc>
-<path d="M40 45H920M40 260H920" stroke="var(--line-2)" stroke-width="2" fill="none"/>
-<rect x="310" y="115" width="100" height="55" rx="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/>
+<path d="M40 45H920M40 260H920" stroke="var(--line-2)" strokeWidth="2" fill="none"/>
+<rect x="310" y="115" width="100" height="55" rx="8" fill="var(--surface)" stroke="var(--ink)" strokeWidth="2"/>
 <circle cx="750" cy="195" r="17" fill="var(--estimate)"/>
-<path d="M270 45V141H305" fill="none" stroke="var(--instrument)" stroke-width="2" stroke-dasharray="5 4"/>
-<path d="M360 175V260" fill="none" stroke="var(--measured)" stroke-width="2" stroke-dasharray="5 4"/>
-<path d="M415 143L731 191" fill="none" stroke="var(--estimate)" stroke-width="2" stroke-dasharray="5 4"/>
-<g font-family="var(--sans)" font-size="17" fill="var(--ink)"><text x="45" y="33">surface</text><text x="45" y="287">bottom</text><text x="50" y="100">pressure depth</text><text x="385" y="225">bottom altitude</text><text x="510" y="135">range to an object</text><text x="780" y="202">target</text></g>
+<path d="M270 45V141H305" fill="none" stroke="var(--instrument)" strokeWidth="2" strokeDasharray="5 4"/>
+<path d="M360 175V260" fill="none" stroke="var(--measured)" strokeWidth="2" strokeDasharray="5 4"/>
+<path d="M415 143L731 191" fill="none" stroke="var(--estimate)" strokeWidth="2" strokeDasharray="5 4"/>
+<g fontFamily="var(--sans)" fontSize="17" fill="var(--ink)"><text x="45" y="33">surface</text><text x="45" y="287">bottom</text><text x="50" y="100">pressure depth</text><text x="385" y="225">bottom altitude</text><text x="510" y="135">range to an object</text><text x="780" y="202">target</text></g>
 </svg>
 <figcaption>Different origins and directions, even when every value is in metres. Surface reference, vehicle attitude and target geometry determine the relationships.</figcaption>
 </figure>

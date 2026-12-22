@@ -15,9 +15,9 @@ sources:
   - { label: "Pinned synthetic-sensor and scoring source", href: "https://github.com/Compasless/arati_ws/blob/3c7632d7b938abad6acf7fc00fccd5b35943ef4a/tools/control_bench/localization_truth.py" }
   - { label: "arati_ws", href: "https://github.com/Compasless/arati_ws" }
 ---
-import Fig from "../../components/note/Fig.astro";
-import Pull from "../../components/note/Pull.astro";
-import Stats from "../../components/note/Stats.astro";
+import Fig from "@/components/note/Fig";
+import Pull from "@/components/note/Pull";
+import Stats from "@/components/note/Stats";
 
 At this September checkpoint, the localisation filter had 21 tests. They checked useful mathematical properties: the exponential/logarithm round-trip, covariance symmetry, positive-definiteness and the sign of individual updates. None drove it along a complete trajectory and compared the estimate with an independently available position.
 
@@ -41,19 +41,19 @@ The harness explicitly uses a body-to-world rotation. At 90° of yaw, one metre 
 
 This distinction was worth pinning because an earlier allocator-to-plant integration had produced a reported **−1,988° accumulated yaw runaway**. That trace is a different quantity from the wrapped yaw-error metric below. Sharing axis names is not enough; vector frames, rotation direction, angle units and positive torque all have to agree.
 
-<figure class="wide">
+<figure className="wide">
 <svg viewBox="0 0 900 200" role="img" aria-labelledby="ned-t">
   <title id="ned-t">Two coordinate frames side by side. World NED: x north, y east, z down. Body FRD: x forward, y right, z down. Both are right-handed with z pointing down.</title>
   <style>{`.t{font:13px var(--mono);fill:var(--dim)}`}</style>
   <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" /></marker></defs>
-  <g color="var(--measured)"><line x1="120" y1="100" x2="220" y2="100" stroke="currentColor" marker-end="url(#a3)" /><text x="226" y="104" class="t">x north</text></g>
-  <g color="var(--medium)"><line x1="120" y1="100" x2="60" y2="50" stroke="currentColor" marker-end="url(#a3)" /><text x="20" y="40" class="t">y east</text></g>
-  <g color="var(--estimate)"><line x1="120" y1="100" x2="120" y2="180" stroke="currentColor" marker-end="url(#a3)" /><text x="128" y="190" class="t">z down</text></g>
-  <text x="40" y="20" class="t">world · NED</text>
-  <g color="var(--measured)"><line x1="600" y1="100" x2="700" y2="100" stroke="currentColor" marker-end="url(#a3)" /><text x="706" y="104" class="t">x forward</text></g>
-  <g color="var(--medium)"><line x1="600" y1="100" x2="540" y2="50" stroke="currentColor" marker-end="url(#a3)" /><text x="490" y="40" class="t">y right</text></g>
-  <g color="var(--estimate)"><line x1="600" y1="100" x2="600" y2="180" stroke="currentColor" marker-end="url(#a3)" /><text x="608" y="190" class="t">z down</text></g>
-  <text x="520" y="20" class="t">body · FRD</text>
+  <g color="var(--measured)"><line x1="120" y1="100" x2="220" y2="100" stroke="currentColor" markerEnd="url(#a3)" /><text x="226" y="104" className="t">x north</text></g>
+  <g color="var(--medium)"><line x1="120" y1="100" x2="60" y2="50" stroke="currentColor" markerEnd="url(#a3)" /><text x="20" y="40" className="t">y east</text></g>
+  <g color="var(--estimate)"><line x1="120" y1="100" x2="120" y2="180" stroke="currentColor" markerEnd="url(#a3)" /><text x="128" y="190" className="t">z down</text></g>
+  <text x="40" y="20" className="t">world · NED</text>
+  <g color="var(--measured)"><line x1="600" y1="100" x2="700" y2="100" stroke="currentColor" markerEnd="url(#a3)" /><text x="706" y="104" className="t">x forward</text></g>
+  <g color="var(--medium)"><line x1="600" y1="100" x2="540" y2="50" stroke="currentColor" markerEnd="url(#a3)" /><text x="490" y="40" className="t">y right</text></g>
+  <g color="var(--estimate)"><line x1="600" y1="100" x2="600" y2="180" stroke="currentColor" markerEnd="url(#a3)" /><text x="608" y="190" className="t">z down</text></g>
+  <text x="520" y="20" className="t">body · FRD</text>
 </svg>
 <figcaption>Axis conventions, not an assertion that the two frames remain physically aligned. Attitude determines the rotation between them.</figcaption>
 </figure>

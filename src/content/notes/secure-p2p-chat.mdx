@@ -16,8 +16,8 @@ sources:
   - { label: "Actual framing and timestamp helpers", href: "https://github.com/fh1m/secure-terminal-p2p-chat/blob/b776e21d4286b3ea5b8ec2bc1ed4935cba85a558/protocol.py" }
   - { label: "PyCryptodome: OAEP limits and authentication", href: "https://www.pycryptodome.org/src/cipher/oaep" }
 ---
-import Fig from "../../components/note/Fig.astro";
-import Pull from "../../components/note/Pull.astro";
+import Fig from "@/components/note/Fig";
+import Pull from "@/components/note/Pull";
 
 Two terminals, one TCP connection, and a deliberately bad first impression: before key sharing, the words are readable on the wire.
 
@@ -78,19 +78,19 @@ The key ID is the first 16 hexadecimal characters of SHA-256 over the session ke
 
 `crypto.py` returns a specific binary layout: **12 bytes of nonce, 16 bytes of tag, then ciphertext**. The plaintext being encrypted is the serialized inner JSON, containing sender, timestamp, sequence and text—not just the visible sentence.
 
-<figure class="wide">
+<figure className="wide">
 <svg viewBox="0 0 900 210" role="img" aria-labelledby="chat-blob-title chat-blob-desc">
   <title id="chat-blob-title">The actual AES-GCM blob layout used by the chat</title>
   <desc id="chat-blob-desc">A 12-byte nonce is followed by a 16-byte authentication tag and variable-length ciphertext. The complete blob is Base64 encoded for the outer JSON envelope. Associated data binds the message purpose and key ID without encrypting that context.</desc>
   <style>{`.chat-byte{font:15px var(--mono);fill:var(--ink)}.chat-byte-title{font:600 18px var(--display);fill:var(--ink-hi)}`}</style>
-  <text x="20" y="30" class="chat-byte-title">Before Base64 and the outer JSON</text>
+  <text x="20" y="30" className="chat-byte-title">Before Base64 and the outer JSON</text>
   <rect x="20" y="62" width="156" height="74" fill="var(--surface)" stroke="var(--instrument)" />
   <rect x="176" y="62" width="208" height="74" fill="var(--surface)" stroke="var(--action)" />
   <rect x="384" y="62" width="496" height="74" fill="var(--surface)" stroke="var(--measured)" />
-  <text x="98" y="93" text-anchor="middle" class="chat-byte">nonce</text><text x="98" y="118" text-anchor="middle" class="chat-byte">12 bytes</text>
-  <text x="280" y="93" text-anchor="middle" class="chat-byte">tag</text><text x="280" y="118" text-anchor="middle" class="chat-byte">16 bytes</text>
-  <text x="632" y="93" text-anchor="middle" class="chat-byte">ciphertext</text><text x="632" y="118" text-anchor="middle" class="chat-byte">variable length</text>
-  <text x="20" y="178" class="chat-byte">AAD: P2P-CHAT-V2 | SEC_CHAT | key_id</text>
+  <text x="98" y="93" textAnchor="middle" className="chat-byte">nonce</text><text x="98" y="118" textAnchor="middle" className="chat-byte">12 bytes</text>
+  <text x="280" y="93" textAnchor="middle" className="chat-byte">tag</text><text x="280" y="118" textAnchor="middle" className="chat-byte">16 bytes</text>
+  <text x="632" y="93" textAnchor="middle" className="chat-byte">ciphertext</text><text x="632" y="118" textAnchor="middle" className="chat-byte">variable length</text>
+  <text x="20" y="178" className="chat-byte">AAD: P2P-CHAT-V2 | SEC_CHAT | key_id</text>
 </svg>
 <figcaption>The helper's actual byte order. Ciphertext width is schematic, not a fixed packet length.</figcaption>
 </figure>

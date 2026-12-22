@@ -11,10 +11,10 @@ sources:
   - { label: "V4L2 buffer queue (VIDIOC_QBUF / DQBUF)", href: "https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/vidioc-qbuf.html" }
   - { label: "Carmack, Latency Mitigation Strategies", href: "https://danluu.com/latency-mitigation/" }
 ---
-import Fig from "../../components/note/Fig.astro";
-import Explore from "../../components/note/Explore.astro";
-import Pull from "../../components/note/Pull.astro";
-import Bars from "../../components/note/Bars.astro";
+import Fig from "@/components/note/Fig";
+import Explore from "@/components/note/Explore";
+import Pull from "@/components/note/Pull";
+import Bars from "@/components/note/Bars";
 
 A detector can return a correct box from the wrong moment. The counters tick, the picture looks plausible, and the control loop receives an observation that has been waiting in a queue. A vehicle moving at 0.5 m/s travels about 17 cm in a third of a second; that is a kinematic illustration of the cost, not a measured underwater run.
 

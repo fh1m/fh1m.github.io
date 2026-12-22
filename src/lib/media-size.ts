@@ -1,14 +1,18 @@
-import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { resolve, sep } from "node:path";
-import { imageMetadata } from "astro/assets/utils";
+import { imageSize } from "image-size";
 
 const publicDir = resolve("public");
 
-/** Server-only: local originals provide their own dimensions, including new archive assets. */
-export async function mediaSize(src: string) {
+/** Server-only: read a public image's own dimensions so layout never shifts. */
+export function mediaSize(src: string) {
   if (!src.startsWith("/") || src.startsWith("//")) return undefined;
   const path = resolve(publicDir, `.${decodeURIComponent(src.split(/[?#]/, 1)[0])}`);
   if (!path.startsWith(publicDir + sep)) throw new Error(`Not a public asset: ${src}`);
-  const { width, height } = await imageMetadata(await readFile(path), src);
-  return { width, height, aspect: width / height };
+  try {
+    const { width = 0, height = 0 } = imageSize(readFileSync(path));
+    return width && height ? { width, height } : undefined;
+  } catch {
+    return undefined;
+  }
 }
