@@ -3,6 +3,7 @@ import Link from "next/link";
 import "@fontsource-variable/newsreader/opsz.css";
 import "@fontsource-variable/newsreader/opsz-italic.css";
 import "@/styles/globals.css";
+import "@/styles/explore.css";
 import { Nav } from "@/components/Nav";
 import { person } from "@/data/facts";
 

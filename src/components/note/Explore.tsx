@@ -1,17 +1,16 @@
-/**
- * Placeholder for an interactive diagram from the previous site (kept in the
- * backup branch). It names what the diagram showed so the note still reads;
- * the rebuilt explorable replaces this once the art direction is chosen.
- */
-export default function Explore({ id, bench, n, title, hint, caption, src }: { id?: string; bench?: string; n?: string; title: string; hint?: string; caption?: string; src?: string; fallback?: string }) {
+import ExploreMount from "./ExploreMount";
+/** An interactive diagram: one idea, inputs the reader can change, outputs computed live. */
+export default function Explore({ id, bench, n, title, hint, caption, src, fallback }: { id?: string; bench?: string; n?: string; title: string; hint?: string; caption?: string; src?: string; fallback?: string }) {
   return (
-    <figure className="explore wide" data-explore={id ?? bench}>
-      <div className="explore-frame">
-        <p className="explore-label">{n && <span>{n}</span>} {title}</p>
-        {hint && <p className="explore-hint">Interactive diagram being rebuilt: {hint}.</p>}
-      </div>
+    <figure className="x wide">
+      <header className="x-head">
+        {n && <span className="x-n">{n}</span>}
+        <span className="x-title">{title}</span>
+        {hint && <span className="x-hint">{hint}</span>}
+      </header>
+      <ExploreMount id={id} bench={bench} fallback={fallback ?? "Interactive diagram. It needs JavaScript; the text around it says the same thing in words."} />
       {caption && <figcaption dangerouslySetInnerHTML={{ __html: caption }} />}
-      {src && <p className="source" dangerouslySetInnerHTML={{ __html: src }} />}
+      {src && <p className="source x-src" dangerouslySetInnerHTML={{ __html: src }} />}
     </figure>
   );
 }
