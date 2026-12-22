@@ -1,0 +1,142 @@
+/**
+ * The bench: one remote, one turntable, four machines, one blue cable between them.
+ * No page knowledge lives here. Pages tell it which machine, how open, and where on screen to stand (see Shot).
+ */
+import * as THREE from "three";
+import { Paint, Build, SIGNAL, JOBS, box, damp, group, rod, turned, type Job, type Machine } from "./kit";
+import { makeRemote } from "./remote";
+import { eBhapa } from "./ebhapa";
+import { arm } from "./arm";
+import { durbin } from "./durbin";
+import { arati } from "./arati";
+
+export const LINEUP = ["e-bhapa", "arati", "arm", "durbin"] as const;
+export type Name = (typeof LINEUP)[number];
+/** Camera framing. x, y: where the turntable's centre sits, as a fraction of the canvas. size: turntable width as a fraction of canvas height. */
+export interface Shot { x: number; y: number; size: number; az: number; el: number; open: Record<Job, number>; hush: Record<Job, number>; remote: number }
+export const calm: Record<Job, number> = { body: 0, eye: 0, brain: 0, muscle: 0 };
+export interface StageEvents { drive?(x: number, y: number): void; change?(n: Name): void; said?(s: string): void; ready?(): void; /** The button went down. */ pressed?(): void; touched?(): void; /** If given, the dial calls this instead of changing machine. */ dial?(dir: number): void; /** This computer cannot draw it at a watchable rate, even at the lowest resolution. */ slow?(): void }
+export interface Stage { /** Where the stick is on screen, in px from the stage's corner. */ spot(): [number, number]; show(n: Name): void; aim(s: Shot, now?: boolean): void; stick(x: number, y: number): void; release(): void; press(): void; key(k: string): void; dispose(): void }
+
+function studio(r: THREE.WebGLRenderer) {
+  // A black room with three softboxes: a neutral one overhead, a tall cold strip behind, a low card in front.
+  const s = new THREE.Scene(), card = (w: number, h: number, p: [number, number, number], c: string, k: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(...p); m.lookAt(0, 0, 0); s.add(m); };
+  s.background = new THREE.Color("#04060b"); card(9, 5, [-2, 8, 1], "#f4f7ff", 6.5); card(1.6, 9, [-8, 3, -5], "#b4c9ff", 9); card(2.2, 7, [8, 3, -3], "#6f93ff", 4); card(10, 1.2, [0, 1.2, 9], "#dfe8ff", 1);
+  const g = new THREE.PMREMGenerator(r), t = g.fromScene(s, .035); g.dispose(); return t;
+}
+
+export function mountStage(el: HTMLElement, first: Name, ev: StageEvents = {}): Stage {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" }), cvs = r.domElement; r.setClearColor(0x000000, 1);
+  r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+  r.shadowMap.autoUpdate = false; let dpr = Math.min(devicePixelRatio || 1, 1.5); r.setPixelRatio(dpr);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 1, 60); const env = studio(r); scene.environment = env.texture; scene.environmentIntensity = .75;
+  const key = new THREE.DirectionalLight("#f6f8ff", 3.3); key.position.set(-4.5, 8.5, 3.2); key.castShadow = true; key.shadow.mapSize.set(1536, 1536); key.shadow.radius = 4; key.shadow.bias = -.0004; key.shadow.normalBias = .025; Object.assign(key.shadow.camera, { left: -5.4, right: 3.2, top: 4, bottom: -3.6, near: 2, far: 18 }); scene.add(key);
+  const rim = new THREE.DirectionalLight("#6d92ff", 3.6); rim.position.set(5, 3.5, -6); scene.add(rim);
+
+  // Table: a pool of light that runs out before the page does. It is solid, because it is also what hides a machine waiting underneath.
+  const fade = document.createElement("canvas"); fade.width = fade.height = 256; { const c = fade.getContext("2d")!, g = c.createRadialGradient(128, 128, 8, 128, 128, 128); g.addColorStop(0, "#1b202b"); g.addColorStop(.35, "#11151d"); g.addColorStop(.7, "#05070a"); g.addColorStop(1, "#000"); c.fillStyle = "#000"; c.fillRect(0, 0, 256, 256); c.fillStyle = g; c.fillRect(0, 0, 256, 256); } const pool = new THREE.CanvasTexture(fade); pool.colorSpace = THREE.SRGBColorSpace;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(13, 8.6), new THREE.MeshLambertMaterial({ map: pool })); const under = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshBasicMaterial({ color: "#000" })); under.rotation.x = -Math.PI / 2; under.position.y = -.004; scene.add(under); floor.rotation.x = -Math.PI / 2; floor.position.set(-1.2, 0, 0); floor.receiveShadow = true; scene.add(floor);
+
+  const fixed = new Paint(), TOP = .2, table = group(scene), spinner = group(table), b = new Build();
+  b.add(turned([[1.92, 0], [1.96, .04], [1.96, .1], [1.86, .14], [0, .14]], 120, .015), fixed.get("graphite")).into(table);
+  b.add(turned([[1.8, .12], [1.8, TOP], [1.7, TOP], [1.7, TOP - .015], [1.66, TOP - .015], [1.66, TOP], [0, TOP]], 120, .008), fixed.get("graphite"));
+  for (let i = 0; i < 72; i++) { const a = i / 72 * Math.PI * 2, big = i % 18 === 0; b.add(box(big ? .1 : .05, .006, big ? .03 : .012, .002, 1), big ? fixed.get("signal") : fixed.get("ivory"), { p: [Math.cos(a) * 1.75, TOP + .001, Math.sin(a) * 1.75], r: [0, -a, 0] }); } b.into(spinner);
+  const rig = group(scene), remote = makeRemote(fixed); remote.root.position.set(-3.05, 0, 1.15); remote.root.rotation.set(.0, .3, 0); rig.add(remote.root);
+  const curve = new THREE.CatmullRomCurve3([[-2.35, .3, .28], [-2.2, .22, -.15], [-2.3, .05, -.75], [-3.0, .045, -1.35], [-2.75, .045, -1.95], [-2.0, .05, -1.7], [-1.75, .06, -1.1], [-1.72, .07, -.85]].map((p) => new THREE.Vector3(...p as [number, number, number])), false, "centripetal");
+  // The cable carries what your hand does: light runs down it as fast as the stick is pushed, and stops when you let go.
+  const wireMat = new THREE.MeshStandardMaterial({ color: SIGNAL, roughness: .36 }), pulse = { at: { value: 0 }, on: { value: 0 } };
+  wireMat.onBeforeCompile = (sh) => { sh.uniforms.uAt = pulse.at; sh.uniforms.uOn = pulse.on; sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vRun;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvRun = uv.x;"); sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vRun; uniform float uAt; uniform float uOn;").replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\nfloat run = fract(vRun * 3. - uAt); totalEmissiveRadiance += vec3(.62, .76, 1.) * smoothstep(.72, .9, run) * smoothstep(1., .96, run) * uOn;"); };
+  wireMat.defines = { USE_UV: "" };
+  const cable = new THREE.Mesh(new THREE.TubeGeometry(curve, 160, .042, 12), wireMat); cable.castShadow = cable.receiveShadow = true; rig.add(cable);
+  new Build().add(rod(.09, .2, 24), fixed.get("graphite"), { p: [-1.75, .08, -.86], r: [Math.PI / 2, 0, -.9] }).into(rig);
+
+  const soft = document.createElement("canvas"); soft.width = soft.height = 128; { const c = soft.getContext("2d")!, g = c.createRadialGradient(64, 64, 10, 64, 64, 64); g.addColorStop(0, "rgba(0,0,0,.85)"); g.addColorStop(.55, "rgba(0,0,0,.5)"); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(0, 0, 128, 128); } const softMap = new THREE.CanvasTexture(soft);
+  type Slot = { m: Machine; shade: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; up: number; to: number; hush: Record<Job, number>; open: Record<Job, number> };
+  const slots: Partial<Record<Name, Slot>> = {}; let current = first, waiting: Name | null = null, closed = false;
+  const MAKE: Record<Name, (p: Paint) => Machine | Promise<Machine>> = { "e-bhapa": eBhapa, arati, arm, durbin };
+  const load = async (n: Name) => { const done = () => closed || !!slots[n]; if (done()) return; const m = await MAKE[n](new Paint()); if (done()) return; await r.compileAsync(m.root, cam, scene); if (done()) return; m.root.visible = false; const g = group(spinner, [0, TOP, 0]); g.add(m.root); const shade = new THREE.Mesh(new THREE.PlaneGeometry(...m.foot), new THREE.MeshBasicMaterial({ map: softMap, transparent: true, depthWrite: false, opacity: 0 })); shade.rotation.x = -Math.PI / 2; shade.position.y = .006; g.add(shade); slots[n] = { m, shade, up: 0, to: 0, hush: { ...calm }, open: { ...calm } }; };
+
+  const shot: Shot = { x: .66, y: .72, size: .62, az: .5, el: .36, open: { ...calm }, hush: { ...calm }, remote: 1 }; let goal: Shot = { ...shot };
+  let sx = 0, sy = 0, held: "stick" | "dial" | "table" | null = null, keyed = false, free = 0, spin = -.5, vs = 0, clock = 0, slot = LINEUP.indexOf(first), nudge = 0, said = "";
+  const W = { w: 1, h: 1 };
+  const frame = () => {
+    // Perspective camera on a sphere around the turntable, then shifted so the turntable lands where the page asked.
+    const s = shot, dist = 3.92 / (2 * Math.tan(cam.fov * Math.PI / 360) * Math.max(.05, s.size)); cam.position.set(Math.sin(s.az) * Math.cos(s.el) * dist, .7 + Math.sin(s.el) * dist, Math.cos(s.az) * Math.cos(s.el) * dist); cam.lookAt(0, .7, 0);
+    cam.aspect = W.w / W.h; cam.setViewOffset(W.w, W.h, (.5 - s.x) * W.w, (.5 - s.y) * W.h, W.w, W.h);
+  };
+  const HOPS: Record<Job, number> = { body: 0, muscle: .12, brain: .26, eye: .4 }, back = (k: number) => { const c = 1.35, q = k - 1; return 1 + (c + 1) * q * q * q + c * q * q; };
+  const step = (dt: number) => {
+    clock += dt; if (!held && !keyed) free += dt; else free = 0;
+    // Left alone, the machine shows you what it does. The stick really moves; you can take it at any time.
+    if (!still && free > (clock < 6 ? 0 : 2.4)) { const k = Math.min(1, clock < 6 ? clock / 1.6 : (free - 2.4) / 2), tx = Math.sin(clock * .62) * .62 + Math.sin(clock * 1.7) * .2, ty = Math.sin(clock * .83 + .6) * .55 + .25; sx = damp(sx, tx * k, 3, dt); sy = damp(sy, ty * k, 3, dt); }
+    else if (!held && !keyed) { sx = damp(sx, 0, 9, dt); sy = damp(sy, 0, 9, dt); }
+    if (held !== "table") { vs = damp(vs, current === "arm" ? 0 : sx * .5, 3, dt); if (free > 1) vs += ((current === "arm" ? -.62 : -.62) - Math.atan2(Math.sin(spin + .0), Math.cos(spin))) * .35 * dt * 3; }
+    spin += vs * dt; spinner.rotation.y = spin; { const push = Math.min(1, Math.hypot(sx, sy)); pulse.on.value = damp(pulse.on.value, push > .06 ? .35 + push * .65 : 0, 6, dt); pulse.at.value = (pulse.at.value + dt * (.35 + push * 1.5)) % 1; } remote.move(sx, sy, slot, dt, nudge); ev.drive?.(sx, sy);
+    for (const n of LINEUP) {
+      const q = slots[n]; if (!q) continue; const up = n === current && !waiting; q.to = up ? 1 : 0; q.up = still ? q.to : Math.max(0, Math.min(1.45, q.up + (up ? dt * 1.15 : -dt * 2.6))); if (up && q.up > 1.4) q.up = 1.45; if (!up && q.up > 1) q.up = 1;
+      q.m.root.visible = q.up > .001; q.shade.material.opacity = Math.max(0, Math.min(1, q.up * 1.6 - .5)); q.shade.visible = q.shade.material.opacity > .01; if (!q.m.root.visible) continue;
+      q.m.move({ x: sx, y: sy, t: clock, dt, still, open: shot.open });
+      for (const j of JOBS) { q.open[j] = shot.open[j]; q.hush[j] = shot.hush[j]; } q.m.paint.hush(q.hush);
+      for (const p of q.m.parts) { const k = still ? 1 : Math.max(0, Math.min(1, (q.up - HOPS[p.job]) / .85)), e = up ? back(k) : k * k, o = p.when ? Math.max(...p.when.map((j) => q.open[j])) : q.open[p.job], low = -(q.m.tall + .4); p.g.position.set(p.to[0] * o, p.to[1] * o + low * (1 - e), p.to[2] * o); }
+      if (n === current && q.m.said !== undefined && q.m.said !== said) { said = q.m.said; ev.said?.(said); }
+    }
+    if (waiting) { const old = slots[current]; if (!old || old.up <= .001) { if (slots[waiting]) { current = waiting; waiting = null; } } }
+  };
+  const SK = ["x", "y", "size", "az", "el", "remote"] as const;
+  const ease = (dt: number, now = false) => { const k = now ? 1 : 1 - Math.exp(-7 * dt); for (const p of SK) shot[p] += (goal[p] - shot[p]) * k; for (const j of JOBS) { shot.open[j] += (goal.open[j] - shot.open[j]) * k; shot.hush[j] += (goal.hush[j] - shot.hush[j]) * k; } };
+  const draw = () => { frame(); rig.visible = shot.remote > .02; rig.position.x = -(1 - shot.remote) * 7; r.render(scene, cam); };
+
+  let raf = 0, last = 0, seen = false, count = 0, late = 0, drops = 0, stuck = 0, odd = false, skip = 1, turn = 0, soft60 = 1 / 60;
+  /** How long one picture takes at best, in ms. Reading a pixel back makes the graphics chip finish first; the best of a few ignores whatever else the page is busy with. */
+  const cost = (n = 6) => { const gl = r.getContext(), px4 = new Uint8Array(4); let best = 1e3; for (let i = 0; i < n; i++) { const t = performance.now(); r.shadowMap.needsUpdate = i % 2 === 0; draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px4); best = Math.min(best, performance.now() - t); } return best; };
+  /** Picks the sharpness once, before anything is shown, so it never has to change under someone's hand. */
+  const tune = () => { cost(1); let c = cost(1); if (c > 80) { dpr = Math.min(dpr, .75); r.setPixelRatio(dpr); size(); skip = 2; return; } /* no point measuring a crawl more carefully */ c = cost(); while (c > 13 && dpr > .9) { dpr = Math.max(.9, dpr * Math.max(.75, Math.sqrt(12 / c))); r.setPixelRatio(dpr); size(); c = cost(4); } skip = c > 7.5 ? 2 : 1; };
+  /** Loads the other machines while nobody is waiting, and draws each once into a single pixel so its first entrance doesn't stutter. */
+  const warm = async () => { for (const n of LINEUP) { if (closed) return; if (n in slots) continue; await new Promise<void>((ok) => { const f = () => ok(); if ("requestIdleCallback" in window) setTimeout(() => requestIdleCallback(f, { timeout: 2500 }), 700); else setTimeout(f, 1100); }); await load(n).catch(() => {}); const q = slots[n]; if (closed || !q || n === current) continue; const was = q.m.root.visible; q.m.root.visible = true; r.setScissor(0, 0, 1, 1); r.setScissorTest(true); r.render(scene, cam); r.setScissorTest(false); q.m.root.visible = was; draw(); } };
+  const loop = (n: number) => {
+    raf = seen ? requestAnimationFrame(loop) : 0; const gap = n - last;
+    // Fast screens on slow chips: an even half rate looks smoother than an uneven full one.
+    if (skip === 2 && gap < 14 && (turn ^= 1)) return;
+    last = n; const dt = Math.min(.05, gap / 1000); soft60 += (dt - soft60) * .25; const d = Math.abs(dt - soft60) < .006 ? soft60 : dt;
+    const sub = d > .02 ? 2 : 1; for (let i = 0; i < sub; i++) step(d / sub); ease(d); if ((odd = !odd)) r.shadowMap.needsUpdate = true; draw();
+    // The last resort, twice at most: a chip that was quick while loading and isn't now.
+    if (clock > 2 && gap < 1000) { count++; if (gap > 34) late++; if (gap > 110) stuck++; if (count >= 120) { if (stuck > 60 && dpr <= .8) { ev.slow?.(); return; } if (late > 70 && drops < 2 && dpr > .75) { drops++; dpr = Math.max(.75, dpr * .84); r.setPixelRatio(dpr); size(); } count = late = stuck = 0; } }
+  };
+  const settle = () => { if (!still) return; r.shadowMap.needsUpdate = true; for (let i = 0; i < 90; i++) step(1 / 60); ease(1, true); draw(); };
+  const size = () => { W.w = Math.max(1, el.clientWidth); W.h = Math.max(1, el.clientHeight); r.setSize(W.w, W.h); r.shadowMap.needsUpdate = true; draw(); };
+  const start = () => { if (!raf && seen && !still) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+  const ro = new ResizeObserver(size), io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; start(); });
+
+  // Hands. Only the controls and the turntable can be grabbed; everywhere else the page scrolls as usual.
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), sph = new THREE.Sphere(), hit = new THREE.Vector3(); let px = 0, py = 0, ax = 0, ay = 0, moved = 0;
+  const pick = (e: PointerEvent): "stick" | "dial" | "button" | "table" | null => {
+    const q = cvs.getBoundingClientRect(); ndc.set((e.clientX - q.left) / q.width * 2 - 1, 1 - (e.clientY - q.top) / q.height * 2); ray.setFromCamera(ndc, cam);
+    if (rig.visible) for (const z of ["button", "stick", "dial"] as const) { const [c, rad] = remote.zones[z]; sph.center.copy(c); remote.root.localToWorld(sph.center); sph.radius = rad * (e.pointerType === "touch" ? 1.45 : 1); if (ray.ray.intersectSphere(sph, hit)) return z; }
+    sph.center.set(0, 1.05, 0); sph.radius = 1.5; return ray.ray.intersectSphere(sph, hit) ? "table" : null;
+  };
+  const show = (n: Name) => { if (n === current && !waiting) return; if (n === waiting) return; waiting = n; slot += ((LINEUP.indexOf(n) - ((slot % 4) + 4) % 4) + 6) % 4 - 2; ev.change?.(n); void load(n).then(settle).catch(() => { waiting = null; ev.change?.(current); }); settle(); start(); };
+  const turnDial = (d: number) => { if (ev.dial) { slot += d; ev.dial(d); settle(); start(); } else show(LINEUP[(LINEUP.indexOf(waiting ?? current) + d + 4) % 4]); };
+  const down = (e: PointerEvent) => { const z = pick(e); if (!z) return; ev.touched?.(); px = e.clientX; py = e.clientY; ax = sx * 90; ay = -sy * 90; moved = 0; if (z === "button") { remote.push(); ev.pressed?.(); slots[current]?.m.press?.(); settle(); return; } held = z; cvs.setPointerCapture(e.pointerId); cvs.style.cursor = "grabbing"; };
+  const move = (e: PointerEvent) => {
+    if (!held) { if (e.pointerType === "mouse") { const z = pick(e); cvs.style.cursor = z === "button" ? "pointer" : z ? "grab" : ""; } return; }
+    const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+    if (held === "stick") { ax += dx; ay += dy; const m = Math.max(1, Math.hypot(ax, ay) / 72); sx = Math.max(-1, Math.min(1, ax / m / 72)); sy = Math.max(-1, Math.min(1, -ay / m / 72)); }
+    else if (held === "dial") { nudge += (dx + dy * .3) * .9; if (Math.abs(nudge) > 48) { const s = Math.sign(nudge); nudge -= s * 90; turnDial(s); } }
+    else { spin += dx * .009; vs = Math.max(-6, Math.min(6, dx * .5)); }
+    if (still) settle();
+  };
+  const up = () => { if (held === "dial" && moved < 5) turnDial(1); held = null; nudge = 0; cvs.style.cursor = ""; settle(); };
+  const touch = (e: TouchEvent) => { if (held && held !== "table") e.preventDefault(); };
+  cvs.addEventListener("pointerdown", down); cvs.addEventListener("pointermove", move); cvs.addEventListener("pointerup", up); cvs.addEventListener("pointercancel", up); cvs.addEventListener("touchmove", touch, { passive: false });
+
+  el.append(cvs); ro.observe(el); size(); io.observe(el);
+  void load(first).then(() => { if (closed) return; slots[first]!.m.root.visible = true; if (!still) tune(); ev.ready?.(); settle(); start(); void warm(); });
+  return {
+    spot() { const v = remote.root.localToWorld(remote.zones.stick[0].clone()).project(cam); return [(v.x + 1) / 2 * W.w, (1 - v.y) / 2 * W.h]; },
+    show, aim(s, now) { goal = s; if (now || still) { ease(1, true); draw(); } },
+    stick(x, y) { keyed = true; sx = x; sy = y; ev.touched?.(); settle(); }, release() { keyed = false; settle(); },
+    press() { remote.push(); ev.pressed?.(); slots[current]?.m.press?.(); settle(); }, key(k) { slots[current]?.m.key?.(k); },
+    dispose() { closed = true; seen = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); scene.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); fixed.dispose(); for (const q of Object.values(slots)) q?.m.paint.dispose(); env.dispose(); r.dispose(); cvs.remove(); },
+  };
+}

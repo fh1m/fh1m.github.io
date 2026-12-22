@@ -1,19 +1,38 @@
 # Design
 
-**The idea.** Hold, let go, see what happens. The opening film, the robot on the floor, the hull and the frozen camera are all that one gesture. A new scene should either use it or stay quiet.
+A workbench in a dark room. A remote control, a cable, a turntable, and the machine you picked. Everything on the site comes from that.
 
-**Red is a handle.** `--red` appears only on things you can take hold of. Never decoration, never emphasis.
+## Rules
 
-**Rooms, not a theme.** Each scene sets `data-ground` to a dark colour sampled from its own photograph, and the page moves between them.
+1. **Blue moves.** `--signal` is a deep blue. It marks what moves, or what makes something move: propellers, wheels, the stick, the cable. Where it has to be read as text use `--signal-ink`, a lighter step. Never decoration, never a heading.
+2. **Nothing is written on a picture.** Photographs and film are evidence: whole, captioned, beside the words. The tests fail if one is shown larger than its file or out of proportion.
+3. **The art is made here.** Machines are built in code (Arati is the team's own CAD, in its own red and white). Pictograms are drawn on one grid. No stock, no generated robots.
+4. **Say what the drawing isn't.** Every machine carries a note on where it differs from the real one.
+5. **Motion explains.** A part lifts because you asked about it. No fade-ups, no scroll hijacking, no invented readouts.
+6. **Bench is not water, team is not me, submitted is not won.**
 
-**One typeface.** Zed Sans, tight, with display lines at `--f-xl` / `--f-xxl`. It is narrow, so nothing goes below 1rem. No all-caps labels, no numbered sections, no monospace for flavour. Obel Mono is for code.
+## Tokens (`src/styles/system.css`)
 
-**Pictures first.** Real photographs and footage fill the frame; words sit in their empty side. No card grids. Charts are shown whole.
+- **Room:** `--room` is `#000`, so an OLED screen turns those pixels off. `--panel` and `--key` are blue-black, for things with a surface. `--ink-1/2/3`, `--edge`.
+- **Type:** Archivo, one variable file. `--t-s` to `--t-3xl`. Large is heavy and tight, small is medium and open. Width is a material too: names stretch when selected. The big name on the home page only ever moves by transform, because stretching letters that size every frame costs more than the 3D does. Anek Bangla for Bangla (a subset: a new word may need new glyphs). Obel Mono for code only.
+- **Space:** `--gut` at the edges, `--gap` between columns, `--air` between sections.
+- **Motion:** `--click` for things with detents, `--lift` for things that rise into place, `--slide` for the rest.
+- `src/styles/narrow.css` (up to 56rem) is a different arrangement, not a smaller one: the machine gets its own window and the story passes under it.
 
-**Motion answers a hand.** One spring, `--settle`, shared by everything that has just been let go of. Nothing fades up on scroll. Reduced motion shows the finished state.
+## The bench (`src/bench/`)
 
-**Three.js earns its download.** One scene, real CAD, loaded when near. Without WebGL it is a picture. Only the robot captures a finger, so the page always scrolls.
+`stage.ts` owns the room, light, camera, turntable, remote and hands. A page tells it where to stand with `aim(shot)`: position and size on screen, camera angle, how far each job is opened, what is dimmed. It times itself once before anything is shown and picks a sharpness it can hold, and hands over to a still when nothing helps. Other machines load and warm up while the page is idle. Never use clipping planes here: one made every frame five times slower on Intel graphics. The floor is solid and hides what waits below it. It never touches the page around it.
 
-**Say what it is.** Bench, simulation, pool, team or mine: the line under each claim says which. Models are labelled as models. Nothing is made to look like live data.
+**Add a machine.** Write `src/bench/<name>.ts` returning a `Machine`: parts grouped into the four jobs `body`, `eye`, `brain`, `muscle`, each with the direction it leaves in, and `move()` for what the stick does. Register it in `stage.ts` (`LINEUP` and `load`), describe it in `src/data/bench.ts`, draw its pictogram, then run `node scripts/bench-stills.mjs` against a running site for the no-WebGL picture.
 
-**Voice.** First person, short, dry. The joke is usually on me.
+**What a machine can react to.** `move()` gets the stick, the time and how far each job is open. `key(name)` answers the buttons under it (`TRY` in `Bench.tsx`). `Dashes` in `kit.ts` draws short blue strokes, for water or sound, in one draw call.
+
+**Update Arati.** `node scripts/pack-arati.mjs /path/to/arati_ws/docs/assets/cad/hull.arti`. Part numbers are mapped to groups at the top; it stops if a part has no group.
+
+**The cable.** `<Cable run="drop|cross|back" />` between sections continues the wire from the remote. Scrolling pulls it through.
+
+**Add a pictogram.** `src/components/Picto.tsx`: 120 units square, solid shapes. `b` is the body, `k` cuts a hole, `y` is the one part that moves. Give it an `m-` class in `styles/picto.css`.
+
+**Add a picture.** `<Media src alt caption max />`. It reads the file's real size and will not exceed it. Credit it in `public/media/CREDITS.md`.
+
+**Add a project.** `src/data/elements.ts` and `project-context.ts`. If its slug is on the bench it opens with the machine, otherwise with its pictogram. Work, the shelf order and the next link follow from the data.

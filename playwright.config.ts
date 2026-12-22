@@ -2,7 +2,9 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "tests",
-  timeout: 60_000,
+  timeout: 120_000,
+  retries: process.env.CI ? 2 : 0, // CI draws the 3D in software
+  workers: 2, // each page draws 3D in software; six at once starve each other and time out
   fullyParallel: true,
   reporter: [["list"]],
   use: { baseURL: "http://127.0.0.1:4322", ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },

@@ -4,7 +4,7 @@ export default function ArchiveFilm({ name, caption, src = `/media/archive/${nam
   const size = mediaSize(poster);
   const title = label ?? name.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
   return (
-    <figure className="media film wide">
+    <figure className="media film plate wide" style={{ "--w": `${Math.min(size?.width ?? 960, Math.round(720 * (size?.width ?? 16) / (size?.height ?? 9)))}px` } as React.CSSProperties}>
       <video controls preload="none" playsInline muted={!hasSound} poster={poster} width={size?.width} height={size?.height} aria-label={title}>
         <source src={src} type="video/mp4" />
       </video>

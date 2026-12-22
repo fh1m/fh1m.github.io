@@ -89,66 +89,81 @@ for (const path of DIAGRAM_PAGES) {
     expect(n).toBeGreaterThan(0);
     for (let i = 0; i < n; i++) {
       await bodies.nth(i).scrollIntoViewIfNeeded();
-      await expect(bodies.nth(i)).toHaveAttribute("data-state", "ready", { timeout: 10_000 });
+      await expect(bodies.nth(i)).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
     }
     expect(errors).toEqual([]);
   });
 }
 
-test.describe("the front page's machines", () => {
-  test("letting go starts the film, and it can be held again", async ({ page }) => {
-    await page.goto("/");
-    const grip = page.locator(".release .grip");
-    await expect(grip).toHaveText("Let go");
-    await grip.click();
-    await expect(page.locator(".release")).toHaveAttribute("data-state", "gone");
-    await expect(grip).toHaveText("Hold it again", { timeout: 15_000 });
+test.describe("the bench", () => {
+  test.slow();
+  const ready = '.bench[data-state="ready"]'; // home
+  const solo = '.solo[data-state="ready"]'; // a project page
+  test("the keys change the machine, by click and by arrow", async ({ page }) => {
+    await page.goto("/"); await page.waitForSelector(ready, { timeout: 30_000 });
+    await page.click('[data-id="arati"]'); await expect(page.locator(".deck-id")).toContainText("Arati");
+    await page.locator('[data-id="arati"]').focus(); await page.keyboard.press("ArrowRight");
+    await expect(page.locator(".deck-id")).toContainText("Typing arm"); await expect(page.locator('[data-id="arm"]')).toBeFocused();
   });
-
-  test("a frozen camera stops being believed after 0.4 s, by keyboard too", async ({ page }) => {
-    await page.goto("/");
-    const grip = page.locator(".frozen .grip"), now = page.locator(".frozen-rules p").nth(1);
-    await grip.scrollIntoViewIfNeeded(); await grip.focus();
-    await page.keyboard.down("Space");
-    await expect(now).toContainText("can’t see");
-    await page.keyboard.up("Space");
-    await expect(now).toContainText("Moving");
+  test("the remote works from the keyboard and moves the name", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" }); // draws on input only, so a software renderer keeps up
+    await page.goto("/"); await page.waitForSelector(ready, { timeout: 30_000 });
+    await page.locator(".keys").focus(); await page.keyboard.down("ArrowRight");
+    await expect.poll(() => page.locator(".name i").first().evaluate((e) => Math.abs(new DOMMatrix(getComputedStyle(e).transform).c)), { timeout: 15_000 }).toBeGreaterThan(.05);
+    await page.keyboard.up("ArrowRight");
   });
-
-  test("the late eye changes the distance by the geometry it claims", async ({ page }) => {
-    await page.goto("/");
-    const eye = page.locator(".eyes input");
-    await eye.fill("0"); await expect(page.locator(".eyes-ctl span")).toContainText("blink together");
-    await eye.fill("12"); await expect(page.locator(".eyes-ctl span")).toContainText("2.50"); // 2 m * 60 mm / (60 - 12) mm
+  test("the fader takes a machine apart and back", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/work/arati/"); await page.waitForSelector(solo, { timeout: 30_000 });
+    const pull = page.getByRole("slider", { name: "Pull the machine apart" }), label = page.locator(".fader");
+    await pull.focus(); await page.keyboard.press("End"); await expect(label).toContainText("Push it back together");
+    await page.keyboard.press("Home"); await expect(label).toContainText("Pull it apart");
   });
-
-  test("without WebGL the hull is a picture and the page still works", async ({ page }) => {
+  for (const [width, height] of [[1280, 720], [1366, 768], [1440, 900], [1920, 1080]]) test(`the whole fader is on the first screen at ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height }); await page.emulateMedia({ reducedMotion: "reduce" }); // a layout check: the 3D still loads, but isn't redrawn all the time
+    for (const path of ["/work/arati/", "/work/e-bhapa/", "/work/mongol-tori/", "/work/durbin/"]) { await page.goto(path); await page.waitForSelector(solo, { timeout: 30_000 }); const b = await page.locator(".fader").boundingBox(); expect(b!.y + b!.height, path).toBeLessThanOrEqual(height); }
+  });
+  test("without WebGL every machine is a picture and the keys still work", async ({ page }) => {
     await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, t: string, ...a: unknown[]) { return t.startsWith("webgl") ? null : (g as Function).call(this, t, ...a); } as typeof g; });
-    await page.goto("/");
-    await page.locator(".hull").scrollIntoViewIfNeeded();
-    await expect(page.locator(".hull-stage img")).toBeVisible();
-    await expect(page.locator(".hull-ctl")).toHaveCount(0);
+    await page.goto("/"); await expect(page.locator(".bench-still")).toBeVisible({ timeout: 15_000 });
+    await page.click('[data-id="durbin"]'); await expect(page.locator(".bench-still")).toHaveAttribute("src", /durbin/);
   });
-
-  test("reduced motion shows finished states and plays nothing", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/"); await page.waitForTimeout(800);
-    expect(await page.evaluate(() => [...document.querySelectorAll("video")].every((v) => v.paused))).toBe(true);
-    await page.locator(".bhapa-floor").scrollIntoViewIfNeeded();
-    await expect(page.locator(".bhapa-ctl p")).toContainText("%");
-  });
-
   test("proof is one press from the opening", async ({ page }) => {
-    await page.goto("/"); await page.click("text=See the proof");
-    await expect(page.locator("#proof-h")).toBeInViewport();
+    await page.goto("/"); await page.click(".hero .go a"); await expect(page.locator("#proof-h")).toBeInViewport();
+  });
+  test("a frozen camera stops being believed after 0.4 s, by keyboard too", async ({ page }) => {
+    await page.goto("/work/arati/"); const push = page.locator(".freeze .push"), now = page.locator(".freeze-now dd");
+    await push.scrollIntoViewIfNeeded(); await push.focus(); await page.keyboard.down("Space"); await expect(now).toContainText("can’t see"); await page.keyboard.up("Space"); await expect(now).toContainText("Moving");
+  });
+  test("reduced motion plays nothing", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/"); await page.waitForSelector(ready, { timeout: 30_000 });
+    expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length)).toBe(0);
   });
 });
 
-for (const width of [360, 430, 820]) test(`nothing spills sideways at ${width}`, async ({ page }) => {
-  await page.setViewportSize({ width, height: 850 });
-  for (const path of ["/", "/work/", "/work/arati/", "/work/e-bhapa/", "/notes/", "/notes/rockets/", "/lessons/", "/story/", "/cv/", "/now/"]) {
+test("no picture or film is shown larger than it was made, or squashed", async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const bad: string[] = [];
+  for (const path of CONTENT) {
     await page.goto(path);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
+    bad.push(...await page.evaluate(async (at) => {
+      const out: string[] = [];
+      for (const m of document.querySelectorAll<HTMLImageElement | HTMLVideoElement>("main img:not(.bench-still), main video")) {
+        if (m instanceof HTMLImageElement) { m.loading = "eager"; await m.decode().catch(() => {}); } else if (!m.videoWidth) { m.preload = "metadata"; m.load(); await new Promise((r) => { m.onloadedmetadata = r; setTimeout(r, 4000); }); }
+        const w = m instanceof HTMLImageElement ? m.naturalWidth : m.videoWidth, h = m instanceof HTMLImageElement ? m.naturalHeight : m.videoHeight, b = m.getBoundingClientRect(), src = m.currentSrc.split("/").pop(), pad = 2 * parseFloat(getComputedStyle(m).paddingLeft);
+        if (!w || !b.width || src?.endsWith(".svg")) continue;
+        if (b.width - pad > w * 1.01) out.push(`${at} ${src} ${Math.round(b.width)} > ${w}`);
+        if (Math.abs((b.width - pad) / (b.height - pad) / (w / h) - 1) > .02 && getComputedStyle(m).objectFit !== "contain") out.push(`${at} ${src} ratio`);
+      } return out; }, path));
+  }
+  expect(bad).toEqual([]);
+});
+
+for (const width of [360, 390, 430, 820, 1024, 1280]) test(`nothing spills sideways at ${width}`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 850 });
+  for (const path of ["/", "/work/", "/work/arati/", "/work/e-bhapa/", "/notes/", "/notes/rockets/", "/notes/the-frame-age-problem/", "/work/duburi/", "/lessons/", "/story/", "/cv/", "/now/"]) {
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(0);
   }
 });
 

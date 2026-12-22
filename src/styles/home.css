@@ -1,87 +1,53 @@
-/* The front page. Each scene is composed on its own; what they share lives in globals.css. */
+/* The bench: a stage that stays put while the words go past on the left. */
+.bench { position: relative; }
+.bench-stick { position: sticky; top: 0; height: 100svh; min-height: 36rem; overflow: hidden; } .stage-view { position: absolute; inset: 0 0 6rem; } .stage-view canvas { position: absolute; inset: 0; touch-action: pan-y; view-transition-name: machine; }
+.bench-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 67% 60%; }
+.bench-flow { position: relative; margin-top: max(-100svh, -200rem); pointer-events: none; padding-inline: var(--gut); } .bench-flow :is(a, button) { pointer-events: auto; }
+@media (max-height: 36rem) { .bench-flow { margin-top: -36rem; } }
+.keys { position: absolute; inset: 5rem .6rem .6rem; background: none; border: 0; pointer-events: none; color: var(--ink-1); font: 600 var(--t-s)/1 var(--sans); } .keys span { position: absolute; right: 1rem; top: 1rem; opacity: 0; background: var(--signal); color: var(--on-signal); padding: .6rem .8rem; } .keys:focus-visible { outline-offset: -4px; } .keys:focus-visible span { opacity: 1; }
 
-/* 1. Hands, robot, let go */
-.release { position: relative; height: 100svh; min-height: 34rem; overflow: hidden; background: #12211a; }
-.release video, .release-still, .release-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
-.release video, .release-still { filter: brightness(.7) saturate(.85) contrast(1.06); }
-.release video { z-index: 1; }
-.release-words { position: absolute; z-index: 2; left: var(--gutter); top: 50%; translate: 0 -54%; width: min(27rem, 78vw); display: grid; gap: 1.3rem; }
-.release h1 { font-size: clamp(2.5rem, 1.4rem + 2.9vw, 4.4rem); }
-.release-words p { font-size: var(--f-l); line-height: 1.34; }
-.release-act { display: flex; gap: 1.6rem; align-items: center; margin-top: .6rem; } .release-act .grip { min-width: 9.5rem; }
+.hero { height: 100svh; min-height: 36rem; padding-top: 4.4rem; position: relative; }
+.name { display: flex; justify-content: space-between; font-size: min(13.6vw, 26svh); line-height: .92; letter-spacing: -.04em; margin-left: -.05em; white-space: nowrap; font-stretch: 104%; }
+/* Each letter leans with the stick. Only transforms change, so the letters are drawn once and the graphics chip does the rest. */
+.name span { display: flex; } .name i { font-style: normal; display: block; transform-origin: 50% 88%; will-change: transform; } .name i b { display: block; font-weight: inherit; animation: stand .95s var(--lift) backwards calc(var(--i) * 38ms); }
+@keyframes stand { from { transform: perspective(60rem) rotateX(-92deg); transform-origin: 50% 88%; } to { transform: perspective(60rem); transform-origin: 50% 88%; } }
+@keyframes extend { from { clip-path: inset(0 100% -20% 0); } to { clip-path: inset(-10% -5% -20% -5%); } }
+.hero-words { width: min(25rem, 100%); margin-top: clamp(1rem, 2.6svh, 2rem); display: grid; gap: 1rem; } .hero-line { font-size: var(--t-m); line-height: 1.3; font-weight: 520; }
+.hero-hint { position: absolute; left: 0; bottom: 7rem; font-weight: 600; color: var(--signal-ink); transition: opacity .4s; } .hero-hint[data-gone] { opacity: 0; }
 
-/* 2. Who */
-.who { position: relative; display: grid; grid-template-columns: 1fr minmax(0, 46vw); min-height: 100svh; }
-.who-face { grid-column: 2; grid-row: 1; width: 100%; height: 100%; max-height: 118svh; object-fit: cover; object-position: 50% 30%; }
-.who-words { grid-column: 1; grid-row: 1; align-self: center; padding: 6rem clamp(2rem, 5vw, 6rem) 6rem var(--gutter); display: grid; gap: 1.6rem; max-width: 46rem; }
-.who-words > p { max-width: 30rem; color: var(--ink); }
-.solve { display: grid; margin-top: .8rem; } .solve a { display: flex; justify-content: space-between; align-items: baseline; gap: 1.5rem; padding: .85rem 0; font-size: var(--f-l); line-height: 1.25; letter-spacing: -.015em; text-decoration: none; border-top: 1px solid var(--rule); transition: padding-left .6s var(--settle); } .solve li:last-child a { border-bottom: 1px solid var(--rule); }
-.solve a:active, .proof li a:active { padding-left: .4rem; transition-duration: .08s; }
-.solve a:hover { padding-left: 1rem; }
+/* The deck: what is on the bench, and the four keys that change it. Its own strip, so nothing is written over the machine. */
+.deck { position: sticky; bottom: 0; margin-inline: var(--gut); background: var(--room); box-shadow: calc(-1 * var(--gut)) 0 var(--room), var(--gut) 0 var(--room); height: 6rem; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2rem; align-items: center; border-top: 1px solid var(--edge); }
+.deck-now { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 2.2rem; align-items: center; font-size: var(--t-s); line-height: 1.35; animation: rise .5s var(--lift) both .25s; } .deck-id { display: flex; align-items: baseline; gap: 1rem; font-size: var(--t-xl); line-height: 1; letter-spacing: -.033em; font-weight: 640; } .deck-id [lang] { font-size: .62em; color: var(--signal-ink); } .deck-what { display: block; font-weight: 600; } .deck-note { display: block; color: var(--ink-2); } .deck-note i, .solo-deck p i { font-style: normal; font-weight: 660; color: var(--signal-ink); letter-spacing: .06em; }
+.deck-pick { display: flex; gap: .6rem; } .deck-pick button { width: 3.9rem; height: 3.9rem; padding: .65rem; border: 0; border-radius: .7rem; background: linear-gradient(#181d28, #10141d); color: #8f99ab; cursor: pointer; box-shadow: 0 .3rem 0 #05070c, inset 0 1px 0 #ffffff1f, 0 0 0 1px #c9d6ff14; translate: 0 -.12rem; transition: translate .25s var(--click), box-shadow .25s var(--click), color .2s; --room: #141923; } .deck-pick button:hover { color: var(--ink-1); } .deck-pick button[aria-checked="true"], .deck-pick button:active { translate: 0 .2rem; box-shadow: 0 .04rem 0 #05070c, inset 0 .2rem .5rem #000; color: var(--ink-1); background: #0a0d14; }
 
-/* 3. Four things: open one and the others make room */
-.gone { position: relative; } .gone h2 { position: absolute; left: var(--gutter); top: 6.5rem; font-size: var(--f-xxl); max-width: 10em; pointer-events: none; text-shadow: 0 0 3rem #000a; }
-.strips { display: flex; height: 100svh; min-height: 38rem; }
-.strip { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; text-decoration: none; transition: flex-grow .9s var(--settle); }
-.strip img, .strip video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.6) saturate(.8); transition: filter .5s; }
-.strips:not(:hover, :focus-within) .strip:first-child, .strip:hover, .strip:focus-visible { flex-grow: 2.7; }
-.strips:not(:hover, :focus-within) .strip:first-child :is(img, video), .strip:hover :is(img, video), .strip:focus-visible :is(img, video) { filter: brightness(.88); }
-.strip:focus-visible { outline-offset: -6px; }
-.strip-words { position: absolute; inset: auto 0 0; padding: 7rem 1.2rem 1.7rem; display: grid; gap: .3rem; background: linear-gradient(#0000, #000000b8); }
-.strip b { font-weight: 400; font-size: var(--f-l); letter-spacing: -.02em; word-spacing: -.1em; } .strip-words span { width: 19rem; max-width: calc(100vw - 3rem); line-height: 1.35; font-size: var(--f-s); opacity: 0; transition: opacity .25s; }
-.strips:not(:hover, :focus-within) .strip:first-child span span, .strip:hover span span, .strip:focus-visible span span { opacity: 1; transition: opacity .4s .25s; }
+.ask, .job { width: min(31rem, 36vw); min-height: 100svh; padding-bottom: 6rem; display: grid; align-content: center; gap: 1.6rem; } .ask p, .job-line { font-size: var(--t-l); line-height: 1.24; letter-spacing: -.015em; font-weight: 480; max-width: 22em; } .ask { padding-top: 12svh; }
+.job h2 { font-size: var(--t-3xl); display: grid; gap: 1.6rem; line-height: .86; letter-spacing: -.041em; font-weight: 680; } .job h2 .picto { width: clamp(3.6rem, 5vw, 5.5rem); } .job-this { max-width: 27rem; color: var(--ink-2); animation: rise .45s var(--lift) both; } .job-this b { display: block; color: var(--ink-1); font-weight: 640; } .job:last-child { min-height: 130svh; align-content: start; padding-top: 22svh; }
 
-/* 4. E-Bhapa */
-.bhapa { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(2rem, 5vw, 5rem) clamp(1rem, 2vw, 2rem); padding: var(--breath) var(--gutter); align-items: center; }
-.bhapa-words { grid-column: 1 / 6; display: grid; gap: 1.2rem; } .bhapa-words p { max-width: 31rem; }
-.bhapa-floor { grid-column: 7 / 13; max-width: 78svh; width: 100%; justify-self: end; } .bhapa-floor canvas { width: 100%; aspect-ratio: 1; cursor: grab; touch-action: pan-y; } .bhapa-floor canvas[data-held] { cursor: grabbing; }
-.bhapa-ctl { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .2rem 2rem; padding-top: .6rem; }
-.bhapa-real { grid-column: 1 / 9; margin-left: calc(-1 * var(--gutter)); } .bhapa-real img { width: 100%; }
-.bhapa-cat { grid-column: 9 / 13; align-self: end; } .bhapa-cat img { width: 100%; } .bhapa-cat figcaption { margin-top: .8rem; }
+/* Proof: the lights are on in here. */
+.proof { padding: var(--air) var(--gut); display: grid; gap: clamp(2.5rem, 5vw, 5rem); } .proof > h2 { max-width: 8em; }
+.proof-list { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 7rem); align-items: start; }
+.proof-list li { border-top: 1px solid var(--edge); } .proof-list li:last-child { border-bottom: 1px solid var(--edge); } .proof-list a { display: grid; grid-template-columns: 4rem 1fr; gap: .2rem 1.6rem; padding: 1.3rem 0; text-decoration: none; align-items: center; transition: padding .4s var(--slide); } .proof-list .picto { grid-row: span 2; } .proof-claim { font-size: var(--t-l); line-height: 1.12; letter-spacing: -.025em; font-weight: 620; text-wrap: balance; } .proof-kind { font-size: var(--t-s); color: var(--ink-2); } .proof-list li[data-on] a { padding-left: 1.6rem; }
+.proof-pane { position: sticky; top: 6rem; min-height: 30rem; } .proof-picto .picto { width: min(100%, 22rem); } .proof-picto figcaption { margin-top: 1.6rem; color: var(--ink-2); font-size: var(--t-s); max-width: 24rem; } 
 
-/* 5. The boring shot, and who made it */
-.boring { position: relative; height: 100svh; overflow: hidden; } .boring video { width: 100%; height: 100%; object-fit: cover; filter: brightness(.78); }
-.boring-words { position: absolute; left: var(--gutter); bottom: 3rem; right: var(--gutter); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 3rem; } .boring h2 { font-size: var(--f-xxl); max-width: 11em; } .boring p { font-size: var(--f-l); }
-.us { padding: clamp(5rem, 10vw, 10rem) var(--gutter) var(--breath); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(2rem, 4vw, 4rem) clamp(1rem, 2vw, 2rem); }
-.us-lead { grid-column: 1 / 10; font-size: var(--f-xxl); line-height: 1.08; letter-spacing: -.025em; word-spacing: -.12em; text-wrap: balance; } .us-two { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; font-size: var(--f-l); line-height: 1.3; } .us-two p { max-width: 22rem; } .us-two b { font-weight: 500; }
-.us-fact { grid-column: 1 / 7; color: var(--soft); font-size: var(--f-s); } .us .links { grid-column: 7 / 13; align-self: start; }
+/* The shelf: everything stands on one line. */
+.shelf { padding: var(--air) var(--gut); display: grid; gap: clamp(3rem, 6vw, 6rem); } .shelf ul { display: grid; align-items: end; grid-template-columns: repeat(4, 1fr); row-gap: clamp(3rem, 6vw, 6rem); }
+.shelf li a { display: grid; gap: 1.1rem; text-decoration: none; } .shelf li .picto { width: 62%; margin-inline: auto; transition: translate .45s var(--click); } .shelf li a:hover .picto { translate: 0 -.7rem; } .shelf li b { border-top: 3px solid var(--ink-1); padding-top: .8rem; font-weight: 620; font-size: var(--t-m); } .shelf li:nth-child(3n + 2) .picto { width: 50%; } .shelf li:nth-child(4n + 3) .picto { width: 72%; } .shelf li .picto { align-self: end; }
 
-/* 6. The hull */
-.hull { position: relative; height: 100svh; min-height: 40rem; background: linear-gradient(#17403d, #0b1a1c 62%); overflow: hidden; }
-.hull-stage { position: absolute; inset: 0; } .hull-stage canvas { display: block; touch-action: pan-y; } .hull-stage img { position: absolute; inset: 0; margin: auto; width: 60%; opacity: .8; } .hull-stage img[hidden] { display: none; }
-.hull-top { position: absolute; left: var(--gutter); top: 6.5rem; max-width: 24rem; pointer-events: none; display: grid; gap: .9rem; } .hull-top h2 { font-size: var(--f-xxl); } .hull-top p { min-height: 4.6em; }
-.hull-ctl { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 2rem; display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 2.4rem; } .hull-ctl .small { margin-left: auto; max-width: 27rem; }
+.person { padding: var(--air) var(--gut); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.5rem var(--gap); align-items: start; }
+.person h2 { grid-column: 1 / -1; font-size: clamp(3.2rem, 8.6vw, 9rem); line-height: 1.12; } .person h2 span { line-height: inherit; } .person-sub { grid-column: 1 / -1; font-size: var(--t-l); margin-bottom: clamp(2rem, 5vw, 5rem); }
+.person > .plate:nth-of-type(1) { grid-column: 2 / span 4; } .person-words { grid-column: 7 / -1; display: grid; gap: 1.5rem; font-size: var(--t-l); line-height: 1.3; letter-spacing: -.012em; } .person-words p { max-width: 24em; } .person-words .go { font-size: var(--t-m); } .person > .plate:nth-of-type(2) { grid-column: 9 / -1; margin-top: 2rem; }
 
-/* 7. The frozen camera */
-.frozen { position: relative; min-height: 100svh; overflow: hidden; display: grid; align-items: end; }
-.frozen > video, .frozen > canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.62); } .frozen > canvas { visibility: hidden; filter: brightness(.62) saturate(.25); } .frozen[data-frozen] > canvas { visibility: visible; }
-.frozen-words { position: relative; padding: 7rem var(--gutter) 2.6rem; display: grid; gap: clamp(2rem, 5vh, 4rem); background: linear-gradient(#0000, #06100fd9); }
-.frozen h2 { font-size: var(--f-xxl); max-width: 13em; }
-.frozen-rules { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; } .frozen-rules p { display: grid; gap: .3rem; border-top: 1px solid var(--rule-2); padding-top: .9rem; } .frozen-rules span { color: var(--soft); font-size: var(--f-s); } .frozen-rules b { font-weight: 400; font-size: var(--f-l); font-variant-numeric: tabular-nums; }
-.frozen-rules p[data-no] { border-color: var(--red); }
-.frozen-act { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.4rem; } .frozen-act .grip { min-width: 16rem; } .frozen-act .small { max-width: 34rem; }
-
-/* 8. Two eyes */
-.eyes { padding: var(--breath) var(--gutter) calc(var(--breath) / 2); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2rem clamp(1rem, 2vw, 2rem); align-items: end; }
-.eyes-words { grid-column: 1 / 5; display: grid; gap: 1.2rem; align-self: center; } .eyes-words h2 { font-size: var(--f-xxl); } .eyes-fig { grid-column: 5 / 13; }
-.eyes-fig svg { width: 100%; overflow: visible; } .e-l, .e-r { stroke: var(--paper); stroke-width: 1.5; opacity: .55; } .e-true circle { fill: var(--paper); } .e-ghost circle { fill: none; stroke: var(--red-ink); stroke-width: 2.5; stroke-dasharray: 7 7; } .e-body { fill: #2b2733; } .e-glass { fill: #08070b; stroke: #57506a; stroke-width: 3; } .e-shine { fill: #8a80a8; }
-.eyes-ctl { display: grid; gap: .8rem; margin-top: 1.5rem; } .eyes-ctl span { font-size: var(--f-l); line-height: 1.3; }
-input[type="range"] { appearance: none; width: 100%; height: 2.75rem; margin: 0; background: linear-gradient(var(--rule-2), var(--rule-2)) center / 100% 2px no-repeat; cursor: grab; } input[type="range"]:active { cursor: grabbing; }
-input[type="range"]::-webkit-slider-thumb { appearance: none; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--red); border: 0; } input[type="range"]::-moz-range-thumb { width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--red); border: 0; }
-
-/* 9. The television */
-.tv { overflow: hidden; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; gap: 2rem; }
-.tv img { grid-column: 1 / 9; width: 100%; height: 100svh; object-fit: cover; object-position: 30% 0; image-rendering: pixelated; } .tv-words { grid-column: 9 / 13; padding: 3rem var(--gutter) 3rem 0; display: grid; gap: 1.1rem; }
-
-/* 10. Proof, reading */
-.proof { padding-top: var(--breath); } .proof h2 { font-size: var(--f-xxl); max-width: 12em; margin-bottom: clamp(2.5rem, 5vw, 4.5rem); } .proof ul { margin-bottom: 1.6rem; }
-.proof li a { display: grid; grid-template-columns: 1fr 17rem; gap: .3rem 3rem; align-items: baseline; padding: 1.25rem 0; border-top: 1px solid var(--rule); text-decoration: none; transition: padding-left .6s var(--settle); } .proof li a:hover { padding-left: 1rem; } .proof-claim { font-size: var(--f-l); line-height: 1.28; letter-spacing: -.012em; } .proof-kind { color: var(--soft); font-size: var(--f-s); }
-.reads { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2.5rem clamp(1rem, 2vw, 2rem); align-items: start; } .reads h2 { grid-column: 1 / 5; } .reads ul { grid-column: 6 / 13; display: grid; gap: 2.1rem; } .reads .links { grid-column: 6 / 13; }
-.reads li a { text-decoration: none; display: grid; gap: .3rem; } .reads b { font-weight: 400; font-size: var(--f-l); letter-spacing: -.015em; } .reads span { color: var(--soft); font-size: var(--f-s); max-width: 38rem; } .reads a:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
-.solve span { color: var(--soft); font-size: var(--f-s); white-space: nowrap; text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: .22em; text-decoration-thickness: 1px; }
-.reads-people { grid-column: 6 / 13; margin-top: 2.5rem; font-size: var(--f-l); line-height: 1.34; max-width: 36rem; }
-.nb { white-space: nowrap; }
-.strips::after { content: ""; position: absolute; inset: 0 0 52%; background: linear-gradient(#000000b3, #0000); pointer-events: none; }
-.solve b { font-weight: 400; }
-.eyes-fig svg { max-height: 60svh; } .project-eyes { padding: 0 var(--gutter); max-width: 74rem; }
-.strip { container-type: inline-size; } .strip b { max-width: calc(100cqi - 2.4rem); line-height: 1.15; }
+.reads { padding: var(--air) var(--gut) 0; display: grid; gap: clamp(2rem, 4vw, 4rem); } .reads li { border-top: 1px solid var(--edge); } .reads li a { display: grid; grid-template-columns: 7fr 5fr; gap: .5rem 3rem; align-items: baseline; padding: 1.6rem 0; text-decoration: none; } .reads b { font-size: var(--t-xl); line-height: 1; letter-spacing: -.026em; font-weight: 600; transition: translate .4s var(--slide), color .2s; } .reads a:hover b { translate: 1.4rem 0; } .reads span { color: var(--ink-2); font-size: var(--t-s); }
+.proof-inline { display: none; }
+.cue { display: none; }
+/* The page cable (components/Cable.tsx): dark until the scroll reaches it, then live. */
+.run { width: 100%; height: auto; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; } .run-off { stroke: #10151f; stroke-width: 9; } .run-on { stroke: var(--signal); stroke-width: 9; stroke-dasharray: 1 1.1; }
+@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
+  .run-on { animation: pull-through linear both; animation-timeline: --run; } .run { view-timeline: --run; } .run-on { animation-range: entry 45% exit 5%; }
+  /* Things are put down on the shelf, one after another, as it comes into view. */
+  .shelf li .picto { animation: put-down linear both; animation-timeline: view(); animation-range: entry 0% cover 34%; transform-origin: 50% 100%; } .shelf li:nth-child(2n) .picto { animation-range: entry 10% cover 38%; } .shelf li:nth-child(3n) .picto { animation-range: entry 5% cover 42%; }
+  .person h2 span { display: inline-block; animation: write linear both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
+} }
+@keyframes pull-through { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes put-down { from { transform: translateY(-5.5rem) rotate(-7deg); } 78% { transform: translateY(0) rotate(0); } 88% { transform: scaleY(.965); } to { transform: none; } }
+@keyframes write { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -2% -20% 0); } }

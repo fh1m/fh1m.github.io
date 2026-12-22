@@ -1,14 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import "@/styles/globals.css";
+import "@/styles/system.css";
+import "@/styles/picto.css";
 import "@/styles/explore.css";
 import "@/styles/home.css";
 import "@/styles/pages.css";
-import "@/styles/phone.css";
+import "@/styles/narrow.css";
 import Bar from "@/components/Bar";
-import Ground from "@/components/Ground";
+import Off from "@/components/Off";
 import { person } from "@/data/facts";
 
-const about = "Fahim Faisal is an autonomy engineer in Dhaka. He builds the perception, control and firmware for robots that have to work after everyone lets go of them.";
+const about = "Fahim Faisal is an autonomy engineer in Dhaka. He makes robots see, decide and move without anyone holding the remote.";
 export const metadata: Metadata = {
   metadataBase: new URL("https://fh1m.me"),
   title: { default: `${person.name}, autonomy engineer`, template: `%s · ${person.name}` },
@@ -18,30 +19,23 @@ export const metadata: Metadata = {
   icons: { icon: "/favicon.svg" },
   alternates: { canonical: "./" },
 };
-export const viewport: Viewport = { themeColor: "#11130f" };
+export const viewport: Viewport = { themeColor: "#000000" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <head><link rel="preload" href="/fonts/zed-sans-regular.woff2" as="font" type="font/woff2" crossOrigin="anonymous" /></head>
+      <head><link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossOrigin="anonymous" /></head>
       <body>
         <a className="skip" href="#main">Skip to content</a>
         <Bar email={person.email} />
         <main id="main" tabIndex={-1}>{children}</main>
         <footer className="foot" id="contact">
-          <h2>Got a machine nobody should have to babysit?</h2>
-          <div className="links mail">
-            <a href={`mailto:${person.email}`}>{person.email}</a>
-            <a href="/cv/fahim-faisal-cv.pdf">Résumé, PDF</a>
-            <a href={person.github}>GitHub</a>
-            {person.linkedin && <a href={person.linkedin}>LinkedIn</a>}
-          </div>
-          <div className="foot-base">
-            <span>{person.fullName}. {person.place}.</span>
-            <span><a href="/lessons/">Things I got wrong</a>, <a href="/now/">what I’m on now</a>, and I love Uncle Shifu.</span>
-          </div>
+          <h2>Got a robot that needs a brain?</h2>
+          <a className="foot-mail" href={`mailto:${person.email}`}>{person.email}</a>
+          <p className="go"><a href="/cv/fahim-faisal-cv.pdf">Résumé</a><a href={person.github}>GitHub</a>{person.linkedin && <a href={person.linkedin}>LinkedIn</a>}<a href="/lessons/">Things I got wrong</a><a href="/now/">What I’m on now</a></p>
+          <Off />
+          <p className="foot-base">{person.fullName}, {person.place}. I love Uncle Shifu.</p>
         </footer>
-        <Ground />
       </body>
     </html>
   );

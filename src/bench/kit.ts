@@ -1,0 +1,99 @@
+/** Shared materials and small shapes. Every machine is built from these, which is why they look like one collection. */
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+
+export type Job = "body" | "eye" | "brain" | "muscle";
+export const JOBS: Job[] = ["body", "eye", "brain", "muscle"];
+export type Finish = "ivory" | "graphite" | "rubber" | "steel" | "signal" | "clear" | "lens" | "glass" | "board" | "red" | "shell" | "tint";
+/** The blue of everything that moves, or makes something move. Same value as --signal in system.css. */
+export const SIGNAL = "#2453ff";
+const SPEC: Record<Finish, THREE.MeshStandardMaterialParameters> = {
+  ivory: { color: "#dfe3ea", roughness: .42, metalness: 0 },
+  graphite: { color: "#23272f", roughness: .38, metalness: .35 },
+  rubber: { color: "#0d0f13", roughness: .82, metalness: 0 },
+  steel: { color: "#b9c0cc", roughness: .26, metalness: .95 },
+  signal: { color: SIGNAL, roughness: .36, metalness: 0 },
+  clear: { color: "#dfe9ff", roughness: .08, metalness: 0, transparent: true, opacity: .26, depthWrite: false },
+  lens: { color: "#05070d", roughness: .06, metalness: .4 },
+  glass: { color: "#121826", roughness: .05, metalness: .5 },
+  board: { color: "#17325e", roughness: .5, metalness: .15 },
+  // Arati's own livery.
+  red: { color: "#cf2413", roughness: .34, metalness: 0 },
+  shell: { color: "#dcdfe4", roughness: .46, metalness: 0 },
+  tint: { color: "#8fb4e6", roughness: .08, metalness: 0, transparent: true, opacity: .3, depthWrite: false },
+};
+const QUIET = new THREE.Color("#12151b");
+const BOTH = new Set<Finish>(["ivory", "graphite", "red", "shell", "steel"]);
+
+/** One set of materials per job, so a machine can go quiet except for the part being talked about. */
+export class Paint {
+  private made = new Map<string, { m: THREE.MeshStandardMaterial; base: THREE.Color; job: Job }>();
+  get(f: Finish, job: Job = "body") {
+    const k = f + job; let e = this.made.get(k);
+    if (!e) { const m = new THREE.MeshStandardMaterial({ ...SPEC[f], side: BOTH.has(f) ? THREE.DoubleSide : THREE.FrontSide }); e = { m, base: m.color.clone(), job }; this.made.set(k, e); }
+    return e.m;
+  }
+  /** 0 = its own colour, 1 = in the background. */
+  hush(q: Record<Job, number>) { for (const e of this.made.values()) e.m.color.copy(e.base).lerp(QUIET, q[e.job] * .9); }
+  dispose() { for (const e of this.made.values()) e.m.dispose(); }
+}
+
+/** Rounded box. Small ones get fewer facets: nobody can count them and there are hundreds. */
+export const box = (w: number, h: number, d: number, r = .04, s = Math.max(w, h, d) < .25 ? 1 : 3) => new RoundedBoxGeometry(w, h, d, s, Math.min(r, w / 2 - .001, h / 2 - .001, d / 2 - .001));
+/** A turned part: outline points are [radius, height]; edges get a small chamfer so they catch the light. */
+export function turned(pts: [number, number][], seg = 56, c = .012) {
+  const v: THREE.Vector2[] = [];
+  pts.forEach(([x, y], i) => {
+    const a = pts[i - 1], b = pts[i + 1]; if (!a || !b || x < c) { v.push(new THREE.Vector2(x, y)); return; }
+    const la = Math.hypot(a[0] - x, a[1] - y), lb = Math.hypot(b[0] - x, b[1] - y), k = Math.min(c, la / 2.2, lb / 2.2);
+    v.push(new THREE.Vector2(x + (a[0] - x) / la * k, y + (a[1] - y) / la * k), new THREE.Vector2(x + (b[0] - x) / lb * k, y + (b[1] - y) / lb * k));
+  });
+  // Split at every corner so faces stay flat instead of smearing into each other.
+  const out: THREE.BufferGeometry[] = []; for (let i = 0; i < v.length - 1; i++) if (v[i].distanceTo(v[i + 1]) > 1e-5) out.push(new THREE.LatheGeometry([v[i], v[i + 1]], seg));
+  return merge(out);
+}
+export const rod = (r: number, h: number, seg = 40, c = .012) => turned([[0, -h / 2], [r, -h / 2], [r, h / 2], [0, h / 2]], seg, c);
+export const plate = (shape: THREE.Shape, t: number, bevel = .012) => { const g = new THREE.ExtrudeGeometry(shape, { depth: t - bevel * 2, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 28 }); g.translate(0, 0, bevel); g.rotateX(-Math.PI / 2); return g; };
+export const wire = (pts: number[][], r = .018, seg = 40) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p as [number, number, number]))), seg, r, 7);
+export function rounded(w: number, d: number, r: number) { const s = new THREE.Shape(), x = w / 2, y = d / 2; s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.absarc(x - r, -y + r, r, -Math.PI / 2, 0, false); s.lineTo(x, y - r); s.absarc(x - r, y - r, r, 0, Math.PI / 2, false); s.lineTo(-x + r, y); s.absarc(-x + r, y - r, r, Math.PI / 2, Math.PI, false); s.lineTo(-x, -y + r); s.absarc(-x + r, -y + r, r, Math.PI, Math.PI * 1.5, false); return s; }
+export function merge(gs: THREE.BufferGeometry[]) {
+  const flat = gs.map((g) => { const f = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(f.attributes)) if (k !== "position" && k !== "normal") f.deleteAttribute(k); f.clearGroups(); return f; });
+  return mergeGeometries(flat)!;
+}
+type At = { p?: number[]; r?: number[]; s?: number };
+/** Collects shapes and hands back one mesh per material: a machine is a dozen draw calls, not two hundred. */
+export class Build {
+  private lots = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  add(g: THREE.BufferGeometry, m: THREE.Material, { p = [0, 0, 0], r = [0, 0, 0], s = 1 }: At = {}) {
+    const c = g.clone(); c.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...p as [number, number, number]), new THREE.Quaternion().setFromEuler(new THREE.Euler(...r as [number, number, number])), new THREE.Vector3(s, s, s)));
+    (this.lots.get(m) ?? this.lots.set(m, []).get(m)!).push(c); return this;
+  }
+  into(o: THREE.Object3D) { for (const [m, gs] of this.lots) { const mesh = new THREE.Mesh(merge(gs), m); mesh.castShadow = !m.transparent; mesh.receiveShadow = true; o.add(mesh); } this.lots.clear(); return o; }
+}
+export const group = (parent?: THREE.Object3D, p: number[] = [0, 0, 0]) => { const g = new THREE.Group(); g.position.set(p[0], p[1], p[2]); parent?.add(g); return g; };
+
+/** Short blue strokes: water leaving a thruster, sound leaving a sensor. One draw call however many there are. */
+export class Dashes {
+  mesh: THREE.InstancedMesh; private n = 0; private o = new THREE.Object3D(); private u = new THREE.Vector3(); private w = new THREE.Vector3();
+  constructor(m: THREE.Material, private max: number) { this.mesh = new THREE.InstancedMesh(new THREE.CapsuleGeometry(.011, .15, 3, 8), m, max); this.mesh.frustumCulled = false; this.mesh.count = 0; }
+  begin() { this.n = 0; }
+  /** `d` along the direction from the origin, `a` and `b` to the sides of it. */
+  put(from: THREE.Vector3, dir: THREE.Vector3, d: number, a: number, b: number, size: number) {
+    if (this.n >= this.max || size < .02) return; const { o, u, w } = this; u.set(dir.y, dir.z, dir.x); w.crossVectors(dir, u);
+    o.position.copy(from).addScaledVector(dir, d).addScaledVector(u, a).addScaledVector(w, b); o.quaternion.setFromUnitVectors(THREE.Object3D.DEFAULT_UP, dir); o.scale.set(size, .4 + size, size); o.updateMatrix(); this.mesh.setMatrixAt(this.n++, o.matrix);
+  }
+  end() { this.mesh.count = this.n; this.mesh.visible = this.n > 0; this.mesh.instanceMatrix.needsUpdate = true; }
+}
+
+/** What a machine is told each frame. `open` is how far each job is lifted out. */
+export interface Drive { x: number; y: number; t: number; dt: number; still: boolean; open: Record<Job, number> }
+/** What every machine on the turntable promises. Local axes: +x is forwards, +y is up, 0 is the turntable's top. */
+export interface Machine {
+  root: THREE.Group; paint: Paint; tall: number; /** Width and depth of the soft shadow where it touches down. */ foot: [number, number];
+  /** Groups that come apart, which job each does, and where it goes when lifted out. */
+  /** `when` lists the jobs that move it, if they are not just its own. */
+  parts: { g: THREE.Group; job: Job; to: [number, number, number]; when?: Job[] }[];
+  move(d: Drive): void; press?(): void; key?(k: string): void; said?: string;
+}
+export const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt));

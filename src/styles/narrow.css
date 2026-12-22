@@ -1,0 +1,34 @@
+/*
+ * Phones and upright tablets. A different arrangement, not a smaller one:
+ * the name takes two full lines, the machine gets its own window that stays put, and the story passes underneath it.
+ */
+@media screen and (max-width: 56rem) {
+  :root { --air: clamp(4.5rem, 17vw, 8rem); --t-3xl: clamp(3.4rem, 16vw, 7rem); --t-2xl: clamp(2.2rem, 9.4vw, 4.4rem); --t-xl: clamp(1.6rem, 6.2vw, 2.7rem); --t-l: clamp(1.2rem, 4.8vw, 1.6rem); --t-m: clamp(1.0625rem, 4.2vw, 1.2rem); }
+  html { scroll-padding-top: 4.5rem; }
+  .bar { height: 4rem; gap: clamp(.8rem, 3.6vw, 2rem); font-size: clamp(1rem, 4.2vw, 1.125rem); } .bar a { padding: .75rem 0; } .bar-me span { display: none; } .bar-me .mark { width: 3rem; } .bar a[href^="mailto"] { display: none; }
+  .go { gap: .4rem 1.6rem; } .go a { padding: .65rem 0; } .go a::after { bottom: .3rem; }
+
+  .bench { display: flex; flex-direction: column; } .bench-flow { display: contents; } .bench-flow > * { margin-inline: var(--gut); pointer-events: auto; }
+  .hero { order: 0; position: relative; z-index: 4; height: auto; min-height: 0; padding-top: 4.3rem; } .name { display: grid; font-size: 27vw; line-height: .84; margin-left: -.06em; font-stretch: 98%; } .name span:last-child { font-stretch: 109%; } .hero-words { width: auto; max-width: 34rem; margin-top: 1.3rem; gap: .5rem; } .hero-hint { display: none; }
+  .bench-stick { order: 1; margin-top: -11svh; position: sticky; top: 0; z-index: 3; flex: none; height: 41svh; min-height: 15.5rem; background: var(--room); } .stage-view { inset: 0; }
+  .cue { display: block; position: absolute; left: 0; top: 0; pointer-events: none; transition: opacity .3s; } .cue[data-gone] { opacity: 0; } .cue i { position: absolute; left: -.4rem; top: -.35rem; width: .8rem; height: .7rem; background: var(--signal); clip-path: polygon(50% 0, 100% 100%, 50% 72%, 0 100%); rotate: calc(var(--r) * 90deg); transform: translateY(-1.75rem); animation: cue 1.5s var(--slide) infinite; } .cue i:nth-child(1) { --r: 0; } .cue i:nth-child(2) { --r: 1; } .cue i:nth-child(3) { --r: 2; } .cue i:nth-child(4) { --r: 3; }
+  .deck { order: 2; top: max(41svh, 15.5rem); bottom: auto; z-index: 3; height: auto; padding: .2rem 0 .9rem; grid-template-columns: 1fr; gap: .8rem; border: 0; border-bottom: 1px solid var(--edge); }
+  .deck-pick { order: -1; gap: .6rem; } .deck-pick button { flex: 1; width: auto; height: 3.7rem; padding: .5rem; } .deck-pick .picto { width: auto; height: 100%; margin-inline: auto; } .deck-now { grid-template-columns: 1fr; gap: .25rem; } .deck-note { display: none; } .deck-now:has(i) .deck-note { display: block; } .deck-now:has(i) .deck-what { display: none; } .deck-id { justify-content: space-between; }
+  .ask, .job { order: 3; width: auto; min-height: 66svh; align-content: start; padding: 2.2rem 0 5rem; gap: 1.1rem; } .job:last-child { min-height: 58svh; padding: 2.2rem 0 4rem; } .job h2 { grid-template-columns: auto 1fr; align-items: center; gap: 1rem; } .job h2 .picto { width: clamp(3.6rem, 16vw, 7rem); } .job-this { max-width: none; }
+
+  .proof-list, .index, .project-top, .film-plate, .freeze, .turns, .reads li a, .wrongs a, .counted dl, .cv-row { grid-template-columns: minmax(0, 1fr); }
+  .proof-pane, .index-pane { display: none; } .proof-inline { display: block; padding: .2rem 0 1.8rem; } .proof-list a { grid-template-columns: 3.4rem 1fr; gap: .3rem 1.1rem; } .proof-list li[data-on] a { padding-left: 0; } .proof-list .picto { align-self: start; margin-top: .2rem; }
+  .shelf ul { grid-template-columns: 1fr 1fr; } .shelf li .picto { width: 74% !important; }
+  .person > .plate:nth-of-type(n), .person-words, .page-head p, .tell h2, .tell-words, .tell-edge, .who2 > div, .who2 > div:last-child, .chapter-lead, .chapter .prose, .chapter:not(:has(.chapter-lead)) .prose { grid-column: 1 / -1; } .person h2 { font-size: 17.5vw; } .person > .plate:nth-of-type(1) { width: 82%; } .person > .plate:nth-of-type(2) { width: 62%; margin-left: auto; }
+  .reads li a { gap: .6rem; } .off { margin-top: 2rem; gap: 1.4rem; } .foot-mail { font-size: 6.6vw; }
+
+  .index a { grid-template-columns: clamp(3.6rem, 17vw, 6.5rem) 1fr; gap: .25rem 1.2rem; align-items: center; padding: 1.1rem 0; color: var(--ink-1); border-top: 1px solid var(--edge); } .index b { font-size: var(--t-xl); align-self: end; } .index-own { display: block; grid-row: span 2; } .index-line { display: block; color: var(--ink-2); font-size: var(--t-s); line-height: 1.35; align-self: start; } .index-tag { display: none; } .index[data-size="m"] a { grid-template-columns: 1fr; } .index li > h2 { padding: 3.5rem 0 1rem; }
+  .solo { display: flex; flex-direction: column; height: auto; min-height: 0; } .solo .project-title { order: 0; padding-top: 4.8rem; } .solo .stage-view { order: 1; position: relative; height: 37svh; min-height: 16rem; } .solo-deck { order: 2; position: relative; margin-inline: var(--gut); inset: auto; display: flex; flex-direction: column-reverse; align-items: stretch; gap: .4rem; padding: .6rem 0 1.4rem; } .solo-deck .lever { justify-content: space-between; } .solo .keys { inset: auto .5rem 6rem; height: 40svh; }
+  .project-title h1 { font-size: min(27vw, 11rem); line-height: .88; } .project-title h1[data-long] { font-size: clamp(3rem, 14vw, 7rem); } .project-top { min-height: 0; padding: 6rem var(--gut) 3rem; } .project-top > .picto { justify-self: start; width: 58vw; max-width: 22rem; }
+  .facts { grid-template-columns: 1fr 1fr; margin-top: 1.5rem; } .figures { grid-template-columns: 1fr 1fr; } .turns svg { grid-column: 1; grid-row: auto; } .tell-edge { margin-top: 1rem; } .next .picto { width: 5rem; } .plates .plate { width: 100%; max-width: var(--w); }
+  .x-body:has(.x-pan) { overflow-x: auto; } .x-pan { min-width: 38rem; }
+  .note h1 { font-size: clamp(3rem, 14.5vw, 7rem); line-height: .92; } .note .prose { margin-inline: auto; } .note .prose .wide { width: min(var(--w, 62rem), 100%); } .wrongs a { gap: .6rem; } .split { grid-template-columns: 4.5rem 1fr; }
+}
+@keyframes cue { 50% { transform: translateY(-2.15rem); } }
+/* Lying on its side: no room to keep the machine on screen, so it scrolls away like anything else. */
+@media screen and (max-width: 56rem) and (max-height: 32rem) { .bench-stick, .deck { position: relative; top: auto; margin-top: 0; } .bench-stick, .solo .stage-view { height: 92svh; } .name { font-size: 13.6vw; display: flex; } .name span:last-child { font-stretch: 104%; } }

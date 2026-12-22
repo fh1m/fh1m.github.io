@@ -1,0 +1,26 @@
+/* Pictogram motion. Runs when the pictogram is live, or when the link or button around it is pointed at. */
+.picto { display: block; width: 100%; aspect-ratio: 1; overflow: visible; }
+.picto .b { fill: currentColor; } .picto .k { fill: var(--room); } .picto .y { fill: var(--signal); } .picto .y .k { fill: var(--room); }
+.picto .o7 { opacity: .7; } .picto .o4 { opacity: .42; } .picto .o2 { opacity: .22; }
+.picto [class*="m-"] { transform-box: fill-box; transform-origin: center; animation: var(--n, none) var(--d, 2s) var(--e, ease-in-out) infinite paused; }
+.picto[data-live] [class*="m-"], a:hover .picto [class*="m-"], a:focus-visible .picto [class*="m-"], button:hover .picto [class*="m-"], button[aria-checked="true"] .picto [class*="m-"] { animation-play-state: running; }
+.picto .m-spin { --n: p-spin; --d: 2.4s; --e: linear; } .picto .m-nips { --n: p-spin; --d: 2.4s; --e: linear; animation-direction: reverse; }
+.picto .m-look { --n: p-look; --d: 4.2s; --e: cubic-bezier(.7, 0, .2, 1); } .picto .m-fork { --n: p-fork; --d: 2.6s; --e: cubic-bezier(.6, 0, .3, 1); }
+.picto .m-prop { --n: p-prop; --d: .34s; --e: linear; } .picto .m-rotor { --n: p-rotor; --d: .3s; --e: linear; }
+.picto .m-swim { --n: p-swim; --d: 5s; } .picto .m-sink { --n: p-sink; --d: 3.6s; --e: cubic-bezier(.5, 0, .7, 1); } .picto .m-slosh { --n: p-slosh; --d: 2.2s; }
+.picto .m-steer { --n: p-steer; --d: 3s; --e: cubic-bezier(.7, 0, .2, 1); } .picto .m-press { --n: p-press; --d: 1.1s; } .picto .m-reach { --n: p-reach; --d: 3.3s; --e: steps(1); }
+.picto .m-nod { --n: p-nod; --d: 3s; transform-origin: 20% 100%; } .picto .m-led { opacity: 0; --n: p-led; --d: 2s; --e: steps(1); } .picto .m-led0 { opacity: 1; } .picto .m-led1 { animation-delay: .5s; } .picto .m-led2 { animation-delay: 1s; } .picto .m-led3 { animation-delay: 1.5s; }
+.picto .m-blink { --n: p-blink; --d: 2.8s; --e: cubic-bezier(.6, 0, .3, 1); transform-origin: 50% 0; transform: scaleY(.3); } .picto .m-burn { --n: p-burn; --d: .22s; transform-origin: 50% 0; }
+.picto .m-swing { --n: p-swing; --d: 2.6s; transform-origin: 50% 0; } .picto .m-key { --n: p-key; --d: .7s; } .picto .m-scan { --n: p-scan; --d: 4s; --e: steps(9); }
+.picto .m-guess { --n: p-guess; --d: 2s; --e: cubic-bezier(.3, 0, .2, 1); } .picto .m-lie { --n: p-lie; --d: 2.4s; --e: cubic-bezier(.3, 1.6, .5, 1); } .picto .m-unfold { --n: p-unfold; --d: 3s; --e: cubic-bezier(.7, 0, .2, 1); transform-origin: 90% 95%; }
+@keyframes p-spin { to { rotate: 360deg; } } @keyframes p-prop { 50% { scale: 1 .2; } } @keyframes p-rotor { 50% { scale: .15 1; } }
+@keyframes p-look { 0%, 12%, 100% { translate: 0 0; } 20%, 42% { translate: 38% -14%; } 52%, 78% { translate: -40% 8%; } 88% { translate: 0 0; } }
+@keyframes p-fork { 0% { translate: 0 0; } 30% { translate: 0 -210%; } 48%, 52% { translate: 182% -300%; opacity: 1; } 53% { translate: 0 0; opacity: 0; } 58% { opacity: 1; translate: 0 0; } 80% { translate: 0 -210%; } 98%, 100% { translate: -182% -300%; } }
+@keyframes p-swim { 0%, 100% { translate: 0 0; } 45% { translate: 60% 55%; } 55% { translate: 60% 45%; } } @keyframes p-sink { 0%, 10% { translate: 0 0; opacity: 1; } 85% { translate: 0 105%; opacity: .5; } 100% { translate: 0 0; opacity: 1; } }
+@keyframes p-slosh { 0%, 100% { transform: skewY(-9deg); } 50% { transform: skewY(9deg); } } @keyframes p-steer { 0%, 100% { rotate: 0deg; } 25%, 45% { rotate: 26deg; } 65%, 85% { rotate: -26deg; } }
+@keyframes p-press { 0%, 55%, 100% { translate: 0 0; } 70%, 80% { translate: 0 6px; } } @keyframes p-reach { 0% { translate: 0 0; } 34% { translate: -10px 0; } 67% { translate: 8px 0; } }
+@keyframes p-nod { 0%, 100% { rotate: 0deg; } 40% { rotate: -9deg; } 70% { rotate: 5deg; } } @keyframes p-led { 0% { opacity: 1; } 25% { opacity: 0; } }
+@keyframes p-blink { 0%, 62%, 82%, 100% { transform: scaleY(.3); } 70%, 74% { transform: scaleY(1); } } @keyframes p-burn { 50% { scale: .82 .72; } }
+@keyframes p-swing { 0%, 100% { rotate: 15deg; } 50% { rotate: -15deg; } } @keyframes p-key { 50% { translate: 0 3px; } } @keyframes p-scan { to { translate: 0 500%; } }
+@keyframes p-guess { 0%, 30% { translate: 0 0; } 55%, 100% { translate: 22% 46%; } } @keyframes p-lie { 0%, 100% { translate: 0 0; } 25% { translate: -260% -330%; } 60% { translate: 40% -420%; } }
+@keyframes p-unfold { 0%, 12%, 100% { rotate: 0deg; } 45%, 75% { rotate: 148deg; } }

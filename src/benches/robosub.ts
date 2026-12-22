@@ -24,7 +24,7 @@ const years = data.robosub.years as unknown as Record<string, Year>;
 export function mount(el: HTMLElement, bus: EventTarget) {
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("viewBox", "0 0 640 300");
+  svg.setAttribute("viewBox", "0 0 640 300"); svg.setAttribute("class", "x-pan");
   svg.setAttribute("role", "img");
   svg.style.cssText = "width:100%;height:auto;display:block;background:#02040a;border:1px solid var(--line);border-radius: var(--r-2)";
   el.append(svg);

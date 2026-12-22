@@ -115,7 +115,7 @@ const benches: Record<string, [string, string, string]> = {
   pareidolia: ["haar", "The nine features a 2001 face detector checks first", "hover a feature"],
   "green-at-depth": ["colour-depth", "Sink a colour card through water", "drag the depth"],
   duburi: ["robosub", "Where the RoboSub points came from", "pick a year, hover a task"],
-  arati: ["hull", "Earlier hull design · preserved CAD", "Inspect the historical design, not the water-tested hull"],
+  arati: ["hull", "Arati’s shell hull, from our CAD of 22 December 2026", "Pull it apart. Drag to turn it."],
   tools: ["query", "The start page's query grammar", "type a query"],
 };
 /** One line per track, in the voice, and the one number that matters. Every claim is sourced above or in the notes. */
@@ -125,7 +125,7 @@ const tracks: Record<string, [string, string]> = {
   gimbal: ["A filter with no memory, holding a rocket upright. Mostly.", "2 gists"],
   meghdhut: ["GPS-denied autonomy, building on earlier flight-control and visual-navigation work. Not flying yet.", "private"],
   duburi: ["From vision subteam to engineering lead. Water grades on a curve.", "8th / 58, twice"],
-  arati: ["The Pi sent the intent; the board kept depth and heading. Five untethered runs completed the video route.", "18 Dec 2026"],
+  arati: ["A small robot that swam its route five times out of five. No cable, nobody steering.", "18 Dec 2026"],
   "arati-sim": ["A pool that never closes, refereed by a contract test.", "6 courses"],
   "green-at-depth": ["Sink a green arrow until the threshold starts seeing things.", "re-graded"],
   "interview-bottle": ["The test set was the training set. I graded myself and passed.", "re-graded"],

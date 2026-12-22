@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { education } from "@/data/facts";
 import { projects } from "@/data/elements";
-import Roll from "@/components/Roll";
-import { isPlot, formatDate } from "@/lib/format";
+import Index from "@/components/Index";
+import { bangla } from "@/data/bangla";
+import { formatDate } from "@/lib/format";
 import github from "@/data/github.json";
 export const metadata: Metadata = { title: "Now", alternates: { canonical: "/now/" } };
 const n = (v: number) => v.toLocaleString("en-US");
@@ -10,8 +11,8 @@ export default function Now() {
   const study = education.find((e) => e.current);
   return (
     <div className="page">
-      <header className="page-head"><h1>What I’m on now</h1><p>{study && <>Studying computer science at {study.org}. The rest of the time, these.</>}</p></header>
-      <Roll items={projects.filter((p) => p.years.trim().endsWith("→")).map((p) => ({ href: `/work/${p.slug}/`, title: p.title, line: p.line ?? p.summary, when: p.status.replace(" · ", ", "), img: p.hero, plot: isPlot(p.hero) }))} />
+      <header className="page-head"><h1>Now</h1><p>{study && <>Studying computer science at {study.org}. The rest of the time, these.</>}</p></header>
+      <Index rows={projects.filter((p) => p.years.trim().endsWith("→")).map((p) => ({ href: `/work/${p.slug}/`, title: p.title, line: p.line ?? p.summary, meta: p.status.replace(" · ", ", "), picto: p.slug, bn: bangla[p.slug]?.[0] }))} />
       <section id="github" className="counted" aria-labelledby="gh-h">
         <h2 id="gh-h">GitHub keeps count, so here it is.</h2>
         <dl>

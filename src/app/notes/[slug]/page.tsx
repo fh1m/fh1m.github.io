@@ -17,10 +17,10 @@ export default async function NotePage({ params }: { params: Promise<{ slug: str
   return (
     <article className="page note">
       <header className="page-head"><h1>{n.title}</h1><p>{n.dek}</p><p className="meta"><a href="/notes/">{seriesTitle[n.series]}</a>, {formatDate(n.date)}</p></header>
-      {n.hero && !n.heroInline && <div className="note-hero"><Media src={n.hero} alt={n.heroAlt ?? ""} plot={n.heroPlot} /></div>}
+      {n.hero && !n.heroInline && <div className="note-hero"><Media src={n.hero} alt={n.heroAlt ?? ""} max={960} plot={n.heroPlot} /></div>}
       <div className="prose"><Body /></div>
       {n.sources.length > 0 && <section className="prose section" aria-labelledby="sources-h"><h2 id="sources-h">Sources</h2><ol>{n.sources.map((s) => <li key={s.href}><a href={s.href}>{s.label}</a></li>)}</ol></section>}
-      {next.slug !== slug && <a className="project-next" href={`/notes/${next.slug}/`}><span>Next in {seriesTitle[n.series]}</span><b>{next.title}</b></a>}
+      {next.slug !== slug && <a className="next" href={`/notes/${next.slug}/`}><span>Next in {seriesTitle[n.series]}</span><b>{next.title}</b></a>}
     </article>
   );
 }

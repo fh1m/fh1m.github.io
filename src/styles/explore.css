@@ -65,12 +65,14 @@
 .x-btns { display: flex; flex-wrap: wrap; gap: .4rem; margin: .9rem 0 0; }
 .x-glow { filter: none; }
 .x-bytes { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.1rem, 1fr)); gap: 3px; margin: 1.2rem 0 .4rem; }
-.x-byte { --c: var(--faint); position: relative; display: grid; place-items: center; height: 3.4rem; background: color-mix(in srgb, var(--c) 9%, #0f1110); border-bottom: 2px solid var(--c); font: 400 .95rem var(--mono); color: var(--ink-hi); cursor: help; }
+.x-byte { --c: var(--faint); position: relative; display: grid; place-items: center; height: 3.4rem; background: color-mix(in srgb, var(--c) 9%, #000); border-bottom: 2px solid var(--c); font: 400 .95rem var(--mono); color: var(--ink-hi); cursor: help; }
 .x-byte i { position: absolute; top: 2px; left: 4px; font: normal 400 .58rem var(--mono); color: var(--faint); }
 .x-byte em { position: absolute; bottom: 3px; font: normal 400 .55rem var(--mono); color: var(--c); }
-.x-byte:hover, .x-byte:focus-visible { background: color-mix(in srgb, var(--c) 24%, #0f1110); outline: none; }
+.x-byte:hover, .x-byte:focus-visible { background: color-mix(in srgb, var(--c) 24%, #000); outline: none; }
 
 /* Sections: every page off the planet is a sequence of sections, one idea each, sized by content. */
 /* The sky belongs to the observatory. Reading surfaces use deliberate solid tones. */
 @media (max-width: 40rem) { .bench-split { grid-template-columns: 1fr; } }
 .evidence-overflow-hint { color: var(--faint); font-size: var(--s-1); margin-top: 0.4rem; }
+
+.x-body svg text { font-family: var(--mono); }

@@ -25,7 +25,7 @@ export const projectContext: Record<string, { problem: string; approach: string;
     boundary: "The 2025 and 2026 competition outcomes belong to BRACU Duburi. My public research repository is not the entirety of either competition stack. Later detections drawn over old pool footage are replays, not evidence that today's detector ran on the vehicle in that year's competition.",
   },
   arati: {
-    problem: "Perception, estimation and mission logic share a computer, but the control loop cannot wait for whichever model or process happens to be busy. A capability also needs a launchable path, not merely a class somewhere in the source tree.",
+    problem: "The computer that thinks sometimes gets busy. The part that keeps the robot level can’t wait for it. So there are two of them. One sees, plans and says where to go. The other holds depth and heading.",
     approach: "MAVLink joins Arati’s ROS 2 autonomy to the real-time board. I worked on perception, estimation, mission execution, Hengla control firmware, power-board telemetry and Bondor tools. Rakibul Islam led vehicle hardware and the SROT platform.",
     boundary: "The December 2026 runs validate the tested mission, board control and cutoff path on this hull in a pool. They do not validate live underwater perception, localization, distance moves or position hold. Earlier replay, bench and simulation results retain their own scope.",
   },
