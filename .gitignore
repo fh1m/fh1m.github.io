@@ -6,3 +6,4 @@ playwright-report/
 .lighthouse/
 next-env.d.ts
 *.tsbuildinfo
+.shots
