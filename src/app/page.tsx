@@ -102,7 +102,7 @@ export default function Home() {
             <li key={p.claim}><a href={p.href}><span className="proof-claim">{p.claim}</span><span className="proof-kind">{p.kind}</span></a></li>
           ))}
         </ul>
-        <p className="links"><a href="/cv/fahim-faisal-cv.pdf">Résumé, PDF</a><a href="/work/">All the work</a><a href="https://github.com/fh1m/fh1m/blob/output/evidence.md">How my GitHub numbers are counted</a></p>
+        <p className="links"><a href="/cv/fahim-faisal-cv.pdf">Résumé, PDF</a><a href="/work/">All the work</a><a href="/now/#github">My GitHub numbers, each with its source</a></p>
       </section>
 
       <section className="scene pad reads" data-ground="#121311" aria-labelledby="reads-h">

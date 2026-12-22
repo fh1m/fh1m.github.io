@@ -151,3 +151,12 @@ for (const width of [360, 430, 820]) test(`nothing spills sideways at ${width}`,
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
   }
 });
+
+test("each GitHub number states its window and links to its own source", async ({ page }) => {
+  const g = JSON.parse(readFileSync("src/data/github.json", "utf8")), n = (v: number) => v.toLocaleString("en-US");
+  await page.goto("/now/#github");
+  const rows = page.locator("#github dl > div");
+  await expect(rows.nth(0)).toContainText(n(g.contributionsLastYear)); await expect(rows.nth(0)).toContainText("in the year to"); await expect(rows.nth(0).locator("a")).toHaveAttribute("href", "https://github.com/fh1m");
+  await expect(rows.nth(1)).toContainText(n(g.commitsLastYear)); await expect(rows.nth(1).locator("a")).toHaveAttribute("href", /github-stats\.mjs$/);
+  await expect(rows.nth(2)).toContainText(n(g.trail.commits)); await expect(rows.nth(2)).toContainText(`${g.trail.days} days to`); await expect(rows.nth(2).locator("a")).toHaveAttribute("href", /evidence\.md$/);
+});

@@ -44,6 +44,16 @@ async function gql(variables) {
   return body.data.user;
 }
 
+/** The 30-day public count, read from the page the site links to, so number, date and source cannot disagree. */
+async function publicTrail() {
+  const res = await fetch("https://raw.githubusercontent.com/fh1m/fh1m/output/evidence.md");
+  if (!res.ok) throw new Error(`evidence.md answered ${res.status}`);
+  const text = await res.text();
+  const pick = (re) => { const m = text.match(re); if (!m) throw new Error(`evidence.md no longer says ${re}`); return m[1]; };
+  const num = (re) => Number(pick(re).replace(/,/g, ""));
+  return { updated: pick(/Updated (\d{4}-\d{2}-\d{2})/), days: num(/Recent activity \((\d+) days\)/), commits: num(/- ([\d,]+) public commits/), mergedPrs: num(/- ([\d,]+) merged pull requests/) };
+}
+
 async function main() {
   let after = null, user, repos = [];
   do {
@@ -66,6 +76,7 @@ async function main() {
   const cc = user.contributionsCollection;
   const days = cc.contributionCalendar.weeks.flatMap((w) => w.contributionDays).map((d) => [d.date, d.contributionCount]);
   const now = new Date();
+  const trail = await publicTrail().catch((e) => { console.warn(`github-stats: ${e.message}. Keeping the previous 30-day count.`); return existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")).trail : undefined; });
   const data = {
     generatedAt: now.toISOString(),
     generatedAtLabel: now.toISOString().slice(0, 10),
@@ -78,6 +89,7 @@ async function main() {
     totalStars: own.reduce((s, r) => s + r.stargazerCount, 0),
     contributionsLastYear: cc.contributionCalendar.totalContributions,
     commitsLastYear: cc.totalCommitContributions,
+    trail,
     busiestDay: days.reduce((m, d) => (d[1] > m[1] ? d : m), ["", 0]),
     days,
     languages,

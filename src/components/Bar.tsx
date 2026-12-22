@@ -7,7 +7,7 @@ export default function Bar({ email }: { email: string }) {
   const path = usePathname();
   const [s, set] = useState({ away: false, lifted: false });
   useEffect(() => {
-    let last = scrollY;
+    let last = scrollY; if (last > 240) set({ away: false, lifted: true }); // arrived by #link
     const on = () => { const y = scrollY; if (Math.abs(y - last) < 6) return; set({ away: y > last && y > 240, lifted: y > 240 }); last = y; };
     addEventListener("scroll", on, { passive: true });
     return () => removeEventListener("scroll", on);

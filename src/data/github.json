@@ -1,15 +1,21 @@
 {
- "generatedAt": "2026-12-20T16:55:08.180Z",
- "generatedAtLabel": "2026-12-20",
+ "generatedAt": "2026-12-22T22:01:28.307Z",
+ "generatedAtLabel": "2026-12-22",
  "login": "fh1m",
  "since": "2023-05-07",
  "followers": 16,
- "publicRepos": 26,
- "ownRepos": 25,
+ "publicRepos": 27,
+ "ownRepos": 26,
  "archivedRepos": 3,
- "totalStars": 14,
- "contributionsLastYear": 4891,
- "commitsLastYear": 3651,
+ "totalStars": 9,
+ "contributionsLastYear": 5093,
+ "commitsLastYear": 3804,
+ "trail": {
+  "updated": "2026-12-21",
+  "days": 30,
+  "commits": 610,
+  "mergedPrs": 418
+ },
  "busiestDay": [
   "2026-10-14",
   341
@@ -489,7 +495,7 @@
   ],
   [
    "2026-04-18",
-   2
+   1
   ],
   [
    "2026-04-19",
@@ -1457,7 +1463,7 @@
   ],
   [
    "2026-12-16",
-   61
+   82
   ],
   [
    "2026-12-17",
@@ -1473,157 +1479,159 @@
   ],
   [
    "2026-12-20",
-   52
+   60
+  ],
+  [
+   "2026-12-21",
+   108
+  ],
+  [
+   "2026-12-22",
+   56
+  ],
+  [
+   "2026-12-23",
+   10
   ]
  ],
  "languages": [
   {
    "name": "Python",
    "color": "#3572A5",
-   "bytes": 15467228,
-   "share": 0.6446913263264599
+   "bytes": 6629669,
+   "share": 0.45244695255280176
   },
   {
    "name": "C",
    "color": "#555555",
-   "bytes": 3944882,
-   "share": 0.16442708472270387
+   "bytes": 3944317,
+   "share": 0.2691830024322797
   },
   {
    "name": "QML",
    "color": "#44a51c",
-   "bytes": 2246918,
-   "share": 0.09365405007069118
+   "bytes": 2314216,
+   "share": 0.15793548316649514
   },
   {
    "name": "MDX",
    "color": "#fcb32c",
-   "bytes": 449515,
-   "share": 0.018736286912796437
+   "bytes": 483554,
+   "share": 0.03300052139778283
   },
   {
    "name": "TypeScript",
    "color": "#3178c6",
-   "bytes": 442068,
-   "share": 0.018425887641048896
-  },
-  {
-   "name": "Shell",
-   "color": "#89e051",
-   "bytes": 336785,
-   "share": 0.014037574692560088
-  },
-  {
-   "name": "JavaScript",
-   "color": "#f1e05a",
-   "bytes": 334278,
-   "share": 0.013933080134446609
-  },
-  {
-   "name": "Astro",
-   "color": "#ff5a03",
-   "bytes": 224853,
-   "share": 0.009372124002987703
+   "bytes": 418597,
+   "share": 0.02856748006540676
   },
   {
    "name": "Lua",
    "color": "#000080",
-   "bytes": 160207,
-   "share": 0.006677606570277697
+   "bytes": 174280,
+   "share": 0.011893875077458965
   },
   {
-   "name": "CSS",
-   "color": "#663399",
-   "bytes": 111008,
-   "share": 0.004626937338277269
+   "name": "Shell",
+   "color": "#89e051",
+   "bytes": 173074,
+   "share": 0.011811570663048731
+  },
+  {
+   "name": "JavaScript",
+   "color": "#f1e05a",
+   "bytes": 139282,
+   "share": 0.009505409160767956
   },
   {
    "name": "Roff",
    "color": "#ecdebe",
    "bytes": 95999,
-   "share": 0.004001345466428362
+   "share": 0.006551526931150924
   },
   {
    "name": "C++",
    "color": "#f34b7d",
-   "bytes": 76402,
-   "share": 0.0031845206338197243
+   "bytes": 94214,
+   "share": 0.0064297082083298075
+  },
+  {
+   "name": "CSS",
+   "color": "#663399",
+   "bytes": 87055,
+   "share": 0.005941136647166572
   },
   {
    "name": "Vim Script",
    "color": "#199f4b",
    "bytes": 50364,
-   "share": 0.002099227732280524
+   "share": 0.0034371306196990087
   },
   {
    "name": "HTML",
    "color": "#e34c26",
-   "bytes": 21873,
-   "share": 0.0009116910528983381
-  },
-  {
-   "name": "CMake",
-   "color": "#DA3434",
-   "bytes": 7436,
-   "share": 0.0003099407794702163
+   "bytes": 19674,
+   "share": 0.001342667536572915
   },
   {
    "name": "MATLAB",
    "color": "#e16737",
-   "bytes": 6795,
-   "share": 0.00028322318403713285
+   "bytes": 6794,
+   "share": 0.0004636618503342678
+  },
+  {
+   "name": "CMake",
+   "color": "#DA3434",
+   "bytes": 6762,
+   "share": 0.00046147798527528986
   },
   {
    "name": "Dockerfile",
    "color": "#384d54",
    "bytes": 6224,
-   "share": 0.0002594232667324673
+   "share": 0.0004247617539712221
   },
   {
    "name": "Makefile",
    "color": "#427819",
    "bytes": 4846,
-   "share": 0.00020198668871875583
+   "share": 0.00033071906486898176
   },
   {
    "name": "PowerShell",
    "color": "#012456",
    "bytes": 3942,
-   "share": 0.0001643069597460453
+   "share": 0.0002690248769528531
   },
   {
    "name": "PureBasic",
    "color": "#5a6986",
    "bytes": 57,
-   "share": 0.000002375823618854536
+   "share": 0.0000038900096363045725
   }
  ],
  "repos": [
   {
-   "name": "arati_ws",
-   "description": "An independent ROS 2 autonomy stack for autonomous underwater vehicles. Custom control board at 500 Hz, vision on a Hailo-8, and every capability claim carrying its evidence. Arati is a research platform to push boundaries of underwater robotics. ",
-   "url": "https://github.com/Compasless/arati_ws",
+   "name": "fh1m.github.io",
+   "description": "Fahim Faisal's personal engineering archive: robotics work, research notebooks, photographs, source-linked experiments and CV.",
+   "url": "https://github.com/fh1m/fh1m.github.io",
    "archived": false,
    "isFork": false,
-   "stars": 5,
-   "forks": 2,
-   "pushedAt": "2026-12-20T16:30:39Z",
-   "createdAt": "2026-04-18T12:35:52Z",
-   "language": "Python",
-   "color": "#3572A5",
+   "stars": 0,
+   "forks": 0,
+   "pushedAt": "2026-12-22T21:55:43Z",
+   "createdAt": "2026-01-06T21:11:49Z",
+   "language": "MDX",
+   "color": "#fcb32c",
    "topics": [
-    "autonomous-underwater-vehicle",
-    "auv",
-    "bangladesh",
-    "mavlink",
+    "astro",
+    "interactive",
+    "portfolio",
     "robotics",
-    "ros2",
-    "computer-vision",
-    "esp32",
-    "hailo-8",
-    "raspberry-pi-5"
+    "threejs",
+    "webgl"
    ],
-   "commits": 1684
+   "commits": 108
   },
   {
    "name": "fh1m",
@@ -1633,7 +1641,7 @@
    "isFork": false,
    "stars": 0,
    "forks": 0,
-   "pushedAt": "2026-12-20T03:03:49Z",
+   "pushedAt": "2026-12-22T21:26:12Z",
    "createdAt": "2024-03-01T21:20:29Z",
    "language": "JavaScript",
    "color": "#f1e05a",
@@ -1644,7 +1652,22 @@
     "readme",
     "robotics"
    ],
-   "commits": 55
+   "commits": 57
+  },
+  {
+   "name": "arati_sim",
+   "description": "Arati Sim: AUV simulation for the Arati underwater stack. Gazebo Harmonic, the real Hengla control code in the loop, 13 competition courses and an operator lab.",
+   "url": "https://github.com/fh1m/arati_sim",
+   "archived": false,
+   "isFork": false,
+   "stars": 0,
+   "forks": 1,
+   "pushedAt": "2026-12-22T08:02:50Z",
+   "createdAt": "2026-08-26T20:37:22Z",
+   "language": "Python",
+   "color": "#3572A5",
+   "topics": [],
+   "commits": 47
   },
   {
    "name": ".dotfiles",
@@ -1654,7 +1677,7 @@
    "isFork": false,
    "stars": 4,
    "forks": 0,
-   "pushedAt": "2026-12-16T00:38:55Z",
+   "pushedAt": "2026-12-21T09:09:00Z",
    "createdAt": "2026-09-27T22:15:36Z",
    "language": "Python",
    "color": "#3572A5",
@@ -1668,44 +1691,37 @@
     "spotify",
     "zenbook"
    ],
-   "commits": 566
+   "commits": 625
   },
   {
-   "name": "fh1m.github.io",
-   "description": "Fahim Faisal's personal engineering archive: robotics work, research notebooks, photographs, source-linked experiments and CV.",
-   "url": "https://github.com/fh1m/fh1m.github.io",
+   "name": "Agentic-Harness-Evals",
+   "description": "Offline checks for coding agents. Find the source line behind a claim and test a robot trajectory against timing and position limits.",
+   "url": "https://github.com/fh1m/Agentic-Harness-Evals",
    "archived": false,
    "isFork": false,
    "stars": 0,
    "forks": 0,
-   "pushedAt": "2026-11-30T19:18:35Z",
-   "createdAt": "2026-01-06T21:11:49Z",
-   "language": "MDX",
-   "color": "#fcb32c",
-   "topics": [
-    "astro",
-    "interactive",
-    "portfolio",
-    "robotics",
-    "threejs",
-    "webgl"
-   ],
-   "commits": 90
-  },
-  {
-   "name": "arati_sim",
-   "description": "Arati Sim: Pixhawk-era AUV simulation, Gazebo/ArduSub SITL, 13 courses and an operator lab.",
-   "url": "https://github.com/fh1m/arati_sim",
-   "archived": false,
-   "isFork": false,
-   "stars": 0,
-   "forks": 1,
-   "pushedAt": "2026-11-29T18:07:21Z",
-   "createdAt": "2026-08-26T20:37:22Z",
+   "pushedAt": "2026-12-21T06:54:45Z",
+   "createdAt": "2026-12-21T06:54:40Z",
    "language": "Python",
    "color": "#3572A5",
    "topics": [],
-   "commits": 46
+   "commits": 1
+  },
+  {
+   "name": "durbin",
+   "description": "A hardware-triggered stereo-inertial camera head",
+   "url": "https://github.com/fh1m/durbin",
+   "archived": false,
+   "isFork": false,
+   "stars": 0,
+   "forks": 0,
+   "pushedAt": "2026-12-09T22:35:33Z",
+   "createdAt": "2026-12-09T01:23:09Z",
+   "language": "Python",
+   "color": "#3572A5",
+   "topics": [],
+   "commits": 19
   },
   {
    "name": "Dristy",
