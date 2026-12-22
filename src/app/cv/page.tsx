@@ -10,7 +10,7 @@ export default function CV() {
       <header className="page-head">
         <h1>{person.fullName}</h1>
         <p>{person.line}</p>
-        <p className="meta">{person.place} · <a href={`mailto:${person.email}`}>{person.email}</a> · <a href={person.github}>github.com/{person.handle}</a></p>
+        <p className="meta">{person.place} · <a href={`mailto:${person.email}`}>{person.email}</a> · <a href={person.github}>github.com/{person.handle}</a> · <a href="/cv/fahim-faisal-cv.pdf">PDF</a></p>
       </header>
       <section aria-labelledby="exp-h">
         <h2 id="exp-h">Experience</h2>
