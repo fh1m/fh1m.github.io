@@ -12,10 +12,10 @@ sources:
   - { label: "Dristy: firmware, host API, mode audit", href: "https://github.com/fh1m/Dristy" }
   - { label: "Kendryte K210 datasheet", href: "https://github.com/kendryte/kendryte-doc-datasheet" }
 ---
-import Fig from "../../components/note/Fig.astro";
-import Gallery from "../../components/note/Gallery.astro";
-import Pull from "../../components/note/Pull.astro";
-import Stats from "../../components/note/Stats.astro";
+import Fig from "@/components/note/Fig";
+import Gallery from "@/components/note/Gallery";
+import Pull from "@/components/note/Pull";
+import Stats from "@/components/note/Stats";
 
 *Dristy* is Bengali for sight. It's open firmware and a host API for a Kendryte K210 camera module (a DFRobot SEN0305) that does vision on the camera itself, so a robot gets a compact answer over a serial line ("target at error_x, error_y") instead of a video stream it has to decode.
 

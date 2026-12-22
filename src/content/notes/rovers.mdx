@@ -15,16 +15,16 @@ sources:
   - { label: "BRACU Mongol-Tori", href: "https://www.bracu-mongoltori.com" }
   - { label: "Modern Robotics: inverse kinematics", href: "https://modernrobotics.northwestern.edu/nu-gm-book-resource/6-1-inverse-kinematics/" }
 ---
-import Fig from "../../components/note/Fig.astro";
-import Explore from "../../components/note/Explore.astro";
+import Fig from "@/components/note/Fig";
+import Explore from "@/components/note/Explore";
 
 From December 2024 to May 2025 I worked with BRACU Mongol-Tori's autonomous sub-team. My part was the typing task: inverse kinematics for a two-degree-of-freedom arm, a lightweight vision unit, OCR and image processing for key identification, the URC 2025 dataset pipeline, and a GUI and simulation environment for testing and calibration.
 
 Underwater vision had already made me think about whether a target was visible. This task added a more physical question: even after finding it, where does the end of the mechanism actually go? A correctly labelled **F** is not yet a coordinate the arm can use—and arriving above F is not yet pressing it.
 
-<div class="pair wide">
+<div className="pair wide">
 <Fig src="/media/lab/keyboard-detail.webp" alt="Individual keyboard keys boxed by the detector, with a threaded metal tip in front of the F key" caption="The preserved keyboard-detection frame, cropped only to remove its empty upper area. <a href='/media/lab/detect-keyboard.webp' target='_blank' rel='noreferrer'>Inspect the uncropped frame.</a>" />
-<aside class="arm-record">
+<aside className="arm-record">
 <h2>One task, several interfaces</h2>
 <dl>
 <dt>Perception</dt><dd>Find the keyboard and identify individual keys.</dd>
@@ -62,17 +62,17 @@ The two planar links are 15.5 in and 14 in. Ignoring joint limits, their tip can
 
 For a target at distance r, the law of cosines gives the relative elbow angle q2. The shoulder q1 follows by subtracting the triangle's internal direction from the target direction. There are generally two geometric branches; this controller selects one. A real joint's zero and direction are not necessarily the mathematical angle's zero and direction.
 
-<figure class="wide">
+<figure className="wide">
 <svg viewBox="0 0 1000 340" role="img" aria-labelledby="arm-geometry-title arm-geometry-desc">
 <title id="arm-geometry-title">Two-link geometry and the archived servo mapping</title>
 <desc id="arm-geometry-desc">A two-link schematic beside the equations. The source uses mirrored X coordinates, then subtracts 60 degrees from the shoulder and adds 10 degrees to the relative elbow angle. Ideal radial reach is 1.5 to 29.5 inches, before command limits.</desc>
-<g fill="none" stroke="var(--line-2)" stroke-width="1.5"><path d="M340 260H435M340 260V65"/><path d="M340 260L83 94" stroke-dasharray="5 5"/></g>
-<g fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"><path d="M340 260L250 96L83 94"/></g>
+<g fill="none" stroke="var(--line-2)" strokeWidth="1.5"><path d="M340 260H435M340 260V65"/><path d="M340 260L83 94" strokeDasharray="5 5"/></g>
+<g fill="none" stroke="var(--ink)" strokeWidth="4" strokeLinecap="round"><path d="M340 260L250 96L83 94"/></g>
 <g fill="var(--accent)"><circle cx="340" cy="260" r="6"/><circle cx="250" cy="96" r="6"/></g><circle cx="83" cy="94" r="7" fill="var(--estimate)"/>
-<g fill="var(--ink)" font-family="var(--mono)" font-size="15"><text x="310" y="169">15.5 in</text><text x="133" y="77">14 in</text><text x="53" y="124">target</text><text x="441" y="266">X</text><text x="334" y="57">Y</text><text x="216" y="206">r</text></g>
-<g fill="var(--ink)" font-family="var(--sans)" font-size="18" font-weight="600"><text x="20" y="29">Two-link schematic</text><text x="480" y="29">Source coordinates → servo angles</text></g>
-<g fill="var(--ink)" font-family="var(--mono)" font-size="15"><text x="480" y="66">X = −x; Y = y; r² = x² + y²</text><text x="480" y="102">cos q2 = (r² − L1² − L2²) / (2 L1 L2)</text><text x="480" y="138">q1 = atan2(y, −x)</text><text x="525" y="168">− atan2(L2 sin q2, L1 + L2 cos q2)</text><text x="480" y="214">servo1 = q1 − 60°; servo2 = q2 + 10°</text></g>
-<g fill="var(--dim)" font-family="var(--sans)" font-size="16"><text x="480" y="258">Ideal radial reach: 1.5–29.5 in</text><text x="480" y="286">Then apply the source's joint limits and integer writes.</text><text x="20" y="321">Planar position only—not contact, stiffness or a verified keypress.</text></g>
+<g fill="var(--ink)" fontFamily="var(--mono)" fontSize="15"><text x="310" y="169">15.5 in</text><text x="133" y="77">14 in</text><text x="53" y="124">target</text><text x="441" y="266">X</text><text x="334" y="57">Y</text><text x="216" y="206">r</text></g>
+<g fill="var(--ink)" fontFamily="var(--sans)" fontSize="18" fontWeight="600"><text x="20" y="29">Two-link schematic</text><text x="480" y="29">Source coordinates → servo angles</text></g>
+<g fill="var(--ink)" fontFamily="var(--mono)" fontSize="15"><text x="480" y="66">X = −x; Y = y; r² = x² + y²</text><text x="480" y="102">cos q2 = (r² − L1² − L2²) / (2 L1 L2)</text><text x="480" y="138">q1 = atan2(y, −x)</text><text x="525" y="168">− atan2(L2 sin q2, L1 + L2 cos q2)</text><text x="480" y="214">servo1 = q1 − 60°; servo2 = q2 + 10°</text></g>
+<g fill="var(--dim)" fontFamily="var(--sans)" fontSize="16"><text x="480" y="258">Ideal radial reach: 1.5–29.5 in</text><text x="480" y="286">Then apply the source's joint limits and integer writes.</text><text x="20" y="321">Planar position only—not contact, stiffness or a verified keypress.</text></g>
 </svg>
 <figcaption>The equations use the file's reflected-X convention. The sketch's internal triangle angle is converted into the relative elbow angle shown here. Schematic, not a dimensioned mechanical drawing.</figcaption>
 </figure>

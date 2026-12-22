@@ -12,10 +12,10 @@ sources:
   - { label: "Pinned benchmark ledger, section 38: paired CPU and INT8 XFeat comparison, 24 September 2026", href: "https://github.com/Compasless/arati_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md#L5553-L5599" }
   - { label: "MAGSAC++ (Barath et al., 2020)", href: "https://arxiv.org/abs/1912.05909" }
 ---
-import Fig from "../../components/note/Fig.astro";
-import Bars from "../../components/note/Bars.astro";
-import Pull from "../../components/note/Pull.astro";
-import Stats from "../../components/note/Stats.astro";
+import Fig from "@/components/note/Fig";
+import Bars from "@/components/note/Bars";
+import Pull from "@/components/note/Pull";
+import Stats from "@/components/note/Stats";
 
 The plan named a canary: one test column, `torpedo_1`, which INT8 must not push below 15 inliers. It sounded sensible. It was also wrong, and following it would have killed a working feature.
 

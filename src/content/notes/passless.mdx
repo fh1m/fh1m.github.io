@@ -15,8 +15,8 @@ sources:
   - { label: "W3C: signature counter considerations", href: "https://www.w3.org/TR/webauthn-2/#sctn-sign-counter" }
   - { label: "FIDO Alliance: device-bound and synced passkeys", href: "https://fidoalliance.org/passkeys/" }
 ---
-import Gallery from "../../components/note/Gallery.astro";
-import Pull from "../../components/note/Pull.astro";
+import Gallery from "@/components/note/Gallery";
+import Pull from "@/components/note/Pull";
 
 Passless began as a course project: a Python/Flask service that replaces a password ceremony with WebAuthn. The login button is easy to photograph. The interesting part is deciding what its success actually proves.
 
@@ -70,30 +70,30 @@ authenticatorData || SHA-256(clientDataJSON)
 
 The server needs the original client-data bytes when checking that hash. Rebuilding a roughly equivalent JSON object is not the same operation: signatures bind bytes, not the meaning a reader assigns to them.
 
-<figure class="wide">
+<figure className="wide">
 <svg viewBox="0 0 1000 410" role="img" aria-labelledby="passless-bytes-title passless-bytes-desc">
   <title id="passless-bytes-title">The browser and authenticator contribute different parts of a WebAuthn assertion</title>
   <desc id="passless-bytes-desc">The relying party sends options to the browser. The browser supplies the relying-party ID and client-data hash to the authenticator. Client data contains the type, challenge and origin; authenticator data contains the relying-party hash, flags and counter. The signed assertion returns to the service for verification. Account-ownership policy remains an application responsibility.</desc>
   <defs><marker id="passless-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="context-stroke" /></marker></defs>
   <style>{`.pk-label{font:15px var(--mono);fill:var(--ink)}.pk-title{font:600 18px var(--display);fill:var(--ink-hi)}.pk-box{fill:var(--surface);stroke:var(--line)}.pk-flow{fill:none;stroke:var(--instrument);stroke-width:2;marker-end:url(#passless-arrow)}`}</style>
-  <rect x="20" y="35" width="240" height="90" rx="5" class="pk-box" />
-  <text x="140" y="68" text-anchor="middle" class="pk-title">Relying party</text><text x="140" y="100" text-anchor="middle" class="pk-label">fresh challenge</text>
-  <rect x="380" y="35" width="240" height="90" rx="5" class="pk-box" />
-  <text x="500" y="68" text-anchor="middle" class="pk-title">Browser</text><text x="500" y="100" text-anchor="middle" class="pk-label">constructs client data</text>
-  <rect x="760" y="35" width="220" height="90" rx="5" class="pk-box" />
-  <text x="870" y="68" text-anchor="middle" class="pk-title">Authenticator</text><text x="870" y="100" text-anchor="middle" class="pk-label">holds signing key</text>
-  <g class="pk-flow"><path d="M260 80H380" /><path d="M620 80H760" /><path d="M500 125V190" /><path d="M870 125V190" /></g>
-  <text x="320" y="63" text-anchor="middle" class="pk-label">options</text><text x="690" y="63" text-anchor="middle" class="pk-label">RP ID + hash</text>
-  <rect x="380" y="190" width="240" height="100" rx="5" class="pk-box" />
-  <text x="500" y="222" text-anchor="middle" class="pk-title">clientDataJSON</text><text x="500" y="254" text-anchor="middle" class="pk-label">type · challenge</text><text x="500" y="277" text-anchor="middle" class="pk-label">origin</text>
-  <rect x="760" y="190" width="220" height="100" rx="5" class="pk-box" />
-  <text x="870" y="222" text-anchor="middle" class="pk-title">authenticatorData</text><text x="870" y="254" text-anchor="middle" class="pk-label">RP ID hash · flags</text><text x="870" y="277" text-anchor="middle" class="pk-label">counter</text>
-  <rect x="20" y="190" width="240" height="150" rx="5" class="pk-box" />
-  <text x="140" y="222" text-anchor="middle" class="pk-title">Verify expected values</text><text x="140" y="252" text-anchor="middle" class="pk-label">challenge · origin</text><text x="140" y="277" text-anchor="middle" class="pk-label">RP ID · flags</text><text x="140" y="302" text-anchor="middle" class="pk-label">signature · counter</text>
+  <rect x="20" y="35" width="240" height="90" rx="5" className="pk-box" />
+  <text x="140" y="68" textAnchor="middle" className="pk-title">Relying party</text><text x="140" y="100" textAnchor="middle" className="pk-label">fresh challenge</text>
+  <rect x="380" y="35" width="240" height="90" rx="5" className="pk-box" />
+  <text x="500" y="68" textAnchor="middle" className="pk-title">Browser</text><text x="500" y="100" textAnchor="middle" className="pk-label">constructs client data</text>
+  <rect x="760" y="35" width="220" height="90" rx="5" className="pk-box" />
+  <text x="870" y="68" textAnchor="middle" className="pk-title">Authenticator</text><text x="870" y="100" textAnchor="middle" className="pk-label">holds signing key</text>
+  <g className="pk-flow"><path d="M260 80H380" /><path d="M620 80H760" /><path d="M500 125V190" /><path d="M870 125V190" /></g>
+  <text x="320" y="63" textAnchor="middle" className="pk-label">options</text><text x="690" y="63" textAnchor="middle" className="pk-label">RP ID + hash</text>
+  <rect x="380" y="190" width="240" height="100" rx="5" className="pk-box" />
+  <text x="500" y="222" textAnchor="middle" className="pk-title">clientDataJSON</text><text x="500" y="254" textAnchor="middle" className="pk-label">type · challenge</text><text x="500" y="277" textAnchor="middle" className="pk-label">origin</text>
+  <rect x="760" y="190" width="220" height="100" rx="5" className="pk-box" />
+  <text x="870" y="222" textAnchor="middle" className="pk-title">authenticatorData</text><text x="870" y="254" textAnchor="middle" className="pk-label">RP ID hash · flags</text><text x="870" y="277" textAnchor="middle" className="pk-label">counter</text>
+  <rect x="20" y="190" width="240" height="150" rx="5" className="pk-box" />
+  <text x="140" y="222" textAnchor="middle" className="pk-title">Verify expected values</text><text x="140" y="252" textAnchor="middle" className="pk-label">challenge · origin</text><text x="140" y="277" textAnchor="middle" className="pk-label">RP ID · flags</text><text x="140" y="302" textAnchor="middle" className="pk-label">signature · counter</text>
   <path d="M500 290V310H870V290" fill="none" stroke="var(--line)" />
-  <text x="680" y="336" text-anchor="middle" class="pk-label">sign(authData || SHA-256(clientDataJSON))</text>
-  <path d="M680 345V380H140V340" fill="none" stroke="var(--action)" stroke-width="2" marker-end="url(#passless-arrow)" />
-  <text x="410" y="369" text-anchor="middle" class="pk-label">assertion + client data</text>
+  <text x="680" y="336" textAnchor="middle" className="pk-label">sign(authData || SHA-256(clientDataJSON))</text>
+  <path d="M680 345V380H140V340" fill="none" stroke="var(--action)" strokeWidth="2" markerEnd="url(#passless-arrow)" />
+  <text x="410" y="369" textAnchor="middle" className="pk-label">assertion + client data</text>
 </svg>
 <figcaption>The assertion's cryptographic binding. Application permission to enroll or recover an account is a separate question.</figcaption>
 </figure>

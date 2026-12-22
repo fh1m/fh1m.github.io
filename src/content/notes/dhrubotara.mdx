@@ -13,8 +13,8 @@ sources:
   - { label: "OpenCV: feature matching and homography", href: "https://docs.opencv.org/4.x/d1/de0/tutorial_py_feature_homography.html" }
   - { label: "OpenCV: optical-flow assumptions and tracking", href: "https://docs.opencv.org/4.x/d4/dee/tutorial_optical_flow.html" }
 ---
-import Fig from "../../components/note/Fig.astro";
-import ArchiveFilm from "../../components/ArchiveFilm.astro";
+import Fig from "@/components/note/Fig";
+import ArchiveFilm from "@/components/ArchiveFilm";
 
 There is a reference image on the left, a live image on the right, and a small three-dimensional guidance display beside them. Below are performance traces, raw IMU values, an EKF panel and a fusion panel. The window is crowded because the experiment had grown: first features, then detections, then flow, then an attempt to put visual guidance beside inertial information.
 

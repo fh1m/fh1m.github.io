@@ -13,9 +13,9 @@ sources:
   - { label: "Hartley et al. (2020), contact-aided invariant EKF", href: "https://arxiv.org/abs/1904.09251" }
   - { label: "The Arati site: the correction that arrives from the past", href: "https://compasless.github.io/arati_ws/" }
 ---
-import Fig from "../../components/note/Fig.astro";
-import Explore from "../../components/note/Explore.astro";
-import Pull from "../../components/note/Pull.astro";
+import Fig from "@/components/note/Fig";
+import Explore from "@/components/note/Explore";
+import Pull from "@/components/note/Pull";
 
 Arati estimates its own position with a right-invariant extended Kalman filter. It predicts forward on the board's IMU, and corrects with whatever cheap measurement arrives: depth from pressure, [velocity from the floor](/notes/turning-a-camera-into-a-sensor), heading, and occasional position fixes from recognising a prop.
 

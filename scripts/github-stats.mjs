@@ -1,4 +1,4 @@
-// Build-time GitHub stats. Run before `astro build` (CI does it daily).
+// Build-time GitHub stats. Run before `next build` (CI does it daily).
 // Writes src/data/github.json. Nothing on the site hardcodes these numbers.
 //
 // Uses `gh api graphql`: GITHUB_TOKEN (CI) or the existing gh login (local).

@@ -6,9 +6,9 @@
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import { serve } from "./serve-dist.mjs";
-import config from "../astro.config.mjs";
+const config = { site: "https://fh1m.me" };
 
-const DIST = new URL("../dist/", import.meta.url).pathname;
+const DIST = new URL("../out/", import.meta.url).pathname;
 const server = await serve();
 const { port } = server.address();
 

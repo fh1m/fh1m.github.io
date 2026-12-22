@@ -33,8 +33,6 @@ export interface Education {
 
 export const education: Education[] = [
   { org: "United International University (UIU)", degree: "B.Sc. Computer Science and Engineering", dates: "Fall 2026 – present", current: true, source: "user" },
-  { org: "BRAC University", degree: "B.Sc. Computer Science, minor in Electrical and Electronic Engineering", dates: "Sep 2023 – Aug 2026", note: "Left in August 2026, a decision made on principle.", source: "cv26, user, arati" },
-  { org: "IU International University of Applied Sciences", degree: "B.Sc. Autonomous Systems (one semester, on campus)", dates: "2024", note: "Bad Honnef, Germany.", source: "cv26" },
 ];
 
 export interface Role {

@@ -14,9 +14,9 @@ sources:
   - { label: "ros2 launch and signal handling", href: "https://docs.ros.org/en/humble/Tutorials/Intermediate/Launch/Launch-Main.html" }
   - { label: "signal(7)", href: "https://man7.org/linux/man-pages/man7/signal.7.html" }
 ---
-import Fig from "../../components/note/Fig.astro";
-import Term from "../../components/note/Term.astro";
-import Pull from "../../components/note/Pull.astro";
+import Fig from "@/components/note/Fig";
+import Term from "@/components/note/Term";
+import Pull from "@/components/note/Pull";
 
 In this archived launcher setup, stopping `ros2 launch` left child nodes alive. They continued holding the Hailo-8, so another tool could fail much later with no obvious connection to the stop that had supposedly completed.
 
@@ -38,25 +38,25 @@ Both attempts depended on another process passing the signal on. The revised `ki
 
 A controlled regression fixture found something the earlier hardware runs had not exercised. `kill_tree` walked the process tree again at every escalation step. Once the parent exited, that was no longer equivalent to retaining the original descendants.
 
-<figure class="wide">
+<figure className="wide">
 <svg viewBox="0 0 900 240" role="img" aria-labelledby="pt-t">
   <title id="pt-t">Step one: the launcher has two child nodes and receives SIGINT. Step two: the launcher exits; its children are re-parented to init, so a fresh walk from the launcher finds nothing. A child that ignored SIGINT is never signalled again. The fix snapshots the whole tree before sending any signal.</title>
   <style>{`.t{font:13px var(--mono);fill:var(--chalk)}.d{font:12px var(--mono);fill:var(--dim)}`}</style>
-  <text x="20" y="24" class="d">1 · SIGINT to the tree</text>
-  <rect x="60" y="40" width="130" height="34" rx="4" fill="none" stroke="var(--chalk)" /><text x="76" y="62" class="t">ros2 launch</text>
+  <text x="20" y="24" className="d">1 · SIGINT to the tree</text>
+  <rect x="60" y="40" width="130" height="34" rx="4" fill="none" stroke="var(--chalk)" /><text x="76" y="62" className="t">ros2 launch</text>
   <line x1="125" y1="74" x2="80" y2="130" stroke="var(--dim)" /><line x1="125" y1="74" x2="170" y2="130" stroke="var(--dim)" />
-  <rect x="30" y="130" width="100" height="34" rx="4" fill="none" stroke="var(--measured)" /><text x="44" y="152" class="t">node A ✓</text>
-  <rect x="140" y="130" width="120" height="34" rx="4" fill="none" stroke="var(--failure)" /><text x="150" y="152" class="t">node B: ignores</text>
-  <text x="330" y="24" class="d">2 · parent exits; re-walk from it finds nothing</text>
-  <rect x="370" y="40" width="130" height="34" rx="4" fill="none" stroke="#2c333a" stroke-dasharray="4 4" /><text x="386" y="62" class="d">(gone)</text>
-  <rect x="380" y="130" width="60" height="34" rx="4" fill="none" stroke="var(--dim)" /><text x="394" y="152" class="t">init</text>
+  <rect x="30" y="130" width="100" height="34" rx="4" fill="none" stroke="var(--measured)" /><text x="44" y="152" className="t">node A ✓</text>
+  <rect x="140" y="130" width="120" height="34" rx="4" fill="none" stroke="var(--failure)" /><text x="150" y="152" className="t">node B: ignores</text>
+  <text x="330" y="24" className="d">2 · parent exits; re-walk from it finds nothing</text>
+  <rect x="370" y="40" width="130" height="34" rx="4" fill="none" stroke="#2c333a" strokeDasharray="4 4" /><text x="386" y="62" className="d">(gone)</text>
+  <rect x="380" y="130" width="60" height="34" rx="4" fill="none" stroke="var(--dim)" /><text x="394" y="152" className="t">init</text>
   <line x1="440" y1="147" x2="480" y2="147" stroke="var(--dim)" />
-  <rect x="480" y="130" width="120" height="34" rx="4" fill="none" stroke="var(--failure)" /><text x="490" y="152" class="t">node B lives</text>
-  <text x="660" y="24" class="d">3 · fix: snapshot first</text>
-  <text x="660" y="62" class="t">pids = walk(tree)</text>
-  <text x="660" y="90" class="t">for sig in INT, TERM, KILL:</text>
-  <text x="660" y="118" class="t">  signal(pids, sig)</text>
-  <text x="660" y="190" class="d">orphans can't hide from a list</text>
+  <rect x="480" y="130" width="120" height="34" rx="4" fill="none" stroke="var(--failure)" /><text x="490" y="152" className="t">node B lives</text>
+  <text x="660" y="24" className="d">3 · fix: snapshot first</text>
+  <text x="660" y="62" className="t">pids = walk(tree)</text>
+  <text x="660" y="90" className="t">for sig in INT, TERM, KILL:</text>
+  <text x="660" y="118" className="t">  signal(pids, sig)</text>
+  <text x="660" y="190" className="d">orphans can't hide from a list</text>
 </svg>
 <figcaption>After its parent exits, a surviving child is adopted by init or a subreaper. Walking from the old parent no longer discovers it. The diagram's “init” is shorthand for that new reaper.</figcaption>
 </figure>

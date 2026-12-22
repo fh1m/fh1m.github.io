@@ -17,10 +17,10 @@ sources:
   - { label: "C++ integral conversion rules", href: "https://eel.is/c++draft/conv.integral" }
   - { label: "Modern Robotics, chapter 13: wheeled mobile robots", href: "https://modernrobotics.northwestern.edu/chapters/chapter13/" }
 ---
-import Fig from "../../components/note/Fig.astro";
-import Gallery from "../../components/note/Gallery.astro";
-import Pull from "../../components/note/Pull.astro";
-import Explore from "../../components/note/Explore.astro";
+import Fig from "@/components/note/Fig";
+import Gallery from "@/components/note/Gallery";
+import Pull from "@/components/note/Pull";
+import Explore from "@/components/note/Explore";
 
 February 2024, a university robotics contest. The team bailed, the last servo burnt out and the components cupboard was empty. What was left: a four-wheel acrylic chassis, an Arduino Uno with an L293D motor shield, an HC-SR04 ultrasonic sensor on a stalk, about four coffees and one night.
 
@@ -53,27 +53,27 @@ Converting an integer to an unsigned eight-bit value wraps modulo 256. So −255
 
 Take the intended pivot request `(-200, +200)`. In the old adapter, both front motors get magnitude 56, both rear motors get 200, and all four are told to go forward. Under the model, the physical sides each average 128. In the corrected adapter, the left pair can actually run backward while the right pair runs forward.
 
-<figure class="wide">
+<figure className="wide">
 <svg viewBox="0 0 1000 380" role="img" aria-labelledby="eb-drive-title eb-drive-desc">
   <title id="eb-drive-title">The same pivot request through the original and corrected motor adapters</title>
   <desc id="eb-drive-desc">With left minus 200 and right plus 200, the original routes a wrapped 56 forward to motors 1 and 2, and 200 forward to motors 3 and 4. Each physical side averages 128 forward. The corrected adapter routes magnitude 200 backward to motors 1 and 3, and magnitude 200 forward to motors 2 and 4. This is a schematic of the declared motor mapping, not a measured trajectory.</desc>
   <defs><marker id="eb-drive-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="context-stroke" /></marker></defs>
   <style>{`.eb-label{font:15px var(--mono);fill:var(--ink)}.eb-title{font:600 18px var(--display);fill:var(--ink-hi)}.eb-frame{fill:var(--surface);stroke:var(--line)}.eb-wheel{fill:var(--raised);stroke:var(--ink)}.eb-motion{fill:none;stroke-width:3;marker-end:url(#eb-drive-arrow)}`}</style>
   {[0,500].map((offset, version) => <g transform={`translate(${offset} 0)`}>
-    <text x="20" y="28" class="eb-title">{version === 0 ? "Original adapter" : "Corrected adapter"}</text>
-    <text x="20" y="57" class="eb-label" style="fill:var(--instrument)">A = −200</text>
-    <text x="250" y="57" class="eb-label" style="fill:var(--action)">B = +200</text>
-    <rect x="168" y="103" width="124" height="200" rx="8" class="eb-frame" />
-    <text x="230" y="132" text-anchor="middle" class="eb-label">front ↑</text>
-    <text x="230" y="208" text-anchor="middle" class="eb-label">chassis</text>
-    {version === 0 ? <g fill="none" stroke-width="2"><path d="M126 146H336" stroke="var(--instrument)" /><path d="M126 260H336" stroke="var(--action)" /></g> : <g fill="none" stroke-width="2"><path d="M109 146H90V260H109" stroke="var(--instrument)" /><path d="M353 146H372V260H353" stroke="var(--action)" /></g>}
+    <text x="20" y="28" className="eb-title">{version === 0 ? "Original adapter" : "Corrected adapter"}</text>
+    <text x="20" y="57" className="eb-label" style={{fill:"var(--instrument)"}}>A = −200</text>
+    <text x="250" y="57" className="eb-label" style={{fill:"var(--action)"}}>B = +200</text>
+    <rect x="168" y="103" width="124" height="200" rx="8" className="eb-frame" />
+    <text x="230" y="132" textAnchor="middle" className="eb-label">front ↑</text>
+    <text x="230" y="208" textAnchor="middle" className="eb-label">chassis</text>
+    {version === 0 ? <g fill="none" strokeWidth="2"><path d="M126 146H336" stroke="var(--instrument)" /><path d="M126 260H336" stroke="var(--action)" /></g> : <g fill="none" strokeWidth="2"><path d="M109 146H90V260H109" stroke="var(--instrument)" /><path d="M353 146H372V260H353" stroke="var(--action)" /></g>}
     {[[126,146,"M1"],[336,146,"M2"],[126,260,"M3"],[336,260,"M4"]].map(([x,y,name], index) => {
       const backward = version === 1 && index % 2 === 0;
       const value = version === 0 && index < 2 ? 56 : 200;
       const colour = (version === 0 ? index < 2 : index % 2 === 0) ? "var(--instrument)" : "var(--action)";
-      return <g><rect x={Number(x)-17} y={Number(y)-27} width="34" height="54" rx="5" class="eb-wheel" /><text x={Number(x)} y={Number(y)-37} text-anchor="middle" class="eb-label">{name}</text><path d={`M${x} ${Number(y)+(backward ? -12 : 12)}V${Number(y)+(backward ? 12 : -12)}`} stroke={colour} class="eb-motion" /><text x={Number(x)} y={Number(y)+49} text-anchor="middle" class="eb-label">{value}</text></g>;
+      return <g><rect x={Number(x)-17} y={Number(y)-27} width="34" height="54" rx="5" className="eb-wheel" /><text x={Number(x)} y={Number(y)-37} textAnchor="middle" className="eb-label">{name}</text><path d={`M${x} ${Number(y)+(backward ? -12 : 12)}V${Number(y)+(backward ? 12 : -12)}`} stroke={colour} className="eb-motion" /><text x={Number(x)} y={Number(y)+49} textAnchor="middle" className="eb-label">{value}</text></g>;
     })}
-    <text x="230" y="350" text-anchor="middle" class="eb-label">{version === 0 ? "Both sides: 128 forward" : "Left back · right forward"}</text>
+    <text x="230" y="350" textAnchor="middle" className="eb-label">{version === 0 ? "Both sides: 128 forward" : "Left back · right forward"}</text>
   </g>)}
 </svg>
 <figcaption>One requested pivot, two mappings. Colours identify the input arguments; arrows show the commanded direction.</figcaption>
