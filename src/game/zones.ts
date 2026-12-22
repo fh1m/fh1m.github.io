@@ -22,7 +22,7 @@ export const ZONE_INFO: ZoneInfo[] = [
   {
     id:"water", objects:["duburi","mongla","mongla-sim","green-at-depth","interview-bottle"], name:"Water", bn:"জল", colour:domainColours.water, form:"A stack for an underwater vehicle",
     line: "Ordinary Wi-Fi and GNSS are not dependable through-water links. An untethered mission has to use the observations and links it actually has, including their age and limits.",
-    real: "On 18 December 2026, Mongla’s ROS 2 mission runner and Rakibul Islam’s Hengla firmware ran the control path untethered in water.",
+    real: "On 18 December 2026, Mongla’s ROS 2 mission runner and Hengla firmware on the team’s SROT board ran the control path untethered in water.",
     specs: [["Thrusters", `${monglaWater.thrusters}`], ["Board loop", `${monglaWater.controlHz} Hz`], ["Video route", `${monglaWater.routeRuns} / ${monglaWater.routeRuns} runs completed`], ["Untethered in film", `${monglaWater.untetheredSeconds} s`], ["SAUVC 2027", "Pre-qualification video submitted"]],
     source: { label: "Watch the run and read what changed", href: monglaWater.href },
   },

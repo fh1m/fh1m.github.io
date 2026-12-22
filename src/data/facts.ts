@@ -89,9 +89,9 @@ export const roles: Role[] = [
     points: [
       "Independent ROS 2 autonomy stack: perception, estimation and a mission language over MAVLink to a 500 Hz control board.",
       "Ran the mission-to-thruster control path untethered in water in December 2026. Five runs of the video route completed on 18 December; Team Compasless submitted the film for SAUVC 2027 pre-qualification.",
-      `One Hailo-8 held two ${hailoSharing.requestedDetectorHz} Hz detection networks plus ${hailoSharing.requestedXfeatHz} Hz XFeat in a ${hailoSharing.durationS} s repeated-frame bench (${hailoSharing.date}); not a live ROS or accuracy result. The control board and firmware are Rakibul Islam's.`,
+      `One Hailo-8 held two ${hailoSharing.requestedDetectorHz} Hz detection networks plus ${hailoSharing.requestedXfeatHz} Hz XFeat in a ${hailoSharing.durationS} s repeated-frame bench (${hailoSharing.date}); not a live ROS or accuracy result.`,
       "Every capability carries the file or the measurement behind it; the blocked rows stay visible.",
-      "Contributor to the SROT control board's Hengla firmware and its Bondor ground station (Rakibul Islam's projects).",
+      "Contributed Hengla depth control, SROT power telemetry and Bondor tooling to the hardware platform led by Rakibul Islam.",
     ],
     source: "mongla, repo",
   },

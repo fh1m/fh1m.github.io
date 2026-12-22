@@ -183,12 +183,12 @@ export const chapters: Chapter[] = [
     title: "Mongla",
     kicker: "The software I'd build if I controlled the whole architecture.",
     body: [
-      "Mongla is named for the port on the Pasur river, the gateway to the Sundarbans. It's an independent ROS 2 autonomy stack for underwater vehicles: perception on a Hailo-8, a right-invariant EKF, and a mission language with explicit vision refusals, over MAVLink to a control board configured for a 500 Hz loop on a dedicated core. The board and its firmware (<a href=\"https://github.com/RakibulIslam1/srot-control-board\">SROT, Hengla</a>) are Rakibul Islam's.",
+      "Mongla is named for the port on the Pasur river, the gateway to the Sundarbans. It links a ROS 2 stack—perception on a Hailo-8, a right-invariant EKF, and a mission language with explicit vision refusals—to a 500 Hz control board over MAVLink. It became the first project of <a href=\"/notes/compasless-photon-to-thrust/\">Compasless</a>, which Rakibul Islam and I started together.",
       `In December we went from Bondor on ropes to untethered missions. On the video night, five runs of the route completed. The <a href="${monglaWater.href}">pool story and submitted SAUVC film</a> show what the control path earned, without counting the earlier Hailo-8 bench as water evidence.`,
       `A ${hailoSharing.durationS} s repeated-frame bench (${hailoSharing.date}) held two ${hailoSharing.requestedDetectorHz} Hz detector workers alongside ${hailoSharing.requestedXfeatHz} Hz XFeat on one Hailo-8. This measures inference-call sharing, not live ROS throughput or water performance.`,
       "The cutaway below shows an earlier five-thruster CAD design. The hull in the pool video is the later seven-thruster platform; those are different records.",
     ],
-    split: { me: "The autonomy stack: perception, estimation, missions, tooling, the measurements.", others: "Rakibul Islam: the SROT board, Hengla firmware, Bondor ground station." },
+    split: { me: "Autonomy, Hengla depth and movement work, power telemetry, and operator tooling.", others: "Rakibul Islam led the vehicle hardware and the SROT platform, including Hengla and Bondor." },
     media: [
       { src: monglaWater.image, alt: monglaWater.imageAlt, caption: "In the water on 18 December 2026. The pre-qualification route used depth, heading and time, not visual guidance.", tier: "Water", wide: true },
       { src: "/media/mongla/perception-preview.webp", alt: "Recorded Mirpur pool footage with a later detector overlay around a gate", caption: "Recorded in Mirpur in 2025, replayed through the detector. The displayed score is not an accuracy evaluation or an in-water Mongla trial.", tier: "Replay" },
