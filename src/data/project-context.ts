@@ -21,7 +21,7 @@ export const projectContext: Record<string, { problem: string; approach: string;
   },
   arati: {
     problem: "Perception, estimation and mission logic share a computer, but the control loop cannot wait for whichever model or process happens to be busy. A capability also needs a launchable path, not merely a class somewhere in the source tree.",
-    approach: "Arati separates the ROS 2 autonomy computer from the real-time control board through MAVLink. My work covers perception, estimation, mission execution, tooling and the evidence behind the claims. The SROT board and Hengla firmware are Rakibul Islam's work; Bondor is his ground station, to which I contributed.",
+    approach: "MAVLink joins Arati’s ROS 2 autonomy to the real-time board. I worked on perception, estimation, mission execution, Hengla control firmware, power-board telemetry and Bondor tools. Rakibul Islam led vehicle hardware and the SROT platform.",
     boundary: "The December 2026 runs validate the tested mission, board control and cutoff path on this hull in a pool. They do not validate live underwater perception, localization, distance moves or position hold. Earlier replay, bench and simulation results retain their own scope.",
   },
   "arati-sim": {

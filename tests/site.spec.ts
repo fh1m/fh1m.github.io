@@ -76,3 +76,21 @@ test("phone width does not scroll sideways", async ({ page }) => {
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
 });
+
+const DIAGRAM_PAGES = CONTENT.filter((p) => readFileSync(join(OUT, p, "index.html"), "utf8").includes('class="x wide"'));
+for (const path of DIAGRAM_PAGES) {
+  test(`interactive diagrams mount on ${path}`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (m) => ["error", "warning"].includes(m.type()) && m.text().includes("diagram") && errors.push(m.text()));
+    await page.goto(path);
+    const bodies = page.locator("figure.x .x-body");
+    const n = await bodies.count();
+    expect(n).toBeGreaterThan(0);
+    for (let i = 0; i < n; i++) {
+      await bodies.nth(i).scrollIntoViewIfNeeded();
+      await expect(bodies.nth(i)).toHaveAttribute("data-state", "ready", { timeout: 10_000 });
+    }
+    expect(errors).toEqual([]);
+  });
+}

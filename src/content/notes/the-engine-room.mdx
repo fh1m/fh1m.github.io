@@ -23,7 +23,7 @@ The report is useful partly because its language is too confident. “Nothing ho
 
 ## 1 · Give control its own deadline
 
-Rakibul Islam's board and firmware run the low-level 500 Hz sensor/control/motor loop on an ESP32 core. The Pi hosts perception and mission-level software. Separating those tasks keeps a Python inference call out of the board's control task; it does not mean perception costs nothing or that the vehicle has no other communication and scheduling delays.
+The SROT board and its Hengla firmware (led by Rakibul Islam, with my control contributions) run the low-level 500 Hz sensor/control/motor loop on an ESP32 core. The Pi hosts perception and mission-level software. Separating those tasks keeps a Python inference call out of the board's control task; it does not mean perception costs nothing or that the vehicle has no other communication and scheduling delays.
 
 <Fig src="/media/arati-docs/cores.webp" alt="Documented ESP32 task split: sensors, control and DShot at 500 Hz on core 1, with MAVLink, display, radio and SD tasks on core 0" caption="The board's documented task budgets. Separate cores still share a chip and resources; this diagram alone does not prove a worst-case deadline or unchanged jitter under every load. Board and firmware: Rakibul Islam." wide />
 

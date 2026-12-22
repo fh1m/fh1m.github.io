@@ -152,10 +152,6 @@ figcaption, .source { margin-top: 0.6rem; color: var(--dim); font-size: var(--s-
 .term pre { color: var(--measured); }
 .term figcaption { margin: 0 0 0.4rem; }
 
-.explore-frame { border: 1px dashed var(--line-2); padding: var(--space-3); min-height: 9rem; display: grid; align-content: center; gap: 0.4rem; }
-.explore-label { color: var(--ink-hi); }
-.explore-label span { font-family: var(--mono); font-size: var(--s-1); color: var(--faint); margin-right: 0.5rem; }
-.explore-hint { color: var(--dim); font-size: var(--s-1); }
 
 .table-scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: var(--s-1); line-height: 1.45; }

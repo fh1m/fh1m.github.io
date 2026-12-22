@@ -1,0 +1,42 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+
+type Mod = { mount: (el: HTMLElement, bus: EventTarget) => void };
+const EXPLORABLES: Record<string, () => Promise<Mod>> = {
+  colour: () => import("@/explore/colour"), floor: () => import("@/explore/floor"), fossil: () => import("@/explore/fossil"),
+  gaps: () => import("@/explore/gaps"), imu: () => import("@/explore/imu"), radio: () => import("@/explore/radio"),
+  replay: () => import("@/explore/replay"), robosub: () => import("@/explore/robosub"), snell: () => import("@/explore/snell"),
+  wire: () => import("@/explore/wire"), filter: () => import("@/explore/filter"), liveness: () => import("@/explore/liveness"),
+};
+const BENCHES: Record<string, () => Promise<Mod>> = {
+  delay: () => import("@/benches/delay"), "depth-scale": () => import("@/benches/depth-scale"), ebhapa: () => import("@/benches/ebhapa"),
+  gimbal: () => import("@/benches/gimbal"), "ik-arm": () => import("@/benches/ik-arm"), query: () => import("@/benches/query"),
+  "time-units": () => import("@/benches/time-units"), "colour-depth": () => import("@/benches/colour-depth"), haar: () => import("@/benches/haar"),
+  hull: () => import("@/benches/hull"), liars: () => import("@/benches/liars"), recorder: () => import("@/benches/recorder"), robosub: () => import("@/benches/robosub"),
+};
+let bus: EventTarget | undefined;
+
+/** Mounts an interactive diagram when it scrolls near. Before that, and without JS, the fallback text stands in. */
+export default function ExploreMount({ id, bench, fallback }: { id?: string; bench?: string; fallback: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [state, setState] = useState<"wait" | "ready" | "error">("wait");
+  useEffect(() => {
+    const el = ref.current;
+    const load = id ? EXPLORABLES[id] : bench ? BENCHES[bench] : undefined;
+    if (!el || !load) { setState("error"); return; }
+    let done = false;
+    const io = new IntersectionObserver(async ([e]) => {
+      if (!e.isIntersecting || done) return;
+      done = true; io.disconnect();
+      try { const m = await load(); el.replaceChildren(); m.mount(el, (bus ??= new EventTarget())); setState("ready"); }
+      catch (err) { console.warn("diagram failed", id ?? bench, err); setState("error"); }
+    }, { rootMargin: "300px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [id, bench]);
+  return (
+    <div className="x-body" ref={ref} data-state={state}>
+      <p className="x-wait">{state === "error" ? "This diagram did not load. The text around it says the same thing in words." : fallback}</p>
+    </div>
+  );
+}
