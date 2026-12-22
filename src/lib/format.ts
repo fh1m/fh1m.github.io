@@ -8,3 +8,5 @@ export function formatDate(value: string): string {
 }
 /** Internal hrefs from the data files predate trailing slashes. */
 export const href = (h: string) => (h.startsWith("/") && !h.includes("#") && !h.endsWith("/") ? `${h}/` : h);
+/** Charts and diagrams are shown whole on paper; photographs are allowed to fill the frame. */
+export const isPlot = (src?: string) => !!src && (/\.svg$|pipeline|budget|_vs_|sweep|error|breakdown|thirty|one_try|range|split|states/.test(src));

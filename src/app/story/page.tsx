@@ -1,38 +1,29 @@
 import type { Metadata } from "next";
 import { chapters } from "@/data/story";
 import { Media } from "@/components/Media";
-import { href } from "@/lib/format";
+import { href, isPlot } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Story", alternates: { canonical: "/story/" } };
 
 export default function Story() {
   return (
-    <div className="page">
-      <header className="page-head">
-        <h1>Story</h1>
-        <p>The work in the order it happened, with what I did, what the team did and what others did.</p>
-      </header>
-      {chapters.map((c) => (
-        <section key={c.id} id={c.id} className="section prose" aria-labelledby={`c-${c.id}`}>
-          <p className="meta">{c.when}</p>
-          <h2 id={`c-${c.id}`} style={{ marginTop: "0.4rem" }}>{c.title}</h2>
-          <p style={{ color: "var(--dim)", fontStyle: "italic" }}>{c.kicker}</p>
-          {c.body.map((para, i) => <p key={i} dangerouslySetInnerHTML={{ __html: para }} />)}
-          {c.split && (
-            <div className="split">
-              <div><h3>I did</h3><p dangerouslySetInnerHTML={{ __html: c.split.me }} /></div>
-              {c.split.team && <div><h3>The team did</h3><p dangerouslySetInnerHTML={{ __html: c.split.team }} /></div>}
-              {c.split.others && <div><h3>Others did</h3><p dangerouslySetInnerHTML={{ __html: c.split.others }} /></div>}
+    <div className="page story">
+      <header className="page-head"><h1>How I ended up here</h1><p>In order, with who did what. I didn’t build most of this alone and I’m not going to pretend otherwise.</p></header>
+      {chapters.map((c) => {
+        const [lead, ...rest] = c.media;
+        return (
+          <section key={c.id} id={c.id} className="chapter" aria-labelledby={`c-${c.id}`}>
+            <header><p className="meta">{c.when}</p><h2 id={`c-${c.id}`}>{c.title}</h2><p>{c.kicker}</p></header>
+            {lead && <div className="chapter-lead" data-plot={isPlot(lead.src) || lead.tier === "Doc" || lead.tier === "Bench" || /nvim|notes\//.test(lead.src) || undefined}><Media src={lead.src} alt={lead.alt} caption={lead.caption} /></div>}
+            <div className="prose">
+              {c.body.map((para, i) => <p key={i} dangerouslySetInnerHTML={{ __html: para }} />)}
+              {c.split && <dl className="split"><dt>Me</dt><dd dangerouslySetInnerHTML={{ __html: c.split.me }} />{c.split.team && <><dt>The team</dt><dd dangerouslySetInnerHTML={{ __html: c.split.team }} /></>}{c.split.others && <><dt>Others</dt><dd dangerouslySetInnerHTML={{ __html: c.split.others }} /></>}</dl>}
+              {rest.length > 0 && <div className="gallery wide">{rest.map((m) => <Media key={m.src} src={m.src} alt={m.alt} caption={m.caption} />)}</div>}
+              {c.notes.length > 0 && <p className="links">{c.notes.map((n) => <a key={n.href} href={href(n.href)}>{n.label}</a>)}</p>}
             </div>
-          )}
-          {c.media.length > 0 && (
-            <div className="gallery wide">
-              {c.media.map((m) => <Media key={m.src} src={m.src} alt={m.alt} caption={`${m.caption} <span class="credit">[${m.tier}]</span>`} />)}
-            </div>
-          )}
-          {c.notes.length > 0 && <p className="meta">{c.notes.map((n, i) => <span key={n.href}>{i > 0 && " · "}<a href={href(n.href)}>{n.label}</a></span>)}</p>}
-        </section>
-      ))}
+          </section>
+        );
+      })}
     </div>
   );
 }

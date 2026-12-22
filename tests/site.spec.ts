@@ -56,7 +56,7 @@ test.describe("without JavaScript", () => {
   test("a note is fully readable", async ({ page }) => {
     await page.goto("/notes/the-frame-age-problem/");
     await expect(page.locator("h1")).toHaveText("The frame-age problem");
-    expect((await page.locator(".prose").innerText()).length).toBeGreaterThan(3000);
+    expect((await page.locator(".prose").first().innerText()).length).toBeGreaterThan(3000);
   });
 });
 
@@ -94,3 +94,60 @@ for (const path of DIAGRAM_PAGES) {
     expect(errors).toEqual([]);
   });
 }
+
+test.describe("the front page's machines", () => {
+  test("letting go starts the film, and it can be held again", async ({ page }) => {
+    await page.goto("/");
+    const grip = page.locator(".release .grip");
+    await expect(grip).toHaveText("Let go");
+    await grip.click();
+    await expect(page.locator(".release")).toHaveAttribute("data-state", "gone");
+    await expect(grip).toHaveText("Hold it again", { timeout: 15_000 });
+  });
+
+  test("a frozen camera stops being believed after 0.4 s, by keyboard too", async ({ page }) => {
+    await page.goto("/");
+    const grip = page.locator(".frozen .grip"), now = page.locator(".frozen-rules p").nth(1);
+    await grip.scrollIntoViewIfNeeded(); await grip.focus();
+    await page.keyboard.down("Space");
+    await expect(now).toContainText("can’t see");
+    await page.keyboard.up("Space");
+    await expect(now).toContainText("Moving");
+  });
+
+  test("the late eye changes the distance by the geometry it claims", async ({ page }) => {
+    await page.goto("/");
+    const eye = page.locator(".eyes input");
+    await eye.fill("0"); await expect(page.locator(".eyes-ctl span")).toContainText("blink together");
+    await eye.fill("12"); await expect(page.locator(".eyes-ctl span")).toContainText("2.50"); // 2 m * 60 mm / (60 - 12) mm
+  });
+
+  test("without WebGL the hull is a picture and the page still works", async ({ page }) => {
+    await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, t: string, ...a: unknown[]) { return t.startsWith("webgl") ? null : (g as Function).call(this, t, ...a); } as typeof g; });
+    await page.goto("/");
+    await page.locator(".hull").scrollIntoViewIfNeeded();
+    await expect(page.locator(".hull-stage img")).toBeVisible();
+    await expect(page.locator(".hull-ctl")).toHaveCount(0);
+  });
+
+  test("reduced motion shows finished states and plays nothing", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/"); await page.waitForTimeout(800);
+    expect(await page.evaluate(() => [...document.querySelectorAll("video")].every((v) => v.paused))).toBe(true);
+    await page.locator(".bhapa-floor").scrollIntoViewIfNeeded();
+    await expect(page.locator(".bhapa-ctl p")).toContainText("%");
+  });
+
+  test("proof is one press from the opening", async ({ page }) => {
+    await page.goto("/"); await page.click("text=See the proof");
+    await expect(page.locator("#proof-h")).toBeInViewport();
+  });
+});
+
+for (const width of [360, 430, 820]) test(`nothing spills sideways at ${width}`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 850 });
+  for (const path of ["/", "/work/", "/work/arati/", "/work/e-bhapa/", "/notes/", "/notes/rockets/", "/lessons/", "/story/", "/cv/", "/now/"]) {
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
+  }
+});

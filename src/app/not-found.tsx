@@ -1,9 +1,5 @@
-import Link from "next/link";
 export default function NotFound() {
   return (
-    <div className="page">
-      <header className="page-head"><h1>Not here</h1><p>That address does not exist, or it moved in the rebuild.</p></header>
-      <p><Link href="/">Start from the index</Link>, or try <Link href="/notes/">Notes</Link> and <Link href="/work/">Work</Link>.</p>
-    </div>
+    <div className="page"><header className="page-head"><h1>I let go of this page and it didn’t come back.</h1><p>Try <a href="/work/">the work</a>, <a href="/notes/">the notes</a>, or <a href="/">start again</a>.</p></header></div>
   );
 }

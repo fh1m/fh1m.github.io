@@ -1,0 +1,40 @@
+/*
+ * The phone and tablet pass. Not a squeeze of the desktop: each scene is recomposed for a tall frame
+ * and a thumb. Pictures come first, words sit under them, and nothing depends on hover.
+ */
+@media screen and (max-width: 60rem) {
+  .who { grid-template-columns: 1fr; } .who-face { grid-column: 1; grid-row: 1; height: auto; max-height: none; aspect-ratio: 4 / 5; object-position: 50% 20%; } .who-words { grid-row: 2; padding: 2.5rem var(--gutter) 5rem; max-width: 40rem; }
+  .bhapa-words, .bhapa-floor, .bhapa-real, .bhapa-cat { grid-column: 1 / -1; } .bhapa-floor { max-width: none; } .bhapa-real { margin-right: calc(-1 * var(--gutter)); } .bhapa-cat { max-width: 26rem; justify-self: end; width: 72%; }
+  .tv { display: block; } .tv img { height: auto; aspect-ratio: 1; object-position: 20% 0; } .tv-words { padding: 2.2rem var(--gutter) 5rem; }
+  .us-lead, .us-fact, .us .links { grid-column: 1 / -1; }
+  .eyes-words, .eyes-fig { grid-column: 1 / -1; } .eyes-fig svg { max-height: none; }
+  .reads h2, .reads ul, .reads .links, .reads-people { grid-column: 1 / -1; }
+  .proof li a { grid-template-columns: 1fr; padding: 1.1rem 0; }
+  .roll { grid-template-columns: 1fr; margin: 0; } .roll-pane { display: none; } .roll ul { padding: 0; display: grid; gap: 2.8rem; } .roll li a { padding: 0; } .roll-own { display: block; grid-column: 1 / -1; width: calc(100% + 2 * var(--gutter)); max-width: none; margin: 0 calc(-1 * var(--gutter)) .5rem; aspect-ratio: 4 / 3; object-fit: cover; } .roll-own[data-plot] { object-fit: contain; background: #0000003d; padding: .6rem; }
+  .roll-name, .roll li[data-on] a .roll-name { color: var(--paper); translate: none; } .roll-when { grid-row: auto; grid-column: 1 / -1; } .roll h2 { padding: 2rem 0 1.4rem; }
+  .dense .roll ul { gap: 1.9rem; } .dense .roll-own { width: 100%; margin: 0 0 .5rem; aspect-ratio: 16 / 9; }
+  .project-facts, .project-words { grid-column: 1 / -1; } .project-facts { grid-template-columns: 1fr 1fr; } .project-pics { grid-template-columns: 1fr; } .project-pics .media { grid-column: 1 / -1; margin-inline: calc(-1 * var(--gutter)); } .project-pics figcaption { padding-inline: var(--gutter); }
+  .chapter .prose { margin-left: 0; } .wrongs a { grid-template-columns: 1fr; gap: .6rem; } .cv-row { grid-template-columns: 1fr; }
+}
+@media screen and (max-width: 45rem) {
+  .bar { gap: .2rem 1.1rem; padding-block: .7rem; } .bar .me { font-size: 0; } .bar .me::after { content: "Fahim"; font-size: var(--f-s); } .bar a { padding: .7rem 0; } .bar a[href^="mailto"] { display: none; }
+  /* Hero: the tall film, hands coming up from your side of the screen; the words float in the open water above them. */
+  .release { background: #0b1712; } .release video, .release-still { height: 68svh; -webkit-mask-image: linear-gradient(#000 74%, #0000); mask-image: linear-gradient(#000 74%, #0000); } .release video, .release-still img { object-position: 50% 92%; }
+  .release-words { top: auto; bottom: 1.2rem; translate: none; width: auto; right: var(--gutter); gap: .8rem; } .release-words > p { font-size: var(--f-m); line-height: 1.38; }
+  .release-act { flex-wrap: wrap; gap: .4rem 1.5rem; } .release-act .grip { width: 100%; min-height: 3.4rem; } .release-act a { padding: .7rem 0; }
+  .grip { min-height: 3.25rem; }
+  .solve a { min-height: 3.2rem; } .solve span { display: none; }
+  .links { gap: .2rem 1.5rem; } .links a { padding: .6rem 0; }
+  /* Strips turn into a stack you scroll through; whichever is in the middle opens by itself. */
+  .gone h2 { position: static; padding: 5rem var(--gutter) 1.6rem; text-shadow: none; } .gone { display: flex; flex-direction: column-reverse; } .strips { flex-direction: column; height: auto; min-height: 0; } .strips::after { display: none; } .strip, .strips:not(:hover, :focus-within) .strip:first-child, .strip:hover { flex: none; height: 62svh; } .strip :is(img, video) { filter: brightness(.88) !important; } .strip-words span span, .strip > .strip-words > span { opacity: 1 !important; }
+  .bhapa-floor { margin-inline: calc(-1 * var(--gutter)); width: calc(100% + 2 * var(--gutter)); } .bhapa-ctl { padding-inline: var(--gutter); }
+  .boring { height: auto; } .boring video { height: auto; aspect-ratio: 1; object-position: 42% 50%; } .boring-words { position: static; padding: 1.8rem var(--gutter) 0; } .us { padding-top: 5rem; } .us-two { grid-template-columns: 1fr; gap: 1.2rem; }
+  .hull { height: auto; min-height: 0; display: grid; } .hull-top, .hull-ctl { position: relative; inset: auto; padding-inline: var(--gutter); } .hull-top { padding-top: 5rem; max-width: none; } .hull-top p { min-height: 4.6em; } .hull-stage { position: relative; height: 58svh; } .hull-stage { order: 2; } .hull-top { order: 1; } .hull-ctl { order: 3; padding-bottom: 3rem; } .hull-ctl .grip { width: 100%; } .hull-ctl .choice { gap: 0 1.4rem; } .hull-ctl .small { margin: 0; }
+  .frozen-words { padding-top: 40svh; background: linear-gradient(#0000 20%, #06100ff0 62%); } .frozen-rules { grid-template-columns: 1fr; gap: 1rem; } .frozen-rules b { min-height: 1.4em; } .frozen-act .grip { width: 100%; min-height: 4rem; touch-action: none; -webkit-touch-callout: none; }
+  .eyes-fig { margin-inline: calc(-.4 * var(--gutter)); } .eyes-ctl span { min-height: 3.9em; }
+  .project-head h1 { font-size: clamp(2.9rem, 15vw, 5rem); } .project[data-photo] .project-head { min-height: 0; padding-top: 56svh; } .project[data-photo] .project-head img { height: 64svh; object-position: 45% 50%; -webkit-mask-image: linear-gradient(#000 60%, #0000); mask-image: linear-gradient(#000 60%, #0000); } .project[data-photo] .project-head::after { display: none; } .turns text { font-size: 25px; } .chapter-lead img { max-height: 70svh; } .turns svg { width: 165%; max-width: none; margin-left: -32%; } .turns { overflow: hidden; }
+  .split { grid-template-columns: 1fr; gap: .3rem; } .split dd { margin-bottom: 1rem; }
+  .prose .wide { width: 100%; margin-left: 0; translate: none; } .foot .mail { display: grid; gap: .2rem; justify-items: start; } .foot-base { line-height: 1.7; }
+}
+/* Upright tablet: the open water is above the robot, so the words go there. */
+@media screen and (min-width: 45.01rem) and (max-aspect-ratio: 4/5) { .release-words { top: 13%; translate: none; width: 32rem; } }

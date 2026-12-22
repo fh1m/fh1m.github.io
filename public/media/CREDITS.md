@@ -205,3 +205,13 @@ On 20 November 2026, `arati-docs/frame-budget.svg` was removed from the publishe
 ## Arati in water, December 2026
 
 `media/arati/sauvc-pool.mp4`: Team Compasless, filmed 18 December 2026. Full-length portfolio derivative (1280×720, 30 fps, H.264, 44.07 s) of the [project site's public web encode](https://compasless.github.io/arati_ws/assets/video/sauvc-2027-prequal.mp4), with that encode's stereo AAC soundtrack copied without re-encoding; no shot was removed or added. The web edition differs from the submitted film only in its on-screen captions, which carry the name Arati and its current addresses. The [original file exactly as submitted](https://github.com/Compasless/arati_ws/releases/tag/sauvc-2027-prequal) remains at the project release. `media/arati/sauvc-pool.webp` is an underwater close-up from 34.4 s, just before the cutoff (cropped from the split-screen film, resized to 1200×676). Neither is CAD, a reenactment or a competition qualification claim.
+
+## The 2026-12-23 rebuild (`media/v1/`, made by `scripts/encode-v1-media.sh`)
+
+`release-wide` and `release-tall`: Team Compasless, 18 December 2026, the first 8.3 s of the poolside camera's take, filmed from directly above. The wide version is turned a quarter to put the pool edge along the bottom and both are lightly denoised, downscaled and shown darker by CSS. Whose hands these are is not stated anywhere on the site.
+
+`boring`: the underwater camera from the same session, 8 s, from the graded master of the publicly released film.
+
+`engine`: 7 s of `archive/engine-test.mp4`, a team milestone (see its own entry). `floor`: 12 s of `archive/reference-pool.mp4`, recorded in 2025; on the front page it stands in for a downward camera, and the page says the two answers over it are acted out.
+
+`og.jpg`: a 1200x630 capture of the front page's opening.

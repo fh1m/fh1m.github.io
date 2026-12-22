@@ -7,10 +7,10 @@ export function parseHull(buf: ArrayBuffer) {
   let off = 32, dirs = new Float32Array(0);
   if (version >= 3) { const n = dv.getUint16(off, true); off += 2; dirs = new Float32Array(buf.slice(off, off + n * 12)); off += n * 12; }
   const pos = new Int16Array(buf.slice(off, off + nv * 6)); off += nv * 6;
-  if (version >= 2) off += nv * 3;
+  const col = version >= 2 ? new Uint8Array(buf.slice(off, off + nv * 3)) : null; if (col) off += nv * 3;
   const parts = version >= 3 ? new Uint8Array(buf.slice(off, off + nv)) : new Uint8Array(nv); if (version >= 3) off += nv;
   const idx = idxBytes === 2 ? new Uint16Array(buf.slice(off, off + nt * 6)) : new Uint32Array(buf.slice(off, off + nt * 12));
   const base = new Float32Array(nv * 3);
   for (let i = 0; i < nv * 3; i++) base[i] = pos[i] / 32767;
-  return { base, parts, dirs: dirs.length ? dirs : new Float32Array(3), idx };
+  return { base, col, parts, dirs: dirs.length ? dirs : new Float32Array(3), idx };
 }

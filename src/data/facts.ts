@@ -18,7 +18,7 @@ export const person = {
   github: "https://github.com/fh1m",
   linkedin: "https://www.linkedin.com/in/fahim-faisal-10615322a/" as string | null, // as listed on bracuduburi.com/team/2026
   place: "Dhaka, Bangladesh",
-  line: "Autonomy and robotics: perception, control, embedded.",
+  line: "Autonomy engineer: perception, control and the firmware between them.",
   source: "cv26",
 } as const;
 
@@ -83,12 +83,13 @@ export const roles: Role[] = [
     source: "cv26, arati, user",
   },
   {
-    org: "Arati (independent)", title: "Author · autonomy stack for AUVs", dates: "Apr 2026 – present", url: "https://github.com/Compasless/arati_ws",
+    org: "Compasless", title: "Co-founder, with Rakibul Islam · autonomy for Arati, our underwater robot", dates: "Arati since Apr 2026", url: "https://github.com/Compasless/arati_ws",
     points: [
-      "Independent ROS 2 autonomy stack: perception, estimation and a mission language over MAVLink to a 500 Hz control board.",
+      "Wrote the open-source ROS 2 autonomy stack (MIT): perception, estimation and a mission language over MAVLink to a 500 Hz control board.",
       "Ran the mission-to-thruster control path untethered in water in December 2026. Five runs of the video route completed on 18 December; Team Compasless submitted the film for SAUVC 2027 pre-qualification.",
       `One Hailo-8 held two ${hailoSharing.requestedDetectorHz} Hz detection networks plus ${hailoSharing.requestedXfeatHz} Hz XFeat in a ${hailoSharing.durationS} s repeated-frame bench (${hailoSharing.date}); not a live ROS or accuracy result.`,
-      "Every capability carries the file or the measurement behind it; the blocked rows stay visible.",
+      "Found and fixed a position hold that accepted a frozen camera as proof of holding still; covered by tests, not yet pool-tested.",
+      "Building Durbin, a stereo camera whose two shutters fire on one pulse: 86,456 of 86,456 exposures per eye in a twelve-minute bench run.",
       "Contributed Hengla depth control, SROT power telemetry and Bondor tooling to the hardware platform led by Rakibul Islam.",
     ],
     source: "arati, repo",

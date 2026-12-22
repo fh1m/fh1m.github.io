@@ -1,39 +1,16 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { allNotes, seriesTitle, type Note } from "@/lib/notes";
-import { formatDate } from "@/lib/format";
-
-export const metadata: Metadata = { title: "Notes", alternates: { canonical: "/notes/" } };
-
+import Roll from "@/components/Roll";
+import { formatDate, isPlot } from "@/lib/format";
+export const metadata: Metadata = { title: "Notes", description: "Field notes, investigations, and old work graded again.", alternates: { canonical: "/notes/" } };
 export default function Notes() {
   const notes = allNotes();
-  const series = Object.keys(seriesTitle) as Note["series"][];
+  const items = (Object.keys(seriesTitle) as Note["series"][]).flatMap((s) => notes.filter((n) => n.series === s).sort((a, b) => a.part - b.part)
+    .map((n, i) => ({ href: `/notes/${n.slug}/`, title: n.title, line: n.dek, when: formatDate(n.date), img: n.hero, plot: n.heroPlot || isPlot(n.hero), group: i ? undefined : seriesTitle[s] })));
   return (
-    <div className="page">
-      <header className="page-head">
-        <h1>Notes</h1>
-        <p>Field notes, investigations and re-graded old work, grouped by the question they keep returning to.</p>
-      </header>
-      {series.map((s) => {
-        const list = notes.filter((n) => n.series === s).sort((a, b) => a.part - b.part);
-        if (!list.length) return null;
-        return (
-          <section key={s} className="section" aria-labelledby={`s-${s}`}>
-            <h2 id={`s-${s}`}>{seriesTitle[s]}</h2>
-            <ul className="rows">
-              {list.map((n) => (
-                <li key={n.slug}>
-                  <Link href={`/notes/${n.slug}/`}>
-                    <span className="row-title">{n.title}</span>
-                    <span className="row-meta">{formatDate(n.date)}</span>
-                    <span className="row-text">{n.dek}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+    <div className="page dense">
+      <header className="page-head"><h1>I write down what broke</h1><p>Long ones, mostly. Start anywhere; the robot doesn’t work at the beginning of any of them.</p></header>
+      <Roll items={items} />
     </div>
   );
 }

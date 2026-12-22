@@ -1,4 +1,9 @@
 export const projectContext: Record<string, { problem: string; approach: string; boundary: string }> = {
+  durbin: {
+    problem: "A stereo camera measures distance by comparing two pictures of the same instant. If the robot is moving and one shutter is a few milliseconds late, the pictures are of two different instants and the distance is wrong. Nothing in the picture tells you.",
+    approach: "One microcontroller pulse triggers both global-shutter cameras. Each camera's strobe comes back on its own wire, so I know when the exposure really began rather than when a frame turned up over USB. An inertial unit is stamped on the same clock. When the calibration board was printed with the wrong border, no tag was found at all, so there is now a test that fails if that border ever returns.",
+    boundary: "Everything here is a bench measurement. Calibration, depth and odometry are not done, and Durbin has never been in water. Above roughly 1.8 ms of exposure the cameras drop to 60 pictures a second.",
+  },
   aerd: {
     problem: "A rocket test needs more than an ignition. Guidance, data acquisition, a predicted trajectory and recovery all have to describe the same vehicle. Procurement is part of the design: it determines which sensors and components are actually available.",
     approach: "My work spanned a ROS 2 Humble data-acquisition stack, RocketPy trajectory prediction checked against flight-test data, parachute work and procurement. I also led the first version of a flight computer for a monocopter UAV and worked with Pixhawk, Betaflight and visual SLAM. AERD's engine and balloon work were team efforts, hosted and supported by AIUB.",

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { lessons } from "@/data/lessons";
 import { formatDate } from "@/lib/format";
@@ -22,11 +21,11 @@ export default async function Lesson({ params }: { params: Promise<{ slug: strin
     <article className="page">
       <header className="page-head">
         <h1>{l.title}</h1>
-        <p className="meta"><Link href="/lessons/">Lessons</Link> · {l.id} · {formatDate(l.date)}</p>
+        <p className="meta"><a href="/lessons/">Things I got wrong</a>, {formatDate(l.date)}</p>
       </header>
       <div className="prose">
         <h2>What happened</h2><p dangerouslySetInnerHTML={{ __html: l.driving }} />
-        <h2>What we believed</h2><p dangerouslySetInnerHTML={{ __html: l.believed }} />
+        <h2>What we believed</h2><p><s dangerouslySetInnerHTML={{ __html: l.believed }} /></p>
         <h2>What was true</h2><p dangerouslySetInnerHTML={{ __html: l.truth }} />
         <h2>The lesson</h2><p dangerouslySetInnerHTML={{ __html: l.lesson }} />
         <h2>What I do now</h2><p dangerouslySetInnerHTML={{ __html: l.recommendation }} />
