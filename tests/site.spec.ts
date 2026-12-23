@@ -305,3 +305,11 @@ test.describe("robots on the turntable", () => {
     await expect(page.locator(".pair-stage img")).toBeVisible(); await expect(page.locator(".pair .credit")).toContainText("BRACU Duburi"); await expect(page.locator(".pair .fader")).toHaveCount(0);
   });
 });
+test("the saved flight lands where the file says", async ({ page }) => {
+  await page.goto("/work/aerd/"); const box = page.locator(".x").filter({ hasText: "2:12" }); await box.scrollIntoViewIfNeeded(); const time = box.getByRole("slider", { name: "Time" }); await time.waitFor(); await page.waitForTimeout(400);
+  await time.focus(); await page.keyboard.press("End"); await expect(box.locator(".readout")).toContainText("2.1 km from where it started", { timeout: 15_000 }); await box.getByRole("button", { name: "From above" }).click(); await expect(box.getByRole("button", { name: "From the side" })).toBeVisible();
+});
+test("the sonar's edge is 300 metres or 30 centimetres, depending who you ask", async ({ page }) => {
+  await page.goto("/notes/reading-the-ping360/"); const box = page.locator(".x").first(); await box.scrollIntoViewIfNeeded(); const turn = box.getByRole("slider", { name: "Direction" }); await turn.waitFor(); await turn.focus(); await page.keyboard.press("Home");
+  await expect(box.locator(".readout")).toContainText("300 metres"); await box.getByRole("button", { name: "What was true" }).click(); await expect(box.locator(".readout")).toContainText("30 centimetres");
+});

@@ -239,3 +239,8 @@ On 20 November 2026, `arati-docs/frame-budget.svg` was removed from the publishe
 
 - `duburi`, `dubomini`: made here from BRACU Duburi's CAD of its two vehicles, May 2026. The mechanical design is the team's. Only pictures are published, not the CAD.
 - `arati-first`: made here from Compasless's CAD of Arati's first hull, 20 September 2026. Rakibul Islam leads the hardware.
+
+## Data drawn on the page
+
+- `notes/ping-turn.webp`: one turn of a Ping360 sonar, recorded by Fahim's logger on 17 December 2025. One pixel is one number.
+- `src/benches/flight.json`: one simulated flight of RocketPy's sample rocket, saved by Fahim on 31 March 2024. RocketPy is MIT licensed.

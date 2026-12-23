@@ -12,6 +12,7 @@ sources:
 ---
 
 import Fig from "@/components/note/Fig";
+import Explore from "@/components/note/Explore";
 
 A sonar shouts in one direction and listens. Then it turns a little and shouts again. After a few hundred of those you get a picture, and everybody looks at the picture.
 
@@ -64,7 +65,15 @@ I’d written 25 *micro*seconds.
 
 A thousand times too far. It was in the detector, and it was in the logger as well. Every byte coming off that sonar was right. The picture had a lovely shape. The wall was just in another district.
 
-I found it in 2026, by reading the manual next to the code. I’ve left it in. I didn’t want to tidy it up and have it look as if I’d always known.
+Here’s one whole turn, from 17 December 2025. It’s what the sonar really said, all 80,000 numbers of it.
+
+<Explore bench="ping" title="One turn of the sonar" hint="Turn it. Then change your mind about how far away everything is." fallback="A round picture, bright in the middle and fading evenly outwards, nearly the same in every direction. My program labelled its edge 300 metres. It was 30 centimetres." />
+
+My program thought the edge of that picture was 300 metres away. [The sonar only reaches about 50](https://bluerobotics.com/store/sonars/imaging-sonars/ping360-sonar-r1-rp). Nobody noticed. I was nobody.
+
+It’s 30 centimetres. And it’s nearly the same whichever way it’s facing, so I don’t think it’s a room. I think it’s mostly a sonar listening to itself shout.
+
+I found the mistake in 2026, by reading the manual next to the code. I’ve left it in. I didn’t want to tidy it up and have it look as if I’d always known.
 
 ## “Object detected”
 
@@ -78,7 +87,7 @@ It was a drawing on a screen, and I’m glad.
 
 ## Whose is what
 
-I wrote the logger, the viewers and the detector. (One of them’s called `lol.py`. I have no defence.) Three helper files belong to other people, and I changed them because they didn’t do what I needed. Their names are still at the top. The recordings came from [Junayed’s Ping360 repository](https://github.com/junayed/Sonar-Data-Collection-Analysis-AI-Ping360-Bluerobotics).
+I wrote the logger, the viewers and the detector. (One of them’s called `lol.py`. I have no defence.) Three helper files belong to other people, and I changed them because they didn’t do what I needed. Their names are still at the top. The turn above is from my logger. The other recordings I worked with came from [Junayed’s Ping360 repository](https://github.com/junayed/Sonar-Data-Collection-Analysis-AI-Ping360-Bluerobotics).
 
 To write your own firmware you’d have to know what happens *inside*: when it shouts, how it turns, what it does when it goes wrong. I only ever had the outside. [The manual](https://docs.bluerobotics.com/ping-protocol/pingmessage-ping360/) and [their library](https://github.com/bluerobotics/ping-python) are good, and they stop at the lid.
 

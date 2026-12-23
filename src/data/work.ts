@@ -50,7 +50,7 @@ export const work: Record<string, Work> = {
     shots: [["/media/lab/sim-rover-terrain.webp", "Its world so far: a simulated one."]],
   },
   aerd: {
-    kind: ["robots"], name: "Rockets", win: ["/media/aerd/cover.webp"], win2: ["/media/archive/engine-test.webp"], play: [["chute", "When do you open the parachute?", "Too early and it drifts. Too late and it tears."]],
+    kind: ["robots"], name: "Rockets", win: ["/media/aerd/cover.webp"], win2: ["/media/archive/engine-test.webp"], play: [["flight", "Flown at 2:12 in the morning. On a laptop.", "Drag to walk round it"], ["chute", "When do you open the parachute?", "Too early and it drifts. Too late and it tears."]],
     how: [["Predict", "RocketPy flies the rocket on paper before anyone lights anything."], ["Measure", "A ROS 2 stack reads the sensors on the stand and writes everything down."], ["Fly", "Or in January 2024, float. The balloon came down near Comilla, about 120 km away, and the team went and got it."], ["Compare", "Then put the flight next to the prediction and see who was lying."]],
     turn: { thought: "Rocket work is mostly engines.", found: "It’s procurement too, and that was partly mine. The sensor you can actually get decides the design.", href: "/notes/rockets/", link: "Before the water, a rocket" },
     shots: [["/media/aerd/engine-sequence.webp", "The hybrid engine test, second by second. Built by the team; the engine isn’t my design."], ["/media/press/dailystar-hybrid-rocket.webp", "The Daily Star, September 2023."], ["/media/aerd/mou-01.webp", "Signing with AIUB, who gave us somewhere to do this."], ["/media/aerd/mou-02.webp", "The same day."]],

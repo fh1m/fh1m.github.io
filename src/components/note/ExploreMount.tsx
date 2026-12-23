@@ -13,7 +13,7 @@ const BENCHES: Record<string, () => Promise<Mod>> = {
   gimbal: () => import("@/benches/gimbal"), "ik-arm": () => import("@/benches/ik-arm"), query: () => import("@/benches/query"),
   "time-units": () => import("@/benches/time-units"), "colour-depth": () => import("@/benches/colour-depth"), haar: () => import("@/benches/haar"),
   dwell: () => import("@/benches/dwell"), ahead: () => import("@/benches/ahead"), passkey: () => import("@/benches/passkey"), cipher: () => import("@/benches/cipher"), tree: () => import("@/benches/tree"), shift: () => import("@/benches/shift"), limits: () => import("@/benches/limits"), horizon: () => import("@/benches/horizon"), dive: () => import("@/benches/dive"), window: () => import("@/benches/window"), magnet: () => import("@/benches/magnet"), leak: () => import("@/benches/leak"), chute: () => import("@/benches/chute"),
-  hull: () => import("@/benches/hull"), liars: () => import("@/benches/liars"), recorder: () => import("@/benches/recorder"), robosub: () => import("@/benches/robosub"),
+  hull: () => import("@/benches/hull"), flight: () => import("@/benches/flight"), ping: () => import("@/benches/ping"), liars: () => import("@/benches/liars"), recorder: () => import("@/benches/recorder"), robosub: () => import("@/benches/robosub"),
 };
 let bus: EventTarget | undefined;
 
