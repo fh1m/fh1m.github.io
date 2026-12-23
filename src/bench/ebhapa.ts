@@ -21,6 +21,7 @@ export async function eBhapa(paint: Paint): Promise<Machine> {
   const hub = new Build(), tread = paint.get("rubber", "muscle"); const W = [[-.78, -1], [-.78, 1], [.5, -1], [.5, 1]];
   for (const [x, s] of W) mm.add(box(.62, .3, .3, .05), Y, { p: [x - .1, .62, s * .36] }).add(rod(.13, .34, 24), paint.get("steel", "muscle"), { p: [x - .5, .62, s * .36], r: [0, 0, Math.PI / 2] }).add(rod(.05, .3, 16), paint.get("steel", "muscle"), { p: [x, .54, s * .6], r: [Math.PI / 2, 0, 0] });
   mm.into(muscle);
+  await breathe();
   const tyre = turned([[.4, -.17], [.5, -.19], [.54, -.13], [.54, .13], [.5, .19], [.4, .17], [.4, -.17]], 64, .02), rim = turned([[.4, -.15], [.4, .13], [.345, .13], [.33, .04], [.13, .04], [.12, .14], [0, .14]], 56);
   for (const [x, s] of W) {
     const w = group(muscle, [x, .54, s * .8]), face = s > 0 ? Math.PI / 2 : -Math.PI / 2; hub.add(tyre, tread, { r: [face, 0, 0] }).add(rim, Y, { r: [face, 0, 0] });
@@ -37,6 +38,7 @@ export async function eBhapa(paint: Paint): Promise<Machine> {
   for (const z of [-.27, .27]) for (let i = 0; i < 4; i++) c.add(box(.12, .12, .11, .012), V, { p: [-.04 + i * .13, 1.28, z] }).add(rod(.026, .02, 12), S, { p: [-.04 + i * .13, 1.345, z] });
   for (const [x, z] of [[.56, -.14], [.56, .14]]) c.add(rod(.06, .13, 20), S, { p: [x, 1.285, z] });
   c.into(brain);
+  await breathe();
   const loom = new Build();
   loom.add(wire([[.02, 1.34, .27], [.0, 1.62, .5], [-.3, 1.4, .72], [-.5, .9, .6], [-.5, .66, .45]], .02), V).add(wire([[.15, 1.34, .27], [.24, 1.7, .56], [.5, 1.36, .74], [.4, .9, .6], [.32, .66, .46]], .02), K).add(wire([[.02, 1.34, -.27], [-.05, 1.6, -.5], [-.34, 1.4, -.7], [-.5, .9, -.6], [-.5, .66, -.45]], .02), V);
   loom.into(brain);

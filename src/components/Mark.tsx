@@ -4,6 +4,12 @@ import { useEffect, useRef } from "react";
 export default function Mark({ shut, className }: { shut?: boolean; className?: string }) {
   const ref = useRef<SVGSVGElement>(null);
   useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // A blink is two small changes every few seconds, not an animation that runs for ever: the page stays idle in between.
+    let t = 0; const wait = () => { t = window.setTimeout(() => { const s = ref.current; if (!s || document.hidden || s.closest("[data-rest]")) { wait(); return; } s.dataset.blink = ""; t = window.setTimeout(() => { delete s.dataset.blink; wait(); }, 190); }, 4200 + Math.random() * 3600); }; wait();
+    return () => clearTimeout(t);
+  }, []);
+  useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(hover: hover)").matches) return;
     let raf = 0; const on = (e: PointerEvent) => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const s = ref.current; if (!s) return; const r = s.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, d = Math.hypot(x, y) || 1, k = Math.min(1, d / 160) * 6; s.style.setProperty("--lx", `${x / d * k}px`); s.style.setProperty("--ly", `${y / d * k}px`); }); };
     addEventListener("pointermove", on, { passive: true }); return () => { removeEventListener("pointermove", on); cancelAnimationFrame(raf); };

@@ -127,9 +127,9 @@ function room() {
   return s;
 }
 export function studio(r: THREE.WebGLRenderer) { const g = new THREE.PMREMGenerator(r), t = g.fromScene(room(), .035); g.dispose(); return t; }
-/** The same reflections in two sittings: photograph the room, let the page answer, then blur it for the rougher paints.
- *  It holds back one of three's own steps. If a new version of three renames that step, this quietly does it all at once again. */
+/** The same reflections in three sittings: photograph the room, soften it, then blur it for the rougher paints. The page can answer in between.
+ *  It holds back two of three's own steps. If a new version of three renames them, this quietly does it all at once again. */
 export async function studioInSteps(r: THREE.WebGLRenderer) {
-  const g = new THREE.PMREMGenerator(r), inner = g as unknown as { _applyPMREM?: (t: unknown) => void }, finish = inner._applyPMREM; if (!finish) { g.dispose(); return studio(r); }
-  inner._applyPMREM = () => {}; const t = g.fromScene(room(), .035); await breathe(); finish.call(g, t); r.setRenderTarget(null); g.dispose(); return t;
+  const g = new THREE.PMREMGenerator(r), inner = g as unknown as { _applyPMREM?: (t: unknown) => void; _blur?: (t: unknown, s: number) => void }, finish = inner._applyPMREM, soften = inner._blur; if (!finish || !soften) { g.dispose(); return studio(r); }
+  inner._applyPMREM = inner._blur = () => {}; const t = g.fromScene(room(), .035); await breathe(); soften.call(g, t, .035); await breathe(); finish.call(g, t); r.setRenderTarget(null); g.dispose(); return t;
 }

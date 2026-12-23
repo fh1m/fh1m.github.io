@@ -24,6 +24,11 @@ export default function Fx() {
     document.addEventListener("pointermove", move, { passive: true }); document.addEventListener("click", click); addEventListener("pageshow", show);
     return () => { document.removeEventListener("pointermove", move); document.removeEventListener("click", click); removeEventListener("pageshow", show); };
   }, []);
+  // Pictograms and small demos move only while they can be seen. Off screen they cost a layout on every frame, and nobody is watching.
+  useEffect(() => {
+    const io = new IntersectionObserver((l) => { for (const e of l) e.target.toggleAttribute("data-rest", !e.isIntersecting); }, { rootMargin: "80px" });
+    document.querySelectorAll(".picto, .mark, .beat-rig").forEach((e) => io.observe(e)); return () => io.disconnect();
+  }, []);
   useEffect(() => { if (open && !box.current!.open) box.current!.showModal(); }, [open]);
   const shut = () => { const img = open?.from.querySelector("img"); swap(() => { box.current?.close(); set(null); if (img) img.style.viewTransitionName = "zoom"; }); setTimeout(() => { if (img) img.style.viewTransitionName = ""; }, 700); last.current?.focus({ preventScroll: true }); };
   return (

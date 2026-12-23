@@ -45,8 +45,9 @@ a { color: inherit; text-decoration-color: var(--ink-3); text-decoration-thickne
 .go a { position: relative; padding: .4rem 0; text-decoration: none; } .go a::after { content: ""; position: absolute; left: 0; bottom: .1rem; height: .19rem; width: 100%; background: linear-gradient(90deg, var(--signal) 1.1rem, var(--edge) 0) 0 0 / 200% 100%; transition: background-size .4s var(--slide); background-size: 100% 100%; }
 .go a:hover::after { background-size: 1200% 100%; }
 
-.mark { --lx: 0px; --ly: 0px; overflow: hidden; border-radius: 9%; } .mark-well { fill: #000; } .mark-eye { fill: #2f86ff; translate: var(--lx) var(--ly); transition: translate .18s ease-out; } .mark-lid { fill: currentColor; transform: translateY(-46px); animation: lid 6.5s infinite; } .mark[data-shut] .mark-lid { animation: none; transform: none; transition: transform .5s var(--slide); }
-@keyframes lid { 0%, 93%, 100% { transform: translateY(-46px); } 95.5%, 96.5% { transform: none; } }
+.mark { --lx: 0px; --ly: 0px; overflow: hidden; border-radius: 9%; } .mark-well { fill: #000; } .mark-eye { fill: #2f86ff; translate: var(--lx) var(--ly); transition: translate .18s ease-out; } .mark-lid { fill: currentColor; transform: translateY(-46px); transition: transform .12s ease-in; } .mark[data-blink] .mark-lid { transform: none; } .mark[data-shut] .mark-lid { transform: none; transition: transform .5s var(--slide); }
+/* Whatever is off screen stands still. Fx.tsx marks it. */
+[data-rest], [data-rest] * { animation-play-state: paused !important; }
 
 /* Things you press. They have travel. */
 .push, .lever { appearance: none; border: 0; background: none; color: inherit; font: 620 var(--t-m)/1.1 var(--sans); display: inline-flex; align-items: center; gap: 1rem; padding: 0; min-height: 3.25rem; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; text-align: left; }

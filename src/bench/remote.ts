@@ -13,6 +13,7 @@ export async function makeRemote(paint: Paint, stops: number) {
   b.add(turned([[.47, .49], [.47, .52], [.42, .52], [.42, .5], [0, .5]], 72), G, { p: [.66, 0, .1] });                          // dial seat
   for (let i = 0; i < stops; i++) { const a = (HOME + i * STEP) * Math.PI / 180; b.add(box(.13, .012, .035, .005, 1), G, { p: [.66 + Math.cos(a) * .56, .502, .1 + Math.sin(a) * .56], r: [0, -a, 0] }); }
   for (const [x, z] of [[-1.1, -.6], [1.1, -.6], [-1.1, .6], [1.1, .6]]) b.add(rod(.042, .02, 24), S, { p: [x, .503, z] });
+  await breathe();
   for (let i = 0; i < 5; i++) b.add(box(.035, .012, .2, .006, 1), G, { p: [-.12 + i * .075, .502, -.52] });
   b.add(turned([[.13, .49], [.13, .53], [.1, .53], [.1, .51], [0, .51]], 40), G, { p: [.03, 0, .5] });
   b.add(rod(.1, .16, 32), S, { p: [-1.0, .36, -.78], r: [Math.PI / 2, 0, 0] });
@@ -25,6 +26,7 @@ export async function makeRemote(paint: Paint, stops: number) {
   for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2; b.add(box(.02, .05, .03, .005, 1), Y, { p: [Math.cos(a) * .312, .645, Math.sin(a) * .312], r: [0, -a, 0] }); } b.into(stick);
   await breathe();
   const dial = group(root, [.66, .5, .1]); b.add(turned([[.36, 0], [.36, .22], [.33, .27], [.16, .27], [.12, .24], [0, .24]], 72, .02), G);
+  await breathe();
   for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; b.add(box(.02, .19, .024, .006, 1), G, { p: [Math.cos(a) * .362, .115, Math.sin(a) * .362], r: [0, -a, 0] }); } b.add(box(.22, .03, .05, .012), Y, { p: [.24, .272, 0] }); b.into(dial);
   const button = group(root, [.03, .52, .5]); b.add(turned([[.088, 0], [.088, .06], [.07, .075], [0, .08]], 40), Y); b.into(button);
 

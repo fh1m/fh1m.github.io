@@ -53,7 +53,7 @@ function Cue({ stage, gone }: { stage: React.RefObject<Stage | null>; gone: bool
 const Still = ({ id, gone }: { id: Name; gone?: boolean }) => <img className="bench-still" data-gone={gone || undefined} fetchPriority="high" src={`/media/bench/${id}.webp`} width={1920} height={1000} alt={`${bench.find((b) => b.id === id)!.name} on a turntable, wired to a remote control`} />;
 
 export function HomeBench({ children, all }: { children: ReactNode; all: number }) {
-  const letters = useRef<{ e: HTMLElement; a: number }[] | null>(null), box = useRef<HTMLDivElement | null>(null), now = useRef<Name>("e-bhapa"), root = useRef<HTMLElement>(null), name = useRef<HTMLHeadingElement>(null);
+  const letters = useRef<{ e: HTMLElement; a: number; was: string }[] | null>(null), box = useRef<HTMLDivElement | null>(null), now = useRef<Name>("e-bhapa"), root = useRef<HTMLElement>(null), name = useRef<HTMLHeadingElement>(null);
   const frame = useCallback((): Shot => {
     const vh = innerHeight, wide = innerWidth / vh, r = root.current; if (!r) return { x: .66, y: .74, size: .7, az: .5, el: .33, open: zero, hush: zero, remote: 1 };
     const top = (s: string) => r.querySelector(s)!.getBoundingClientRect().top / vh, tall = stacked(), a = ramp(tall ? (.52 - top(".ask")) / .3 : (1 - top(".ask")) / .8), [e, b, m] = ["eye", "brain", "muscle"].map((j) => ramp(tall ? (.86 - top(`.job[data-job="${j}"]`)) / .3 : (.8 - top(`.job[data-job="${j}"]`)) / .6));
@@ -63,7 +63,7 @@ export function HomeBench({ children, all }: { children: ReactNode; all: number 
   }, []);
   const { el, stage, at, setAt, said, state, mine } = useStage("e-bhapa", frame, {
     // The name is on the same cable: every letter leans a moment after the one before it.
-    drive: (x) => { const ls = letters.current ??= [...name.current!.querySelectorAll<HTMLElement>("i")].map((e) => ({ e, a: 0 })); let lead = x * 7; for (const l of ls) { const d = (lead - l.a) * .24; if (Math.abs(d) > .02) { l.a += d; l.e.style.transform = `skewX(${(-l.a).toFixed(2)}deg)`; } lead = l.a; } },
+    drive: (x) => { const ls = letters.current ??= [...name.current!.querySelectorAll<HTMLElement>("i")].map((e) => ({ e, a: 0, was: "" })); let lead = x * 7; for (const l of ls) { const d = (lead - l.a) * .24; if (Math.abs(d) > .02) { l.a += d; const to = `skewX(${(-l.a).toFixed(1)}deg)`; if (to !== l.was) l.e.style.transform = l.was = to; } lead = l.a; } },
     pressed: () => { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; name.current?.querySelectorAll("i").forEach((e, i) => e.animate([{ translate: "0 0" }, { translate: "0 -14%", easing: "cubic-bezier(.4,0,.8,.4)" }, { translate: "0 0" }], { duration: 420, delay: i * 28, easing: "cubic-bezier(.2,.7,.3,1)" })); },
   });
   now.current = at; useEffect(() => { box.current = el.current; stage.current?.aim(frame(), true); }, [el, frame, stage, state]); useEffect(() => { stage.current?.aim(frame()); }, [at, frame, stage]);
