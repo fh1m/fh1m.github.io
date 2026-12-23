@@ -16,6 +16,7 @@ sources:
 
 import Fig from "@/components/note/Fig";
 import Pull from "@/components/note/Pull";
+import Explore from "@/components/note/Explore";
 
 A demo has to work once. You choose the day. You choose where to stand. If it goes wrong you laugh and do it again, and everybody’s very nice about it.
 
@@ -46,6 +47,8 @@ There weren’t any motors. I hadn’t attached them. The board sends eight mess
 | All zero | It says zero | It’s stopped. Or it’s missing. Or nobody looked |
 
 It gets better. The check was *also* broken. It was looking for a counter that didn’t exist, so what it really said was “unknown”, by accident. The obvious thing was to repair the counter. Then it would have gone from “unknown”, which was true, to “OK”.
+
+<Explore bench="t-motors" title="Eight healthy motors" hint="Pull some out. Then try the other question." fallback="A board with eight slots sends eight messages whether or not a motor is there, so counting messages always says all fine. Telling the motors to spin and seeing which still say zero finds the missing ones." caption="I drew the motors. The board really does send all eight." />
 
 <Pull>If you break the thing and the check still passes, it isn’t checking the thing.</Pull>
 

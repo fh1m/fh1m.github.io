@@ -431,3 +431,12 @@ test("however fast it turns, the robot stays in the picture", async ({ page }) =
   for (const [name, key] of [["Fix latency", "End"], ["Speed", "End"], ["Yaw rate", "Home"]] as const) await x.getByRole("slider", { name }).press(key);
   expect(await box.evaluate((e) => { const b = e.getBoundingClientRect(); return [...e.querySelectorAll("g > path, text")].every((p) => { const r = p.getBoundingClientRect(); return r.left >= b.left - 2 && r.right <= b.right + 2 && r.top >= b.top - 2 && r.bottom <= b.bottom + 2; }); })).toBe(true);
 });
+test("a check that only counts messages is happy with no motors at all", async ({ page }) => {
+  await page.goto("/notes/from-worked-once-to-works-every-time/"); const x = page.locator(".x").first(), say = x.locator(".readout"), b = (name: string) => x.getByRole("button", { name, exact: true }).click(); await x.scrollIntoViewIfNeeded();
+  for (let i = 0; i < 8; i++) await b("Pull a motor out"); await expect(say).toContainText("no motors. All fine!"); await expect(x.getByRole("button", { name: "Pull a motor out" })).toBeDisabled();
+  await b("Did it do what I said?"); await expect(say).toContainText("can’t tell which"); await b("Tell them to spin"); await expect(say).toContainText("none of them did"); await b("Put them back"); await expect(say).toContainText("That’s a check");
+});
+test("written, tested, and never run, until it's plugged in", async ({ page }) => {
+  await page.goto("/notes/a-capability-is-only-real/"); const x = page.locator(".x").first(), say = x.locator(".readout"), b = (name: string) => x.getByRole("button", { name, exact: true }).click(); await x.scrollIntoViewIfNeeded();
+  await b("Is it written?"); await expect(say).toContainText("good code"); await b("Do its tests pass?"); await expect(say).toContainText("All green"); await b("Press go"); await expect(say).toContainText("nothing told you", { timeout: 15_000 }); await b("Plug it in"); await b("Press go"); await expect(say).toContainText("it runs", { timeout: 15_000 });
+});

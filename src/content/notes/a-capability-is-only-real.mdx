@@ -16,6 +16,7 @@ sources:
 
 import Fig from "@/components/note/Fig";
 import Pull from "@/components/note/Pull";
+import Explore from "@/components/note/Explore";
 
 There’s a feature called loop closure. If the robot comes back to somewhere it’s been, it should notice, and use that to work out how lost it’s got. It’s a lovely thing to have.
 
@@ -36,6 +37,8 @@ It was in *a* start-up file. There were two. The instructions told you to use th
 </svg>
 <figcaption>What you type is on the left. Everything it reaches is joined up. Now find loop closure.</figcaption>
 </figure>
+
+<Explore bench="t-wired" title="Have we got it?" hint="Ask the two questions everybody asks. Then press go." fallback="Loop closure is written and its tests pass, but the start-up file in the instructions never reaches it, so pressing go leaves it dark. The other file reaches it, and so does one more line." caption="Tidied up for the drawing. The two file names are the real ones." />
 
 So it had never run. Nobody had taken it out, and nobody’d made a mistake you could point at. If you’d asked me “have you got loop closure?” I’d have shown you the file.
 
