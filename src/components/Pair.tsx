@@ -52,12 +52,14 @@ export default function Pair({ robots: pair, title, lead, credit }: { robots: Ro
     return () => { dead = true; ctl.abort(); watch.disconnect(); cancelAnimationFrame(raf); ready.forEach((b) => b.close()); el.removeEventListener("pointerdown", down); el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); };
   }, [pair]);
   const slide = (o: number) => { setApart(o); io.current.want = o; io.current.wake(); };
-  const show = (p: string) => { const on = part === p ? null : p; setPart(on); io.current.part = on; if (on) { io.current.goTo = on; if (!apart) slide(1); } io.current.wake(); };
+  /** Half apart was only shot from one side, so asking it to turn finishes the job first, whichever way is nearer. */
+  const settle = () => { const w = io.current.want; if (w > 0 && w < 1) slide(w >= .5 ? 1 : 0); };
+  const show = (p: string) => { const on = part === p ? null : p; setPart(on); io.current.part = on; if (on) { io.current.goTo = on; if (apart < 1) slide(1); } io.current.wake(); };
   const swap = (w: number) => { if (w === who) return; setWho(w); setPart(null); setApart(0); io.current.part = null; io.current.swap(w); };
   return (
     <section className="pair" aria-labelledby={`${id}h`} data-state={state} data-low={me.low || undefined}>
       <header><h2 id={`${id}h`}>{title}</h2><p>{lead}</p></header>
-      <div className="pair-stage" ref={box} role="slider" tabIndex={0} aria-label={`${me.name}, seen from all round. Arrow keys turn it.`} aria-valuemin={0} aria-valuemax={360} aria-valuenow={0} aria-valuetext={`${me.name} on a turntable`} onKeyDown={(e) => { const d = { ArrowLeft: -3, ArrowDown: -3, ArrowRight: 3, ArrowUp: 3, PageUp: 9, PageDown: -9 }[e.key]; if (d) { e.preventDefault(); io.current.turn(d); } }}>
+      <div className="pair-stage" ref={box} role="slider" tabIndex={0} aria-label={`${me.name}, seen from all round. Arrow keys turn it.`} aria-valuemin={0} aria-valuemax={360} aria-valuenow={0} aria-valuetext={`${me.name} on a turntable`} onPointerDown={(e) => { if (!e.button) settle(); }} onKeyDown={(e) => { const d = { ArrowLeft: -3, ArrowDown: -3, ArrowRight: 3, ArrowUp: 3, PageUp: 9, PageDown: -9 }[e.key]; if (d) { e.preventDefault(); settle(); io.current.turn(d); } }}>
         <img src={`/media/turn/${me.id}.webp`} alt={me.alt} width={1200} height={800} loading="lazy" draggable={false} /><canvas ref={cv} aria-hidden="true" /><span className="pair-dot" ref={dot} aria-hidden="true" />
       </div>
       <div className="pair-side">

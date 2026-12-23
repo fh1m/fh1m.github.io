@@ -295,6 +295,11 @@ test.describe("on a touch phone the bench is drawn on its own thread", () => {
 
 test.describe("robots on the turntable", () => {
   const apart = (page: import("@playwright/test").Page) => page.locator(".pair .fader input"), angle = async (page: import("@playwright/test").Page) => Number(await page.locator(".pair-stage").getAttribute("aria-valuenow"));
+  test("a half-open robot finishes opening, then turns", async ({ page }) => {
+    await page.goto("/work/arati/"); await page.locator(".pair").scrollIntoViewIfNeeded(); await page.waitForSelector(".pair[data-state=ready]", { timeout: 60_000 }); await apart(page).focus(); for (let i = 0; i < 60; i++) await page.keyboard.press("ArrowRight"); await expect(apart(page)).toHaveValue("60");
+    await page.getByRole("button", { name: "The tail" }).click(); await expect(apart(page)).toHaveValue("100"); await expect.poll(() => angle(page), { timeout: 60_000 }).toBeGreaterThan(20);
+    await apart(page).focus(); for (let i = 0; i < 70; i++) await page.keyboard.press("ArrowLeft"); await expect(apart(page)).toHaveValue("30"); await page.locator(".pair-stage").focus(); await page.keyboard.press("PageUp"); await expect(apart(page)).toHaveValue("0"); await expect.poll(() => angle(page), { timeout: 60_000 }).toBe(45);
+  });
   for (const [path, part] of [["/work/duburi/", "The claw"], ["/work/arati/", "The tunnels"]]) test(`${path} turns, comes apart and shows a part`, async ({ page }) => {
     await page.goto(path); await page.locator(".pair").scrollIntoViewIfNeeded(); await page.waitForSelector(".pair[data-state=ready]", { timeout: 60_000 }); await expect.poll(() => angle(page), { timeout: 30_000 }).toBe(0);
     await page.locator(".pair-stage").focus(); await page.keyboard.press("PageUp"); await expect.poll(() => angle(page), { timeout: 30_000 }).toBe(45);
