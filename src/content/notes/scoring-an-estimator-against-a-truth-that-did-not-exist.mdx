@@ -6,8 +6,8 @@ series: truth
 part: 5
 kind: essay
 repo: arati_ws
-hero: /media/arati/sim-bluerov-gate.webp
-heroAlt: "A simulated vehicle approaching a gate in a simulated pool"
+hero: "/media/arati/sim-gate-course.webp"
+heroAlt: "A simulated pool with a gate and lane lines"
 sources:
   - { label: "Fossen, Handbook of Marine Craft Hydrodynamics and Motion Control", href: "https://www.fossen.biz/wiley/" }
   - { label: "cc8037c: the original truth harness and nominal baseline", href: "https://github.com/Compasless/arati_ws/commit/cc8037c94abd1462e90798d05b2644a0fb1fd899" }
@@ -15,31 +15,38 @@ sources:
   - { label: "Pinned synthetic-sensor and scoring source", href: "https://github.com/Compasless/arati_ws/blob/3c7632d7b938abad6acf7fc00fccd5b35943ef4a/tools/control_bench/localization_truth.py" }
   - { label: "arati_ws", href: "https://github.com/Compasless/arati_ws" }
 ---
+
 import Fig from "@/components/note/Fig";
 import Pull from "@/components/note/Pull";
 import Stats from "@/components/note/Stats";
 
-At this September checkpoint, the localisation filter had 21 tests. They checked useful mathematical properties: the exponential/logarithm round-trip, covariance symmetry, positive-definiteness and the sign of individual updates. None drove it along a complete trajectory and compared the estimate with an independently available position.
+The robot keeps a guess of where it is. I had 21 tests for the bit that does the guessing, and they all passed.
 
-Two estimators agreeing would not solve that problem. They could share the same frame error, biased observation or mistaken initial condition. The missing tool was a case where the answer existed separately from either estimate.
+One checked that a certain grid of numbers was symmetrical. One checked that if you do a thing and then undo it, you’re back where you started. They were good tests. I’d have marked them highly.
 
-## Build the truth, then build the sensors
+Not one of them asked it *where it was*.
 
-A Fossen-model plant supplies the simulated position, attitude and velocity at each tick. This is known **model state**, not an exact description of a physical vehicle in water. It lets the harness generate observations and score the filter against something other than its own previous output.
+I hadn’t avoided it. I couldn’t. To check whether somebody knows where they are, you have to know where they are.
 
-The pinned revision schedules IMU and velocity observations at 50 Hz, with depth and heading at 10 Hz. The rates were chosen from that stage of the project; the noise amplitudes were configured, not calibrated by this experiment. Keeping those two facts separate prevents a plausible synthetic sensor from becoming an undocumented hardware claim.
+## Asking a friend
 
-Generating an accelerometer reading needs more than differentiating the body's velocity components. In a rotating body frame, the source includes the transport term `ω × v`, then subtracts gravity expressed in the body frame. Omitting that term would feed the filter an acceleration error during turns and could make an apparent estimator defect originate in the harness.
+You can write a second one, a different way, and see whether they agree. I did think about it.
 
-<Fig src="/media/arati/sim-bluerov-gate.webp" alt="A simulated vehicle near a gate in the simulator" caption="Visual context from the simulator, not the scoring harness's observation stream. The numerical study reads plant state directly and synthesises observations; it does not recover ground truth from the rendered water." wide />
+If they agree, they might both be right. Or they might both think north’s over there.
 
-## The frame seam that cost −1,988 degrees
+<Pull>Two estimators agreeing proves they agree.</Pull>
 
-The estimator uses a north-east-down world frame and a forward-right-down body frame. The plant's body convention agrees with forward/starboard/down, so the interface does not need an arbitrary axis permutation or sign flip. That does **not** make world and body coordinates interchangeable.
+## So make the truth first
 
-The harness explicitly uses a body-to-world rotation. At 90° of yaw, one metre per second forward in the body is one metre per second east in the world, not north. It rotates the estimated world velocity back into the body frame before scoring it against the plant's body velocity.
+Do it backwards. Start with a robot that isn’t real. You know exactly where it is, because you’re the one moving it. Then work out what its sensors *would* have said. Add some wobble. Hand those over, and only those, and ask: “where are you?”
 
-This distinction was worth pinning because an earlier allocator-to-plant integration had produced a reported **−1,988° accumulated yaw runaway**. That trace is a different quantity from the wrapped yaw-error metric below. Sharing axis names is not enough; vector frames, rotation direction, angle units and positive torque all have to agree.
+And you’ve got the answer in your pocket.
+
+<Fig src="/media/arati/sim-bluerov-gate.webp" alt="A simulated robot near a gate" caption="It doesn’t use the pictures. I just think it helps to see somebody in there." wide />
+
+Making up a sensor’s harder than it sounds. If you go round a corner, you feel it. So does an accelerometer. I had to remember to put that in, because if I hadn’t, the robot would have got every corner wrong, and it’d have been *me*.
+
+## Which way’s forward?
 
 <figure className="wide">
 <svg viewBox="0 0 900 200" role="img" aria-labelledby="ned-t">
@@ -55,45 +62,37 @@ This distinction was worth pinning because an earlier allocator-to-plant integra
   <g color="var(--estimate)"><line x1="600" y1="100" x2="600" y2="180" stroke="currentColor" markerEnd="url(#a3)" /><text x="608" y="190" className="t">z down</text></g>
   <text x="520" y="20" className="t">body · FRD</text>
 </svg>
-<figcaption>Axis conventions, not an assertion that the two frames remain physically aligned. Attitude determines the rotation between them.</figcaption>
+<figcaption>The pool’s directions, and the robot’s. They only line up when it’s facing north.</figcaption>
 </figure>
 
-## The first numbers that mean what they say
+There are two sets of directions. North, east, down. And forward, right, down. If you’re facing north they’re the same, and you’ll test it facing north, because you do.
 
-The first reported baseline used sixty seconds of a yawing trajectory with full aiding and an ideal start: the estimator began at the true position.
+If you’re facing east, “one metre forward” is one metre *east*. I’m not going to pretend that isn’t obvious. I’m going to tell you that when I first joined two bits of this together, the pretend robot turned round, and kept turning, until it had gone round **five and a half times**. The number on the screen was −1,988 degrees.
+
+I quite like that number. You can’t get it by being a bit wrong.
+
+## At last
 
 <Stats items={[
-  { v: "0.013 m", l: "horizontal position RMS error" },
-  { v: "0.31°", l: "yaw RMS error" },
-  { v: "0.002 m", l: "depth RMS error" },
-]} src="Archived nominal simulation baseline with ideal initial position. Not a physical accuracy measurement or a test of uncertain initialisation." />
+  { v: "1.3 cm", l: "out, on average, after a minute of swimming about" },
+  { v: "0.31°", l: "out in which way it’s facing" },
+  { v: "2 mm", l: "out in depth" },
+]} src="In a pretend pool, starting from exactly the right place." />
 
-The baseline made the complete path inspectable: simulated motion, synthetic observations, state updates and errors in a defined frame. The small values were not enough to establish robustness. They described one comparatively easy starting condition.
+I’d never had a number like that before. I’d had “the tests pass”.
 
-<Pull>Two estimators agreeing proves they agree.</Pull>
+I read it a few times. Then I read the last bit. *Starting from exactly the right place.* I’d told it where it was.
 
-## Define the score before admiring it
+So I told it a lie. I started it a metre to one side. Thirty seconds later it was **0.993 metres** out. It had fixed seven millimetres.
 
-The position score uses the horizontal components only. Depth is scored separately. RMS accumulates squared errors over the trajectory before taking a square root; final error inspects only its endpoint. A filter can finish near the right place after a large earlier excursion, so those metrics answer different questions.
+And it isn’t broken! It knows how it’s moving. Nobody’s ever told it where it *is*. It can’t find that out by thinking. It’s only that I’d been giving it the answer at the start and then marking it on whether it could hold on to it.
 
-Yaw error is wrapped to the shortest angular difference before squaring. Otherwise an estimate at −179° and a truth at +179° would look 358° apart rather than 2°. Velocity is compared only after bringing both vectors into the same body frame. A numerical score with the wrong component, frame or angle convention can look precise while measuring something else.
+The next thing I tried was taking away its idea of speed, and then it all went wrong in a much more interesting way, and I ended up [taking back some advice](/notes/a-tighter-measurement/).
 
-## The initial condition changed the interpretation
+## What it’s good for
 
-The next commit supplied a nonzero horizontal launch error instead of handing the estimator the true origin. With healthy flow, depth and heading but no absolute position fix, a 0.5 m initial offset remained about 0.495 m after 30 seconds; a 1 m offset remained about 0.993 m.
+It isn’t the sea. There’s no current. Nothing gets warm. The wobble on the sensors is a number I picked. ([Later I left a real one on a table for half an hour](/notes/what-thirty-minutes-of-sitting-still-taught-us/) to see what it really does.)
 
-That is not inconsistent with the small ideal-start baseline. Velocity can describe motion without observing an absolute horizontal offset. Starting at truth had hidden the question of whether the filter could remove a position error it was never given an observation of.
+So I don’t believe the 1.3 centimetres. But if I change something and it goes from 1.3 to 40, I believe *that*. And I can take away a sensor, and give it back, and watch what happens, and nobody has to get wet.
 
-The harsher tests also exposed an operating regime where world-frame depth and heading updates amplified horizontal error when velocity aiding was absent. In the archived right-invariant update, an attitude-coupling term grew with estimated distance from the origin. That made dropout tests, initial offsets and measurement-noise sweeps more revealing than another nominal trajectory.
-
-The useful contribution was the harness and the counterexamples it enabled. It turned “these estimators agree” into questions with defined answers: does the update help under this condition, what happens when a sensor stops, and can the estimator recover after it returns?
-
-## A model is a controlled question, not the water
-
-The drag coefficients were estimated; currents, vibration and thermal drift were absent. The synthetic noise was configurable, and one deterministic run is not a distribution of independent trials. Those omissions do not invalidate a controlled software counterexample, but they do limit what its error magnitude can predict.
-
-I also would not call a favourable simulation result a mathematical lower bound on field error. The real system can differ in either direction on a particular trajectory. What this setup provides is a reproducible model and comparative evidence under its stated assumptions.
-
-For a stronger assessment, I would vary the initial state, sensor biases, motion, dropouts and independent seeds; preserve the observation stream when comparing filter variants; and check uncertainty as well as point error. Hardware accuracy needs an external physical reference, synchronised timestamps and an evaluation protocol that does not use the estimator itself as truth.
-
-The next experiment overturned the advice from its preceding commit: [one fix anywhere, or many fixes everywhere](/notes/a-tighter-measurement/). The later [half-hour stationary IMU record](/notes/what-thirty-minutes-of-sitting-still-taught-us/) addresses a different missing input: measuring sensor noise rather than assigning a plausible number.
+It’s changed what I mean by “it works”. I used to mean the tests passed. Now I mean: I hid the answer, and it found it.

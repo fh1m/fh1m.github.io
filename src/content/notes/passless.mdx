@@ -7,6 +7,7 @@ part: 7
 kind: project
 repo: passless
 hero: /media/notes/passless-register-detail.webp
+heroInline: true
 heroAlt: "The actual Passless registration form, cropped to its fields and passkey action"
 sources:
   - { label: "passless", href: "https://github.com/fh1m/passless" }
@@ -15,60 +16,32 @@ sources:
   - { label: "W3C: signature counter considerations", href: "https://www.w3.org/TR/webauthn-2/#sctn-sign-counter" }
   - { label: "FIDO Alliance: device-bound and synced passkeys", href: "https://fidoalliance.org/passkeys/" }
 ---
+
 import Gallery from "@/components/note/Gallery";
 import Pull from "@/components/note/Pull";
 
-Passless began as a course project: a Python/Flask service that replaces a password ceremony with WebAuthn. The login button is easy to photograph. The interesting part is deciding what its success actually proves.
+There was a piece of coursework: build a login. I built one with no password in it.
 
-There is a real browser implementation here, not a drawing of a hypothetical product. There is also an important unfinished boundary: **the reviewed prototype does not adequately require existing account ownership before allowing an additional passkey to be enrolled**. I keep it here as coursework and a learning record, not as a production authentication service.
+It works. You press a button, your device says it’s you, and you’re in. When I went back to it later I found that you could also, in the right circumstances, be in as somebody else. So this is about both of those.
 
 <Gallery items={[
-  { src: "/media/notes/passless-register-detail.webp", alt: "The original Passless registration form with username, display name and Create account plus passkey action", caption: "The registration interface. Cropped from the original browser capture, with the form intact." },
-  { src: "/media/notes/passless-signed-in-detail.webp", alt: "The authenticated dashboard showing one registered passkey, single-device credential metadata and an internal transport", caption: "The original dashboard. These captures used Chrome's virtual authenticator, not a physical security key or a biometric test." },
+  { src: "/media/notes/passless-register-detail.webp", alt: "The registration form with a username, a display name and a Create account button", caption: "Making an account. Look, nowhere to type a password." },
+  { src: "/media/notes/passless-signed-in-detail.webp", alt: "The page you see after signing in, with one registered passkey", caption: "In. (Chrome was pretending to be the device. It’s a very good sport.)" },
 ]} />
 
-## A public key is not a password hash
+## The trouble with passwords
 
-A password-based service normally stores a salted password verifier rather than the password itself. If that verifier is stolen, an attacker may be able to make offline guesses. The hashing scheme and the password's entropy determine how expensive those guesses are.
+A password’s a secret that two people know. You know it, and so does the website, or near enough. If somebody robs the website, they’ve got something to work on.
 
-WebAuthn changes the credential relationship. The relying party—the service asking you to authenticate—stores a credential identifier and public key. The authenticator holds the corresponding signing capability. Knowing the public key is not enough to produce a valid signature.
+A passkey is two keys that belong together. Your device keeps one and won’t show it to anybody. The website gets the other, and the other one’s no use for getting in. It can only *check*.
 
-That does **not** make the database harmless to disclose. It still contains account identifiers and credential metadata. Nor does it make the whole server secret-free: this Flask application uses a session-signing secret, and the session created after authentication still needs protection.
+So when you sign in, the website asks a question it’s never asked before. Your device signs the answer. The website checks the signature with its half. Nobody sent a secret, because there wasn’t one to send.
 
-The earlier pitch, “nothing worth stealing,” was too broad. A narrower and more useful claim is that the relying party does not need a reusable password or the passkey's private signing key.
+I’d put “nothing worth stealing” in the original pitch. That was me getting carried away. There’s still a list of who’s got an account, and a session to look after. There’s just no password in there.
 
-## The credential record, field by field
+## What gets signed
 
-The original captured database example contained a 77-byte COSE EC2 P-256 public key and a signature counter of 2. Those are observations from that test credential, not required sizes or counts for every authenticator.
-
-| Stored item | Why it exists | What it does not establish |
-|---|---|---|
-| User and credential identifiers | Associate a credential with an application account | That the person adding it is authorized to control that account |
-| COSE-encoded public key | Verify signatures using the credential's algorithm and key material | Possession of the private key by the server |
-| Signature counter | Compare supported counter behaviour with prior assertions | Universal detection of copied or synced credentials |
-| Device type, backup state and transports | Record credential properties and connection hints | A physical-device security certification |
-
-The dashboard's “registered passkeys” number counts credentials. It is not the signature counter. Similarly, `internal` is a transport classification; it does not tell a remote reader which person, PIN or biometric was involved.
-
-## Registration and authentication are different ceremonies
-
-During **registration**, the browser asks an authenticator to create a credential for the relying party. The server verifies the response and stores the resulting public-key credential. Passless requests user verification and uses the `none` attestation preference; it is not asking for a manufacturer-backed attestation chain to certify a particular hardware model.
-
-During **authentication**, the server issues a fresh challenge and identifies which existing credentials it will accept. The browser asks an authenticator for an assertion, and the server verifies it against the public key already associated with the account.
-
-The distinction is the heart of this project's review. A valid new credential can demonstrate a successful registration ceremony. It does not, by itself, prove permission to attach that credential to somebody's existing account.
-
-## What actually gets signed
-
-The shorthand “sign the challenge” skips the binding that makes this interesting.
-
-The browser constructs `clientDataJSON`, including the ceremony type, challenge and origin. The authenticator produces `authenticatorData`, which includes the relying-party ID hash, flags and signature counter. For an authentication assertion, the signed bytes are:
-
-```text
-authenticatorData || SHA-256(clientDataJSON)
-```
-
-The server needs the original client-data bytes when checking that hash. Rebuilding a roughly equivalent JSON object is not the same operation: signatures bind bytes, not the meaning a reader assigns to them.
+It’s easy to say “your device signs the question”. If that were all, I could put up a fake website, pass the question along, and pass your answer back.
 
 <figure className="wide">
 <svg viewBox="0 0 1000 410" role="img" aria-labelledby="passless-bytes-title passless-bytes-desc">
@@ -95,60 +68,45 @@ The server needs the original client-data bytes when checking that hash. Rebuild
   <path d="M680 345V380H140V340" fill="none" stroke="var(--action)" strokeWidth="2" markerEnd="url(#passless-arrow)" />
   <text x="410" y="369" textAnchor="middle" className="pk-label">assertion + client data</text>
 </svg>
-<figcaption>The assertion's cryptographic binding. Application permission to enroll or recover an account is a separate question.</figcaption>
+<figcaption>Who says what to whom. The address gets signed along with the question.</figcaption>
 </figure>
 
-## Checks that are not interchangeable
+So the browser adds something. It writes down *which website it’s really on*, and that gets signed as well. You can’t talk it out of that. It’s not reading the logo. If you’re on `passless-totally-real.com`, that’s what it writes down, and the real one says no thank you.
 
-The reviewed Flask routes delegate the WebAuthn response checks to the Python `webauthn` library. They supply the expected challenge, allowed origin, effective RP ID, user-verification requirement, stored public key and prior counter.
+Then the website goes through the list. Is it the question I just asked? Is it my address? Is it this person’s key? Did they do the thumb, or the face, or the PIN? Does the signature match? Is the counter higher than last time?
 
-Each value has a different purpose:
+They look like the same question asked six ways. They aren’t. Every one of them is there because of something somebody once got away with.
 
-- **Challenge and ceremony type:** the response must belong to the expected operation, rather than being an old response or a registration object used as a login assertion.
-- **Origin:** the signed client data must describe an origin the service expects. This is not just trusting an arbitrary HTTP header.
-- **RP ID hash:** the authenticator data must be scoped to the intended relying party.
-- **Presence and verification flags:** a touch or other presence signal is not the same requirement as local user verification. Passless explicitly requires verification.
-- **Credential association:** the credential found by ID must belong to the username being authenticated.
-- **Signature:** the supplied assertion must verify under that credential's stored public key.
+And it never sees your thumb. All it gets is “yes, I checked”.
 
-The database stores expiring challenges by username and ceremony type and consumes them when verification is attempted. A challenge's server-side lifetime is separate from the browser's prompt timeout. Freshness, origin binding and account association cannot substitute for one another.
+## The counter
 
-Nor should the page say “a biometric proves it is you.” A relying party receives the verification result, not a biometric template. In the browser tests shown here, the authenticator is simulated and reports its verification flags programmatically.
+Every time you use a key, a number goes up. Mine was on 2. If a website sees a number go *down*, somebody may have a copy. Or the device is confused. [The rules](https://www.w3.org/TR/webauthn-2/#sctn-sign-counter) say “may”, and I’d originally written it as if it were an alarm. It’s more of a raised eyebrow.
 
-## The counter is a signal, not a clone oracle
+It’s also not true that the key never leaves your device. [Some do](https://fidoalliance.org/passkeys/). If you’ve got a new phone and your passkeys were already on it, that’s what happened.
 
-The test credential's counter increased. That is useful evidence about that credential in that run.
+## The hole
 
-The [WebAuthn counter guidance](https://www.w3.org/TR/webauthn-2/#sctn-sign-counter) is more careful than the original project pitch. If either the old or new counter is nonzero and the new value does not exceed the old one, a clone **may** exist—or the authenticator may be malfunctioning. A mismatch does not identify which copy produced the response.
+You can have more than one key. A phone and a laptop, say. So there’s a page for adding another.
 
-The verifier used in this review follows that conditional rule. It does not require every credential to maintain a nonzero increasing counter. Challenge freshness is still necessary; the counter is not the only replay defence.
+I’d been so careful about signatures. Fresh question, right address, right key, right order. I checked everything about the new key. It’s real, it’s valid, it’s signed beautifully.
 
-Passkeys also are not all permanently tied to one physical device. [FIDO distinguishes device-bound and synced passkeys](https://fidoalliance.org/passkeys/). The relying party does not receive the private signing key in either ceremony, but saying “the secret never leaves your device” is too broad for the synced case.
+What I didn’t check properly was whether the person adding it *owned the account*.
 
-## The application boundary the prototype missed
+It’s like fitting the best lock in the world, and then a stranger comes up and says “hello, could you add my key to that door?” and you look at the key and say “yes, that’s a very good key.”
 
-The important remaining flaw is in **permission to enroll**, not a broken signature primitive. In the reviewed source, an additional credential can be associated with an existing account without adequately establishing the existing owner's authorization.
+I found it by trying it, with made-up people on my own machine. All the tests I’d written passed. They were all about whether the lock worked.
 
-That is why a working registration screen and a valid cryptographic response cannot be the entire security argument. The service must decide who is entitled to add or replace a credential, not merely whether the newly supplied credential is well formed.
+<Pull>A signature can be valid while the decision’s wrong.</Pull>
 
-This limitation was checked in a disposable localhost instance with synthetic accounts and separate virtual authenticators. The existing automated suite passed, while the additional account-ownership scenario exposed the gap. No live account or production service was involved.
+It’s coursework, and I’ve left it as it is, with a note. [Here’s the version I’m talking about](https://github.com/fh1m/passless/tree/f29f73d5a56045c839d26abff66a5ecdb4dc52c8). Please don’t put it in front of real people.
 
-The application code remains unchanged for this website pass. This is a bounded account of the prototype at [the inspected revision](https://github.com/fh1m/passless/tree/f29f73d5a56045c839d26abff66a5ecdb4dc52c8), not a deployment recommendation or an exploit walkthrough.
+## Your key belongs to an address
 
-<Pull>A signature can be valid while the account decision is wrong.</Pull>
+One more thing. If you want to try it from your phone, you use a tunnel, and the tunnel gives you a new address each time. New address, new website, as far as your keys are concerned. It’s the same program on the same laptop, and your key’s never heard of it.
 
-## Localhost, tunnels and the name of the service
+That’s right, of course. It’s the thing that stops the fake website. It’s just funny when the fake website’s you.
 
-The project supports localhost, local HTTPS and temporary HTTPS tunnels for testing across devices. That exposes another piece of the model: the credential is scoped to a relying-party ID, not merely to the Python process listening behind it.
+I’ve got the same feeling about [the chat](/notes/secure-p2p-chat). The locks are easy to be proud of. The question’s always who you’ve let in.
 
-An origin includes scheme, host and port. An RP ID is a domain identifier. A credential created for one temporary tunnel hostname is not automatically available to an unrelated hostname allocated on the next run. A stable test hostname avoids confusing “the same backend” with “the same relying party.”
-
-Those modes are useful development tools, not a production runbook I would endorse with the enrollment boundary unresolved. Session handling, authorized credential changes, recovery, revocation and deployment policy remain part of the system even after password storage disappears.
-
-## What I keep from it
-
-The useful result is a ceremony I can inspect end to end, plus a clearer distinction between cryptographic verification and application authorization. That distinction also appears in the [terminal chat](/notes/secure-p2p-chat): encrypted bytes do not automatically establish who is on the other end.
-
-The source and assignment report preserve what was built. The screenshots preserve the original working interface. This later reading keeps their limits visible rather than letting a successful-looking dashboard do all the talking.
-
-For further reading, start with the [WebAuthn Level 2 specification](https://www.w3.org/TR/webauthn-2/), especially assertion verification and counter considerations, and FIDO's [passkey explanation](https://fidoalliance.org/passkeys/). Compare those responsibilities with the actual Flask routes instead of treating a library call as the whole account system.
+[The specification](https://www.w3.org/TR/webauthn-2/) is long and better than it sounds.

@@ -13,20 +13,30 @@ sources:
   - { label: "torch.nn.functional.pixel_unshuffle", href: "https://pytorch.org/docs/stable/generated/torch.nn.functional.pixel_unshuffle.html" }
   - { label: "Pinned export, throughput and single-call measurements: section 28", href: "https://github.com/Compasless/arati_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md" }
 ---
-import Fig from "@/components/note/Fig";
+
 import Term from "@/components/note/Term";
 import Pull from "@/components/note/Pull";
 
-XFeat is a lightweight feature extractor and matcher. Hailo-8 accelerates compatible neural graphs, but compatibility is not automatic: the compiler rejected the graph produced by the original export.
+There’s a chip on the robot that’s very good at neural networks. There’s a neural network called XFeat that’s very good at finding the same spot in two pictures. I wanted one on the other.
 
-<Term title="the Hailo dataflow compiler on stock XFeat, summarised" lines={[
+The chip’s compiler had a look at it.
+
+<Term title="what it said, more or less" lines={[
   "UnsupportedShuffleLayerError",
   "  Transpose   × 71   (5-D)",
   "  Slice       × 72   (5-D)",
   "  Unsqueeze   × 70   (5-D)",
 ]} />
 
-The tempting move is to fight 213 operations. The useful move was noticing they aren't 213 problems, or even 71. They're **one**: a helper called `_unfold2d(x, ws=8)`, written with `Tensor.unfold`, which PyTorch traces as a pile of five-dimensional slicing. That operation has a name, *space-to-depth*: fold each 8 × 8 patch of pixels into 64 channels. PyTorch already has it as `pixel_unshuffle`, and the chip supports that natively. One substitution, and the graph parses.
+That’s 213 things it wouldn’t do. I got a pen.
+
+You can work through a list like that. You take the first one and find a way round it, and there are 212 left, and you feel you’re getting somewhere. I’d have been there for weeks.
+
+But 71 transposes is a funny number. Nobody sits down and writes 71 transposes. So who did?
+
+## One line
+
+It was one line. It’s a helper called `_unfold2d`, and all it does is take a little 8 by 8 square of the picture and lay it out in a row. When you export it, that one line comes out as 213 operations in five dimensions. It’s like asking somebody to pass the salt and getting a floor plan.
 
 <figure className="wide">
 <svg viewBox="0 0 900 230" role="img" aria-labelledby="s2d-t">
@@ -40,42 +50,52 @@ The tempting move is to fight 213 operations. The useful move was noticing they 
   {Array.from({ length: 64 }, (_, i) => <rect class={i % 9 === 0 ? "h" : "c"} x={400 + i * 7.4} y={92} width="6.4" height="16" />)}
   <text x="400" y="140" className="t">1 pixel, 64 channels. Same numbers, new address.</text>
 </svg>
-<figcaption>What 213 unsupported operations were actually doing: moving numbers, not changing them. That's why an exact substitute could exist.</figcaption>
+<figcaption>All 213 of them, doing this. The numbers just move house.</figcaption>
 </figure>
 
-## The proof, not the claim
+No numbers change. They just move. It’s got a name, it’s *space-to-depth*, and there’s a function that does it, and the chip had supported it all along.
 
-Compilation alone cannot establish equivalence. A graph that quietly changes the feature layout can degrade matching and make quantisation look responsible. The export check compares the replacement operation and the complete floating-point network with the stock graph at the supported resolutions. The recorded checks used `torch.equal` for the permutation and reported zero maximum difference across the network's three output heads on the tested inputs.
+I changed the line. All 213 went.
 
-<Term title="the export check, summarised: both resolutions, all three heads" lines={[
-  "unfold2d vs pixel_unshuffle  torch.equal: True",
-  "full network vs stock        max |Δ| = 0.000e+00",
-  "→ ONNX export allowed; compile and INT8 evaluation follow",
+## Is it the same, though?
+
+It compiled. That’s when you’re in most danger.
+
+If I’d got the order slightly wrong, everything would still *run*. The matches would just be a bit worse. And later I’d squash the network to fit the chip, and it’d get a bit worse again, and I’d have blamed the squashing. For months, probably.
+
+So I ran the old one and the new one next to each other and compared every number that came out.
+
+<Term title="both sizes, all three outputs" lines={[
+  "old line vs new line   exactly equal: True",
+  "old network vs new     biggest difference = 0",
+  "→ now you may compile it",
 ]} />
 
-The structural reason an exact replacement is possible is that space-to-depth rearranges values rather than estimating new ones. Channel order, block order and supported image dimensions still have to agree. A finite equality check guards the actual export; it is not a claim about arbitrary unsupported input shapes. Nor does floating-point equality prove that the later INT8 model preserves matching quality.
+It isn’t “close enough”. It’s zero. You can ask for zero here, because nothing’s being calculated. It’s only being moved. If I’d got anything else I’d have known it was me.
 
-<Pull>A HEF that compiles is not a result.</Pull>
+<Pull>“It compiles” isn’t a result.</Pull>
 
-## Throughput is not the cost of a call
+## 23 times faster
 
-The archived 320 × 240 measurements contain two different comparisons:
+| | |
+|---|---:|
+| The chip, flat out | 701 a second |
+| The little computer | 30 a second |
+| One picture, on the chip | 13.4 ms |
+| One picture, on the little computer | 20 ms |
 
-| Measurement | Recorded value | Scope |
-|---|---:|---|
-| Hailo-8 sustained backbone throughput | 701.22 frames/s | Batched chip benchmark, not complete matching |
-| Pi CPU backbone benchmark | 30.2 frames/s | The earlier CPU comparison |
-| Hailo single `detect()` call | 13.4 ms | Host call through `InferVStreams` |
-| CPU call in the same single-shot script | 20.0 ms | The corresponding application-facing comparison |
+701 against 30! That’s 23 times faster. That’s what I’d have put on a poster.
 
-The first pair produces the roughly 23-fold throughput headline. The second gives about a **1.5-fold improvement per call** in that historical harness. The distinction is consequential: a control loop cannot spend batched throughput as though each newly captured image returns in its reciprocal time.
+It’s for when you’ve got a big pile of pictures and you feed them in one after another. A robot hasn’t got a pile. It’s got *this* one. And for this one, it’s 13.4 against 20. One and a half times.
 
-The single-shot path paid host-API and network-activation overhead. The backbone was only one stage, too: keypoint decoding, non-maximum suppression and feature matching remained on the CPU. These are archived measurements from this revision, not the present shared-camera graph's latency or a claim of 701 complete matches per second.
+They’re both true. I know which one I’d *like* to be true. The rest of the time goes on getting the picture over there, and getting the answer back, and doing all the bits the chip doesn’t do.
 
-## Spend the saved work where it matters
+It was still worth it. It just wasn’t a poster.
 
-The change made an otherwise rejected graph compilable without intentionally approximating the floating-point operation. The next question was whether its output remained useful after quantisation and through the actual postprocessor. That requires a separate task-level comparison; [the canary investigation](/notes/the-canary-that-was-already-dead/) and [the fine-tuning retraction](/notes/round-7-closes-no-twice/) show why an attractive backbone number cannot answer it.
+## So was it any good?
 
-The matcher also has a different scaling law. Comparing K query descriptors with K reference descriptors builds a similarity matrix whose pair count grows as K². Doubling keypoints can quadruple that part of the work without doubling the useful geometric evidence. That is why the choice between denser features and more reference views needs a cost-and-quality experiment, not the accelerator's TOPS rating.
+I still didn’t know whether it was any *use*, once it had been squashed. That turned into [a story about a canary](/notes/the-canary-that-was-already-dead/), and then I tried to improve it and [fooled myself](/notes/round-7-closes-no-twice/).
 
-The archived configuration preferred four references at `top_k = 1024` over one at 2048 under its measured budget. That is a result for its footage and settings, not a universal optimum. Profiling the bank then uncovered repeated feature extraction on identical pixels: [the next investigation](/notes/the-bank-that-ran-the-backbone-five-times/).
+And when I finally looked at where the time was going, the network was running [five times on the same picture](/notes/the-bank-that-ran-the-backbone-five-times/).
+
+What I took from this one’s simple. When there are 213 problems, I go and look for who’s making them. It’s hardly ever 213 people.

@@ -6,45 +6,60 @@ series: time
 part: 5
 kind: essay
 repo: arati_ws
-hero: /media/arati/brain-run.webp
-heroAlt: "The Arati site's explainer of what the vehicle sees, believes and does"
+hero: "/media/arati-docs/robosub-octagon.webp"
+heroAlt: "A robot’s own view of the octagon at RoboSub"
 sources:
   - { label: "Barrau & Bonnabel (2017), the invariant EKF as a stable observer", href: "https://arxiv.org/abs/1410.1465" }
   - { label: "Hartley et al. (2020), contact-aided invariant EKF", href: "https://arxiv.org/abs/1904.09251" }
   - { label: "The Arati site: the correction that arrives from the past", href: "https://compasless.github.io/arati_ws/" }
 ---
-import Fig from "@/components/note/Fig";
+
 import Explore from "@/components/note/Explore";
+import Fig from "@/components/note/Fig";
 import Pull from "@/components/note/Pull";
 
-Arati estimates its own position with a right-invariant extended Kalman filter. It predicts forward on the board's IMU, and corrects with whatever cheap measurement arrives: depth from pressure, [velocity from the floor](/notes/turning-a-camera-into-a-sensor), heading, and occasional position fixes from recognising a prop.
+Somebody rings you up and says “you’re outside the bakery.” They’re right. You *were*. You’ve been walking the whole time they were talking.
 
-That last kind of correction has a problem nobody writes on the box. A camera exposes a frame, the Hailo-8 finds the prop, the result crosses two processes and a queue, and it lands in the filter. By then the vehicle has moved. The fix is perfectly correct about where the vehicle *was*.
+If you believe them, you’ve just gone backwards.
 
-## The chord
+That’s what happens to the robot. It keeps a running guess of where it is: how it’s been accelerating, how deep it is, how the floor’s sliding, which way it’s facing. Every so often it recognises something, and that’s gold. That’s a real position. But the camera had to take the picture, and the chip had to look at it, and it had to get across two programs and a queue. By the time it says “you’re *here*”, you aren’t.
 
-If the vehicle is going straight at speed *v*, a fix that's τ seconds old pulls the estimate straight back along the path by *v·τ*. In a turn at rate ω it's worse: the old position sits on an arc behind you, and the correction yanks the estimate along the chord <code>2(v/ω)·sin(ωτ/2)</code>, back *and* sideways. Drag the latency, the speed and the turn rate:
+## Backwards, and also sideways
 
-<Explore id="replay" n="fig 1" title="A late fix, applied now vs replayed" hint="drag the numbers" caption="Applied on arrival, the stale fix pulls the estimate back along the chord. Replayed at its own timestamp, it lands on the state it was about, and the present follows from it." />
+If you’re going straight, it pulls you back along your own path. That’s not so bad.
 
-Set the speed to zero and both tracks agree exactly. Latency times zero speed is zero error. That's why the bug survives every bench test, every dry run and every "we checked it in the lab": the condition that reveals it (moving, turning, and being corrected at the same time) is the one you can't create indoors.
+If you’re turning, where you were isn’t behind you. It’s off to the side. So it pulls you back *and* across.
 
-<Pull>A late measurement is not noise. It's a true statement, applied to the wrong moment.</Pull>
+<Explore id="replay" n="fig 1" title="A late answer, used now or used properly" hint="Drag the numbers" caption="One robot believes it straight away. The other goes back and works out what it meant." />
 
-## Putting it where it belongs
+Now set the speed to zero. They’re identical! There’s no error at all.
 
-The filter keeps a short buffer of its own recent states. When a measurement arrives carrying the instant it describes, the filter winds back to that instant, applies the correction there, and replays every motion input since. The vehicle's present position becomes a consequence of the correction rather than an override.
+That’s why nobody finds this. On the bench, you’re not moving. In the lab, you’re not moving. You can test it all day, and it’s perfect, and the one place it goes wrong is moving and turning and being corrected, all at once, and that’s called a competition.
 
-That only works if the timestamp is real. A message that says *the prop is here* is a rumour. One that says *the prop was here, at this instant on the board's clock* is a measurement. The board stamps its own messages, which is what makes the rewind possible at all.
+<Pull>A late answer isn’t noise. It’s true. It’s just about somebody you used to be.</Pull>
 
-## Why invariant
+## Go back and do it again
 
-A vehicle's orientation lives on a curved space: rotations don't add like numbers. An ordinary EKF linearises around its current guess, and after a fast turn it can become confidently wrong, which is the worst way to be wrong. The invariant form keeps the filter's error behaviour independent of where the vehicle happens to be pointing. In practice that means it doesn't get overconfident after a turn, which is exactly when the late fixes above do their damage.
+So the robot keeps a diary. It’s short, only the last moment or two. When an answer turns up, it’s got a time on it. The robot goes back to that page, puts the correction in *there*, and then does everything it’s done since, again, from the right place.
 
-<Fig src="/media/arati/brain-run.webp" alt="The Arati site's panel of what the vehicle sees, believes and does" caption="See, believe, do: the estimator is the middle column, and every input to it has a different age." wide />
+It lands where it should have been. It takes no time at all, and I find it slightly moving.
 
-## The DVL question
+It only works if the time’s real. “You’re by the gate” is gossip. “At four seconds past, you were by the gate” is a measurement. (And we’ve had [trouble with that](/notes/the-frame-age-problem/).)
 
-Does Arati need the expensive sensor? A spec sheet can't answer that. Only whether the cheap estimate clears the bar the mission needs, measured in water, can. The camera's three 30 cm manual slides in air reached a maximum distance-magnitude error of 1.09 cm; that is not the same as validated underwater velocity accuracy. At the time of that record, the board could not accept an external velocity measurement. A promising bench result still needed an integration path and an in-water evaluation.
+## Being wrong after a corner
 
-That's the end of [Time](/notes#time) for now. The next series is about whether any of these numbers can be trusted at all: [Measuring honestly](/notes/trust-issues).
+There’s an ordinary way to do all this, and it’s fine until you turn quickly. Then it can end up wrong and *sure*, which is the bad kind. It’s to do with angles not adding up the way numbers do.
+
+We use a version that doesn’t mind which way it’s facing. It’s got a very grand name. What I like about it is that after a sharp turn it isn’t suddenly more confident than it should be. I know people who could use one.
+
+<Fig src="/media/arati/brain-run.webp" alt="Arati's site showing what the robot sees, believes and does" caption="See, believe, do. Everything in the middle’s a different age." wide />
+
+## So do we need the expensive one?
+
+There’s [a sensor you can buy](/notes/turning-a-camera-into-a-sensor) that would tell us our speed. It’s a good question, and you can’t answer it with a brochure.
+
+The question isn’t which is better. It’s better. The question’s whether the cheap one’s *good enough for this*, and I’ve got three slides on a bench where it was a centimetre out. That isn’t a pool. When it’s been in a pool, next to something I trust, I’ll know.
+
+I’d like the answer to be no. So I’ll have to be careful how I ask.
+
+That leaves whether I should trust [any of these numbers](/notes/trust-issues).

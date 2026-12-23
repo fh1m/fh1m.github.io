@@ -16,67 +16,53 @@ sources:
   - { label: "Actual framing and timestamp helpers", href: "https://github.com/fh1m/secure-terminal-p2p-chat/blob/b776e21d4286b3ea5b8ec2bc1ed4935cba85a558/protocol.py" }
   - { label: "PyCryptodome: OAEP limits and authentication", href: "https://www.pycryptodome.org/src/cipher/oaep" }
 ---
+
 import Fig from "@/components/note/Fig";
 import Pull from "@/components/note/Pull";
 
-Two terminals, one TCP connection, and a deliberately bad first impression: before key sharing, the words are readable on the wire.
+Everybody says their chat’s encrypted. There’s usually a little padlock. I’ve never been sure what I’m meant to do with the padlock.
 
-That is the point of this coursework project. Instead of treating “encrypted” as a badge in the corner of a UI, the protocol makes its transition inspectable. `/sendpub` exchanges public keys; `/share` starts a key-establishment handshake; later messages use AES-GCM. The source remains a learning implementation, not a replacement for a mature secure messenger.
+So for a piece of coursework I built one that *starts* unencrypted, on purpose. Two terminals, one cable. You can sit in the middle with Wireshark, which shows you everything that goes past, and read it. Then somebody types `/share`, and you can watch it stop.
 
-## Start with something you can read
+## Before
 
-The original capture contains a newline-delimited JSON message with `type: PLAIN_CHAT`. The text says “Hello, This is test Text.” There is no puzzle for Wireshark to solve: the sentence is already in the payload.
+<Fig src="/media/securechat/stream-clear-detail.webp" alt="Wireshark showing the unencrypted conversation, with the sentence plainly readable" caption="“Hello, This is test Text.” It’s just there. That’s what most of the internet used to look like." wide />
 
-<Fig src="/media/securechat/stream-clear-detail.webp" alt="The original Wireshark Follow TCP Stream window, with the PLAIN_CHAT JSON and readable test sentence intact" caption="The actual cleartext stream. A detail crop removes empty packet panes while preserving the message and stream controls." wide />
+## After
 
-After the handshake, the capture changes to `SEC_CHAT`. The outer envelope is still readable JSON, but the chat body is represented by a Base64-encoded encrypted blob.
+<Fig src="/media/securechat/stream-sec-detail.webp" alt="Wireshark showing the encrypted conversation: the sender, time and key are readable, and the message is noise" caption="Same conversation. Look at what you can still read, though." wide />
 
-<Fig src="/media/securechat/stream-sec-detail.webp" alt="The original encrypted-session TCP stream, showing readable type, sender, timestamp and key ID beside an encoded blob" caption="Encrypted content is not an invisible conversation. Type, sender label, timestamp and key ID remain readable in this archived capture." wide />
+The words have gone. Who’s talking hasn’t. Nor has when, or how much. If you two talk for four hours at two in the morning, I don’t need the words.
 
-Base64 is not the encryption. It is a text representation used to carry binary bytes inside JSON. A compressed file can look opaque too; unreadability by eye is not a cryptographic test.
+(And that jumble isn’t the encryption, by the way. The encryption’s underneath. The jumble’s just how you write down bytes when you’re only allowed letters.)
 
-The screenshots preserve an earlier demonstration. The implementation discussion below follows [the inspected source revision](https://github.com/fh1m/secure-terminal-p2p-chat/tree/b776e21d4286b3ea5b8ec2bc1ed4935cba85a558), including its later receive-policy checks.
+## Four promises
 
-## Four properties, not one adjective
+“Secure” is four different things, and they don’t come free with each other.
 
-| Property | The question | Mechanism in this implementation |
-|---|---|---|
-| Confidentiality | Can someone without the session key read the protected body? | AES-256-GCM encryption |
-| Integrity | Was the protected body or its associated context changed? | GCM authentication tag and associated data |
-| Key possession | Does the handshake signature verify under the supplied peer key? | RSA-PSS over a defined payload |
-| Freshness and ordering | Does this belong to the current exchange and expected message sequence? | Handshake nonces, handshake time checks and per-session chat sequence numbers |
+| | |
+|---|---|
+| Nobody can read it | AES-256-GCM |
+| Nobody can change it | the same, it notices |
+| It came from whoever holds that key | an RSA signature |
+| It isn’t an old one, played back | numbers that only go up |
 
-The deliberately narrow wording of the third row matters. Verifying a signature under a key does not establish whose key it is. That needs a trust decision outside the signature calculation.
+Read the third one again. It says *whoever holds that key*. It doesn’t say your friend.
 
-## Why RSA carries a key, not the conversation
+## Four messages
 
-The code generates RSA-2048 key pairs. Its OAEP helper explicitly selects SHA-256, while RSA-PSS signs a SHA-256 digest. A fresh 32-byte random session key becomes the AES-256 key.
+You can’t just send the key. That’s the thing you’re trying not to have people read.
 
-There is a practical reason for this hybrid design. With a 2,048-bit RSA modulus and SHA-256, OAEP can encrypt at most `256 − 2 × 32 − 2 = 190` bytes. A 32-byte session key fits; an arbitrary chat history does not.
+1. “Can we have a key?” And a random number.
+2. “Yes. Here’s your number back, and here’s one of mine.”
+3. “Here’s a key, locked so only you can open it. Signed, me. And there’s your number.”
+4. “Got it. Look, I’m already using it.”
 
-The [library's OAEP documentation](https://www.pycryptodome.org/src/cipher/oaep) also makes an important distinction: encryption to a public key does not authenticate who created the ciphertext. Anyone with that public key can encrypt to it. The signature has a separate job.
+The numbers are so nobody can record that and play it back tomorrow. And the fourth message matters more than it looks. Until it turns up, one of you thinks you’re private and the other one’s still hoping.
 
-RSA and AES key lengths are not directly comparable measures of strength. “2,048 versus 256” is not a scoreboard; they are different constructions solving different parts of the exchange.
+Why not use the big lock for everything? Because it’s tiny. RSA with this padding holds 190 bytes. A key fits. A conversation doesn’t. So you use the slow, clever lock once, to pass over the fast one.
 
-## The handshake has two local state machines
-
-Public keys are exchanged first. The inspected handshake then proceeds as follows:
-
-1. The initiator sends `KEY_REQ` with a random nonce, A.
-2. The responder returns `KEY_CHALLENGE`, echoing A and adding nonce B.
-3. The initiator generates the session key, encrypts it to the peer's RSA public key, and sends a signed `KEY_SET`.
-4. The responder checks the pending nonces, timestamp, signature, decrypted key length and derived key ID. It activates the session locally and sends an AES-GCM-protected acknowledgement.
-5. The initiator verifies the acknowledgement's context, nonce B, key ID and freshness before activating its own session.
-
-The peers therefore do not enter the established state at the same instruction. The acknowledgement is part of the protocol, not decoration added after “the encryption worked.”
-
-The signed `KEY_SET` payload contains the sender label, timestamp, both nonces, key ID and encrypted key. Both sides serialize that selected payload with sorted JSON keys and compact separators before signing or verifying it. A signature needs an agreed byte representation, not two objects that merely look equivalent on screen.
-
-The key ID is the first 16 hexadecimal characters of SHA-256 over the session key. It selects a session; it is not the key, a signature or a replacement for the GCM tag.
-
-## Inside the encrypted blob
-
-`crypto.py` returns a specific binary layout: **12 bytes of nonce, 16 bytes of tag, then ciphertext**. The plaintext being encrypted is the serialized inner JSON, containing sender, timestamp, sequence and text—not just the visible sentence.
+## What one message looks like
 
 <figure className="wide">
 <svg viewBox="0 0 900 210" role="img" aria-labelledby="chat-blob-title chat-blob-desc">
@@ -92,68 +78,46 @@ The key ID is the first 16 hexadecimal characters of SHA-256 over the session ke
   <text x="632" y="93" textAnchor="middle" className="chat-byte">ciphertext</text><text x="632" y="118" textAnchor="middle" className="chat-byte">variable length</text>
   <text x="20" y="178" className="chat-byte">AAD: P2P-CHAT-V2 | SEC_CHAT | key_id</text>
 </svg>
-<figcaption>The helper's actual byte order. Ciphertext width is schematic, not a fixed packet length.</figcaption>
+<figcaption>What’s in the envelope, in order.</figcaption>
 </figure>
 
-There are 28 bytes of nonce-and-tag overhead before Base64. If the serialized inner message contains `n` bytes, this binary blob contains `n + 28`; its Base64 form occupies `4 × ceil((n + 28) / 3)` characters before the outer envelope is added.
+Twelve random bytes, a sixteen-byte seal, and then your words. If you change one bit anywhere, the seal doesn’t match, and it won’t open at all. You don’t get a slightly wrong message. You get nothing. [Have a go at that](/work/secure-p2p-chat/).
 
-Associated data, or AAD, binds the purpose and key ID. The implementation uses a context string such as `P2P-CHAT-V2|SEC_CHAT|key_id`, and a different purpose for `KEY_ACK`. That context is authenticated, not encrypted. Supplying the wrong context makes tag verification fail.
+I tried it with one byte changed, and it said no. I tried a perfectly good message in the wrong *kind* of envelope, and it said no to that too. I was enjoying myself by then.
 
-A local smoke run of the actual helpers recovered the original message, rejected a changed ciphertext byte, and rejected the same blob under the wrong purpose. It also exercised OAEP key recovery and PSS verification. Those are checks of the primitives and their use here, not proof of the entire protocol against every attacker.
+## “Verified”
 
-GCM nonces must not repeat under a key. This implementation draws 12 random bytes for each encryption. Random generation is not a mathematical guarantee of uniqueness for an unlimited number of messages; key usage and collision risk still matter.
+You get your friend’s key. It comes with a fingerprint, so you can check it’s really theirs. How do you get the fingerprint?
 
-## “Verified” is not a trust source
+It comes with the key.
 
-The peer sends a public key and a claimed fingerprint. The receiver computes a SHA-256 fingerprint from the PEM text and stores the received key. If the key changes, the displayed verification state is reset.
+So if I’m in the middle, I send you *my* key and *my* fingerprint, and they match beautifully. You have to get it some other way. You ring them up. You read it out loud, like a couple of spies.
 
-What establishes that key's connection to a person? Not the key's own claim.
+There’s a `/verify` command. If you give it a fingerprint, it compares. If you don’t give it one, it says “verified”. I wrote that. I’d like a word with me.
 
-The UI provides `/verify`, optionally with an expected fingerprint. With no argument, the inspected implementation simply marks the currently received fingerprint as acknowledged. With an argument, it compares against the supplied value. A meaningful comparison needs an independently trusted reference, not the same untrusted connection supplying both the key and its supposed identity.
+And it’ll carry on without it. So you might be having an extremely private conversation with a stranger.
 
-The handshake is not gated on that verification flag. Consequently, the correct claim is not “RSA proves it is really them.” It is that the signatures verify possession of the private key corresponding to the public key the application has accepted.
+<Pull>Encrypted means nobody else can read it. It doesn’t say who you’re talking to.</Pull>
 
-This is the same separation that matters in [Passless](/notes/passless): cryptographic validity and account or identity authorization are not interchangeable.
+## Things it doesn’t do
 
-## Time, sequence and replay are different checks
+I went through it afterwards looking for places where the word “secure” had run ahead of the code.
 
-`protocol.py` defines a ±180-second freshness window. The inspected code applies time checks during the key handshake and binds its pending nonces to that exchange.
+**Old messages.** It checks the time during the handshake. After that, it only checks that message 7 comes after message 6. An old 7 gets in. A second 7 doesn’t.
 
-For encrypted chat, the receive handler checks the decrypted timestamp's **type**, but does not apply that age window. Instead, it requires a positive sequence number equal to the next expected value. Both counters reset when a session is activated.
+**Strict mode.** You can tell it to refuse anything unencrypted. It does, once you’re private. *Before* you’re private, it’ll still show you whatever arrives. I’d forgotten that “before” is also a time.
 
-A local receive-path check confirmed the distinction: an authenticated message with an old timestamp and the expected sequence was accepted; a duplicate sequence and a skipped sequence were refused. So “timestamp freshness protects every chat message” would overstate the implementation.
-
-This is not just vocabulary. Age asks how long ago something happened. Sequence asks where it belongs in a session. A new message can arrive late; an old message can still be correctly ordered.
-
-## The plaintext boundary is a policy
-
-The later receive path warns when plaintext arrives after a secure session has been established. In strict mode, it drops that post-session plaintext instead of displaying it. Sending is also blocked before a secure session when strict mode is enabled.
-
-But the current implementation does **not** refuse incoming plaintext in every state:
-
-| Local state | Sending | Incoming plaintext |
+| | You send | They send you plain text |
 |---|---|---|
-| No session; strict off | Plaintext | Displayed |
-| No session; strict on | Refused | Still displayed in the inspected code |
-| Session established; strict off | Encrypted | Warned about, then displayed |
-| Session established; strict on | Encrypted | Warned about and dropped |
+| Not private yet | goes in the clear | you see it |
+| Not private yet, strict | refused | **you still see it** |
+| Private | locked | you’re warned, then you see it |
+| Private, strict | locked | refused |
 
-The existing four pytest checks pass. A separate local receive-path smoke also checked the missing pre-session strict case. This page records the narrower behaviour; the application source remains unchanged during this website pass.
+**The past.** If somebody records all this, and one day steals your key, they can open everything you’ve ever said. Proper ones, like the one on your phone, make a new throwaway key each time so that can’t happen. Mine doesn’t.
 
-<Pull>Encrypting the message does not decide when plaintext is acceptable.</Pull>
+So please use the one on your phone. I made this to see inside it, and I did.
 
-## What the capture cannot prove
+## If you’d like to see inside it too
 
-The outer JSON still exposes message type, sender label, time, key ID and encoded length. IP addresses, ports, traffic timing and connection duration remain visible too. Content encryption is not traffic anonymity.
-
-Rekeying generates a new session key through the same exchange and resets session counters. It does not introduce an ephemeral Diffie–Hellman exchange or establish forward secrecy. If the RSA private key used to receive a recorded session-key envelope is later compromised, rotating AES keys through that same RSA key does not make those recordings safe.
-
-TCP also gives a byte stream, not one application message per network packet. The receive loop accumulates bytes and extracts complete newline-delimited envelopes. One `recv(4096)` can return part of a message, several messages, or boundaries that have nothing to do with the JSON lines.
-
-These details make the exercise useful to me: they are places where an attractive diagram or a green “secure” label can outrun the code. The packet capture starts the question; it does not finish the security argument.
-
-## Follow the layers
-
-Read [`crypto.py`](https://github.com/fh1m/secure-terminal-p2p-chat/blob/b776e21d4286b3ea5b8ec2bc1ed4935cba85a558/crypto.py) for primitives and byte layout, [`protocol.py`](https://github.com/fh1m/secure-terminal-p2p-chat/blob/b776e21d4286b3ea5b8ec2bc1ed4935cba85a558/protocol.py) for serialization and the freshness helper, then the actual handlers in [`main.py`](https://github.com/fh1m/secure-terminal-p2p-chat/blob/b776e21d4286b3ea5b8ec2bc1ed4935cba85a558/main.py) to see which checks are applied in each state.
-
-[NIST SP 800-38D](https://csrc.nist.gov/pubs/sp/800/38/d/final) specifies GCM and its associated-data model. [PyCryptodome's OAEP documentation](https://www.pycryptodome.org/src/cipher/oaep) explains the size limit and why public-key encryption needs a separate authentication argument. For real private communications, I would choose an established authenticated protocol rather than promote this coursework into a secure-messaging product.
+[The locks](https://github.com/fh1m/secure-terminal-p2p-chat/blob/b776e21d4286b3ea5b8ec2bc1ed4935cba85a558/crypto.py), [the four messages](https://github.com/fh1m/secure-terminal-p2p-chat/blob/b776e21d4286b3ea5b8ec2bc1ed4935cba85a558/protocol.py), and [the bit that decides what you’re shown](https://github.com/fh1m/secure-terminal-p2p-chat/blob/b776e21d4286b3ea5b8ec2bc1ed4935cba85a558/main.py), which is where all the mistakes were. [The whole thing](https://github.com/fh1m/secure-terminal-p2p-chat/tree/b776e21d4286b3ea5b8ec2bc1ed4935cba85a558). There’s [an official document about the fast lock](https://csrc.nist.gov/pubs/sp/800/38/d/final), and [a good page about the slow one](https://www.pycryptodome.org/src/cipher/oaep). [My login with no password](/notes/passless) has the same hole in it, in a different place.

@@ -7,6 +7,7 @@ part: 5
 kind: essay
 repo: arati_ws
 hero: /media/lab/meghdut-tui-2.webp
+heroInline: true
 heroAlt: "A terminal UI streaming live link bytes"
 sources:
   - { label: "05eefd7: stopping the graph by its process tree", href: "https://github.com/Compasless/arati_ws/commit/05eefd79de9427cddfeae57da5aff09a1f758d27" }
@@ -14,29 +15,44 @@ sources:
   - { label: "ros2 launch and signal handling", href: "https://docs.ros.org/en/humble/Tutorials/Intermediate/Launch/Launch-Main.html" }
   - { label: "signal(7)", href: "https://man7.org/linux/man-pages/man7/signal.7.html" }
 ---
+
 import Fig from "@/components/note/Fig";
-import Term from "@/components/note/Term";
 import Pull from "@/components/note/Pull";
+import Term from "@/components/note/Term";
 
-In this archived launcher setup, stopping `ros2 launch` left child nodes alive. They continued holding the Hailo-8, so another tool could fail much later with no obvious connection to the stop that had supposedly completed.
+I pressed stop. It said it had stopped.
 
-<Term title="an hour later, in another tool (summarised)" lines={[
+An hour later, somewhere else entirely, I got this.
+
+<Term title="in a program that had nothing to do with it" lines={[
   "HAILO_OUT_OF_PHYSICAL_DEVICES",
 ]} />
 
-## Two fixes, both measured, both wrong
+It means somebody’s using the chip. Nobody was using the chip. I’d stopped everything. I’d *seen* it stop.
 
-The first attempt reset an inherited SIGINT-ignore disposition and signalled the launcher directly. It did not exit within 20 seconds. The escalation sent SIGTERM, but in this execution path that did not terminate the descendants. This is an observation about that launcher and wrapper, not a guarantee about signal forwarding in every ROS 2 version.
+When you start a robot, you start one program, and it starts the others. You press stop, and you’re stopping that one. It’s meant to tell its children. It hadn’t. They were all still in there, in the dark, holding on to the chip, waiting for somebody to say something.
 
-The second tried `setsid` and a process-group signal. `os.setsid()` failed in that context; the wrapper exited before the intended graph started. Its stored PID was not evidence of a live replacement process. The stop function returned without a useful success or failure report.
+## Fixed
 
-Both attempts depended on another process passing the signal on. The revised `kill_tree` walked the launcher's descendants and signalled the captured processes directly: INT, then TERM, then KILL. That removed the relay assumption for the observed tree, but introduced another question: when should that tree be captured?
+First, I shouted louder. I sent it the polite signal, and it ignored that for twenty seconds. Then the firm one. It went away. The children stayed.
 
-<Pull>Verified on hardware and correct are not the same claim.</Pull>
+I’d written “verified on hardware”.
 
-## The fourth defect
+Then I got clever, and put the whole family in one group, so I could shout at the group. The program that made the group fell over before the robot ever started. I’d got a number for it, and I shouted at the number, and nobody was there, and it said nothing.
 
-A controlled regression fixture found something the earlier hardware runs had not exercised. `kill_tree` walked the process tree again at every escalation step. Once the parent exited, that was no longer equivalent to retaining the original descendants.
+I’d written “verified on hardware” on that one too.
+
+<Pull>“I tested it on the robot” and “it’s right” are different sentences.</Pull>
+
+Both times I’d been asking somebody else to pass on a message. So the third time I went and found all the children myself, and told each of them directly. Politely. Then firmly. Then I turned off the lights.
+
+That worked. I ran it, and I ran it again. Everything stopped, every time. I was done.
+
+## The fourth one
+
+I wrote a test for it. I nearly didn’t. It *worked*.
+
+In the test there’s a parent, and a child who’s been told to ignore the polite one. I ran it, and the child was still there at the end.
 
 <figure className="wide">
 <svg viewBox="0 0 900 240" role="img" aria-labelledby="pt-t">
@@ -58,27 +74,25 @@ A controlled regression fixture found something the earlier hardware runs had no
   <text x="660" y="118" className="t">  signal(pids, sig)</text>
   <text x="660" y="190" className="d">orphans can't hide from a list</text>
 </svg>
-<figcaption>After its parent exits, a surviving child is adopted by init or a subreaper. Walking from the old parent no longer discovers it. The diagram's “init” is shorthand for that new reaper.</figcaption>
+<figcaption>B didn’t leave. When the parent went, somebody else adopted it.</figcaption>
 </figure>
 
-A child that ignored SIGINT could therefore outlive the launcher and disappear from the next walk. The earlier bench runs used nodes that exited on the first signal, so they never exercised this branch. The fixture deliberately spawned a child that ignored SIGINT and checked that later escalation still reached it.
+I’d been a bit too tidy. Each time I went to shout, I went and looked up the family again. “Who are your children?” And after the first shout, the parent’s gone home. So I ask, and there’s nobody to ask, and I think: good, no children.
 
-The correction captured the descendants **before** asking any of them to exit, then retained them through escalation. That is the consumer-visible contract: “stop” must not report success while a known child still owns the resource.
+He’s still in there. He’s been adopted. I’ll never find him, because I’m looking for him under his old name.
 
-<Fig src="/media/lab/meghdut-tui-2.webp" alt="The related Meghdhut terminal interface showing link traffic" caption="A related link-tool interface from the Meghdhut archive, not a capture of this ROS process regression. A leftover process can keep a device busy even when the next user-facing tool looks unrelated." wide />
+On the real robot all the children had left at the first shout. They’re very well brought up. So the part where you have to ask twice had never happened. I’d tested it on hardware, over and over, and it’d never been *run*.
 
-## Signals are requests, not acknowledgements
+The fix is to write down all their names **first**, before you say anything to anybody. Then go down the list.
 
-Sending a signal successfully tells me that the kernel accepted the request for the addressed process. It does not establish that the process completed cleanup, released a device or even exited. A process can ignore a catchable signal or take time to handle it. SIGKILL cannot be handled, but it also bypasses application cleanup.
+<Fig src="/media/lab/meghdut-tui-2.webp" alt="A terminal program showing messages to and from a drone" caption="A different tool, same family. If it says “busy” and you don’t know why, somebody’s still in there." wide />
 
-The observation after each stage therefore matters: which captured processes still exist, which have exited, and whether the stop reached its stated outcome. A failed wrapper and a graph that shut down cleanly should not collapse into the same reassuring status.
+## It’s only a request
 
-Escalation is also not the vehicle's physical emergency stop. Terminating host processes cannot substitute for an independently enforced actuator-safe state. This investigation concerned software and device ownership, not a water-tested safety claim.
+I’d had the wrong idea about “stop”. I thought I was stopping it. I was *asking*. It can say no. It can say “in a minute”. If you want to know whether it’s stopped, you have to go and look, afterwards, and see whether it’s there.
 
-## Where a PID snapshot stops being enough
+And this is only about programs. If the propeller’s turning, I don’t want to be sending anybody a message. [There’s a magnet for that](/notes/srot-power-and-hull/).
 
-A snapshot fixes this reparenting failure; it is not a universal process-lifetime boundary. Children created after the snapshot, process identity reused later, permissions and detached descendants need separate treatment. A stronger supervisor can use an owned service or cgroup and verify process identity rather than treating an old numeric PID as permanent ownership.
+It’s still not perfect. If somebody has another child after I’ve made my list, I won’t know. There are better ways, with fences. This one’s for this family.
 
-I would not copy this story into a command that kills every ROS-looking process on a laptop. The target is the graph this launcher owns. The regression is useful precisely because it creates that small, controlled tree and exercises the failure without depending on physical hardware.
-
-The lasting change in my method is to keep both kinds of evidence: a run against the real environment, and a deliberately awkward process fixture that gives the fallback a reason to execute. For the same distinction at the hardware-protocol boundary, read [from worked once to works every time](/notes/from-worked-once-to-works-every-time/).
+What stayed with me is that I needed both. The real robot, because I’d never have imagined the first thing. And a nasty little made-up family, because the real one was too nice to show me the last. [I test like that now](/notes/from-worked-once-to-works-every-time/). One of each.

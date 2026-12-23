@@ -13,55 +13,62 @@ sources:
   - { label: "Raw slides: flow_runs_2026-09-07.json", href: "https://github.com/Compasless/arati_ws/blob/main/.claude/context/perception/flow_runs_2026-09-07.json" }
   - { label: "Ferrera et al. (2019), real-time monocular VO in turbid water", href: "https://doi.org/10.3390/s19030687" }
 ---
-import Fig from "@/components/note/Fig";
+
 import Explore from "@/components/note/Explore";
-import Pull from "@/components/note/Pull";
+import Fig from "@/components/note/Fig";
 import FlowRecords from "@/components/note/FlowRecords";
+import Pull from "@/components/note/Pull";
 
-A bottom-lock Doppler velocity log reads speed relative to the seabed from acoustic frequency shifts. It provides a velocity reference where GPS cannot reach—not an absolute position fix. Arati's low-cost design does not include one.
+There’s a sensor you can buy that tells you how fast you’re going underwater. It bounces sound off the bottom. It’s called a DVL, it’s wonderful, and we haven’t got one.
 
-What it does have is a camera pointed at the floor. When the vehicle moves, the floor slides across the image. The question is how to turn pixels per second into metres per second.
+We’ve got a camera pointing at the floor. If you move, the floor slides. How hard can it be?
 
-## One ratio
+## One sum
 
-A floor feature directly below the camera, at height *h*, moving at speed *v*, slides across the sensor at <code>v · f / h</code> pixels per second, where *f* is the focal length in pixels. Turn it around and pixel motion is a speed, as long as you know *h*.
+If you know how fast the floor’s sliding, and how high up you are, you know how fast you’re going.
 
-That's the scale dependence the simple model isolates: with fixed calibration and a flat floor, multiplying the believed height by a factor multiplies the reported horizontal velocity by the same factor. Drift also depends on speed and elapsed time. Drag the numbers to explore that relationship; rotation, vertical motion and feature-tracking errors are outside this model:
+That’s nearly all of it. The higher you are, the slower the floor looks. You’ve seen this out of a plane.
 
-<Explore id="floor" n="fig 1" title="A camera pointed at the floor" hint="drag the numbers" caption="f = 513.94 px, the downward camera at the flow resolution. A horizontal-span schematic, not an underwater validation." />
+<Explore id="floor" n="fig 1" title="A camera pointed at the floor" hint="Drag the numbers" caption="Our floor camera’s own lens, in air. It’s a drawing, not a pool." />
 
-## Checking it against a tape
+And there’s the catch, too. If you think you’re one metre up and you’re really two, you’re going twice as fast as you think. It’ll never look wrong. It’ll just be wrong by exactly as much as you’re wrong about the height.
 
-On 7 September 2026 the downward camera went on a bench rig at 0.72 m above the floor (by tape), and was slid 30 cm by hand along each axis.
+## A tape measure
+
+On 7 September 2026 I put the camera on a stand, 72 centimetres off the floor. I put a tape measure down. I slid it 30 centimetres, by hand, and asked it how far it had gone.
 
 <FlowRecords />
 
-For the **three nominally axial 30 cm trials—lateral, forward and back—** the largest error in the **integrated distance magnitude** is 1.09 cm, or about 3.6%. That is a statement about these trials, not a general error bound on the velocity sensor or its two-dimensional trajectory.
+Sideways, forwards, back. The worst was out by **1.09 centimetres**.
 
-The raw JSON also preserves a fourth record: magnitude 42.53 cm, angle −171.8°, and 31 fallback samples. The accompanying measurement ledger describes that run as a deliberately diagonal diagnostic. Its JSON still contains the logger's nominal `truth_m: 0.3`, so that field alone does not establish the actual diagonal travel distance. I do not include it in the three-axis summary or treat it as independently validated directional accuracy.
+I was so pleased. It’s a webcam! It’s a webcam and a tape measure.
 
-Direction needs a separate reference. The forward trial includes a 6.93 cm cross-axis component in the reported coordinate frame. The ledger attributes the angle to the hand path; without an independently tracked two-dimensional path, this experiment cannot separate operator direction from directional estimation error.
+(There’s a fourth one in there, going diagonally. I did that one on purpose, to see what it would do, and I didn’t measure how far I’d really gone. So it doesn’t count. And I’m only good to about a centimetre myself. I’m a person sliding a box.)
 
-The implied-height column is calculated as `assumed height × tape travel / measured distance`. For fixed tracked image displacements under the linear projection used here, measured distance scales with assumed height, so that assumed height cancels algebraically: the column re-expresses the same image displacement using the known travel. Comparing it with the lens-to-floor tape measurement is a useful consistency check, not a second independent experiment.
+## The three times it was my fault
 
-A DVL's velocity specification and a visual-odometry paper's trajectory error are not the same statistic as maximum distance-magnitude error over three short hand slides. These trials were in air; the ledger describes the manual reference as roughly ±1 cm, without an independently calibrated motion rig. That uncertainty does not establish an upper bound on the algorithm's error, because reference and estimation errors can reinforce or cancel. The linked [turbid-water visual-odometry study](https://doi.org/10.3390/s19030687) is further reading, not a like-for-like benchmark won by this test.
+That wasn’t the first go. The first few said it had gone a good deal less than 30. I had the trace up on the screen, and it was going along *perfectly*. 29.89. And then the program wrote down nothing.
 
-## Three bugs, one mistake
+**One.** It checked whether I’d stopped, but only while the camera was getting a good reading. When you stop, there’s nothing sliding, so there’s no reading. So it never found out I’d stopped.
 
-Before those numbers, the capture tool reported a correct sensor as *short* three times in a row. The live trace showed the slide tracked correctly each time; the capture threw the measurement away.
+**Two.** It started recording when I got moving. I start slowly. I’d gone about ten centimetres before it woke up.
 
-1. **The end-of-move check lived inside `if v.ok:`.** A move ends with the rig stopping, a stopped rig produces refusals, so the stillness that defines the end was exactly when the check was skipped. Traced 29.89 cm, logged nothing.
-2. **The capture started at first motion**, dropping the slow start and stop. Traced 30.3 and 30.5 cm; scored 19.6, 26.3 and 21.6.
-3. **Stillness was judged on instantaneous velocity**, and a refused interval read as zero speed, so a burst of refusals mid-slide looked like stopping. Traced 24.9 and 30.0 cm; scored 12.1 and 8.5.
+**Three.** If it missed a few readings in the middle, it took that as me standing still, and finished early.
 
-<Pull>All three were the same mistake in different clothes: treating "I could not measure" as "it did not move."</Pull>
+They’re three different bugs, in three different places, and I fixed them one at a time feeling cleverer each time. They’re the same bug.
 
-The fix that ended it wasn't a better heuristic. It was a button. The operator knows when they stopped, and no window short enough to be responsive can tell a slow hand from a still rig.
+<Pull>“I couldn’t tell” isn’t the same as “it didn’t move.”</Pull>
 
-## What it still isn't
+And do you know how I fixed it in the end? I’d been trying to work out, from the data, when somebody had stopped pushing. I put in a button. I press it when I’ve stopped. I *know* when I’ve stopped.
 
-Every number above was taken in air. Through water the focal length changes (measured: 741 px against 513.94 in air, a ratio of 1.44; see [the flat port](/notes/one-lens-two-fields-of-view) for why water changes it at all), and the rectified water path has produced no measured velocity yet. The project calls it verified as arithmetic, not as a sensor, and keeps that line in the ledger until a slide runs through it.
+## In water
 
-<Fig src="/media/arati-docs/pool-glide.webp" alt="An underwater vehicle over a tiled pool floor" caption="A tiled pool floor is a gift to optical flow: texture everywhere. A sandy lake bed isn't." />
+It hasn’t been.
 
-Next in the series, from the other end of the problem: [why radio can't help](/notes/why-radar-doesnt-work-underwater) closes the loop on why this camera had to become a sensor at all. Or move on to [Time](/notes#time), where every one of these measurements turns out to arrive late.
+I know the lens changes. We’ve measured that: the number you need goes from 514 to 741, because [water bends light at the window](/notes/one-lens-two-fields-of-view). I’ve put that in, and the sums come out. But nobody’s slid it along the bottom of a pool next to a tape measure, so I call it arithmetic. It isn’t a sensor yet.
+
+<Fig src="/media/arati-docs/pool-glide.webp" alt="An underwater robot over a tiled pool floor" caption="A tiled floor’s a present. There’s something to look at everywhere. I’m told the sea has sand." />
+
+When it is, it’ll have to be right while it’s being pushed about, with [the light wobbling all over the floor](/notes/dhrubotara/). I think it’ll be all right. That’s not a measurement.
+
+Why can’t we just ask somebody where we are? [There’s nobody to ask](/notes/why-radar-doesnt-work-underwater). And once you’ve got a number like this, [it’s already late](/notes/low-cost-vio-and-the-dvl-question).

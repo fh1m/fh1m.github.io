@@ -19,9 +19,11 @@ import Gallery from "@/components/note/Gallery";
 import Pull from "@/components/note/Pull";
 import Stats from "@/components/note/Stats";
 
-Pool time is scarce, and a pool can't be reset to the same water twice. A simulated pool costs one terminal and comes back identical every run. So most of an underwater vehicle's life happens in water somebody built. The trick is making sure that water isn't lying.
+A day at the pool costs a day. You carry everything there, something doesn’t work, you carry everything home. And you can’t ask for the same water twice.
 
-Arati Sim is Gazebo Harmonic plus ArduSub software-in-the-loop plus a web operator lab. It gives the autonomy stack the exact MAVLink and camera surface it expects from a real vehicle, without the pool. Six courses, including the SAUVC 2026 final layout, with props from the open sauvc26-world models.
+A simulated pool is always open, it’s the same every time, and nobody has to carry anything. The only problem is that it’ll tell you what you want to hear. So this is about building a pool, and then not trusting it.
+
+It’s Gazebo for the water, a pretend flight controller, and a web page to drive it from. When I wrote this it had six courses, with props from the open sauvc26-world models. Arati’s software can’t tell it isn’t wet.
 
 <Gallery items={[
   { src: "/media/arati/sim-gate-course.webp", alt: "A simulated gate course with lane lines on the pool floor", caption: "The gate course." },
@@ -29,47 +31,46 @@ Arati Sim is Gazebo Harmonic plus ArduSub software-in-the-loop plus a web operat
   { src: "/media/arati/sim-slalom.webp", alt: "Simulated slalom poles in red and white", caption: "Slalom." },
 ]} credit="Screenshots from the simulator, rendered by Gazebo." />
 
-## The contract is a test, not a promise
+## Two programs and a referee
 
-The simulator and the autonomy stack live in one repository but build as two workspaces, so neither can quietly reach into the other. They're refereed by a single test that reads the simulator's launch files, model description and ArduSub parameters, and fails the moment they stop agreeing with what the autonomy expects.
+The simulator and the robot’s software are kept apart, so neither can lean on the other. One test reads both and fails as soon as they stop agreeing about what to call things.
 
-That test exists because of a real hole in how ROS 2 launch works. Pass a launch argument that a launch file doesn't declare, and nothing happens: no error, no log line, just a configuration nobody reads. A renamed argument fails silently in both directions. So the contract is asserted, not trusted.
+It’s there because ROS, which most robots run on, has bad manners. If you pass it a setting it’s never heard of, it doesn’t complain. It doesn’t mention it at all. You change a name on one side, everything starts up nicely, and the robot runs on yesterday’s settings.
 
-| surface | value |
+| What it pretends to be | |
 |---|---|
-| autonomy MAVLink | UDP 14550 |
-| cameras | front and bottom, 640 × 480 |
-| DVL (Gazebo's native sensor) | velocity and bottom-track altitude |
-| ground truth | its own topic, for scoring |
-| operator lab | bound to 127.0.0.1 by default, because its API can arm thrusters |
+| two cameras | one ahead, one at the floor |
+| a sonar speedometer | which our real robot doesn’t have |
+| the answer sheet | where it really was, for marking only |
+| a web page | only on your own machine, because it has a button that starts thrusters |
 
-<Pull>Both failure modes of the vision path are silent. So "it launched cleanly" is never the pass criterion.</Pull>
+<Pull>When the seeing breaks, it breaks quietly. “It started” isn’t a pass.</Pull>
 
-The README says exactly what to look for before believing vision works: the right model name in the detector log, a *non-empty* class list (a missing class file doesn't crash, it just publishes nothing, forever), and an alignment line that appears when a gate is in frame. That paragraph is the most useful one in the repo, because it names the failure that looks exactly like success.
+So the README tells you what to look for before you believe it: the right model’s name, a list of things it can recognise that *isn’t empty*, and a line that turns up when a gate does. It’s the most useful paragraph in there. It describes a failure that looks exactly like success.
 
-## Measuring the sim with the sim
+## Out and back
 
-`sim_shakedown` is the one-command proof the loop works: arm, hold depth, drive out, drive back, surface, disarm. Two symmetric timed legs and no position feedback, so it's the same file that runs on the real vehicle. Then the residual is measured against ground truth.
+The first thing I had it do was swim out for five seconds, swim back for five, and come up. No looking. In a perfect world it ends where it started.
 
 <Stats items={[
-  { v: "0.266 m", l: "horizontal residual, run 1 (5 s legs at 55 %, −1.2 m)" },
-  { v: "0.200 m", l: "run 2" },
-  { v: "0.011–0.037 m", l: "of that along-track: symmetric legs retrace almost exactly" },
-]} src="Measured against /duburi/sim/ground_truth before and after." />
+  { v: "0.266 m", l: "away from where it started, first go" },
+  { v: "0.200 m", l: "second go" },
+  { v: "0.011–0.037 m", l: "of that was front to back. The rest was sideways" },
+]} src="Measured against the simulator’s own answer sheet." />
 
-The structure is the finding: along-track error almost cancels, and cross-track heading drift dominates. That's a fact about timed dead reckoning that a real pool would teach you more expensively.
+Out and back cancels nicely. What gets you is facing very slightly the wrong way, for ten seconds. A real pool would have taught me that too, and charged more.
 
-The simulator also knows its own lies. The pool is 1.6 m deep, so deeper targets bottom out. `surface()` won't confirm in simulation, because the simulated barometer reads 0.33 m at the surface while ArduSub controls on its own estimator. The hull surfaces; the readback never reaches zero. It's written down with the numbers rather than patched over.
+It tells fibs, and I’ve written down the ones I know. The pool’s 1.6 metres deep, so if you ask for two you get the floor. And it won’t admit to being at the surface. It’s floating there in the pretend sunshine, and its depth sensor says 33 centimetres.
 
 ## The lab
 
 <Gallery items={[
-  { src: "/media/lab/ue-operator.webp", alt: "The web operator lab: two camera views, teleop pad and status", caption: "<b>Operate</b>: both cameras, a D-pad, arm, turbidity, record." },
-  { src: "/media/lab/ue-operator-form.webp", alt: "The dataset recording form with front, bottom, frames and labels options", caption: "<b>Datasets</b>: record a run with frames and labels from the simulator's bounding-box sensor." },
+  { src: "/media/lab/ue-operator.webp", alt: "The web operator lab: two camera views, teleop pad and status", caption: "<b>Drive it.</b> Two cameras, four arrows, and a slider for how dirty the water is." },
+  { src: "/media/lab/ue-operator-form.webp", alt: "The dataset recording form with front, bottom, frames and labels options", caption: "<b>Record it.</b> The simulator knows where everything is, so it labels its own pictures." },
 ]} />
 
-The lab exists for the boring reason that most of a vision season is data. Every recorded clip carries its frame counts in a `meta.json`, and the docs include the three-line script that checks frames on disk equal the counts, because the recorder drops writes on a full queue without erroring. An existing directory proves nothing.
+It’s there because most of a year of teaching a robot to see is collecting pictures. If the disk can’t keep up, the recorder drops some and doesn’t say. So every clip writes down how many it should have, and a three-line script counts. A folder with pictures in it proves you have a folder.
 
-<Fig src="/media/arati-docs/water-murky.webp" alt="The same simulated gate in murky water, barely visible" caption="One turbidity parameter, turned up. The single variable that decides whether a real run scores, so the simulator models it." />
+<Fig src="/media/arati-docs/water-murky.webp" alt="The same simulated gate in murky water, barely visible" caption="The same gate with the dirt turned up. This is more like it." />
 
-Clean water teaches you the shape of the task. It teaches you nothing about the task. The real water is in [the Arati note](/notes/arati).
+In clean water you learn what the job looks like. Then you go to a real pool and find out what the job is. [We did that in December](/notes/arati-water-tests/).

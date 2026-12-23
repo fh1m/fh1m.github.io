@@ -14,18 +14,32 @@ sources:
   - { label: "Arati: expose the evidence source to operators", href: "https://github.com/Compasless/arati_ws/pull/795" }
 ---
 
-One of the most important parts of [the SAUVC footage](/notes/arati-water-tests/#the-submitted-run) is the last: a diver operates the magnetic thruster cutoff. The switch does not ask my ROS 2 mission to stop. Rakibul Islam, our hardware lead, built the separate [SROT power subsystem](https://github.com/Compasless/srot_power_subsystem) and brought up its firmware. My work on that repository was the hull-temperature measurement path; on Hengla and the companion I also worked on what the operator can know when telemetry goes missing. These are different contributions to the same system.
+At the end of [the film](/notes/arati-water-tests/) a diver reaches out and pulls the switch, and the robot stops.
 
-## Switching power and reporting it are not the same thing
+It doesn’t ask my code. It doesn’t send a message. There’s a magnet on the hull, and when it’s gone the thrusters have no power. Rakibul Islam built [that board](https://github.com/Compasless/srot_power_subsystem) and got its firmware running. It’s the part of the robot I worry about least, because it never waits for anybody.
 
-The power board drives the thruster enable locally from the Hall sensor. It starts off, qualifies magnet presence before enabling and does not wait for an RF link to turn power off. Separately it broadcasts the local state and calibrated pack voltage. A queued packet is not a received packet, and a receiver saying nothing is not an electrical measurement. The [bench record](https://github.com/Compasless/srot_power_subsystem/blob/d2dcaa6d221c/docs/VALIDATION.md) compares an average 14.3476 V against a 14.34 V meter reference after calibration. That is a single calibration point, not a claimed pack-voltage error across the operating range. Local switching also does not turn firmware into a safety certification.
+I did two small things around it: what the rest of us get told when it goes quiet, and four bytes of temperature.
 
-In the 18 December log the direct ESP-NOW path stopped reporting at roughly 15 cm depth in that setup. SROT had fresh ESC telemetry while the vehicle was already armed, but the companion showed the power state as unseen. I worked on the [firmware evidence path](https://github.com/Compasless/srot-control-board/pull/219) and the [matching Arati decoder](https://github.com/Compasless/arati_ws/pull/795) so the operator can distinguish a fresh report from the power board, a cut, unknown, and a clear state witnessed by ESCs. The output-inhibit latch is another reported field; a display label cannot clear it. This was an observability change, not permission to arm without a fresh direct report or a replacement for the physical switch. The demonstrated cutoff is in the film; the later reporting paths have their own firmware and host tests.
+## Cutting power and saying so
 
-## Why measure air temperature on a power board?
+The board does two jobs. It cuts the power, right there, by itself. Then it mentions it, over radio.
 
-A closed air volume warms as the electronics run. The ideal gas relation at approximately fixed volume gives a first-order pressure sensitivity of `p/T`. Around 101 kPa and 293 K, that is about 0.34 kPa per °C. A few tenths of a kilopascal in the hull gauge can therefore occur without a leak. Cooling can send the trace the other way. Neither that calculation nor a pressure trend replaces the separate leak input or a seal test. The inside-air measurement is also not the Bar30 outside-water depth measurement in [the depth story](/notes/arati-depth-control/).
+Radio doesn’t work underwater. At about 15 centimetres it went silent, and our screen said the power was “unknown”, on a robot that was swimming about quite happily.
 
-My [power-board patch](https://github.com/Compasless/srot_power_subsystem/pull/4) carried the BME280 temperature already computed for pressure compensation. In `include/bme280_compensation.h` and `src/hull_pressure.cpp` the compensation path supplies the reading; `shared/espnow_proto.h` defines a separate versioned four-byte temperature frame, with signed hundredths of a degree. `src/main.cpp` sends it beside the existing pressure packet. No change to the existing pressure payload was needed. An older receiver can ignore the new type; the receiving [Hengla change](https://github.com/Compasless/srot-control-board/pull/213) exposes it as `HULL_C` for the companion. The new readings add context; the firmware does not infer a leak from a temperature-corrected number.
+Both were true. So we taught the screen to be more careful. [The firmware](https://github.com/Compasless/srot-control-board/pull/219) and [the operator’s side](https://github.com/Compasless/arati_ws/pull/795) now tell apart four things: the board says it’s on, the board says it’s off, nobody’s said anything, and “nobody’s said anything but the motors are clearly turning”.
 
-The patch record reports ten native tests and a successful ESP32-C3 build, including Bosch’s worked example at **25.08 °C**. That checks compensation arithmetic and protocol behavior, not in-hull sensor accuracy, thermal equilibrium, or waterproofing. The operational rule I take away is simpler than any dashboard: preserve the local safety action, and tell people exactly which sensor or link vouches for what they see.
+None of that lets you start it up on a maybe. And whatever the screen says, the magnet wins.
+
+It also measures the battery. On the bench it read 14.3476 volts against a meter’s 14.34. [That’s one reading](https://github.com/Compasless/srot_power_subsystem/blob/d2dcaa6d221c/docs/VALIDATION.md), so I’ll call it a good start.
+
+## The warm-day problem
+
+There’s a pressure sensor inside the hull. If water’s coming in, the pressure goes up. That’s the idea.
+
+But the computers in there get warm, the air gets warm, and warm air pushes harder: about a third of a kilopascal for every degree. So the robot gets up, does some thinking, and appears to be leaking.
+
+The chip was already measuring the temperature, to correct itself, and then throwing it away. [My patch](https://github.com/Compasless/srot_power_subsystem/pull/4) sends it along. It’s four bytes, as its own message, so an older board that doesn’t know what it is can just ignore it. [Hengla passes it on](https://github.com/Compasless/srot-control-board/pull/213).
+
+It doesn’t decide anything. It puts the temperature next to the pressure, so whoever’s looking can see that the hull is having a warm day and not a bad one. There’s a separate leak sensor for the bad one.
+
+Ten tests pass, including the worked example from the chip’s own manual, which comes out at 25.08 °C, as it should. That tells me I copied the sums properly. It doesn’t tell me the hull is waterproof. I’d like to be very clear about that.

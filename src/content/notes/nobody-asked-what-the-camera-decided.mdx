@@ -7,17 +7,21 @@ part: 6
 kind: essay
 repo: arati_ws
 hero: /media/lab/detect-flare.webp
+heroInline: true
 heroAlt: "An archived flare detection in hazy water"
 sources:
   - { label: "Pinned camera-loop experiment: measured bars, section 57", href: "https://github.com/Compasless/arati_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md" }
   - { label: "Linux V4L2 camera controls", href: "https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/ext-ctrls-camera.html" }
 ---
+
 import Fig from "@/components/note/Fig";
 import Pull from "@/components/note/Pull";
 
-Detector confidence, feature correspondences and remembered appearances all start with an image. I can change the model, its thresholds and the downstream controller while overlooking the control system that produced that image in the first place.
+You can spend a long time arguing with a neural network. Is it sure? Why isn’t it sure? It was sure a minute ago.
 
-The archived 25 September 2026 experiment read these settings from the device:
+It’s easy to forget that the *picture* might have changed. Nobody’s moved the camera. The room’s the same.
+
+So one day in September 2026 I asked the camera what it was up to.
 
 ```
 white_balance_automatic=1
@@ -25,53 +29,51 @@ auto_exposure=3
 exposure_dynamic_framerate=1
 ```
 
-Here `3` denoted aperture-priority exposure, not manual mode. The names and enumerated values belong to that driver's controls; this is a readout, not a configuration to paste onto every camera.
+It was deciding what white was. It was deciding how long to open the shutter. And if it fancied a longer look, it was slowing down the whole video to get one. All day, all by itself. There was a small robot inside my robot’s eye, with opinions, and it had never come up.
 
-Dynamic frame rate mattered particularly. In dim light, a camera allowed to lengthen exposure can lower its delivered cadence. The [lock ladder](/notes/tracking-without-detection/) measures its grace windows in seconds. A lower cadence means fewer new observations fit into the same window, even when no downstream threshold changes. A prediction can still run often while the image it relies on gets older.
+## A still room
 
-## The camera was still; the image statistics were not
+I pointed it at a room where nothing was happening and recorded how bright the picture was. Then I turned the automatic part off and did it again.
 
-The static indoor comparison recorded:
+| | How much the brightness wandered | How bright |
+|---|---:|---:|
+| Deciding for itself | 2.42 | 119 |
+| Told to stop | 0.16 | 60 |
 
-| Arm | Luma peak-to-peak | Mean luma, 0–255 | Mean frame rate |
-|---|---:|---:|---:|
-| Automatic exposure | 2.42 | 119.27 | 35.4 fps |
-| Fixed exposure | 0.16 | 59.55 | 35.3 fps |
+Fifteen times steadier! I wrote that down. I underlined it.
 
-The automatic arm varied more in brightness. But the fixed arm was also much darker: switching modes inherited an old `exposure_time_absolute=157` rather than selecting an exposure that matched the scene.
+Then I looked at the other column. It’s half as bright. When I switched it to manual, it had picked up some old setting from who knows when, and I hadn’t checked. So I’d compared a normal picture with one taken in the dark. Of *course* it wandered less. There was less of it.
 
-That is an important confound. The original report called the drift difference 15.5-fold; the rounded table values give about 15-fold. Neither number is a clean estimate of the causal effect of disabling automatic exposure at equal image brightness. Underexposing the fixed arm changes the image and its noise as well as the controller setting.
+I still can’t tell you how much of that fifteen is real. I can tell you that “manual” doesn’t mean “sensible”. It means “it’s your fault now”.
 
-What the experiment does establish is that acquisition settings changed the input statistics on a stationary scene, and that *manual mode alone* did not configure a useful replacement. It does not establish that freezing exposure improves detector accuracy or correspondence quality by the same ratio.
+<Fig src="/media/lab/detect-flare.webp" alt="A flare in hazy water, boxed at 0.90" caption="0.90. That’s the network’s opinion of the camera’s opinion." wide />
 
-<Fig src="/media/lab/detect-flare.webp" alt="An archived flare detection with a displayed confidence of 0.95" caption="Context from the underwater archive, not a frame from the static indoor exposure comparison. A detector's confidence is downstream of acquisition; this picture does not measure the effect of changing exposure." wide />
+## What’s it for?
 
-## Bright enough for a person is not the only objective
+A camera wants to make a picture that looks nice to a person. That’s its job, and it’s good at it.
 
-An auto-exposure loop generally tries to produce a usable image brightness. A perception pipeline also cares about motion blur, clipping, noise, cadence and observation age. Those objectives can conflict.
+If it’s dark, it keeps the shutter open longer. The picture’s lovely and bright, and if anything’s moving it’s a smear. I’d rather have it dark and sharp. I’m not hanging it up.
 
-For a simple image-motion approximation, blur in pixels is image speed in pixels per second multiplied by exposure time. If an illustrative target moves at 200 pixels per second and I allow two pixels of blur, that gives a 10 ms exposure budget. These are explanatory numbers, not measurements of this vehicle.
+You can work out how long you can afford. If things are sliding past at 200 pixels a second and you can live with two pixels of smear, that’s a hundredth of a second. If that’s too dark, turn on a light, or accept some grain.
 
-Shortening exposure can preserve corners and edges but collect fewer photons. Increasing gain can brighten the result while increasing noise. Lengthening exposure may make a still scene look better and smear the very structure a moving feature tracker needs. A global shutter does not remove motion blur; it changes the timing relationship across the image.
+And if it slows the video down to get more light, then [everything that counts on fresh pictures](/notes/tracking-without-detection/) gets fewer of them. Nobody downstream’s changed a setting. It’s just got later.
 
-So the engineering choice is not “automatic bad, manual good.” It is to define the operating tradeoff, set a bounded exposure policy, read the applied value back and evaluate the downstream measurements. If the lighting changes beyond that policy's useful range, the system needs to report degraded observation quality rather than silently treating the old calibration as a guarantee.
+## The colour thing
 
-## What the colour statistic could not settle
+I’d also measured how red the picture was compared with blue. It came out at exactly 1.0000, every time, not a flicker.
 
-The recorded red-to-blue ratio was exactly 1.0000 with zero variance in both arms. The original report interpreted that as monochrome delivery and proposed a colour-capable replacement.
+I thought: ah, it’s a black and white camera.
 
-The statistic alone is not a hardware identification. A mean ratio can conceal per-pixel colour, and grayscale conversion or a negotiated output mode can discard colour before analysis. White balance can also act upstream of a grayscale conversion. To distinguish those possibilities I would inspect the negotiated format, unconverted channel data, driver controls and camera specification.
+It might be! Or I might have turned it black and white myself, on the way in, before I measured. Or it averaged out. I’d got a very precise number and I’d gone straight to the shop. I don’t know which it was. I’d have to look at the picture before I’d touched it.
 
-The safe conclusion from this particular run is narrower: it did not establish the effect of automatic white balance on a colour-dependent measurement. It neither demonstrates a useful colour signal nor proves that every camera or capture mode on the platform lacks one. That matters when a later colour experiment is read alongside this earlier note.
+<Pull>The camera’s settings are part of the experiment. They aren’t the weather.</Pull>
 
-<Pull>The camera settings are part of the experiment, not background information.</Pull>
+## There was already a fix
 
-## What a stronger follow-up needs
+The best bit. While I was looking into all this I found a function in our own code called `blur_capped_exposure()`. It works out exactly the thing I’ve just described. Somebody’d written it, and it was me.
 
-First I would match mean brightness without clipping, record the actual exposure and gain, and keep the capture format and lighting fixed. Then I would repeat the comparison over independent windows and include motion rather than relying on a still room. A single peak-to-peak statistic depends on window length and outliers; it is not a complete noise model.
+[It wasn’t connected to anything](/notes/a-capability-is-only-real/).
 
-The downstream checks should match the intended use: correspondence survival, geometric residuals against known motion, false detections, delivered cadence and capture-to-consumer age. A smoother brightness trace is valuable only if it helps the measurement or makes its uncertainty more understandable.
+So now, before I ask why two pictures don’t match, I ask what the camera did in between. You’d be surprised how often the network was right. It was looking at a different picture.
 
-The archive already contained `blur_capped_exposure()`, a function intended to compute a bounded exposure. Its existence was not proof that the running acquisition path used it or read the setting back successfully. That connection is the same issue as [a capability without a reachable path](/notes/a-capability-is-only-real/).
-
-I keep this experiment because it moved the boundary of the investigation upstream. Before asking why two feature vectors disagree, I now also ask what the camera changed between the two exposures. For the timing side of the same boundary, continue with [the frame-age problem](/notes/the-frame-age-problem/); for why colour itself is an unreliable underwater cue, read [green, at depth](/notes/green-at-depth/).
+[How late it all is](/notes/the-frame-age-problem/) is the other half of this. And [what water does to colour](/notes/green-at-depth/), if you’d like to stop trusting that as well.

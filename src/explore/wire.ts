@@ -15,7 +15,7 @@ type Field = { name: string; from: number; len: number; tone: string; what: stri
 
 export function mount(root: HTMLElement) {
   let secs = 3, gain = 40, seq = 0;
-  const { slots } = sentence(root, `The operator types <code>move_forward {secs} --gain {gain}</code>. The cable carries <b class="k-me">{n} bytes</b>, ending in checksum <b>{crc}</b>.`);
+  const { slots } = sentence(root, `You type <code>move_forward {secs} --gain {gain}</code>. The cable carries <b class="k-me">{n} bytes</b>, ending in checksum <b>{crc}</b>.`);
   const grid = h("div", { class: "x-bytes", role: "list", "aria-label": "The frame, byte by byte" }, root);
   const say = readout(root);
 
@@ -60,7 +60,7 @@ export function mount(root: HTMLElement) {
     });
     slots.n.textContent = String(bytes.length);
     slots.crc.textContent = `0x${crc.toString(16).toUpperCase().padStart(4, "0")}`;
-    say(`no thrust in it. No motor, no angle, no depth. Which thrusters spin, and how the hull holds heading for those ${secs} seconds, is the board's business. Hover or tab through the bytes.`);
+    say(`There’s no motor in it, and no angle, and no depth. How it goes forward for ${secs} seconds is the board’s business. Point at a byte.`);
   };
   scrub(slots.secs, { value: secs, min: 0, max: 20, step: 0.5, fmt: (v) => String(v), label: "Seconds", tone: "measured" }, (v) => { secs = v; draw(); poke(); });
   scrub(slots.gain, { value: gain, min: 0, max: 100, step: 1, fmt: (v) => String(v), label: "Gain", tone: "measured" }, (v) => { gain = v; draw(); poke(); });

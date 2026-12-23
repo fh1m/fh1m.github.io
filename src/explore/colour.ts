@@ -72,7 +72,7 @@ export function mount(root: HTMLElement) {
     const arrowOk = arrow > 2500, postLies = post > 600;
     slots.verdict.innerHTML = arrowOk && !postLies ? `<b class="k-measured">the arrow, and only the arrow</b>` : arrowOk && postLies ? `<b class="k-failure">the arrow, and the orange post too</b>` : `<b class="k-failure">nothing at all</b>`;
     set(cursor, { x1: x(depth), x2: x(depth) });
-    say(`model: pure-water absorption ×4, veiling light included. <b>Pink dots are real</b>: two venues of our own 2025 footage. Where they sit on the dashed curve is what the model would say if the camera had done nothing, and it didn't do nothing, so read it as a shape, not a depth.`);
+    say(`The water’s a model. <b>The dots are real</b>: two pools we filmed in 2025. The camera had its own ideas about colour, so read their places as a rough shape.`);
   };
   const ds = scrub(slots.d, { value: depth, min: 0, max: MAXD, step: 0.1, fmt: (v) => `${v.toFixed(1)} m`, label: "Water depth", tone: "medium" }, (v) => { depth = v; hd.put(x(v), y(Math.exp(-K[0] * v))); draw(); poke(); });
   const hd = handle(el, "Water depth, on the red curve", "failure", (px) => { const d = Math.max(0, Math.min(MAXD, ((px - L) / (R - L)) * MAXD)); return [x(d), y(Math.exp(-K[0] * d))]; }, (px) => { const d = ((px - L) / (R - L)) * MAXD; if (Math.abs(d - depth) > 0.04) { depth = Math.round(d * 10) / 10; ds.set(depth); } }, [x(depth), y(Math.exp(-K[0] * depth))]);

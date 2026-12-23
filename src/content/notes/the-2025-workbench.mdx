@@ -5,151 +5,100 @@ date: "2025-11"
 series: machines
 part: 8
 kind: story
-hero: /media/archive/vision-controller-2025.webp
-heroAlt: "November 2025 controller capture: forward and downward video, detections, optical flow, PID terms and control traces"
+hero: "/media/archive/fahim-at-work.webp"
+heroAlt: "Five people round one laptop under a tent at a competition"
+heroCaption: "Everybody looking at the same screen."
 sources:
   - { label: "Public research code: duburi-rnd", href: "https://github.com/fh1m/duburi-rnd" }
   - { label: "Historical Duburi AI and machine vision experiments", href: "https://github.com/fh1m/Duburi-AI-Machine-Vision" }
   - { label: "DINOv2, the feature model used by the archived experiment", href: "https://github.com/facebookresearch/dinov2" }
   - { label: "OpenCV: optical flow", href: "https://docs.opencv.org/4.x/d4/dee/tutorial_optical_flow.html" }
 ---
+
 import Fig from "@/components/note/Fig";
 import Gallery from "@/components/note/Gallery";
 import Pull from "@/components/note/Pull";
 
-A portfolio tends to keep the final filename and lose the folder around it. Mine has `pid_v1.py` through `pid_v13.py`, backups, four versions of a Pixhawk controller, and a directory called `dino`. None of that is a release history. It is a workbench that was still being worked on.
+In a portfolio you see `final.py`. You don’t see the folder it was in.
 
-This note reads the preserved 2025 files and screenshots. The old controller has not been run on a vehicle for this article. What follows distinguishes what the code implements, what the images show, and what neither one proves.
+Mine has `pid_v1.py` to `pid_v13.py`, some backups, four versions of a motor controller, and a directory called `dino`. It isn’t a product. It’s a year. In 2026 I went back through it, one file at a time, to see what I’d been thinking.
 
-## April: a gate is there, a detection is not
+## April
 
-The April captures are useful precisely because they are not flattering. There is a gate in the video. One pane says “No detections made”; another says “No gate found.” The scene, edge image and interface disagree about whether there is a usable target.
-
-<Gallery items={[
-  { src: "/media/archive/gate-attempt-2025.webp", alt: "April 2025 capture showing a gate in video, an edge image and the message No detections made", caption: "April 2025. Video, edges, and no accepted detection." },
-  { src: "/media/archive/gate-no-detection-2025.webp", alt: "April 2025 capture with video and a processing pane reporting No gate found", caption: "Another attempt from the same archive. The frame is not an evaluation set." },
-]} credit="Original captures from Fahim Faisal's supplied work archive." />
-
-Those screenshots do not establish a failure rate. They do preserve a more useful question than whether a demo looked busy: what does the next stage do when the thing in the image does not become a detection?
-
-A gate can be visible to a person while a detector rejects it. An edge map can contain the right lines without producing a gate hypothesis. A controller cannot close that gap by being tuned harder. The representation has to reach it first.
-
-## November: one loop grows a room around it
-
-The first preserved PID version is 578 lines. Version 13 is 2,550. That is not a performance result; it is the size of the files. The later version contains much more than the controller: monocular depth, DINO features, two camera paths, optical flow, and plotting.
-
-The PID itself is still recognizable. It measures elapsed time with `time.time()`, integrates error, clips the integral, differentiates consecutive errors, and clips the final output. Version 13 exposes the proportional, integral and derivative terms separately so they can be drawn.
-
-```python
-# Simplified from the preserved controller; not a replacement implementation.
-error = setpoint - process_variable
-integral += error * delta_time
-integral = clip(integral, -windup_guard, windup_guard)
-derivative = (error - previous_error) / delta_time
-output = clip(kp * error + ki * integral + kd * derivative, -1, 1)
-```
-
-There are two separate clamps here. Limiting the accumulated error bounds one part of the controller's memory. Limiting the output bounds its request to the actuator. Neither clamp establishes that a vehicle moved as intended, and an integral clamp is not the same thing as a saturation-aware anti-windup design.
-
-<Fig src="/media/archive/vision-controller-2025.webp" alt="The November 2025 interface with forward and downward images, PID components and optical-flow traces" caption="10 November 2025, from the screenshot filename. Forward and downward camera paths, learned detections beside classical vision, controller terms and traces. Values on this display are outputs of the experiment, not independently validated navigation measurements." wide />
-
-The interface made internal disagreement visible. On one side, a learned detector supplies a box and target error. On the other, classical vision tracks image structure. Both can draw plausible lines while answering different questions. A feature moving in the image is not automatically the vehicle moving in the world.
-
-## Undated: the room behind the overlay
-
-Another sequence in the supplied R&D archive keeps the room in the picture: the person in front of the camera, other people working, chairs, a laptop and cabinets. Over them is a window labelled `NAVIGATION v2`. These are working previews, not a tidy reconstruction of a finished product.
-
-The captured mode label says `SuperGlue`; I keep that label rather than quietly renaming it to fit the neighbouring XFeat code. No matching source revision or recording date is established for this particular sequence. It is separate from the identified November 2025 application above and from the later CPU experiments.
-
-Related SuperGlue and LightGlue adapters survive in <code>flow_use/archive/old_versions/tracker_v4</code>. They also show why a model name is not enough provenance: the SuperGlue wrapper falls back to descriptor-distance matching when the learned matcher is unavailable, and its direct image-matching method uses ORB. The preserved preview label does not establish which backend ran. I would need the matching revision and runtime record to make that attribution.
+There’s a gate. You can see it. I can see it. And here are two screenshots of my program, looking straight at it.
 
 <Gallery items={[
-  { src: "/media/archive/perception-preview-01.webp", alt: "Navigation v2 preview with a person in a workroom, feature markers, an attitude panel and a relative depth readout", caption: "Preview 01. The captured interface reports a 0.90× depth ratio and nine inliers among 239 proposed matches. Those are displayed outputs, not independently measured pose or distance." },
-  { src: "/media/archive/perception-preview-12.webp", alt: "Later supplied Navigation v2 preview with a person farther right and lines connecting image features", caption: "Preview 12. More correspondences are drawn and the overlay reads 1.07×. A ratio, an angular label and a smoothed trace do not by themselves establish six-degree-of-freedom pose." },
-]} credit="Undated previews from the supplied r_&_d archive; complete original overlays retained." />
+  { src: "/media/archive/gate-attempt-2025.webp", alt: "April 2025: a gate in the video, an edge image, and the message No detections made", caption: "“No detections made.”" },
+  { src: "/media/archive/gate-no-detection-2025.webp", alt: "April 2025: video beside a panel reporting No gate found", caption: "“No gate found.” It’s behind you." },
+]} />
+
+I’m fond of these. When a robot misses something your first thought is to tune the steering. But the steering never heard about it. The gate was in the picture, and the lines were in the edge image, and it stopped there. You can’t steer your way out of not having been told.
+
+## November
+
+Version one was 578 lines. Version thirteen’s 2,550. That isn’t progress, that’s size.
+
+What happened is that every time I didn’t trust something, I added a window to watch it. Then I had to watch the window.
+
+<Fig src="/media/archive/vision-controller-2025.webp" alt="The November 2025 program: two cameras, controller terms, and traces of motion" caption="10 November 2025. Two cameras, three controllers’ worth of graphs, and every number in it is the program’s own opinion." wide />
+
+It’s very handsome. And everything on it came from the program. The detector says the gate’s *there*. The motion tracker says it’s moving *that* way. They’re both drawing lovely lines. If they’re both wrong, the lines are still lovely. There’s nothing on that screen from outside.
+
+That took me a while. A dashboard can’t tell you you’re right. It can only tell you you’re consistent.
+
+## Nine out of 239
+
+These don’t have dates. I was trying to work out how a camera had moved, by matching points between two pictures of the same room. People kept walking through it, which is what rooms are like.
+
+<Gallery items={[
+  { src: "/media/archive/perception-preview-01.webp", alt: "A person in a workroom, matched points, an attitude panel and a depth readout", caption: "239 possible matches, and nine it believed." },
+  { src: "/media/archive/perception-preview-12.webp", alt: "The same room with a person farther right and lines joining matched points", caption: "Later. More lines, so it must be better." },
+]} />
 
 <details>
-  <summary>Open the other ten frames in the supplied preview sequence</summary>
+  <summary>Ten more of these</summary>
   <Gallery items={[
-    { src: "/media/archive/perception-preview-02.webp", alt: "Supplied Navigation v2 preview 02", caption: "02 / 12. Original overlay retained." },
-    { src: "/media/archive/perception-preview-03.webp", alt: "Supplied Navigation v2 preview 03", caption: "03 / 12. Original overlay retained." },
-    { src: "/media/archive/perception-preview-04.webp", alt: "Supplied Navigation v2 preview 04", caption: "04 / 12. Original overlay retained." },
-    { src: "/media/archive/perception-preview-05.webp", alt: "Supplied Navigation v2 preview 05", caption: "05 / 12. Original overlay retained." },
-    { src: "/media/archive/perception-preview-06.webp", alt: "Supplied Navigation v2 preview 06", caption: "06 / 12. Original overlay retained." },
-    { src: "/media/archive/perception-preview-07.webp", alt: "Supplied Navigation v2 preview 07", caption: "07 / 12. Original overlay retained." },
-    { src: "/media/archive/perception-preview-08.webp", alt: "Supplied Navigation v2 preview 08", caption: "08 / 12. Original overlay retained." },
-    { src: "/media/archive/perception-preview-09.webp", alt: "Supplied Navigation v2 preview 09", caption: "09 / 12. Original overlay retained." },
-    { src: "/media/archive/perception-preview-10.webp", alt: "Supplied Navigation v2 preview 10", caption: "10 / 12. Original overlay retained." },
-    { src: "/media/archive/perception-preview-11.webp", alt: "Supplied Navigation v2 preview 11", caption: "11 / 12. Original overlay retained." },
-  ]} credit="Supplied Perception_previews_02.jpeg through Perception_previews_11.jpeg; no capture date inferred." />
+    { src: "/media/archive/perception-preview-02.webp", alt: "Navigation preview 2: the room, matched points and a panel of numbers", caption: "2 of 12." },
+    { src: "/media/archive/perception-preview-03.webp", alt: "Navigation preview 3: the room, matched points and a panel of numbers", caption: "3 of 12." },
+    { src: "/media/archive/perception-preview-04.webp", alt: "Navigation preview 4: the room, matched points and a panel of numbers", caption: "4 of 12." },
+    { src: "/media/archive/perception-preview-05.webp", alt: "Navigation preview 5: the room, matched points and a panel of numbers", caption: "5 of 12." },
+    { src: "/media/archive/perception-preview-06.webp", alt: "Navigation preview 6: the room, matched points and a panel of numbers", caption: "6 of 12." },
+    { src: "/media/archive/perception-preview-07.webp", alt: "Navigation preview 7: the room, matched points and a panel of numbers", caption: "7 of 12." },
+    { src: "/media/archive/perception-preview-08.webp", alt: "Navigation preview 8: the room, matched points and a panel of numbers", caption: "8 of 12." },
+    { src: "/media/archive/perception-preview-09.webp", alt: "Navigation preview 9: the room, matched points and a panel of numbers", caption: "9 of 12." },
+    { src: "/media/archive/perception-preview-10.webp", alt: "Navigation preview 10: the room, matched points and a panel of numbers", caption: "10 of 12." },
+    { src: "/media/archive/perception-preview-11.webp", alt: "Navigation preview 11: the room, matched points and a panel of numbers", caption: "11 of 12." },
+  ]} />
 </details>
 
-What I keep from these windows is not a claim that every label was right. It is the relationship between the software and the room it had to interpret. The next engineering step is to give each displayed quantity an input definition and a way to be wrong against something outside the display. [Dhrubotara](/notes/dhrubotara/), [Matra](/notes/matra/) and [Dhara](/notes/dhara/) take three of those questions out of the large application and make them runnable.
+The label in the corner says it’s using SuperGlue, a clever matcher. I read the code. If SuperGlue isn’t installed it quietly uses something simpler, and the label stays the same. So I don’t know which one that is. I wrote it, and I don’t know.
 
+It’s in the file with the good intentions: three of those questions got taken out, cleaned up and answered properly later. [Finding your way back to a picture](/notes/dhrubotara/), [how big anything is](/notes/matra/), and [how fast is that, really](/notes/dhara/).
 
-## A remembered object, not just a class
+## The dino directory
 
-The early `dino_idea_v1.py` combines YOLO detections with DINOv2 embeddings. YOLO proposes a crop. DINO turns that crop into a normalized feature vector. Pressing a record key stores the vector for a selected class; later crops are compared against it with cosine similarity.
+A detector can say “red pipe”. In the slalom you go past a lot of red pipes, and what you need is “*that* red pipe, which we’ve done”.
 
-The archived threshold is 0.85. Above it, the display gives the object a remembered identity; below it, the display calls the object unknown. That number is a configured threshold, not a calibrated probability of identity. The memory is keyed by class name, so it does not by itself model an arbitrary number of distinct objects of the same class.
+So I gave it a memory. DINO, which is a real thing and not a dinosaur, turns a picture into a list of numbers, and similar things get similar numbers. See a pipe, keep its numbers, and next time you see one, compare. More than 0.85 alike and it’s the same pipe.
 
-This matters in slalom. Recognizing “red pipe” is different from recognizing “the red pipe already passed.” A class detector answers the first question. Identity, motion and passage state have to answer the second together.
+They’re pipes. They’re all 0.85 alike. That’s the whole point of pipes.
 
-There are twelve numbered idea files. Version 12 contains a <code>RedPipe</code> data structure, an IoU/Hungarian-assignment tracker, a slalom navigator, template matching, optical flow and a video-driven application entry point. Its opening standalone visualization function is not the whole file. The development moves from remembering an object's appearance toward remembering which obstacle has already been passed; the versions preserve that progression, not twelve independently validated deployments.
+There are twelve versions. By the last one it wasn’t remembering what the pipe looked like, it was remembering which one it had passed, which is the right question, and it only took eleven goes.
 
-## Depth, flow and the temptation of a unit
+In 2026 I tested the memory with some awkward cases. Two of my favourites:
 
-The late controller loads MiDaS or ZoeDepth for monocular depth. Its depth-cache age is counted in frames: the configured maximum age is five. Five frames is a count, not a fixed duration; the wall-clock age changes when the processing rate changes.
-
-The classical path uses Lucas–Kanade sparse optical flow; a downward path also uses Farnebäck dense flow. Flow is image displacement. Turning it into velocity needs a time interval and a scale model, and that model depends on camera geometry and the scene. Water adds refraction and changing visibility rather than politely preserving the assumptions of a dry camera.
-
-A display can print metres and metres per second before those quantities have been checked against independent truth. That was one reason later work put more weight on physical slide measurements, timestamps and the distinction between camera motion and target motion. The [camera-as-a-sensor note](/notes/turning-a-camera-into-a-sensor) carries the later measurement; it should not be retroactively credited to these prototypes.
-
-## The folders after the numbered scripts
-
-The archive does not end at <code>pid_v13.py</code>. It contains two modular trees, <code>perception_system</code> and <code>perception_system_v2</code>. The first separates data acquisition, learned perception, classical vision, fusion and the dashboard. The second goes deeper: tracking and temporal memory, calibration, sensor data structures, coordinate transforms, navigation helpers and separate rendering components.
-
-That is a change in the engineering question. In the numbered script, most state lives in one application. In the modular versions, the interesting work is increasingly at the boundaries: what a detector returns to a tracker, which identity the next stage receives, which clock a timestamp uses, and whether two measurements refer to the same physical quantity.
-
-The original <code>pid_v13.py</code>, its backup and <code>perception_system/pid_v13_original.py</code> are byte-identical in the supplied snapshot. They are preserved copies of a baseline, not three different implementations. Conversely, a module with a new filename is not necessarily connected to the default application. Reading the entry point and its consumers matters as much as reading the directory names.
-
-The older <code>flow_use</code> folders preserve another branch: person tracking, camera-motion estimation, object and place memory, depth projection, grid planning and local trajectory sampling. They are useful records of the questions I was trying to connect, not evidence that a complete navigation system was field-validated.
-
-Some boundaries are explicit in the code. The v8 dashboard generates sine-wave control signals for its display; those traces are not a vehicle-control log. The v9 planner can choose a random test goal; that is distinct from a mission selecting a safe destination. A readable interface helps me inspect a system, but it cannot turn a demonstration input into a measured result.
-
-The second pipeline initializes an object detector with hybrid tracking and temporal memory, optionally attaches a DINO feature extractor, and keeps separate image-processing, PID and dashboard components. Other files explore learned trajectory prediction, additional sensor fusion and navigation. I keep those experiments distinguishable from the path the main application actually instantiates.
-
-## Remembering appearance is not remembering a passage
-
-The temporal-memory module makes the original DINO idea more explicit. It stores a feature vector, class, box, last-seen time and a bounded trajectory for each remembered object. New appearance observations update the stored vector with an exponential moving average; comparison uses cosine similarity. Candidates are restricted by class and memory age.
-
-This is a useful representation of a recurring problem: an object vanishes behind glare or occlusion, then returns with a new short-term track ID. A feature memory can reconnect those observations. But similar-looking red pipes can also resemble one another. The preserved re-identification search accepts a box argument but chooses its match by class, age and appearance similarity; it does not use that box to enforce a spatial gate.
-
-The later slalom experiment adds a different kind of state: whether a particular track has been passed. That state is only useful if the identity remains associated with the same physical pipe. The tracker, navigation decision and completion memory have to agree about identity; a good-looking feature match alone does not settle that.
-
-I exercised the original version-12 tracker class on an isolated expiration case. Track 1 was expiring at location A, while track 2 remained active at a distant location B. A new detection at A was assigned track 2. The implementation filtered expired IDs, but shortened the predicted-box list by slicing rather than filtering the corresponding pairs. The surviving ID could therefore be matched against the expired track's box.
-
-That was an offline input to the original class, without a camera, detector or vehicle. It is a concrete example of why a tracker needs transition cases, not only frames where every object remains visible. It also gives a future explainer something more useful to animate than bounding boxes moving smoothly: show the track table, its expiration, the association matrix and the identity passed to the navigation decision.
-
-The version-7 DINO tracker exposes two other identity boundaries. I isolated its unchanged Kalman tracker, feature bank, IoU calculation and assignment code from the application entry point, then supplied boxes and small explicit feature vectors. The replay uses OpenCV 4.12 and SciPy on CPU. It does **not** load YOLO or DINO weights, open a camera or evaluate learned appearance quality.
-
-| Controlled input | Observed IDs |
+| What I gave it | What it did |
 |---|---|
-| 101 expires; 202 matches by IoU | match `(1, 0)`; surviving `[202]`; display match absent |
-| 101 has no feature; 202 supplies the feature match | selected 101; hits: 101 → 2, 202 → 1 |
+| Pipe 1 is forgotten. Something turns up where pipe 1 was | “Ah, pipe 2!” Pipe 2 was on the other side of the pool |
+| It has no picture of pipe 101, and a perfect match for 202 | “101.” |
 
-The first failure is in the display hand-off. Matching is computed against the original track list; expiration then removes an earlier member before those index pairs reach the visualizer. Its bounds check prevents an exception but silently drops the surviving track's match label. “No crash” is not the same invariant as “the label names the matched object.”
+Both are the same mistake. I had two lists. I crossed something off one of them and not the other, and after that, everything was one place out. It wasn’t a vision problem. The vision was right! It had recognised the pipe, and then I looked up its name on the wrong line.
 
-The second is earlier and more consequential. `compute_similarity_matrix` skips tracks without feature history and collects `valid_track_ids`, but returns only the compressed matrix. Its caller maps row zero back through the unfiltered unmatched-track list. In the controlled case, the feature belongs to 202, yet track 101 receives the detection. Raising the cosine threshold cannot restore the row identity that the interface discarded.
+It didn’t crash. I’d been careful about that. I’d put in a check so it couldn’t crash, and what the check did was hide it.
 
-Both transitions need an explicit mapping, not another confidence score: preserve the matrix-row-to-track-ID relationship, and pass stable track IDs across a mutation boundary rather than reinterpreting old positions. These two probes establish bookkeeping failures in those supplied inputs—not how frequently they occurred in historical footage. The version-12 failure above is a separate implementation and should not be folded into a single invented benchmark score.
+## Metres
 
-
-## Three measurements that all happen to use metres
-
-The modular depth work tries to calibrate monocular output with sensor references, then refine multiple inputs. Its calibrator estimates a scale from recent reference pairs using a weighted median. On five controlled pairs where a relative value of 2 corresponds to a metric value of 4, the actual module estimates scale 2 and maps an input of 3 to 6. That checks the arithmetic of that simple scale model; it does not establish a camera calibration in water.
-
-More importantly, range to a target, pressure-derived depth below the surface, and DVL altitude above the bottom are different quantities. Sharing the unit “metres” does not make them observations of the same state.
+By then I had three things that came in metres. How deep we were. How far off the bottom we were. How far away the gate was.
 
 <figure className="wide">
 <svg viewBox="0 0 960 300" role="img" aria-labelledby="depth-quantities-title depth-quantities-desc">
@@ -163,31 +112,25 @@ More importantly, range to a target, pressure-derived depth below the surface, a
 <path d="M415 143L731 191" fill="none" stroke="var(--estimate)" strokeWidth="2" strokeDasharray="5 4"/>
 <g fontFamily="var(--sans)" fontSize="17" fill="var(--ink)"><text x="45" y="33">surface</text><text x="45" y="287">bottom</text><text x="50" y="100">pressure depth</text><text x="385" y="225">bottom altitude</text><text x="510" y="135">range to an object</text><text x="780" y="202">target</text></g>
 </svg>
-<figcaption>Different origins and directions, even when every value is in metres. Surface reference, vehicle attitude and target geometry determine the relationships.</figcaption>
+<figcaption>Three distances. All in metres. None of them the same.</figcaption>
 </figure>
 
-The archived <code>DepthRefiner</code> currently averages those available inputs directly. Supplying pressure depth 2 m and bottom altitude 8 m to the original module produced about 4.492 m with a confidence value of 0.929. That number is a consequence of the configured weighting—not independent evidence that the vehicle is 4.492 m below the surface.
+They’re all metres, so I averaged them.
 
-The distinction is useful beyond this particular prototype. Calibration pairs must measure corresponding things. A fusion filter cannot repair a measurement model that identifies different physical quantities as the same variable.
+If you’re two metres down and eight metres off the bottom, that program will tell you you’re at 4.49 metres, and that it’s 93 % sure. I put those numbers in myself and watched it say it.
 
-## A module can exist before the integration is finished
+Metres isn’t what a number *means*. It’s what it’s wearing.
 
-There are real interfaces here, but their names should not be promoted into completed capabilities. The optional <code>MultiLayerFusion</code> module imports three quaternion helper names that the preserved quaternion file does not export. Its actual offline import fails at that boundary. The separate <code>QuaternionFusion</code> module does run: +179° and −179° interpolate near 180°, and two absent inputs return no heading.
+## What wasn’t plugged in
 
-Likewise, the LSTM file defines a trajectory model and inference wrapper, but contains no training loop or checkpoint-loading path. The navigation planner's obstacle-avoidance method returns the supplied waypoints unchanged. These are meaningful records of directions I explored, not evidence of a trained trajectory model or functioning obstacle-avoidance planner.
+It gets better, as you go through. Later there are proper folders, with proper names. `planner`. `fusion`. `trajectory_model`.
 
-The timing interface also deserves its own experiment. <code>SensorReading</code> documents Unix timestamps in seconds, while <code>TimestampSynchronizer</code> converts its drift threshold to nanoseconds. Feeding the actual synchronizer a first sensor at 1000 s and a second sensor first observed at 1001 s maps the second observation back to 1000 s. Without an independently established clock offset, that can erase a real difference in acquisition time rather than synchronize two clocks.
+The planner’s “avoid obstacles” hands back the route you gave it. One of the fusion modules can’t start, because it asks for three functions I never wrote. The trajectory model’s never been trained, and there’s nothing there to train it with. And on one of the later dashboards, the control signals are a sine wave. I suppose I needed something moving, to see if the graph worked.
 
-That is the approach in [Dhrubotara](/notes/dhrubotara/), the research case study from the neighboring visual-guidance experiments: unchanged source snapshots, a recorded-input replay, and a controlled translation that exposes a misleading depth cue. The useful story is how the interfaces evolved—not a new claim that every module in a large directory was deployed together.
+I’d been naming things after what I wanted them to do. I still think a folder’s a good place to keep a wish. You just shouldn’t demo it.
 
-The separately supplied `flow_use` family now has two more focused cases: [Matra](/notes/matra/) follows metric scale through depth normalization, while [Dhara](/notes/dhara/) checks a displacement stored in a field labelled velocity. These are bounded investigations of their own source snapshots, not evidence that every older module here ran as one finished system.
+<Pull>The interesting part isn’t that there were thirteen versions. It’s what the thirteenth still didn’t let me claim.</Pull>
 
-## What I keep from this folder
+## Why I kept it
 
-Not every version deserves its own project tile. Together they preserve a period of learning that a final README cannot show: trying more signals, exposing them on screen, and eventually asking which signals deserved their units.
-
-The old code also keeps the limits visible. Wall-clock timing can jump; a frame-count cache has variable time age; a clipped PID can still be fed a bad observation; an attractive tracker display is not a ground-truth evaluation. Those are reasons to keep the archive, not reasons to pretend it was always designed this way.
-
-<Pull>The interesting part is not that there were thirteen versions. It is what the thirteenth still did not let me claim.</Pull>
-
-The same questions recur in the [frame-age problem](/notes/the-frame-age-problem), [tracking without detection](/notes/tracking-without-detection), and the [sign convention at the MAVLink boundary](/notes/the-sign-flip-at-the-mavlink-boundary). They are connected work, not independent boxes on a résumé.
+Nobody needs thirteen PID controllers. But you can see it happen. In April I’m asking “can it see?” By November I’m asking “how would I know?” and that’s the only question I’ve got left. It’s in [the frame-age problem](/notes/the-frame-age-problem), it’s in [tracking without detection](/notes/tracking-without-detection), and it’s in [the minus sign](/notes/the-sign-flip-at-the-mavlink-boundary). One day somebody slid a camera [along a real tape measure](/notes/turning-a-camera-into-a-sensor), and that was me as well.

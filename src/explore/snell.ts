@@ -47,7 +47,7 @@ export function mount(root: HTMLElement) {
     slots.water.textContent = `${(2 * fw).toFixed(1)}°`;
     slots.fits.innerHTML = fits ? `<b class="k-measured">fits, with ${(2 * visHalf - prop).toFixed(2)} m to spare</b>` : `<b class="k-failure">doesn't fit: the camera sees only ${(2 * visHalf).toFixed(2)} m of it</b>`;
     const calibration = cam === 0 ? data.calibration.downward : data.calibration.forward;
-    say(`Modelled footprint width, medium vs air: <b>${Math.round((Math.tan(rad(fw)) / Math.tan(rad(fa))) * 100)}%</b> at the same range. Air FOV is computed from this camera's calibration (held-out reprojection ${calibration.holdoutRmsPx.toFixed(2)} px); the medium's FOV is computed by Snell's law, not measured underwater.`);
+    say(`How wide a strip it sees, compared with air: <b>${Math.round((Math.tan(rad(fw)) / Math.tan(rad(fa))) * 100)}%</b> from the same distance. The air one’s measured. The water one’s worked out.`);
   };
   scrub(slots.n, { value: n, min: 1, max: 1.4, step: 0.001, fmt: (v) => v.toFixed(3), label: "Refractive index of the medium", tone: "medium" }, (v) => { n = v; draw(); poke(); });
   scrub(slots.range, { value: range, min: 0.5, max: 4, step: 0.1, fmt: (v) => `${v.toFixed(1)} m`, label: "Range to the gate", tone: "estimate" }, (v) => { range = v; draw(); poke(); });

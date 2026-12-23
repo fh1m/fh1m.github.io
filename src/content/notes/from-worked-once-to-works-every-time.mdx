@@ -7,64 +7,80 @@ part: 3
 kind: essay
 repo: arati_ws
 hero: /media/lab/vehicle-estop.webp
+heroInline: true
 heroAlt: "A bench desktop capture with emergency-stop messages beside open vision windows"
 sources:
   - { label: "Pinned bench ledger, section 25: zero-valued ESC frames and the health verdict", href: "https://github.com/Compasless/arati_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md#L1984-L2044" }
   - { label: "Arati source snapshot cited by the original essay, 74d7d42", href: "https://github.com/Compasless/arati_ws/tree/74d7d42" }
 ---
+
 import Fig from "@/components/note/Fig";
 import Pull from "@/components/note/Pull";
 
-A demo needs the thing to work once, in front of people, under conditions you chose. A competition run needs it to work the first time, under conditions the pool chose. Almost everything I've learned about reliability lives in that gap.
+A demo has to work once. You choose the day. You choose where to stand. If it goes wrong you laugh and do it again, and everybody’s very nice about it.
 
-Competition experience supplies the question here; later source and bench audits supply the examples. They are different bodies of evidence. The Arati examples below do not establish underwater mission reliability, and a successful shutdown message is not a measurement of a stopped actuator.
+In a competition it has to work the first time, and the pool chooses.
 
-The first half of the gap is [reachability](/notes/a-capability-is-only-real): a module written, reviewed, merged and never reached. The fix is a decision made at write time. A module is either imported by something that runs, or it carries a written reason naming the consumer it's waiting for. There's no third state.
+Nearly everything I know about building things is in between those two.
 
-## Injection-verify your guards
+## Is it plugged in?
 
-The second half is tests that can't fail.
+That’s the first half, and [it’s got its own story](/notes/a-capability-is-only-real). You’d be amazed how much good work isn’t plugged in.
 
-<Pull>If a guard still passes when its protected behaviour is deliberately broken, it is not protecting that behaviour.</Pull>
+The second half is worse. It’s when it’s plugged in, and there’s a check on it, and the check’s green, and the check’s *always* green.
 
-That changes how I read a green result. The useful question is not merely whether the test ran. It is whether the observation at the end would change if the claimed capability were absent. A test can faithfully check the wrong contract.
+## 958 healthy motors
 
-The clearest example is the September 2026 thruster-telemetry audit. Across two bench sessions, 958 recorded `ESC_STATUS` frames passed the decoder's CRC check, and every reported RPM was zero. The board emitted all eight slots whether an ESC was present or not.
+We had a health check for the thrusters. The board sends a message for each one: here’s how fast it’s spinning. If the messages arrive, they’re healthy.
 
-| Observation | What it establishes | What it does not establish |
+I counted. 958 messages, over two sessions. They all arrived. They were all in perfect order. The check said everything was fine.
+
+They all said the speed was zero.
+
+There weren’t any motors. I hadn’t attached them. The board sends eight messages whether there’s anything there or not, because it’s got eight slots, and it’s polite.
+
+| What we saw | What it means | What it doesn’t |
 |---|---|---|
-| Frames arrive and pass CRC | A decodable transport path | A connected, working thruster |
-| All eight RPM slots are present | The packet has the expected shape | Eight independent physical measurements |
-| Every RPM value is zero | The wire reports zero | Whether a motor is absent, stopped or not being measured |
+| Messages arriving | The wire works | There’s a motor |
+| Eight of them | There are eight slots | There are eight motors |
+| All zero | It says zero | It’s stopped. Or it’s missing. Or nobody looked |
 
-The old health test accepted a message-count-based success condition. The driver actually lacked the counter the reporter tried to read, so it returned an unknown verdict through an accidental default. Simply repairing the counter would have turned a correct-looking `UNKNOWN` into a false `OK`.
+It gets better. The check was *also* broken. It was looking for a counter that didn’t exist, so what it really said was “unknown”, by accident. The obvious thing was to repair the counter. Then it would have gone from “unknown”, which was true, to “OK”.
 
-That is why a failing-before/passing-after demonstration has to target the meaning of the guard. The desired repair was not “make the health indicator green.” It was “base the verdict on evidence that distinguishes presence and fault from an empty stream of valid-looking messages.”
+<Pull>If you break the thing and the check still passes, it isn’t checking the thing.</Pull>
 
-## Some states cannot be distinguished by this observation
+So that’s what I do now. Before I trust a check, I go and break what it’s meant to be watching. On purpose. Pull it out. If the light stays green, I haven’t got a check. I’ve got a light.
 
-An absent ESC and an attached but stationary ESC can produce the same observed zero. No later threshold on that same zero can recover which physical state generated it. The missing information has to come from another observation or an explicit protocol signal.
+It’s a horrible five minutes. You sit there breaking something that works, hoping it’ll complain.
 
-This is a small observability problem, not a plea for a more complicated classifier. Keep `unknown`, `healthy` and `faulted` distinguishable. Whether an unknown state blocks a particular operation is a system-specific safety decision; a packet counter cannot make that decision on its own.
+## Some things you can’t tell
 
-## The abort path is a feature
+A motor that’s stopped says zero. A motor that isn’t there says zero. You can stare at that zero as long as you like.
 
-Reliability also means the boring path works: stop, surface, disarm, kill. The emergency stop isn't an accessory; it's the one capability you must be able to prove on demand, because it's the one you'll need when everything else has already gone wrong.
+I’d have liked a cleverer check. There isn’t one. The information’s not *in* there. You have to go and get it from somewhere else, or say “I don’t know”, and then somebody has to decide whether “I don’t know” is good enough to start the engines.
 
-<Fig src="/media/lab/vehicle-estop.webp" alt="Archived bench desktop showing emergency-stop log messages and open vision windows" caption="An archived bench shutdown log beside vision windows. The messages are software observations, not independent verification of a physical stop." />
+(It isn’t.)
 
-Stopping cleanly turned out to be its own saga: twice "verified on hardware", twice wrong. That one is in [killing a process tree](/notes/the-tree-the-launcher-would-not-forward-signals-to).
+## Stop
 
-There are several separate claims hidden inside the word *stop*. Did the operator request it? Did the supervising process receive it? Did child processes exit? Did the last command cease or become neutral? Did the physical system reach the safe state? A success at one boundary does not prove the next.
+The one that has to work every time is stop.
 
-For software bring-up, I want the supported launcher and its actual descendants exercised together, including a child that does not respond as expected. For a physical safety claim, process exit is still insufficient: the actuator or its independent safety boundary has to provide the observation. These are acceptance questions, not new hardware tests claimed by this article.
+It’s the dullest thing on the robot, and you’ll need it on the worst day. Everything else will already have gone wrong. So it can’t depend on any of it.
 
-<Fig src="/media/lab/gil-audit.webp" alt="Archived software audit listing whether Hailo, image decoding, letterboxing, serial and cv_bridge calls hold or release Python's GIL" caption="An archived GIL audit, not current end-to-end latency evidence. The screenshot's older photon-to-command figures require the later colour-path and timestamp cautions; the frame-age investigation explains the measurement distinction." wide />
+<Fig src="/media/lab/vehicle-estop.webp" alt="A desktop during a bench test with emergency-stop messages in the log" caption="The log says it stopped. That’s the log’s opinion." />
 
-## Keep the unit, integration and physical claims apart
+And “stop” turns out to be about five questions. Did I press it? Did it hear? Did it tell the others? Did *they* stop? Has the propeller stopped going round?
 
-A unit test can check a numerical rule. A launch exercise can show that the documented command reaches it. A bench measurement can expose a device or process interaction that neither one models. A competition result adds real operating context, but it does not retroactively validate every later software revision.
+I got the third one wrong, twice, and both times I’d written “verified on hardware” next to it. [That’s here](/notes/the-tree-the-launcher-would-not-forward-signals-to).
 
-I keep these layers together because they answer different questions. The [reachability essay](/notes/a-capability-is-only-real/) follows the launch graph; [the process-tree investigation](/notes/the-tree-the-launcher-would-not-forward-signals-to/) follows signal handling; [the frame-age investigation](/notes/the-frame-age-problem/) separates a fast call from a recent observation. None is a substitute for the others.
+In the end you want somebody to be able to stop it who doesn’t trust you at all. That’s [the magnet](/notes/srot-power-and-hull/), and it doesn’t read my logs.
 
-The practical result is a less glamorous but more useful hand-off: which command was used, which version ran, what the independent observation showed, which failure was deliberately introduced, and what remains untested. That is the evidence I would want to inherit before trusting someone else's machine, so it is the evidence I try to leave behind.
+<Fig src="/media/lab/gil-audit.webp" alt="An old report about which jobs hold up the others" caption="Another green page of mine. I’ve since had words with it." wide />
+
+## What I’d want to be handed
+
+If I were getting on somebody else’s robot tomorrow, I wouldn’t ask whether it works. They’d say yes. I’d ask what they typed, which version it was, how they *know* it did what it said, and what they broke to make sure.
+
+And I’d ask what they haven’t tried. If they’ve got an answer ready, I’d get in the water with it.
+
+So that’s what I try to leave.

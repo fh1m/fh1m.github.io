@@ -12,122 +12,87 @@ sources:
   - { label: "OpenCV: essential-matrix pose recovery and triangulation", href: "https://docs.opencv.org/4.10.0/d9/d0c/group__calib3d.html" }
   - { label: "The exact default depth checkpoint's model card", href: "https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf" }
 ---
+
 import Fig from "@/components/note/Fig";
 import Explore from "@/components/note/Explore";
 
-The archived dashboard has people in the camera view, a coloured depth image, an occupancy grid, a bird's-eye view and a trajectory. It also has small, reassuring suffixes: `m`, `m/s`, `deg`. Those suffixes make the panels look as if they already agree about the world.
+Close one eye and look at a photograph of a room. How big’s the room?
 
-My `flow_use` folder contains the work around that display: tracking versions, feature extractors, flow, depth, odometry, mapping, launchers and a later modular perception engine. **Matra — মাত্রা**, a measure or dimension, takes one question out of that larger experiment: where did its physical ruler come from?
+You can’t say. It might be a room. It might be a doll’s house with very good lighting. If somebody made everything twice as big and stood twice as far back, it’d be the same photograph. It wouldn’t be *nearly* the same. It’d be the same.
 
-There is a positive result here, not just a warning. The preserved scale estimator recovers a known camera baseline when it receives compatible metric depth. The difficulty appears one stage earlier, where the source calls a frame-wise range conversion “metric depth.”
+I had a program with one camera, and it told you distances in metres. মাত্রা, *Matra*, means measure. This is me looking for where the metres got in.
 
-## The dashboard is a record, not a ruler
+## Everything has an m on it
 
-<Fig src="/media/archive/mapping-dashboard-v5.webp" alt="The historical Vision Navigation Dashboard V5 with a lab camera view, three tracked people, a depth map, occupancy grid, bird's-eye view and trajectory" caption="The supplied V5 desktop capture. It preserves what the experiment displayed, including its metre-labelled estimates. It is an earlier interface from the same archive—not a screenshot of Matra's controlled experiment, proof of metric calibration, or an exact identification of the later scale kernel's runtime." wide />
+<Fig src="/media/archive/mapping-dashboard-v5.webp" alt="An old dashboard: a lab camera view, a coloured depth map, a grid map, a view from above and a path" caption="Version five. People, a depth map, a floor plan, my route. Everything’s in metres. I’d written the “m” myself." wide />
 
-The source tree grew wider than one pipeline. The modular engine can construct depth, detection, feature, tracking, flow and odometry components. Older directories preserve alternative trackers and dashboards rather than disappearing behind the latest filename. That context matters: a frame from V5 should not silently become evidence that every later module worked together.
+It’s a lovely window. There’s a small “m” after every number, and it makes them all look as if they’ve been introduced.
 
-The new case study therefore keeps complete original depth, odometry, configuration and type modules, then isolates two numerical methods without changing their bodies. No learned model, camera, telemetry connection or physical vehicle is opened by the supported experiment.
+I’d typed that m.
 
-The first method estimates translation scale from depth and triangulation. The second converts a raw depth map into a configured numerical range. Their names seem compatible. Their assumptions need to be checked separately.
+## The part that works
 
-## First, recover something known
+I started with the piece that turns two pictures into a distance, and it was fine.
 
-A monocular pair gives image correspondences. Under the essential-matrix model, OpenCV's pose recovery returns a rotation and a translation **direction of unit length**; the translation's physical magnitude is not recovered from those observations alone.
+If you take two pictures from two places, you can work out the *shape* of the room, and which way you moved. You can’t get how far. You get “one”. One what? It doesn’t know. One.
 
-The archived odometry code supplies projection matrices using that unit translation, triangulates the matched points and samples the previous depth image at their corresponding locations. It forms a scalar from the ratio of two medians:
+So you need somebody to tell you one real distance, and then everything falls into place. That’s what this bit does. I made a pretend room, moved a pretend camera 0.4 metres, and gave it the true distances:
 
-```text
-translation scale = median(input camera-axis depth)
-                    ÷ median(triangulated camera-axis depth)
-```
+It said **0.400000075**.
 
-That is a reasonable place for an external ruler to enter. If the input depth is compatible metric camera-axis depth, the ratio can set the reconstruction's metric scale.
+I thought that was wonderful. (It’s a pretend room. A real one won’t give you seven figures.)
 
-The controlled experiment makes those assumptions explicit: 88 exact correspondences, known intrinsics with 800-pixel focal lengths, a 640×480 image, identity relative rotation and a 0.4 m horizontal baseline. Scene depth is known because the points are constructed for the experiment. These are not the calibration parameters or measured motion of a historical camera.
+Then I lied to it.
 
-With that true metric depth, the original method returns **0.400000075**, approximately the known 0.4 m baseline. The tiny discrepancy belongs to this float32/float64 numerical calculation. It is not a real-camera accuracy claim.
+| I told it everything was | It said I’d moved |
+|---|---:|
+| half as far away | 0.2 m |
+| as far as it really was | 0.4 m |
+| twice as far away | 0.8 m |
 
-This is worth keeping. It shows that the mechanism can work under its stated geometry. The next question is whether the real pipeline supplied an equivalent ruler.
+The pictures hadn’t changed. It believed me every time. It isn’t measuring anything. It’s passing on what it was told, with great precision.
 
-## Change the ruler without changing the matches
+And if you don’t tell it anything, it says 1.
 
-Now leave every image correspondence, intrinsic parameter, rotation and translation direction unchanged. Multiply only the depth input.
+So who was telling it?
 
-| Depth input relative to the known scene | Recovered translation scale | What changed |
-| ---: | ---: | --- |
-| 0.5× | 0.200000 | Half-sized numerical ruler |
-| 1.0× | 0.400000 | The known metric ruler |
-| 2.0× | 0.800000 | Doubled numerical ruler |
+## The part that doesn’t
 
-The scale estimate follows the depth values it is given. It does not independently establish that those values are metres.
+There’s a neural network that looks at one picture and says what’s near and what’s far. It’s astonishing. It’s also *relative*: this is nearer than that. It says so [on the label](https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf).
 
-The pinhole projection explains why this ambiguity is not fixed by adding more confident labels:
-
-```text
-u = fx × X/Z + cx
-v = fy × Y/Z + cy
-```
-
-Multiply the world coordinates and camera translation by the same factor. The ratios in the image remain unchanged. Matra constructs a second world at twice the size, with a 0.8 m baseline rather than 0.4 m. Its projected second-camera points differ from the first world's by **zero pixels** in the calculation.
-
-That does not make metric prediction impossible for every monocular system. Learned models can bring metric priors; known geometry, other sensors or calibration can supply a reference. It means this triangulation step cannot choose between the two worlds from the same scale-free image observations by itself.
-
-When both input depth and scale history are absent, the archived method returns `1.0`. That is a numerical fallback, not a measurement that the cameras were one metre apart.
-
-## The conversion that came before it
-
-The depth module tries several model paths. Its default Transformers identifier is `depth-anything/Depth-Anything-V2-Small-hf`; that exact checkpoint's model card tags it as **relative depth**. Other paths attempt Depth Anything, ZoeDepth and MiDaS variants. They should not be assumed to have identical output conventions or calibration.
-
-Yet successful paths all reach the same `_to_metric_depth` conversion. It finds the minimum and maximum in the current raw image, normalizes the frame between zero and one, then maps it into configured limits:
+After that there’s a function called `_to_metric_depth`. I thought: here we go.
 
 ```python
 normalized = (raw - frame_min) / (frame_max - frame_min)
 output = 0.1 + normalized * (20.0 - 0.1)
 ```
 
-The original additionally handles a near-zero span and applies a configurable scale factor. The default limits are 0.1 and 20.0, labelled metres in the configuration.
+It finds the nearest thing in the picture and calls that 10 centimetres. It finds the furthest thing and calls that 20 metres. Everything else goes in between.
 
-What supplied those endpoints? Not a measurement of the nearest and farthest object in this frame. They are configured values. The mapping gives the image a convenient numerical range, but that alone does not calibrate relative depth. It also changes an already metric model output rather than preserving its distances.
+Every picture. If you point it at a cupboard, the back of the cupboard’s 20 metres away.
 
-For a display, contrast stretching can be useful. For geometry, it makes each pixel depend on other parts of the current frame. That dependency is easy to expose without running any neural network.
+That’s where the metres came from. They were in the settings.
 
-## One untouched pixel, two different distances
+## The pixel that didn’t move
 
-Start with a 10×10 raw array spanning 4 to 8. The pixel at row 5, column 5 has a value of **6.222222**. Change only the final pixel elsewhere in the array from 8 to 80.
+It gets stranger. Say you’re looking at a chair. Nothing about the chair changes. Then somebody opens a door behind it, and now there’s a long corridor.
 
-The inspected pixel stays identical. The archived conversion changes its output from **11.155557 to 0.681871**.
+The furthest thing’s further. So everything gets squashed up to make room, and the chair *moves*.
 
-<Explore bench="depth-scale" n="01" title="The pixel stays put. The ruler moves." hint="Change one different pixel" fallback="The inspected raw value remains 6.222222. With a frame maximum of 8, the conversion gives about 11.156; with a different pixel at 80, it gives about 0.682. No physical distance was re-observed." caption="A numerical illustration of the archived min/max equation, rounded to three decimals—not a depth model, captured image or camera simulation. The selected raw value and frame minimum stay fixed." src="Archived method and measured experiment: <a href='https://github.com/fh1m/matra'>fh1m/matra</a>." />
+<Explore bench="depth-scale" n="01" title="The pixel stays put. The ruler moves." hint="Change one different pixel" fallback="Our pixel always reads 6.222. When the furthest thing in the picture reads 8, that comes out as 11.156 metres. When it reads 80, the same pixel comes out as 0.682." caption="The chair always reads 6.222. All you’re changing is something else in the picture." src="<a href='https://github.com/fh1m/matra'>fh1m/matra</a>" />
 
-The effect is not mysterious once the denominator is visible. A much larger maximum compresses all the other normalized values toward the configured minimum. But if the output is subsequently treated as physical depth, a far object appearing elsewhere can alter an unchanged point's supposed distance without a corresponding local observation change.
+Same chair, same reading. It goes from 11.16 metres to 0.68. A robot would’ve braked.
 
-The experiment does not claim that a particular neural model would produce these exact two frames. It directly tests the conversion that every successful model path passes through. The unchanged input value and changed output establish the dependency.
+For looking at, it’s a perfectly good trick. It makes the colours come out nicely, and I expect that’s why I did it. Then the picture for looking at got handed to the part that builds the map, and nobody said anything. They’re both called `depth`.
 
-## Depth needs a frame as well as a unit
+## Four things called depth
 
-Even a genuinely metric measurement can be the wrong input for this calculation. The triangulation uses camera-axis `Z`: distance along the optical axis. A range sensor may supply distance along the viewing ray. Those quantities agree on the axis but differ away from the image centre.
+How deep am I? How far off the bottom? How far away’s that thing, in a straight line? How far away is it *in front of me*?
 
-Pressure depth below the water surface, altitude above the bottom and range to an object are further examples. They can all be expressed in metres without representing the same state. [The older modular workbench](/notes/the-2025-workbench/) preserves another experiment where those distinctions were not yet carried cleanly through the fusion interface.
+They’re all in metres. They’re all called depth by somebody. If you point the camera straight at something, the last two are the same, so you test it like that, and it’s fine. Then you look at something in the corner.
 
-The scale method also has its own numerical gates: it samples integer pixel locations, filters accepted depth ranges, requires enough surviving samples, clips the scale and smooths it with a history median. These can make an estimate stable. They do not supply a physical meaning missing from its input.
+[I once averaged two of these](/notes/the-2025-workbench/).
 
-The controlled geometry deliberately avoids correspondence noise, calibration error, pure-rotation degeneracy and model error. It establishes the dependency of scale on depth units; it does not evaluate the full perception stack under those harder conditions.
+So now, if it’s for looking at, it’s called that. If it’s only nearer-and-further, it says so, and it doesn’t get an m.
 
-## A display image and a measurement should part ways
-
-The useful interface is more explicit than an array called `depth`. It distinguishes relative model output, metric camera-axis depth, slant range and a display-normalized image. The arrays may share a shape while supporting different operations.
-
-A visualizer can normalize contrast for readability without feeding that normalized result back into geometry. A metric model path can preserve its metric values. A relative model path needs an independently justified reference before it feeds metre-labelled reconstruction. If that reference is absent, the output should retain its relative meaning rather than borrowing the configured limits' unit.
-
-Those are requirements exposed by the experiments, not a claim that the historical application already implements a corrected complete pipeline. The supported research deliverable is smaller and real: [Matra's original source snapshots, numerical methods, executable experiments, results and boundary regressions](https://github.com/fh1m/matra).
-
-It belongs beside [Dhrubotara](/notes/dhrubotara/), not inside it. That case asks what an image-motion cue can support. This one asks where the metre enters a map—and whether preprocessing quietly takes it away.
-
-The same modular odometry source has another contract to examine: its velocity field is assigned a position difference without dividing by elapsed time. [Dhara](/notes/dhara/) isolates that timing error with controlled capture intervals. The metre and the second have to survive different boundaries.
-
-## Read and reproduce
-
-The [repository README](https://github.com/fh1m/matra) includes the commands, layout, source hashes and full numerical results. The experiment runs on CPU without neural weights or devices. It has also been exercised in the isolated research environment, separately from source inspection.
-
-For the underlying contracts, read [OpenCV's camera-calibration and reconstruction API](https://docs.opencv.org/4.10.0/d9/d0c/group__calib3d.html), particularly the translation returned by `recoverPose` and the projection matrices supplied to `triangulatePoints`. The [exact default checkpoint's model card](https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf) is more useful for this code path than a blanket claim about every model in the Depth Anything family.
+[It’s a small repository](https://github.com/fh1m/matra): the old code as I found it, a pretend room, and the questions. It doesn’t need a camera, or a robot, or the network. In the same folder there was a speed that had [never been divided by time](/notes/dhara/), so that got its own story. The people at OpenCV [do mention](https://docs.opencv.org/4.10.0/d9/d0c/group__calib3d.html) that what you get back has a length of one. It’s in there.

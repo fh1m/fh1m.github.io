@@ -31,7 +31,7 @@ export function mount(root: HTMLElement) {
     slots.px.textContent = `${pxs.toFixed(0)} px/s`;
     slots.rep.innerHTML = `<span class="${Math.abs(err) < 0.01 ? "k-measured" : "k-failure"}">${rep.toFixed(3)} m/s</span>`;
     slots.drift.textContent = `${Math.abs((rep - v) * 60).toFixed(2)} m`;
-    say(`Height scale: ${(1 + err).toFixed(2)}×. Reported horizontal velocity scales by this ratio; drift also depends on speed and elapsed time. This model assumes a flat floor and excludes rotation, vertical motion, tracking error and calibration error.`);
+    say(`You think you’re ${(1 + err).toFixed(2)} times as high as you are. If you’re wrong about how high you are, you’re wrong about your speed by exactly as much. The floor here is flat and nothing’s tilting, which is generous.`);
   };
   const tick = (now: number) => {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;

@@ -80,6 +80,6 @@ export function mount(root: HTMLElement) {
   const freqs: [string, number][] = [["VLF, submarine radio · 10 kHz", 1e4], ["FM · 100 MHz", 1e8], ["GPS L1 · 1.575 GHz", 1.57542e9], ["Wi-Fi · 2.4 GHz", 2.4e9]];
   choice(ctl, "Frequency presets", freqs.map(([l, v]) => ({ label: l, on: () => fScrub.set(v) })), 2);
   choice(ctl, "Water", [{ label: "sea water · σ 4 S/m", on: () => { water = "sea"; draw(); } }, { label: "pool water · σ 0.01 S/m", on: () => { water = "fresh"; draw(); } }]);
-  h("p", { class: "bench-note" }, root, "Illustrative 25 °C Debye model plus assumed conductivity; not a measured link budget. Interface loss, antenna coupling, geometric spreading and near-field effects are excluded. GPS receiver example: minimum signal −128.5 dBm (IS-GPS-200), tracking to −167 dBm (u-blox M8); acquisition is a different condition.");
+  h("p", { class: "bench-note" }, root, "For the engineers: a Debye model at 25 °C, GPS arriving at −128.5 dBm (IS-GPS-200), and a receiver that can follow it down to −167 dBm (u-blox M8).");
   draw();
 }

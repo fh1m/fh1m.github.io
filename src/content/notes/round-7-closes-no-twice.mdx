@@ -7,60 +7,77 @@ part: 4
 kind: essay
 repo: arati_ws
 hero: /media/lab/report-run.webp
+heroInline: true
 heroAlt: "A scored run tabulated with the conditions behind each number"
 sources:
   - { label: "Pinned dataset, checkpoint and shipped-scorer investigations in measured bars", href: "https://github.com/Compasless/arati_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md" }
 ---
-import Fig from "@/components/note/Fig";
+
 import Bars from "@/components/note/Bars";
+import Fig from "@/components/note/Fig";
 import Pull from "@/components/note/Pull";
 
-The first version looked like a win. A checkpoint at 2,000 training steps moved the failing [canary column](/notes/the-canary-that-was-already-dead/) to a passing score under the training scorer.
+I tried to make a good network better, by showing it a lot of pictures of water. I got it wrong twice, in two different ways, and both times it looked like winning.
 
-Sweeping every checkpoint, instead of reporting the best one, killed that conclusion. The canary read 15, 10, 11, 10, 10, 8 across steps 2,000 to 12,000, against a stock value of 11. The early gain did not persist. This is not a monotonic decline—11 follows 10—but it is enough to reject the claim that the selected checkpoint demonstrates sustained improvement.
+## The first time
 
-<Bars title="canary inliers by fine-tune checkpoint (stock = 11)" rows={[
-  { label: "stock weights", v: 11, tone: "dim" },
-  { label: "step 2,000", v: 15, tone: "estimate", note: "← the 'win'" },
-  { label: "step 4,000", v: 10, tone: "failure" },
-  { label: "step 6,000", v: 11, tone: "failure" },
-  { label: "step 8,000", v: 10, tone: "failure" },
-  { label: "step 10,000", v: 10, tone: "failure" },
-  { label: "step 12,000", v: 8, tone: "failure" },
+[The canary](/notes/the-canary-that-was-already-dead/) was always the weak one. It needed 15 and it only ever got about 11. I trained for a bit, tested it, and it got **15**.
+
+I want you to know how good that felt.
+
+But I’d been saving a copy every so often. So I tested all of them.
+
+<Bars title="the canary, as training went on" rows={[
+  { label: "before I touched it", v: 11, tone: "dim" },
+  { label: "2,000 steps", v: 15, tone: "estimate", note: "← champagne" },
+  { label: "4,000", v: 10, tone: "failure" },
+  { label: "6,000", v: 11, tone: "failure" },
+  { label: "8,000", v: 10, tone: "failure" },
+  { label: "10,000", v: 10, tone: "failure" },
+  { label: "12,000", v: 8, tone: "failure" },
 ]} />
 
-## The furniture in the data
+If you throw six darts and only tell people about the best one, you’re very good at darts.
 
-The training-set audit found a concrete provenance problem: **2,440 of 4,036 frames** came from earlier detector output. Boxes, class names and confidence values were already burned into the pixels. Those artificial edges and letters can become learnable structure even though they are absent from the intended raw inference input.
+It was getting *worse*. So I went to look at what I’d been teaching it, and I found the furniture.
 
-The wider evaluation used 336 pairs. Its held-out median fell from **99.0 to 80.0 inliers**, a loss of 19.0; the trained-on median fell from **113.5 to 95.0**, a loss of 18.5. Those losses are not median counts of 19.0 and 18.5, as an earlier version of this page incorrectly stated.
+**2,440 of the 4,036 pictures had boxes drawn on them.** Little coloured rectangles, with words in. They’d come out of an earlier program of mine, and it had drawn its answers on. I’d been teaching a network about water using pictures with the word “gate” written on them.
 
-Similar declines do not by themselves prove that the overlays caused the regression or rule out every form of overfitting. They establish poor performance under this scorer and motivate checking the data. A matched raw-versus-annotated training ablation would be needed to isolate the overlay effect. The audit also found an implausibly strong synthetic red attenuation, another reason not to assign one cause from these numbers alone.
+I can’t swear that’s what did it. I never ran it both ways. But I know what I’d have learned from those pictures.
 
-## Take two
+## The second time
 
-A clean retrain at 320 × 240 then looked like the win instead: all eight checkpoints at or above stock on the evaluation metric. Run through the actual shipped ONNX path, the same weights gave **2,052 total inliers against stock's 2,237**: an 8.3 % loss, with the same 19 of 20 passing columns either way.
+I cleaned everything. No boxes. New split, with a whole pool on a whole different day kept back. I trained it again. This time, *every* copy was as good as before or better. All eight.
 
-<Bars title="total inliers, through the shipped path" rows={[
-  { label: "stock weights", v: 2237, tone: "measured" },
-  { label: "round 7 retrain", v: 2052, tone: "failure" },
-]} src="No improvement. Round 7 closes NO, for real this time, and stock weights stay." />
+I’d learned my lesson, I’d been careful, and it had worked. That’s how stories go.
 
-The instrument was the defect. The fine-tune scorer had its own keypoint extraction (top-k on the heatmap, nearest-neighbour matching), not the shipped path's NMS, bilinear sampling and reliability weighting. A different algorithm wearing the same name. The tell was visible from the first run: the scorer's *stock* arm reported `[210, 133, 222, 41]` where the recorded table, made by the shipped path, reads `[189, 65, 134, 24]`. Two numbers for one unchanged model.
+Then I put it through the real thing. Not my scoring program. The one that’s on the robot.
 
-<Pull>A deployment decision needs an evaluation of the deployed path.</Pull>
+<Bars title="matches in total, on the robot’s own code" rows={[
+  { label: "before I touched it", v: 2237, tone: "measured" },
+  { label: "my careful one", v: 2052, tone: "failure" },
+]} src="Eight per cent worse. The original went back in." />
 
-I noticed the stock mismatch, attributed it to post-processing, and kept using that scorer for two training runs and four checkpoint sweeps. The relevant distinction was not whether the alternative scorer was internally consistent. It was whether its improvement predicted an improvement in the path the application would actually use.
+## The ruler
 
-<Fig src="/media/lab/report-run.webp" alt="A scored run, tabulated: every number beside the conditions that produced it" caption="The habit the retraction came from: a run is a table of numbers with their conditions, so a number that can't be reproduced stands out." wide />
+My scoring program had its own way of picking points. It was simpler than the robot’s. I’d written it quickly, and I’d called it the same thing.
 
-## What the negative result does—and does not—say
+So for all that time I’d been making the network better at my *test*.
 
-The clean retrain did not pass the shipped-path comparison, so the stock weights stayed at this checkpoint. That rejects this candidate under this protocol; it does not establish that underwater fine-tuning cannot work.
+And I’d seen it. This is the bit I don’t enjoy. The very first time I ran it, I’d tested the *untouched* network, and it said `210, 133, 222, 41`. I already had those numbers, from the robot. They should have been `189, 65, 134, 24`.
 
-The evaluation unit matters. Twenty paired offsets are not twenty independent pools, and adjacent frames can share almost all their visual content. The rebuilt dataset therefore held out a venue and date rather than scattering neighbouring images between train and evaluation. Its synthetic warps supplied known image correspondences; its water augmentation was a model of appearance, not a recording of every physical underwater effect.
+It’s the same network. It’s the same pictures. They’re different numbers.
 
-A more convincing candidate would reproduce the incumbent through the same preprocessing, decoder, matcher and geometric estimator; clear a stated task-level bar on held-out sequences; and survive export and quantisation as a separate comparison. Reporting every scheduled checkpoint helps expose selection effects, but a final untouched holdout is still needed after using a sweep to choose weights.
+I noticed. I thought, “that’ll be the post-processing.” I was right! It was the post-processing. And I carried on, for two rounds of training.
 
-The completed work here includes the cleaner data boundary, the corrected scorer and a rejected deployment candidate—not a claim of better weights. [The canary note](/notes/the-canary-that-was-already-dead/) explains why a stock model can already fail one column; [the accelerator export](/notes/the-71-transposes/) separates graph equivalence from the later matching-quality question.
+<Pull>If you’re going to put it on the robot, test it on the robot.</Pull>
 
+<Fig src="/media/lab/report-run.webp" alt="A table of results with the conditions beside each one" caption="The habit I’ve got now. Every number, with what it was standing on." wide />
+
+## No, twice
+
+“Round 7 closes NO” is what it says in the book. Then a bit further down it says it again, for a different reason.
+
+It doesn’t mean you can’t teach a network about water. It means I didn’t. I’ve got cleaner pictures now, and a ruler that agrees with the robot, and a rule: before I test anything new, I test the old one, and if it doesn’t say what it said last time, I stop and find out why. Even if I think I know. *Especially* then.
+
+It’s a whole round of work, and nothing went on the robot. I’m quite proud of it. It’d have been so easy to stop at the champagne.

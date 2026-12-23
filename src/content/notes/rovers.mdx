@@ -6,6 +6,7 @@ series: machines
 part: 3
 kind: story
 hero: /media/lab/keyboard-detail.webp
+heroCaption: "What the camera saw. That’s the robot’s finger, in front of F. <a href='/media/lab/detect-keyboard.webp' target='_blank' rel='noreferrer'>The whole picture</a>."
 heroAlt: "The typing-task keyboard, detected keys and threaded arm tip"
 sources:
   - { label: "URC 2025: official equipment-servicing questions and answers", href: "https://urc.marssociety.org/home/about-urc/history/urc2025/urc2025-qa" }
@@ -15,52 +16,35 @@ sources:
   - { label: "BRACU Mongol-Tori", href: "https://www.bracu-mongoltori.com" }
   - { label: "Modern Robotics: inverse kinematics", href: "https://modernrobotics.northwestern.edu/nu-gm-book-resource/6-1-inverse-kinematics/" }
 ---
+
 import Fig from "@/components/note/Fig";
 import Explore from "@/components/note/Explore";
+import Pull from "@/components/note/Pull";
 
-From December 2024 to May 2025 I worked with BRACU Mongol-Tori's autonomous sub-team. My part was the typing task: inverse kinematics for a two-degree-of-freedom arm, a lightweight vision unit, OCR and image processing for key identification, the URC 2025 dataset pipeline, and a GUI and simulation environment for testing and calibration.
+At the University Rover Challenge there’s a keyboard in the desert, and the rover has to type on it.
 
-Underwater vision had already made me think about whether a target was visible. This task added a more physical question: even after finding it, where does the end of the mechanism actually go? A correctly labelled **F** is not yet a coordinate the arm can use—and arriving above F is not yet pressing it.
+I joined BRACU Mongol-Tori’s autonomy group in December 2024, and that was my bit. I did the maths for a two-jointed arm, a camera unit to find the keys, the part that reads them, the pictures it all learned from, and a simulator so I could get it wrong indoors.
 
-<div className="pair wide">
-<Fig src="/media/lab/keyboard-detail.webp" alt="Individual keyboard keys boxed by the detector, with a threaded metal tip in front of the F key" caption="The preserved keyboard-detection frame, cropped only to remove its empty upper area. <a href='/media/lab/detect-keyboard.webp' target='_blank' rel='noreferrer'>Inspect the uncropped frame.</a>" />
-<aside className="arm-record">
-<h2>One task, several interfaces</h2>
-<dl>
-<dt>Perception</dt><dd>Find the keyboard and identify individual keys.</dd>
-<dt>Calibration</dt><dd>Relate image locations to the arm's coordinate frame.</dd>
-<dt>Manipulation</dt><dd>Turn a requested point into bounded servo commands.</dd>
-<dt>Physical result</dt><dd>Reach the right location, make contact, release, and verify the input.</dd>
-</dl>
-<p>The local archive includes my <code>Mini_Arm_IK_ESP.ino</code>. Its link lengths are <strong>15.5 inches and 14 inches</strong>; the units are mine, not an estimate from the photograph.</p>
-</aside>
-</div>
+I’d come from underwater, where the question’s always “can I see it?” I could see it. It was a keyboard. It was *right there*.
 
-## What the competition actually asked
 
-The distinction between autonomous navigation and autonomous typing matters. In the [official 2025 equipment-servicing Q&A](https://urc.marssociety.org/home/about-urc/history/urc2025/urc2025-qa), teams could manually align with **Q** initially, without pressing it. After that alignment, typing had to proceed autonomously: no manual repositioning to the other keys. The keyboard itself could serve as the fiducial; a team could not place convenient markers beside it.
+## The rules
 
-That is a more specific problem than “find any keyboard anywhere, with no human involvement.” It still leaves the difficult part: preserve a useful relationship between the camera, the key layout and the arm as the task progresses. The same Q&A says holding a key does not auto-repeat. Another occurrence needs a release and another press. Position, contact and sequencing are separate requirements.
+[For 2025](https://urc.marssociety.org/home/about-urc/history/urc2025/urc2025-qa), a person could line the arm up on Q. After that, hands off. It has to find every other key by itself, and you can’t put helpful stickers next to the keyboard.
 
-## From a box in an image to a key on the plane
+And holding a key down doesn’t type it twice. If the word has two Ls, you have to press, let go and press again. Whoever wrote that had thought about this a lot.
 
-I built the lightweight vision unit separately from the rover's main computer. That separated the typing workload from the main computing arrangement; it was not a proof that contention or integration failures were impossible. Custom OCR and image processing handled key identification, and I managed the dataset pipeline for the 2025 task.
+## F isn’t a place
 
-The detection image shows why identifying the keyboard alone is insufficient. Individual keys occupy different parts of a perspective-distorted plane. Function keys, letters and the space bar are different shapes. Neighbouring boxes can overlap, and a large printed character is not necessarily the centre of the surface that should be contacted. The values beside those boxes are **detector confidence scores**, not measured positional accuracy or a probability that the arm will press successfully.
+The camera finds F. It’s 0.42 sure about F, and that number’s how much it looks like an F. It isn’t how close the finger will get.
 
-A useful calibration separates three coordinate systems:
+What I’ve got is F *in a picture*. The keyboard’s lying at an angle, so in the picture the far keys are smaller and closer together. The arm doesn’t live in the picture. It lives in the world, and it wants inches.
 
-1. **Image pixels.** A detected key provides a location in the camera image, with uncertainty from the box, viewing angle and identification.
-2. **Keyboard coordinates.** A planar mapping can rectify the view into a consistent layout. A homography needs enough independent correspondences; it does not magically provide scale in inches.
-3. **Arm coordinates.** The mechanism needs a metric target relative to its base, including the relationship between the camera and that base. Moving either invalidates assumptions in the mapping.
+So there are three maps. Where it is in the picture, where it is on a keyboard, and where that is from the arm’s shoulder. If anybody nudges the camera, two of them are wrong and none of them say so. So I built a screen for lining them up.
 
-This is the reasoning behind the calibration GUI and simulation work. The preserved Arduino sketch starts at the third interface: it accepts X/Y values over Serial. It contains neither OCR nor the competition task sequencer. Treating that file as the complete autonomous typing system would hide most of the integration work.
+## Shoulder, elbow
 
-## The geometry inside my controller
-
-The two planar links are 15.5 in and 14 in. Ignoring joint limits, their tip can reach an annulus: the outer radius is **29.5 in**, and the inner hole has radius **1.5 in**. A point inside the outer circle can still be unreachable because the links cannot fold short enough.
-
-For a target at distance r, the law of cosines gives the relative elbow angle q2. The shoulder q1 follows by subtracting the triangle's internal direction from the target direction. There are generally two geometric branches; this controller selects one. A real joint's zero and direction are not necessarily the mathematical angle's zero and direction.
+The arm’s two sticks: **15.5 inches and 14**. To reach a point you need two angles, and there’s a triangle in it, and it’s school geometry. I enjoyed that part.
 
 <figure className="wide">
 <svg viewBox="0 0 1000 340" role="img" aria-labelledby="arm-geometry-title arm-geometry-desc">
@@ -74,65 +58,49 @@ For a target at distance r, the law of cosines gives the relative elbow angle q2
 <g fill="var(--ink)" fontFamily="var(--mono)" fontSize="15"><text x="480" y="66">X = −x; Y = y; r² = x² + y²</text><text x="480" y="102">cos q2 = (r² − L1² − L2²) / (2 L1 L2)</text><text x="480" y="138">q1 = atan2(y, −x)</text><text x="525" y="168">− atan2(L2 sin q2, L1 + L2 cos q2)</text><text x="480" y="214">servo1 = q1 − 60°; servo2 = q2 + 10°</text></g>
 <g fill="var(--dim)" fontFamily="var(--sans)" fontSize="16"><text x="480" y="258">Ideal radial reach: 1.5–29.5 in</text><text x="480" y="286">Then apply the source's joint limits and integer writes.</text><text x="20" y="321">Planar position only—not contact, stiffness or a verified keypress.</text></g>
 </svg>
-<figcaption>The equations use the file's reflected-X convention. The sketch's internal triangle angle is converted into the relative elbow angle shown here. Schematic, not a dimensioned mechanical drawing.</figcaption>
+<figcaption>Shoulder, elbow, target. The equations are the ones in my old file, and it had X the wrong way round.</figcaption>
 </figure>
 
-The implementation uses <code>atan2(y, -x)</code>, normalizes a negative direction into 0–360°, then applies offsets of −60° and +10°. Its command bounds are **30–135° for servo 1** and **10–135° for servo 2**. Those bounds are applied independently, after the inverse calculation.
+Together they reach 29.5 inches. They *can’t* reach closer than 1.5, because one’s longer than the other and it can’t fold up any smaller. There’s a hole in the middle, round its own foot. We’ve all got one of those.
 
-That ordering matters. Clamping an angle does not preserve the requested tip position. In this mapping, the allowed relative elbow angle is 0–125°, which alone raises the smallest nominal reachable radius to about **13.686 in**. The shoulder bound also restricts which directions are reachable. The blue region in the instrument is the image of those command bounds—not the entire ideal annulus and not a measured physical workspace.
+Then you put real motors on. The elbow only goes so far, so the hole grows to nearly 14 inches. And the shoulder won’t go all the way round. In the picture below, the dashed rings are what the sticks could do, and the blue shape’s what’s left.
 
-## What the preserved sketch really does at the edges
+## Half a key
 
-The original function does not reject every unreachable request. For a target beyond the total link length, it requests a straight arm in that direction and returns. Later joint limits can change that direction further. For a point inside the inner hole, it still evaluates the inverse-cosine expressions. At the base, one expression also divides by zero. These cases can produce non-finite angles; they are not useful servo commands.
+The maths gives you an angle with a lot of decimals. The servo takes whole numbers.
 
-A short excerpt captures the distinction between requesting an angle and writing it:
+In 2026 I took the function out of the old sketch and ran it properly, on five points.
 
-```cpp
-// Constants in my archived sketch; lengths are inches.
-const double len1 = 15.5, len2 = 14;
-const int LIMIT1[] = {30, 135}, LIMIT2[] = {10, 135};
+| Ask for | It ends up | Missed by |
+|---|---|---:|
+| 21.4, 13.8. Where the program starts | 21.27, 14.17 | **0.4 in** |
+| 10, 10. Easy, you’d think | 11.87, 8.08 | 2.7 in |
+| 40, 0. Too far | 29.5, 0 | 10.5 in |
+| 1, 0. In the hole | no idea | |
+| 0, 0. Its own foot | no idea | |
 
-// After setIK(), constrain() and the smoothing step:
-sg1.write(int(cAng1));
-sg2.write(int(cAng2));
-```
+Look at the first one. Nothing’s gone wrong there. It’s in reach, it’s an ordinary point, and just from rounding to whole degrees it lands 0.4 inches out. That’s about half a key.
 
-The smoothing moves each current command toward its target by 2° per loop, followed by a 15 ms delay. That is not a guaranteed update rate: computation and Serial parsing also take time, and reading an incomplete line can block. The two axes may finish at different times. A point-to-point position solution says nothing about whether the swept path clears the keyboard or surrounding structure.
+The 10, 10 is the elbow hitting its limit. The program works out the answer, *then* trims it to what the motors can do. So it goes somewhere else, confidently, and doesn’t mention it. And if you ask it to touch its own foot it divides by zero.
 
-Integer writes introduce a further difference even without a joint-limit violation. To make that visible, I compiled the original <code>setIK</code> function in a host-side numerical probe, then applied the source's limits, integer conversion and nominal forward kinematics. These are **computed positions assuming perfect realization of the commands**, not measurements from the arm.
+That’s all worked out on a computer, by the way, with perfect motors. A real arm bends and wobbles on top.
 
-| Requested X/Y, in | Written servo angles | Nominal settled tip, in | Position miss |
-|---|---|---|---|
-| 21.4 / 13.8—the source's starting target | 58° / 70° | 21.268 / 14.174 | 0.397 in |
-| 10 / 10—geometrically reachable, command limited | 30° / 132° | 11.873 / 8.081 | 2.681 in |
-| 40 / 0—beyond the link lengths | 120° / 10° | 29.500 / 0.000 | 10.500 in |
-| 1 / 0—inside the inner hole | Non-finite inverse result | No valid pose | Not defined |
-| 0 / 0—at the base | Non-finite inverse result | No valid pose | Not defined |
+<Explore bench="ik-arm" title="Send the arm somewhere" caption="Inches. Press anywhere. Then switch between what the maths says and what the servos do." />
 
-The starting target's roughly 0.4 in nominal discrepancy is a consequence of this particular geometry and integer conversion. It is not an accuracy specification for the physical servos. Backlash, calibration, compliance and load would add their own effects.
+## And then you have to press it
 
-<Explore bench="ik-arm" title="Ideal reach versus my archived commands" caption="Lengths in inches. Select a boundary case, compare the modes, then move the target. The plot shows settled nominal geometry; it does not simulate the smoothing trajectory or press a key." />
+Two angles put the finger over a key. They don’t push it.
 
-## Reaching is not pressing
+So “type an F” is: work out which key, find it, turn that into inches, check you can get there, go without hitting anything, press, let go, and check that an F came out. I’d been thinking of the job as step two.
 
-Two joint variables position a tip in a plane. They do not independently specify an arbitrary 3D location and tool orientation. A typing mechanism still needs a consistent relationship to the keyboard surface, appropriate contact travel and a way to withdraw. Neither the diagram nor the two-servo archive models a contact force, key stroke or successful electrical input.
+<Pull>A label isn’t a place. A place isn’t an angle. An angle isn’t a press.</Pull>
 
-That makes the complete task a chain of checks rather than one inverse formula: identify the intended key, obtain a usable coordinate, reject or handle an infeasible request, move without an unwanted collision, make contact, release, and establish that the expected input occurred. Repeating a character requires that release/press transition; the official keyboard's no-auto-repeat behavior makes the distinction explicit.
+Each one of those is a handover, and that’s where faults live. It’s the thing I think about most now, on any robot. Not “does this part work?” They all work. It’s “does this one mean what that one thinks it means?”
 
-The lesson I take from this work is not that manipulation becomes easy once perception works. It is that **each interface needs a meaning both sides can honour**. A key label is not a coordinate. A coordinate is not a feasible joint command. A command is not a measured tip position. A tip position is not a completed keystroke.
+## How it went
 
-## The team result belongs to the team
+The team came in [the global top 10 at URC 2025](https://www.bracu.ac.bd/news/brac-universitys-mongol-tori-team-ranks-among-global-top-10-university-rover-challenge-2025), and [won at the Bangladesh ICT and Innovation Awards](https://www.bracu.ac.bd/news/bracu-mongol-tori-becomes-winner-bangladesh-ict-and-innovation-awards-2025) that October. That’s a whole rover: wheels, drive, science, and a lot of people in the sun. I did the typing.
 
-BRAC University reported [Mongol-Tori's global top-10 finish at URC 2025](https://www.bracu.ac.bd/news/brac-universitys-mongol-tori-team-ranks-among-global-top-10-university-rover-challenge-2025), and published [an innovation-award report about the team in October 2025](https://www.bracu.ac.bd/news/bracu-mongol-tori-becomes-winner-bangladesh-ict-and-innovation-awards-2025). Those reports belong here alongside the engineering, rather than disappearing because they are news coverage.
+I don’t have a number for how often it hit the right key on the day, so I’m not going to make one up.
 
-They describe the team's achievement across a rover programme. My contribution was the autonomous typing work described above—not the entire vehicle, its drive system or its science mission. The surviving sketch and detection frame make one part of that contribution inspectable; they do not establish a typing success rate at the competition.
-
-## Read the interfaces, not just the formula
-
-Start with the [2025 task Q&A](https://urc.marssociety.org/home/about-urc/history/urc2025/urc2025-qa): it changes what “autonomous” means in this specific task. For the general mathematical treatment, [Modern Robotics' inverse-kinematics material](https://modernrobotics.northwestern.edu/nu-gm-book-resource/6-1-inverse-kinematics/) separates a desired pose from the joint variables that can realize it.
-
-For the perception side of my own work, [Duburi](/notes/duburi/) is the longer history, and [Half a second](/notes/half-a-second/) looks at the difference between an estimate and where the target actually is. [Rupsha](/projects/rupsha/) returns to ground vehicles with a different set of constraints. They share the same habit: keep the observations, model and physical claims distinguishable.
-
-<style>{`
-.arm-record{border-top:2px solid var(--accent);padding-top:.8rem}.arm-record h2{margin:0 0 1rem}.arm-record dl{margin:0}.arm-record dt{font:500 .8rem var(--mono);color:var(--accent);margin-top:.9rem}.arm-record dd{margin:.25rem 0 0}.arm-record p{margin-top:1.2rem}
-`}</style>
+If you like this sort of thing, [Modern Robotics](https://modernrobotics.northwestern.edu/nu-gm-book-resource/6-1-inverse-kinematics/) does the shoulder-and-elbow maths properly. [Rupsha](/work/rupsha/) is my next thing with wheels.

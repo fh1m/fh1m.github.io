@@ -16,122 +16,111 @@ sources:
   - { label: "BRACU Express: Duburi and Bangladeshi robotics", href: "https://bracuexpress.com/bracu-duburis-innovation-elevates-bangladesh-in-robotics/" }
   - { label: "Color is Also Class Evidence (OpenReview, 2025)", href: "https://openreview.net/forum?id=qiFAySNAsW" }
 ---
+
+import ArchiveFilm from "@/components/ArchiveFilm";
 import Fig from "@/components/note/Fig";
 import Gallery from "@/components/note/Gallery";
+import Explore from "@/components/note/Explore";
 import Pull from "@/components/note/Pull";
 import Stats from "@/components/note/Stats";
-import Explore from "@/components/note/Explore";
-import ArchiveFilm from "@/components/ArchiveFilm";
 
-BRACU Duburi was founded at BRAC University in 2017. I joined its AI and machine-vision sub-team in September 2023, led the vision sub-team for the 2025 campaign, and led engineering in 2026. I left Duburi and BRAC University in August 2026. The archive runs from a small [green-threshold experiment](/notes/green-at-depth/) to a two-vehicle programme. It also contains the part a competition result cannot show: the training data, development tools, failed assumptions and work between pool sessions.
+*Duburi* means diver. It’s BRAC University’s underwater robot team, and it was going for six years before I turned up.
 
-<Gallery items={[
-  { src: "/media/duburi/v1.webp", alt: "An early Duburi vehicle: an open frame with a clear tube and exposed electronics", caption: "An early generation." },
-  { src: "/media/duburi/v2.webp", alt: "A later Duburi vehicle on the pool edge with a black frame", caption: "A later one, on the pool edge." },
-  { src: "/media/duburi/auv42.webp", alt: "A render of Duburi 4.2: a dark frame with an octagonal pressure hull", caption: "Duburi 4.2, the 2025 vehicle—not the later 4.5." },
-  { src: "/media/archive/duburi-dry-land.webp", alt: "A Duburi team vehicle on dry ground, with its camera port, latched enclosure, six thrusters and cutout skids", caption: "The team vehicle on dry land. This supplied photograph is also the visual reference for the homepage's interactive illustration, not individually authored hardware." },
-]} credit="BRACU Duburi team images: bracuduburi.com and the supplied archive." />
-
-## Rebuilt, not patched
-
-The vehicle line runs from 1.0 to 4.5, alongside the smaller Dubomini. A new generation does not mean every part was discarded: the 2026 technical report explicitly retains the 4.2 hull in 4.5 and the established Pixhawk inner loop. Mechanical, electrical and software changes have to meet at the same vehicle. Retaining a known interface can be as important as redesigning a weak one.
+I joined in September 2023, with [a program that could find green](/notes/green-at-depth/). I led the vision group for 2025 and engineering for 2026, and I left in August 2026. This is what happened in between.
 
 <Gallery items={[
-  { src: "/media/duburi/cfd.webp", alt: "A CFD render: flow streamlines coloured by velocity around the vehicle", caption: "CFD around the hull." },
-  { src: "/media/duburi/pcb.webp", alt: "An electrical schematic sheet for the vehicle", caption: "Electrical: the schematic." },
-  { src: "/media/duburi/grabber.webp", alt: "A CAD render of the manipulator", caption: "The grabber." },
-]} credit="bracuduburi.com." />
+  { src: "/media/duburi/v1.webp", alt: "An early Duburi vehicle: an open frame with a clear tube and exposed electronics", caption: "An early one." },
+  { src: "/media/duburi/v2.webp", alt: "A later Duburi vehicle on the pool edge with a black frame", caption: "A later one." },
+  { src: "/media/duburi/auv42.webp", alt: "A render of Duburi 4.2: a dark frame with an octagonal pressure hull", caption: "4.2, for 2025." },
+  { src: "/media/archive/duburi-dry-land.webp", alt: "Duburi on a beach, with its camera port, latched enclosure, thrusters and cutout skids", caption: "On holiday." },
+]} credit="Images: BRACU Duburi." />
 
-## The vision years
+It takes a lot of people to put a robot in a pool. The hull, the electronics, the arms, the steering: that’s the team, and it’s good work. Mine was the eyes, and later on, the job of making everybody’s parts mean the same thing.
 
-The camera gives the vehicle observations of task props; it is not the whole navigation system. Attitude, pressure and, on the main vehicle, a Doppler Velocity Log contribute different information. A detector can identify the gate without telling us the vehicle's complete pose. A stable depth reading cannot tell us whether we chose the right side of that gate.
+<Gallery items={[
+  { src: "/media/duburi/cfd.webp", alt: "Simulated water flowing round the vehicle, coloured by speed", caption: "Water going round it." },
+  { src: "/media/duburi/pcb.webp", alt: "An electrical schematic sheet for the vehicle", caption: "What’s plugged into what." },
+  { src: "/media/duburi/grabber.webp", alt: "A CAD render of the manipulator", caption: "The hand." },
+]} credit="BRACU Duburi." />
 
-My work rebuilt perception around CNN detectors, a custom dataset pipeline, domain-specific pretraining and source-free domain adaptation. I deployed inference on edge hardware and built the development and deployment tooling around it. Training, moving a model onto the vehicle and making its outputs useful to another subsystem were connected responsibilities—not one model-training step.
+## The year we didn’t go
 
-The first challenge was deciding what a useful example looked like. Adjacent frames from one pool video are highly correlated. A random image split can let nearly identical backgrounds, lighting and viewpoints appear on both sides of an evaluation. Holding out a recording session or a water condition asks a harder question: has the model learned the task object, or has it learned that particular afternoon? That distinction is why the [interview-bottle retrospective](/notes/interview-bottle/) keeps the original training history beside the later evaluation.
+In 2024 we had a robot and a place at RoboSub, and the country was in an emergency, and we didn’t travel. I’ve got a certificate of participation with my name on it. It’s the most honest document I own: I participated in it from here.
 
-Underwater domain shift is not just a blue filter. Wavelength-dependent attenuation changes colour with distance; scattering lowers contrast and adds a veil; suspended particles, reflections and occlusion change the evidence from frame to frame. Enhancing the image can help a human inspect it while also changing the distribution seen by the detector. The useful question is not “does this frame look cleaner?” but “does the complete perception-to-action path behave better on footage it did not train on?”
+## Teaching it to see
 
-<Fig src="/media/lab/mission-control.webp" alt="The mission control HUD: gate detected, alignment error, depth and mode on one screen" caption="Mission control: the gate-alignment HUD. Detection, error, depth and mode on one screen." wide />
+I moved the vision over to neural networks, built the set of pictures they learned from, got them running on the robot, and made the tools round all that.
 
-## The detector is only one stage
+Here’s the first trap. You film a pool for an hour. You’ve got thousands of pictures! You keep some back for the exam. And they’re all the same afternoon, with the same sun and the same leaf. It’ll pass. It’s learned the leaf.
 
-The 2025 technical design report names YOLOv11 for Duburi 4.2. The supplied 2026 report describes YOLO26 on the Jetson Orin Nano and ByteTrack for maintaining identities across frames. Those are campaign-specific choices, not interchangeable labels for every screenshot in this archive.
+You have to hold back a *different day*. I learned that properly by [marking my own entry test](/notes/interview-bottle/), several years late.
 
-A detection supplies a class, a box and a score for one observation. Tracking tries to associate that observation with an existing identity. It does not turn confidence into certainty. A track predicted through an occlusion is not a fresh detection, and a high-scoring box can still refer to the wrong object. The consumer needs to know what the output represents and how old it is.
+The second trap is that water makes pictures ugly, and you’ll want to fix them. Everybody does. You sharpen it, you warm it up, and it looks wonderful to you. The robot isn’t you. We trained twenty-five models for 2025, and every one scored 0.995. On video from the competition, the gate one found the gate in 1.5 % of the pictures.
 
-For visual alignment, a simple starting error is the difference between the target centre and image centre. That is measured in pixels. Turning it into a yaw, lateral or depth request requires camera geometry, a sign convention and controller tuning. Apparent box size can be a distance cue only under assumptions about the object and view; a monocular model's relative depth is not automatically a metric range sensor. Putting “metres” beside an arbitrary scale does not calibrate it.
+<Fig src="/media/lab/mission-control.webp" alt="The control screen: gate detected, how far off centre it is, depth and mode in one place" caption="The screen we watched. What it sees, how far off it is, what it’s about to do." wide />
 
-This was also a tooling problem. An operator needs to see the selected target, its error, the requested correction and the vehicle's state together. Otherwise a correct detector and an incorrect command sign can produce a very convincing dashboard while the vehicle moves the wrong way.
+## Seeing isn’t steering
 
-## A dual-camera prototype, read more carefully
+A detector says: gate, there, fairly sure. That isn’t a decision. Somebody has to turn “forty pixels to the left” into a push, and get the left right.
 
-The archive includes a front/down experiment and its <code>pid_v13.py</code> implementation. It combines learned detection with classical image cues. The heading panel is more specific—and more limited—than the phrase “two detectors fused into one heading” suggests.
+If they get it wrong the screen looks marvellous. There’s a box round the gate. The number’s going down, or up. And the robot’s swimming away.
 
-<Fig src="/media/lab/dualcam-fusion.webp" alt="Front and downward camera views alongside a fused-heading display" caption="The archived dual-camera prototype. The heading readout is a visualization of image-derived cues, not proof of a calibrated navigation estimate or a completed autonomous run." wide />
+So I made one screen with all of it on: what it’s looking at, how far off it is, what it’s asked for, and what it’s doing. Most of the bugs were in between two of those.
 
-In that file, the front cue is the negative dominant line angle found in the image. Its weight is based on the number of detected line segments. The downward cue comes from Farneback optical flow: select motion above the 75th-percentile magnitude, average the selected vectors, then take their direction. Its weight compares their average magnitude with the frame's maximum. These are **heuristics**, not calibrated covariance estimates.
+## Two cameras and a mistake I like
 
-The fusion panel converts the candidate angles into yaw-only quaternions and interpolates them, using the relative weights. Quaternions avoid the obvious problem of interpolating directly from +179° to −179° through zero. They cannot make two physically different quantities equivalent: a line's orientation, the direction of apparent ground motion and the vehicle's absolute yaw need a defined frame relationship and an observation model.
+At one point I tried to get the heading from both cameras. The front one looks for lines. The bottom one watches the floor slide. Then you blend the two.
 
-There is a useful concrete edge case in the preserved code. Before quaternion interpolation, it takes an arithmetic mean of the last five downward angles. I ran the original quaternion helper methods in isolation, without loading cameras, model weights or vehicle interfaces:
+<Fig src="/media/lab/dualcam-fusion.webp" alt="Front and downward camera views alongside a combined heading display" caption="It looks tremendous. The heading at the bottom wasn’t connected to anything." wide />
 
-| Calculation | Result |
-|---|---|
-| Archived quaternion midpoint of +179° and −179° | 180° |
-| Arithmetic mean of those same two downward samples | 0° |
-| Equal quaternion blend of front +179° with that already-averaged 0° | 89.5° |
+Blending directions is awkward, because 179 degrees and −179 are nearly the same way and their average is zero, which is the opposite way. There’s special maths for that, and I’d used it. I was pleased with that.
 
-The interpolation handles wrapping; the earlier average has already destroyed the information. A circular mean would preserve the direction for this example, but that alone would not calibrate the cameras or validate the estimate. The example is an offline numerical probe of an archived prototype, not a measured pool failure.
+In 2026 I ran it again on exactly that case, and it came out at 89.5. The clever maths was fine. One line earlier, I’d smoothed the floor camera’s last five readings. With an ordinary average.
 
-The function draws the resulting heading in its panel. The separate <code>compute_control_signals</code> path computes corrections from target-centre error and either a depth output or apparent target size; the displayed fused heading is not used there. Keeping that distinction visible is better than retroactively presenting every promising experiment as a deployed controller.
+| | |
+|---|---:|
+| My clever blend of 179 and −179 | 180° |
+| My ordinary average of 179 and −179 | 0° |
+| The clever blend, given the ordinary average | 89.5° |
 
-## From one vehicle to two
+It was wrong before the clever part ever saw it. It also never steered anything. It drew a very nice dial.
 
-In 2026 the programme paired Duburi 4.5 with Dubomini 2.0. The main vehicle carried the richer sensor and actuator package for precision work; the smaller vehicle was assigned manoeuvre-dominant tasks. The report describes a shared ROS 2 codebase with platform-specific configuration, and an inter-vehicle release signal represented as a mission-state transition.
+## Two robots
 
-The architectural split is worth explaining. The Pixhawk/ArduSub side owns stabilization, depth hold and thrust allocation. The Jetson/ROS 2 side owns higher-level perception and mission requests. The mission planner should be able to change task order without rewriting the stabilizer. Likewise, a detector should not have to know the full competition sequence to publish a usable target.
+In 2026 there were two: Duburi 4.5, and Dubomini, which was smaller and did the running about. They shared the same software with different settings, and one had to tell the other when it was done.
 
-The two-vehicle handoff adds another dependency: what happens if the release message never arrives? The 2026 report specifies a bounded wait and a fallback transition for Dubomini. That is the design described in the report, not a claim that every possible acoustic-channel failure was eliminated. A shared stack reduces duplicated software; it does not erase the different sensor capabilities or failure modes of the two vehicles.
+The best question anybody asks about a plan like that is “what if the message doesn’t come?” Ours was: wait a while, and then go anyway.
 
-As engineering lead, the scope was wider than the vision model. Subsystems had to agree on what commands and observations meant, and the team needed to diagnose the machine as an integrated system. The hull, power distribution, payload mechanisms and other members' implementations remain team work. My role does not turn their contributions into mine.
+I was leading engineering by then, and most of the job was that question. It was less about cameras and more about whether two people meant the same thing by “ready”.
 
-## Research, and what can be concluded from it
-
-I am a co-author of *[Color is Also Class Evidence: Re-evaluating Domain Generalization for Underwater Object Detection](https://openreview.net/forum?id=qiFAySNAsW)*, listed in my CV as an OpenReview 2025 publication. The question connects directly to this work: removing an underwater colour shift may also remove information that distinguishes the task classes.
-
-That is not a universal argument against colour correction. It is a reason to evaluate the preprocessing, training distribution and class definitions together. I keep the publication record separate from the later campaign footage and later [Arati experiments](/notes/arati/); a year on a publication entry does not establish that it evaluated a subsequent year's competition.
-
-For the implementation history, the [2025 team technical report](https://robonation.org/app/uploads/sites/4/2025/07/RS25_TDR_BRAC-University-Duburi_compressed.pdf) provides the vehicle architecture and planned task sequence. The supplied 2026 report provides the later platform split. A technical design report records a team's design and testing account; the competition score sheets answer the narrower question of what earned points in the run.
-
-## The record
+## How we did
 
 <Stats items={[
-  { v: "8th / 58", l: "RoboSub 2025, best round 4,083; direct-qualified for the semi-finals" },
-  { v: "Entrepreneurship", l: "special award, RoboSub 2025", tone: "estimate" },
-  { v: "8th / 58", l: "RoboSub 2026, best round 6,234; two vehicles qualified for the semi-finals" },
-]} src="Placings and points read from RoboNation's published score sheets; press linked in the sources." />
+  { v: "8th / 58", l: "RoboSub 2025. Best round 4,083" },
+  { v: "Entrepreneurship", l: "a special award, 2025", tone: "estimate" },
+  { v: "8th / 58", l: "RoboSub 2026. Best round 6,234, with two robots" },
+]} src="From RoboNation’s published score sheets." />
+
+<Explore id="robosub" n="fig 1" title="Where the points came from" hint="pick a year, point at a bar" caption="Read out of RoboNation’s score sheets by a script, so I couldn’t improve them." />
+
+Half as many points again, and exactly the same place. Everybody else had also had a year.
 
 <Gallery items={[
-  { src: "/media/certs/robosub-2024.webp", alt: "RoboSub 2024 certificate of participation, 27th RoboSub, Irvine", caption: "2024 participation certificate. The 2025 team report separately records that national emergencies prevented the 2024 deployment; the certificate is not evidence that I travelled." },
-  { src: "/media/certs/robosub-2025.webp", alt: "RoboSub 2025 certificate of participation, 28th RoboSub", caption: "28th RoboSub, August 2025." },
-  { src: "/media/certs/robosub-2026.webp", alt: "RoboSub 2026 certificate of participation for Muhammad Fahim Faisal, BRACU Duburi", caption: "29th RoboSub, July 2026, Irvine, California." },
+  { src: "/media/certs/robosub-2024.webp", alt: "RoboSub 2024 certificate of participation, 27th RoboSub, Irvine", caption: "2024. We didn’t make it." },
+  { src: "/media/certs/robosub-2025.webp", alt: "RoboSub 2025 certificate of participation, 28th RoboSub", caption: "2025." },
+  { src: "/media/certs/robosub-2026.webp", alt: "RoboSub 2026 certificate of participation for Muhammad Fahim Faisal, BRACU Duburi", caption: "2026." },
 ]} />
 
-<Explore id="robosub" n="fig 1" title="Where the points came from" hint="pick a year, point at a bar" caption="RoboNation's published score sheets, read round by round by a script in arati_ws, never typed in." />
+We also wrote [a paper](https://openreview.net/forum?id=qiFAySNAsW), called *Color is Also Class Evidence*. The usual advice is to teach a detector to ignore colour, because water changes it. Our point is that the colour’s telling you something, and if you throw it out you throw that out too. I liked that, coming from the green arrow.
 
-Same placing in 2025 and 2026, roughly 53% more points in the best round. I led the 2025 vision sub-team and the 2026 engineering team. Both campaigns finished short of the finals wild-card line. A placing describes the result of the whole team and competition field; it does not isolate the effect of a detector, a controller or one person's work.
+## The bits between
 
-<Pull>A vehicle that cannot measure its own motion must not claim it did not move.</Pull>
+<ArchiveFilm name="vision-lab" caption="2025. Teaching a robot what a gate looks like, one box at a time." />
 
-In 2026 I left the university, on principle. The vehicles, the team and the name stayed with the programme, where they belong. What I took was what the water taught.
+That’s most of it, really. [There’s more from that year here](/notes/the-2025-workbench/). There’s a lot of sitting, and somebody asking whether it’s charged.
 
-## The work between the photographs
+<Pull>A robot that can’t measure its own movement mustn’t claim it didn’t move.</Pull>
 
-The [2025 workbench record](/notes/the-2025-workbench/) brings the supplied team films and working footage into this story: dataset work with teammates, the control display and the vehicle between runs. Those are not decorations around the score. They are evidence of the day-to-day work that made a campaign possible.
+In 2026 I left the university, on principle. The robots, the team and the name stayed there, where they belong. What I took with me was what the water had to say, and it had a lot to say. [That’s Arati](/notes/arati/).
 
-<ArchiveFilm name="vision-lab" caption="A 2025 team-film excerpt: dataset work with teammates. The original on-screen captions are retained; this is working footage, not an autonomous-run recording." />
-
-What carries into [Arati](/notes/arati/) is the habit of inspecting the entire interface, including its awkward cases. [The frame-age problem](/notes/the-frame-age-problem/) asks whether a new message can contain an old observation. [Tracking without detection](/notes/tracking-without-detection/) separates identity maintenance from fresh visual evidence. [Green, at depth](/notes/green-at-depth/) returns to the small threshold that started my vision work and asks where its apparent success stops.
-
-For a deeper technical route, the [ByteTrack paper](https://arxiv.org/abs/2110.06864) explains association through lower-confidence detections; [ROS 2 Humble's documentation](https://docs.ros.org/en/humble/) supplies the communication and execution model behind the vehicle architecture. Neither a tracking algorithm nor a middleware choice validates a vehicle by itself. That proof has to survive the timing, calibration and conditions of the machine using it.
+[Our 2025 report](https://robonation.org/app/uploads/sites/4/2025/07/RS25_TDR_BRAC-University-Duburi_compressed.pdf) has the whole robot in it, by the people who built it.

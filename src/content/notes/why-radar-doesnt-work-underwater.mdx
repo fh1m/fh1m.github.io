@@ -18,42 +18,40 @@ import Pull from "@/components/note/Pull";
 
 Start with the thing you lose. On land, a robot that doesn't know where it is asks the sky: four satellites, a few nanoseconds of timing, and it knows its position to a few metres. If it gets confused, someone on a laptop can see its telemetry and take the controls.
 
-Put that vehicle underwater and ordinary GPS, Wi-Fi and a convenient live control link can no longer be assumed. The electronics may still work; the propagation environment has changed. That is not a claim that every frequency and every specialised underwater link is impossible.
+Put it under water and all of that goes. No satellites, no Wi-Fi, nobody on a laptop. The radio’s fine. There’s nothing wrong with it. It’s shouting into a pillow.
 
 ## Why a conductor eats radio
 
-In conductive salt water, an electric field drives currents through dissolved ions and dissipates energy. At microwave frequencies, water's polarisation response also contributes dielectric loss. Some energy reflects at an interface; energy that enters the water is attenuated through the medium.
+Radio’s a wobble in the electric field. Salt water’s full of little charged things, and they love a wobble. They all join in, and the wobble gets spent on moving salt about. Even without the salt, water molecules try to turn and face it, thousands of millions of times a second, and that’s where the rest goes. It’s how a microwave oven works. You’re trying to phone home through somebody’s lunch.
 
-The explorable combines an illustrative single-Debye water model with assumed conductivities: 4 S/m for seawater and 0.01 S/m for the pool example. Its stated 25 °C inputs are εs = 78.4, ε∞ = 5.2 and τ = 8.27 ps. These are model inputs, not measurements of our venue. Frequency, salinity and temperature all matter.
+Here’s how far it gets. Change the numbers.
 
-<Explore id="radio" n="fig 1" title="How far radio gets into water" hint="drag the numbers in the sentence" caption="Bulk plane-wave attenuation in a lossy dielectric, using the stated Debye approximation and conductivity. This excludes interface losses, antenna coupling, geometric spreading and near-field effects. The receiver example assumes a GPS-strength signal at the surface; it is not a complete measured link budget." />
+<Explore id="radio" n="fig 1" title="How far radio gets into water" hint="drag the numbers in the sentence" caption="A standard model of water at 25 °C, with salt for the sea and nearly none for the pool. It leaves out aerials and the surface itself. I haven’t measured our pool." />
 
-Under those assumptions, the GPS-frequency example at 1.575 GHz loses roughly 8 dB per centimetre in seawater. The illustrative 38.5 dB gap between its surface power and tracking threshold is consumed in about five centimetres. Acquisition and tracking thresholds differ, and a real antenna, boundary and receiver add their own conditions; this is not a universal physical cutoff at exactly five centimetres.
+GPS in the sea is gone after about **five centimetres**. It’s come twenty thousand kilometres, and it’s stopped by the depth of your hand.
 
-Very-low-frequency systems can reach farther and specialised radio or magnetic links can work over constrained underwater distances. Their antennas, power, bandwidth and geometry do not make ordinary satellite positioning or laptop Wi-Fi a practical default for this small vehicle.
+The lower the note, the further it goes, so submarines have used very, very low ones. The aerial’s enormous and you get a few letters a minute. It won’t fit, and we’d like to say more than that.
 
-Fresh water is less conductive than the seawater example, but microwave dielectric loss still matters. A working **tether** is not evidence that radio works in the pool: it carries the link over a wire. A surface antenna or tether changes the system boundary, rather than disproving bulk underwater attenuation.
+A pool’s better than the sea, but not enough. In December our own power board [went quiet at about 15 centimetres](/notes/srot-power-and-hull/). If you see a robot in a pool with a live picture coming off it, look for the cable.
 
 ## What it forces
 
-For this untethered operating goal, the practical consequences are:
+So nobody’s coming to help, and everything else follows from that.
 
 - **Position has to come from the inside.** An IMU integrates acceleration into velocity and velocity into position, and it drifts, because integrating noise accumulates it. So everything local that can be measured gets fused in to pull it back: depth from pressure, [velocity from a camera pointed at the floor](/notes/turning-a-camera-into-a-sensor), heading from the attitude estimator, and occasional fixes from recognising something.
 - **The vehicle has to be right on its own.** There's no one to notice it's confused, so it must notice itself, and say so in its logs.
 - **The reflexes can't depend on the thinking.** If the computer that runs the neural network stalls, the loop that holds depth must not. That's why [Arati](/notes/arati) keeps its 500 Hz control loop on a separate board.
 
-<Fig src="/media/arati-docs/pool-top.webp" alt="An underwater vehicle in a pool seen from above, with a tether trailing to the deck" caption="A tethered pool run. The wire provides a communication path; it is not a successful radio-through-water experiment." />
+<Fig src="/media/arati-docs/pool-top.webp" alt="An underwater vehicle in a pool seen from above, with a tether trailing to the deck" caption="That black line isn’t radio. That’s a wire. That’s cheating, and I’d do it again." />
 
 ## What does get through
 
-Sound is one practical alternative. It travels at roughly 1,500 m/s in water, with the exact speed depending on conditions. Acoustic modems can carry telemetry and control, but propagation delay, multipath, available bandwidth and packet loss constrain the control strategy. They are not inherently limited to a few bytes or incapable of steering a vehicle.
+Sound does. Water loves sound. It goes four times faster than in air, and it goes for miles, which is why whales bother. You can send messages with it. They’re slow, and they bounce off the walls and arrive several times. Blue light works as well, if the water’s clean and you’re pointing at each other.
 
-Blue-green optical links can also work under suitable visibility and alignment, with range changing sharply with turbidity and geometry. Neither an acoustic modem nor a reliable optical communication link is established by this site's propagation illustration.
-
-For the small stack described here, those alternatives are engineering options, not a substitute for a missing tested link. The [Ping360 work](/notes/reading-the-ping360/) follows what can actually be extracted from an acoustic sensor's supplied recordings.
+We don’t have either on Arati yet. I’ve [listened to a sonar](/notes/reading-the-ping360/) for a while, and even that takes some learning.
 
 <Pull>The log is the conversation I can have after the vehicle comes back.</Pull>
 
-So the interesting engineering isn't the happy path. It's what the vehicle does when it *can't* do something, with nobody on the radio to ask. On a well-built stack the answer is never a silent workaround that keeps the demo running. It's a loud refusal and a written reason.
+So the interesting part isn’t when it all goes well. It’s what the robot does when it can’t do something and there’s nobody to ask. I don’t want it to improvise and tell me it was fine. I want it to stop, come up, and have written down why.
 
 Next: [Green, at depth](/notes/green-at-depth), where the water stops being a wall for radio and becomes a filter for light.

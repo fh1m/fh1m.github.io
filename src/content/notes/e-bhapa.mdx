@@ -7,6 +7,7 @@ part: 1
 kind: regrade
 repo: E-Bhapa
 hero: /media/e-bhapa/robot-preview.webp
+heroInline: true
 heroAlt: "The real 2024 E-Bhapa: upright, with its ultrasonic head, acrylic chassis and four wheels visible"
 sources:
   - { label: "E-Bhapa: v1, v2 and the simulator", href: "https://github.com/fh1m/E-Bhapa" }
@@ -17,41 +18,42 @@ sources:
   - { label: "C++ integral conversion rules", href: "https://eel.is/c++draft/conv.integral" }
   - { label: "Modern Robotics, chapter 13: wheeled mobile robots", href: "https://modernrobotics.northwestern.edu/chapters/chapter13/" }
 ---
+
 import Fig from "@/components/note/Fig";
 import Gallery from "@/components/note/Gallery";
 import Pull from "@/components/note/Pull";
 import Explore from "@/components/note/Explore";
 
-February 2024, a university robotics contest. The team bailed, the last servo burnt out and the components cupboard was empty. What was left: a four-wheel acrylic chassis, an Arduino Uno with an L293D motor shield, an HC-SR04 ultrasonic sensor on a stalk, about four coffees and one night.
+February 2024, a university robotics contest. The team bailed, the last servo burnt out and the parts cupboard was empty. What was left: four wheels on a sheet of acrylic, an Arduino, one ultrasonic sensor on a stalk, about four coffees and one night.
 
 I named the robot after **Bhapa**, the campus cat. Bhapa has her own university ID and considerably better obstacle avoidance. The resemblance was, obviously, uncanny.
 
 <Gallery items={[
   { src:"/media/e-bhapa/bhapa.webp", alt:"Bhapa, the BRAC University campus cat, wearing her student ID", caption:"<b>Bhapa.</b> The original. Has her own university ID." },
-  { src:"/media/e-bhapa/robot-preview.webp", alt:"The upright E-Bhapa robot, with an ultrasonic sensor above its four-wheel chassis", caption:"<b>E-Bhapa.</b> Looks identical, wow. A crop of the actual 2024 photograph." },
+  { src:"/media/e-bhapa/robot-preview.webp", alt:"The upright E-Bhapa robot, with an ultrasonic sensor above its four-wheel chassis", caption:"<b>E-Bhapa.</b> Looks identical, wow." },
 ]} />
 
-The README written that night promised intelligent object following, dynamic obstacle avoidance, enhanced exploration, and proportional *and* adaptive speed control. The code had functions with names to match. Two years later I checked what those functions actually asked the motor shield to do.
+The README I wrote that night promised intelligent object following, dynamic obstacle avoidance, enhanced exploration, and speed control that was proportional *and* adaptive. There were functions in the code with names to match.
 
-There were two different problems. The drive adapter did not implement the left/right commands its callers thought they were sending. Even after correcting that adapter, the behaviour still treated a nearby obstacle as something to approach. Fixing the first problem could not make the second one a good policy.
+Two years later I sat down and checked what those functions did.
 
-## Four motors do not automatically make two sides
+## It couldn’t turn
 
-The original sketch labels motor 1 left-front, 2 right-front, 3 left-rear and 4 right-rear. But `adjustMotorSpeed(leftSpeed, rightSpeed)` sends the first argument to motors **1 and 2**, and the second to **3 and 4**. The names say left and right; the routing says front and rear.
+The code has a left speed and a right speed. The left speed goes to motors 1 and 2. The right speed goes to motors 3 and 4.
 
-In the simulator's symmetric drive approximation, each physical side therefore receives the same average: one front-wheel request and one rear-wheel request. If those requests are `a` and `b`, both side averages are `(a + b) / 2`.
+Motors 1 and 2 are the *front* wheels.
 
-For an ideal differential-drive model, forward speed is `(v_left + v_right) / 2`, while yaw rate is `(v_right − v_left) / track_width`. Equal side speeds give zero commanded yaw. Asking the function to turn harder does not change that equality.
+So “turn left” meant the front wheels went at one speed and the back wheels at another, on both sides, equally. Each side averaged out the same. You could ask it to turn as hard as you liked. It’d take that on board and go straight on.
 
-The physical chassis is four-wheel skid-steer, so a perfect no-slip model is only an approximation. Unequal motors, contact forces and slipping tyres can make a real cart drift. That is different from having a controllable left/right turning command.
+A real one drifts about, because nothing on a real robot is equal. So on the night it did sometimes point somewhere new. I think I took credit for that.
 
-## Reverse, represented as a very small forward
+## It couldn’t reverse
 
-There was a second error at the library boundary. Adafruit's `AF_DCMotor::setSpeed()` takes a **`uint8_t` magnitude**. Direction is a separate `run()` request. The original code passes signed negative numbers to `setSpeed()`, then calls `run(FORWARD)` for every motor.
+The motor library wants two things: how fast, and which way. I gave it one. I gave it −255, meaning flat out backwards.
 
-Converting an integer to an unsigned eight-bit value wraps modulo 256. So −255 becomes 1, and −200 becomes 56. Neither becomes a reverse command.
+It keeps speed in a type that goes from 0 to 255 and doesn’t do negatives. If you hand it −255, it wraps round and comes out as **1**. Then the next line said FORWARD, for every motor, every time.
 
-Take the intended pivot request `(-200, +200)`. In the old adapter, both front motors get magnitude 56, both rear motors get 200, and all four are told to go forward. Under the model, the physical sides each average 128. In the corrected adapter, the left pair can actually run backward while the right pair runs forward.
+Full speed backwards, arriving as the gentlest possible forwards.
 
 <figure className="wide">
 <svg viewBox="0 0 1000 380" role="img" aria-labelledby="eb-drive-title eb-drive-desc">
@@ -76,97 +78,59 @@ Take the intended pivot request `(-200, +200)`. In the old adapter, both front m
     <text x="230" y="350" textAnchor="middle" className="eb-label">{version === 0 ? "Both sides: 128 forward" : "Left back · right forward"}</text>
   </g>)}
 </svg>
-<figcaption>One requested pivot, two mappings. Colours identify the input arguments; arrows show the commanded direction.</figcaption>
+<figcaption>“Turn left.” What I’d wired, and what I’d meant.</figcaption>
 </figure>
 
-This is why the fix separates magnitude and direction. It constrains a signed request to ±255, sends its absolute value to `setSpeed()`, and chooses `FORWARD`, `BACKWARD` or `RELEASE` from its sign. It also groups motors 1 + 3 on the left and 2 + 4 on the right.
+Nothing complained. The compiler was fine with it, and the library did exactly what it was told. The number was right. I’d just meant something else by it.
 
-The type conversion is defined behaviour, not random corruption. The compiler can accept it and the motor library can do exactly what it was asked. The mistake lives in the meaning assigned to the number.
+## It wasn’t avoiding the wall. It was following it
 
-## The wall was being followed successfully
+Say both of those are fixed. It still drives into walls, and this is the one I like, because it isn’t a bug. I designed it.
 
-The original loop has three regions. A positive distance below 25 cm selects `followObject()`. From 25 to just under 30 cm it selects obstacle avoidance. Everything else selects exploration.
+There are three rules. Closer than 25 centimetres: follow. From 25 to 30: avoid. Further than that: explore.
 
-Inside `followObject()`, distance is mapped from 0–25 cm to PWM 100–255. Getting closer reduces the command, but never asks for zero or reverse. A wall inside the following region is therefore not an obstacle according to this policy. It is a target being approached at a smaller, still positive speed.
+Following meant driving towards the thing, slower as you got nearer. Never stopping. So a wall at 20 centimetres wasn’t an obstacle. It was a friend, and we were catching up with it.
 
-That is a design error even with perfectly routed motors. The five-centimetre avoidance band does not rescue a cart that has already entered the “follow” region. A plausible function name is not an argument that its conditions match the intended behaviour.
+Exploring rolled a number from 0 to 9 and had instructions for 0 to 4. Half the time it rolled something it had no plan for, and carried on doing whatever it had been doing.
 
-Exploration adds a quieter state bug. It chooses `random(0, 10)`, but the switch defines only cases 0–4. The other five choices do not necessarily mean rest: they issue no new motor command, so the previous command can remain active.
+And if the sensor didn’t hear an echo, it waited. Up to a second, sometimes twice, wheels still turning. It was driving with its eyes shut, listening very hard.
 
-## A distance is not an identity
+## Is it a cat?
 
-The HC-SR04 estimates range from an acoustic round trip. With the v2 conversion, `distance_cm = echo_microseconds × 0.0343 / 2`. The factor of two accounts for travelling to the reflecting surface and back.
+An ultrasonic sensor clicks and waits for the echo. It gets a distance. That’s all it gets. A wall, a chair leg and Bhapa are the same number.
 
-A single reading does not contain the word *cat*. A wall, a chair leg and Bhapa can all return a similar range. Nor is a real ultrasonic sensor an infinitely thin ray: beam width, surface angle and reflectivity affect which echo returns.
+So version two uses a cheap trick: boredom. If the distance hasn’t changed by more than 3 centimetres in two and a half seconds, it gets bored and turns away. Walls are very boring. Cats aren’t, usually, unless they’re asleep, and then I suppose it’s right to leave.
 
-The v2 “boring” rule is a small amount of temporal memory. It remembers a reference distance and time; a change greater than 3 cm resets that reference. If the reading remains within that tolerance for more than 2.5 seconds, the robot turns away.
+It also stays 30 centimetres back instead of closing in, reverses if something’s nearer than 12, and gives up listening after 25 milliseconds. If it hears nothing it assumes there’s nothing there, which is optimistic. A soft wall, or one at an angle, sounds exactly like an open field.
 
-That is **stagnation detection**, not object recognition. A stationary cat can be boring by this definition. A moving robot can change its distance to a stationary wall. The rule is useful because it gives the controller an exit from a persistent situation, not because time has solved semantic classification.
+## Three robots in a room
 
-Bhapa remains the more sophisticated system.
+I copied all three versions into a simulator: a three-metre room, a pretend cat, three minutes each, ten times over. It’s simple. The wheels grip, the sensor’s a single line, and nothing hums or slips.
 
-## Holding a gap instead of closing it
+<Fig src="/media/notes/e-bhapa-three-minutes.webp" alt="Three simulated paths in the same room: the original, the original with its wheels fixed, and the second version" caption="Same room, same cat. As it was, with the wheels fixed, and with a better idea." wide plot />
 
-The corrected following policy aims for 30 cm, with a ±4 cm acceptance band. Its error is `distance − 30`: positive means the object is farther away than the desired gap, negative means it is too close.
-
-Outside the band, the proportional term is 9 PWM units per centimetre. The code imposes a minimum magnitude of 90 to avoid asking the geared motors for a duty at which they merely hum, and clamps the final request to 255. Inside the band it commands zero.
-
-This is not a perfectly linear proportional controller. At 35 cm, the five-centimetre error would give 45 PWM, but the floor raises it to 90. At 34 cm, the four-centimetre band asks for zero. That discontinuity matters if noisy measurements repeatedly cross the threshold.
-
-The too-close branch has priority below 12 cm: back away for 300 ms, then turn. Between 12 and 60 cm the controller can hold a gap or abandon a stagnant reading. Beyond that it explores, this time selecting only behaviours that exist.
-
-The actuator adapter and the policy are now separate enough to reason about. One says how a signed side request reaches four motor ports; the other says which side requests make sense for the observed situation.
-
-## A timeout is not evidence of free space
-
-The old call omits the third argument to `pulseIn()`. Arduino's AVR C++ declaration defaults to 1,000,000 microseconds. In the exploration path the sketch measures again, so a missing echo can make two successive reads wait before that loop finishes.
-
-During those waits, the old motor request does not automatically disappear. The random pauses, turns and loop delays add their own blind intervals. A convenient `delay()` is also time in which the controller is not taking a new decision.
-
-v2 supplies a 25 ms pulse timeout. That bounds one wait, but its return policy is still a tradeoff: zero echo duration becomes the sentinel 400 cm, which the behaviour treats as far away. No echo can also mean a poor reflector, an angled surface or a sensor problem. “Unknown” and “clear” are different states.
-
-The new sketch also retains blocking exploration, reverse and turn actions. Its final 50 ms sleep is not a guarantee of a 20 Hz sensing loop. The timeout and drive fixes improve specific faults; they do not establish a safety-rated obstacle-avoidance controller.
-
-## Three versions in a room with a model cat
-
-The later Python study is a **transcription of the firmware's branches and waiting periods**, not compiled Arduino firmware running inside a physics simulator.
-
-Its assumptions are explicit: a 3 × 3 m room, 10 ms integration steps, a circular 9 cm robot radius, a 14 cm track width and a maximum ideal speed of 0.45 m/s. The model cat has a 12 cm radius, walks at 0.15 m/s and pauses according to its own seeded random process. The range sensor is a forward ray intersecting the room or the cat.
-
-Three drive/behaviour combinations run with seeds 0–9 for nominally three minutes each. The middle case is labelled “v1, wiring fixed” in the archived plot, but `Bot.drive()` actually fixes **both routing and signed drive representation**. Its high-level v1 policy is unchanged. Calling it a wiring-only experiment would overstate what was isolated.
-
-<Fig src="/media/notes/e-bhapa-three-minutes.webp" alt="Three simulated paths in the same room: the original drive adapter, v1 with corrected signed side drive, and the v2 policy" caption="One illustrative seed per variant. The middle plot's historical label means the corrected drive adapter, including signs—not a wiring-only change." wide plot />
-
-| Mean of ten simulated runs | Pinned while commanding translation | Robot-centre grid cells occupied | Time within 60 cm of the model cat |
+| Three minutes in a room | Pushing against something | Room visited | Near the cat |
 |---|---:|---:|---:|
-| v1 with original drive faults | 86.6 % | 5.8 % | 7.1 % |
-| v1 with corrected signed side drive | 69.3 % | 4.4 % | 5.3 % |
-| v2 drive and policy | 0.9 % | 23.0 % | 14.0 % |
+| As it was that night | 86.6 % | 5.8 % | 7.1 % |
+| Wheels fixed | 69.3 % | 4.4 % | 5.3 % |
+| Version two | 0.9 % | 23.0 % | 14.0 % |
 
-These values were reproduced from the published Python source. “Pinned” means the model attempted translation that a collision blocked; a deliberate pause is not penalized as pinning. Coverage counts which cells of a 20 × 20 grid the robot's **centre** entered, not the percentage of the floor surveyed or seen by a sensor. “Near the cat” is proximity, not proof of recognizing or continuously following her.
+Look at the middle row. I fixed the turning and I fixed the reversing, and it *still* spent two thirds of its life pushing a wall. It could turn round now. It just didn’t want to.
 
-The model has instantaneous commanded wheel response and simplified collision handling. It does not reproduce motor curves, skid, an ultrasonic beam, missing echoes or the real cost of a sonar read. Those are boundaries of the question it answers.
-
-Within that question, the result is useful: correcting the drive adapter is necessary, but the old policy still spends most of its time pushing against something. The behaviour change matters separately.
-
-<Explore bench="ebhapa" title="Let each controller loose in the room" hint="Compare v1, corrected drive and v2" caption="An illustrative empty-room run at 4× time, with a fixed starting pose and seed. Reduced motion shows a static 60 s snapshot. No model cat, sonar noise or motor lag; the table above comes from the separate published Python study." fallback="The original adapter cannot command a left/right speed difference. Correcting the drive permits turning, but the old follow rule still approaches walls. The revised policy can hold a gap and leave a stagnant situation." />
+<Explore bench="ebhapa" title="Let them loose" hint="As it was, wheels fixed, and with a plan" caption="An empty room at four times speed. No cat in this one. She had a lecture." fallback="The original can’t turn. With the wheels fixed it can, and still follows walls. The second version keeps its distance and gets bored." />
 
 <Pull>Wiring was the bug. The rule was the design mistake.</Pull>
 
-## What stayed after the contest
+## What I kept
 
-The story is not that six hours produced an intelligent companion. It produced a real little machine, an ambitious README, and enough preserved code to ask better questions later.
+It was one night. It produced a real machine, a very confident README, and enough code to be embarrassed by properly later. I recommend all three.
 
-The motor-port mismatch is a small version of the later [sign error at a MAVLink boundary](/notes/the-sign-flip-at-the-mavlink-boundary): a number only means something inside an agreed coordinate and command convention. The missing echo belongs beside the [Four LEDs freshness problem](/notes/four-leds): a last command is not necessarily a current instruction.
+I’ve made both mistakes since, at larger scale. [A minus sign once sent a robot into the sky](/notes/the-sign-flip-at-the-mavlink-boundary). And “the last thing I heard” still isn’t the same as [“what’s happening now”](/notes/four-leds).
 
-The useful habit is to separate the layers before adding sophistication. First establish that a requested reverse really reverses, and a requested turn really creates a side difference. Then inspect what the behaviour asks for near an obstacle. Only then does a nicer sensor or a more elaborate planner have a coherent system to improve.
+So now I start at the bottom. Ask it to go backwards and check that it goes backwards. Ask it to turn. Then, and only then, ask what it thinks a wall is.
 
 Bhapa supplied the name. The rest needed debugging.
 
-## Follow the actual interfaces
+## If you’d like to look
 
-Start with [`adjustMotorSpeed()` and the v1 branch conditions](https://github.com/fh1m/E-Bhapa/blob/main/e_bhapa/e_bhapa.ino), then compare [`side()`, `drive()`, `hold()` and `isBoring()`](https://github.com/fh1m/E-Bhapa/blob/main/e_bhapa_v2/e_bhapa_v2.ino). The distinction between a drive adapter and a behaviour is visible there without trusting a result table.
-
-[Adafruit's motor guide](https://learn.adafruit.com/adafruit-motor-shield/using-dc-motors) explains why speed magnitude and direction are separate calls. The [C++ integral-conversion rule](https://eel.is/c++draft/conv.integral) explains the modulo wrap. For the chassis model, [Modern Robotics chapter 13](https://modernrobotics.northwestern.edu/chapters/chapter13/) develops wheeled-robot kinematics, constraints, feedback and odometry.
-
-For the experiment, read [`drive()`, `wait()` and `coverage()`](https://github.com/fh1m/E-Bhapa/blob/main/sim/run.py) before interpreting “room visited.” The [uncropped upright photograph](/media/e-bhapa/e-bhapa-upright.webp) remains available alongside the original code and the original 2024 README.
+[The code from that night](https://github.com/fh1m/E-Bhapa/blob/main/e_bhapa/e_bhapa.ino) and [the second try](https://github.com/fh1m/E-Bhapa/blob/main/e_bhapa_v2/e_bhapa_v2.ino) are side by side, and so is [the simulator](https://github.com/fh1m/E-Bhapa/blob/main/sim/run.py). Adafruit explain [why speed and direction are separate](https://learn.adafruit.com/adafruit-motor-shield/using-dc-motors), which I could have read at the time. Here’s [what C++ does with −255](https://eel.is/c++draft/conv.integral), and [a proper book on wheels](https://modernrobotics.northwestern.edu/chapters/chapter13/). And [the whole photograph](/media/e-bhapa/e-bhapa-upright.webp), uncropped.

@@ -18,30 +18,46 @@ sources:
   - { label: "Arati: live scoring from CTRL_TRACE", href: "https://github.com/Compasless/arati_ws/pull/797" }
 ---
 
-On 15 December, Rakibul saw Arati bob each time we sent it a move. We were asking the hull to do something new horizontally, not to change depth. On 18 December, the opposite problem showed up: a hull that **was** holding depth never reported that the dive had arrived. The two failures look similar from the deck. In the trace they live on opposite sides of the controller. I worked on both in [Hengla](https://github.com/Compasless/srot-control-board), the firmware of the SROT board that Rakibul led.
+On 15 December Rakibul noticed that Arati nodded every time we told it to do something. Go forward: nod. Turn left: nod. We hadn’t asked it to change depth. It was changing depth to be polite.
 
-## The mode change that forgot where it was
+Three days later we had the opposite. It dived, it stopped, it sat there perfectly, and it never told us it had arrived.
 
-In the 15 December trace, entering `AUTO` called a reset with current measured depth. That discarded the stored target and the integral effort already compensating for net buoyancy. The effort dropped from about +0.10 to zero; the hull moved 3–5 cm while the integrator rebuilt. Over five verbs the requested target walked from 0.20 to 0.39 m. In [#192](https://github.com/Compasless/srot-control-board/pull/192) I preserved both states across the compatible `DEPTH_HOLD → AUTO` transition. That is a continuity fix, not a gain adjustment: a different motion command need not forget the vertical load it was already carrying.
+From the side of the pool those look like the same robot being difficult. In the logs they’re two different faults, and I got to fix both. The firmware is [Hengla](https://github.com/Compasless/srot-control-board), and Rakibul leads it.
 
-## Crossing the surface is not the same plant
+## It forgot where it was
 
-A partially immersed hull has to push down before its buoyancy looks anything like the fully submerged hull. The 15 December target ramp could finish with the vehicle still about 14 cm shallow. Once the hull went under, the accumulated push sent it past the target. After splitting the logs at the *next* target change, the corrected measured overshoot was 4.7–14.5 cm, not the larger first estimate.
+Arati floats a little, so holding a depth means pushing down the whole time, gently. It learns how gently. Every new command wiped that out. It forgot the depth it was holding and it forgot how hard to push, so it bobbed up 3 to 5 centimetres while it worked it all out again.
 
-I moved the problem into [a cascade in `src/control/depth_control.cpp`](https://github.com/Compasless/srot-control-board/blob/1340275ae888/src/control/depth_control.cpp). Depth is positive downward. The outer loop takes target minus measured depth, multiplies the error by a gain in inverse seconds, adds the ramp’s requested vertical speed, and clips the sum. The inner loop compares that requested speed with the estimated vertical speed; the thrust output uses the opposite convention, positive heave upward. That lets the controller brake a dive that is already falling too fast instead of continuing to push just because the position is still short. At the immersion transition it replaces the surface-crossing integral with hold trim, learned slowly from quiet holds, not from the plunge.
+Do that five times and the target walks from 20 centimetres to 39, one polite nod at a time.
 
-## The second failure was the definition of “arrived”
+[The fix](https://github.com/Compasless/srot-control-board/pull/192) carries both things over. Being told to go forward is no reason to forget you were underwater.
 
-Differencing pressure over 100 ms magnified centimetres of noise into apparent speeds above the arrival gate. Two `set_depth` calls timed out on 18 December even though the hull held about 0.20 m. [#193](https://github.com/Compasless/srot-control-board/pull/193) fused the timestamped Bar30 depth with ICM acceleration into depth and vertical rate; [#217](https://github.com/Compasless/srot-control-board/pull/217) used that rate for completion, with the windowed pressure rate as a fallback. The fixture checked a stationary noisy hold, an actually moving vehicle, and a vehicle 8 cm off target. Restoring the old rate source made the noisy-hold test fail again.
+## The surface is a different planet
 
-Surfacing exposed the other side of the contract. The [Arati host](https://github.com/Compasless/arati_ws/pull/788) accepted surface completion at −0.17 m and disarmed; the heavy hull sank. Zeroed at its float line, it read approximately −0.004 to −0.04 m. I tightened the host’s `SURFACED_M` from 0.20 to 0.06 m and added a regression. That is a tolerance for this zeroing procedure, not a universal threshold for other hulls.
+Half out of the water, the robot is a boat. Boats don’t want to go under. So it pushes, and pushes, and stores up how much it had to push. Then it goes under, stops being a boat, and all that stored-up pushing sends it straight past.
 
-## What the model got wrong
+In the pool it went 4.7 to 14.5 centimetres too deep. My first estimate was worse, because I’d measured it wrong.
 
-| Evidence | Result | What it does not establish |
+So I stopped asking “how far to go?” and started asking [“how fast should you be going?”](https://github.com/Compasless/srot-control-board/blob/1340275ae888/src/control/depth_control.cpp). One part looks at the distance left and picks a speed. The other makes that speed happen. If it’s already falling too fast it can brake, even though it hasn’t got there yet. And once it’s under, it drops whatever it learned while it was a boat.
+
+## “Are we there yet?”
+
+To say it had arrived, it had to be at the right depth and not moving. It worked out its speed from the pressure sensor, over a tenth of a second. That sensor wobbles by a few centimetres. Divide a wobble by a tenth of a second and a robot that isn’t moving is doing laps.
+
+[One change](https://github.com/Compasless/srot-control-board/pull/193) blends the pressure with the motion sensor. [Another](https://github.com/Compasless/srot-control-board/pull/217) uses that to decide it’s there. I tested it on a robot that’s still, a robot that’s moving, and a robot that’s still in the wrong place. If I put the old way back, the test fails, which is how I know it’s a test.
+
+Coming up had the same bug in a hat. My side counted 17 centimetres under as “surfaced”, switched the motors off, and the robot, which was heavy that night, went back down to think about it. [It has to be within 6 now](https://github.com/Compasless/arati_ws/pull/788).
+
+## Where the simulation was wrong
+
+| Where | What happened | The catch |
 |---|---|---|
-| Host fixture, five noise seeds × two hull models × three trim offsets | Worst rise-back fell from 6.5 to 3.7 cm; worst settle from 10.5 to 8.3 s when velocity P rose from 1.2 to 2.0 | The 4 cm fixture threshold came from that sweep; it was not pre-registered, and the hull model was not identified from water data |
-| 18 December pool, gain and output-slew changes | The heave command’s 1–3 Hz band share fell from 59% to 6%; a separate 0.3 m hold had 1.1 cm depth standard deviation | This is command-spectrum evidence and one hold, not an independently measured depth accuracy figure |
-| 18 December pool, fused arrival rate | The firmware report records subsequent dives arriving within 1.5 cm of target | It is relative to the board’s depth reference, not a calibrated absolute depth claim |
+| Simulated, 30 different ways | A stiffer setting overshot less: 6.5 cm down to 3.7 | I chose the pass mark after seeing the results |
+| Real pool | The twitch fell from 59 % of the signal to 6, and one hold wandered 1.1 cm | That’s one hold |
+| Real pool | Later dives stopped within 1.5 cm | By its own sensor. Nobody was down there with a ruler |
 
-The model liked velocity P at 2.0. In water that setting generated a 1.7 Hz heave oscillation; on four offset vertical thrusters, heave can show up as roll and pitch. The flown defaults took velocity P down to 1.0 and reduced the rate at which the command could change. I kept the documented disagreement between the fixture and the hull instead of changing either result to match. The [film and field record](/notes/arati-water-tests/) show the complete route. The later [Batighor hold scorer](https://github.com/Compasless/arati_ws/pull/797) moved the comparison into a 20-second, board-clocked view with explicit no-trace and collecting states, so the next team can see the difference between “quiet” and “we weren’t recording.”
+The simulation loved that stiffer setting. The real robot shook with it, 1.7 times a second, so we halved it.
+
+I left the disagreement written down. It’d be easy to adjust the simulation until it agreed with the pool, and then I’d have a simulation that agrees with me.
+
+There’s [a screen that scores a hold while it’s happening](https://github.com/Compasless/arati_ws/pull/797) now. It has a separate message for “not recording”, because from across a pool a perfect hold and no data look exactly alike. [The film’s here](/notes/arati-water-tests/).

@@ -13,56 +13,60 @@ sources:
   - { label: "Pinned ROADMAP audit A1: ray-traced ranging tests and their correction", href: "https://github.com/Compasless/arati_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/ROADMAP.md" }
   - { label: "Treibitz, Schechner, Kunz & Singh (2012), Flat Refractive Geometry", href: "https://doi.org/10.1109/TPAMI.2011.105" }
 ---
+
 import Explore from "@/components/note/Explore";
 import Pull from "@/components/note/Pull";
 
-A camera calibrated in air does not automatically have the same field of view behind a flat underwater port. The image can remain sharp and centred while showing a smaller part of the world.
+Put your hand in a glass of water and it looks bigger. It’s closer, too, or it looks it. You’ve known that since you were three.
 
-That matters to two different questions: how much a downward camera can see, and what a target's apparent size says about its distance. The air calibration remains useful, but it is an input to the underwater model rather than a validation of it.
+I put a camera in a box with a flat window and forgot.
 
-## Rays bend at the glass
+It isn’t blurry. It isn’t crooked. It works perfectly, and it’s looking at a smaller piece of the world than it was this morning, and it doesn’t mention it.
 
-Light changes speed when it crosses from water into the air inside the housing, and a ray that crosses at an angle bends. Snell's law says how much: <code>n<sub>water</sub> · sin θ<sub>water</sub> = sin θ<sub>air</sub></code>, with n about 1.333 for water.
+## Bending at the window
 
-The sensor still accepts rays out to its own half-angle θ<sub>air</sub>. Run that backwards and the widest ray it can catch *from the water* comes in at a smaller angle. The cone doesn't move or blur; it shrinks. Drag the index from 1.000 (the lab) towards 1.333 (the pool) and watch it happen to Arati's two real cameras:
+Light goes slower in water. When it comes through the window at an angle, it turns. So the widest thing the camera can see isn’t where it used to be. It’s further in.
 
-<Explore id="snell" n="fig 1" title="The cone a flat port leaves you" hint="drag the numbers" caption="Air field of view from the measured calibration matrices; water field of view computed by the simplified Snell model. The range examples are ray-traced model tests from audit A1, not taped measurements in a pool." src="Calibration: <code>pi_forward_1280x720.json</code> (fx 851.2, 73.9° wide) and <code>pi_downward_1280x720.json</code> (fx 1027.9, 63.8° wide)." />
+<Explore id="snell" n="fig 1" title="The same lens, in the air and in the pool" hint="Drag the numbers" caption="The wide one’s measured. The narrow one’s worked out from how water bends light. I haven’t measured it in a pool." src="Both of Arati’s cameras, from their own calibration." />
 
-For the downward camera the model gives 63.8° in air and 46.7° in water. That is about a 27% reduction in **angle**, not a measured 27% loss of search coverage. At a fixed height above a parallel plane, footprint width scales with the tangent of the half-angle, not the angle itself. The actual course covered also depends on attitude, altitude and the usable image region. No underwater calibration is established by this calculation.
+The floor camera sees 63.8 degrees in air. In water it should see 46.7. That’s a quarter of it, gone. If you’ve planned to search a pool in stripes, and your stripes are as wide as they were in the lab, there’s a gap between every one. You’ll go up and down, very neatly, missing things.
 
-## It's worse than a smaller cone
+## You can’t fix it with one number
 
-If refraction only shrank the field of view, you could fix it with one number: compute an in-water focal length and use it everywhere. Arati's mission language did exactly that, and it was wrong in a more interesting way.
+That’s what I did. I worked out how much it had shrunk and multiplied everything by that. It’s one line.
 
-The angular relationship is nonlinear. On the forward camera at 640 px, the model's effective focal length is about 567 px near the centre and 634 px near the edge. One pinhole focal length cannot represent the complete flat-port mapping. A ranging error can therefore depend on where the target appears, even when the camera and target dimensions are unchanged.
+But light bends *more* at the edges. So it hasn’t shrunk evenly. In the middle of the picture you need one number, and near the edge you need another.
 
-The audit placed a 1.5 m gate at a known model distance of 4.0 m. Its ray-traced examples returned:
+There’s a gate, four metres away. I asked how far it was:
 
-| Model and target position | Returned range |
+| | It says |
 |---|---:|
-| Old shared focal, on axis | 5.15 m |
-| Old shared focal, 1.2 m off axis | 4.59 m |
-| Old shared focal, 2.2 m off axis | 3.33 m |
-| Per-camera focal alone, on axis | 4.40 m |
+| Straight ahead | 5.15 m |
+| A bit to one side | 4.59 m |
+| Further over | 3.33 m |
 
-<Pull>Air calibration is an input to the underwater model, not its validation.</Pull>
+It’s the same gate. It’s four metres away in all of them. It’s just off to one side, and we think it’s run towards us.
 
-The September correction sent the metric-vision helpers through the same flat-port rectifier used by the lock and pose paths, then used the rectified camera matrix. That replaced a shared constant with a common per-pixel mapping and avoided maintaining two optical models that could disagree.
+So you’re swimming along, the gate drifts to the edge of the picture, and suddenly you’re nearly there. You’re not nearly there.
 
-## Test against rays, not another copy of the formula
+<Pull>What you measured in air is where you start. It isn’t the answer.</Pull>
 
-The audit generated a known scene with a ray-traced flat port, projected target geometry and asked the ranging functions to recover it. Its recorded tests stayed within 1% for `range_to` and 0.5% for `floor_range` under that model, including off-axis cases. Removing the rectifier made those tests fail.
+Now every point gets put back where it should be, on its own, before anybody does any sums. And everybody uses the same way of doing it, so there’s only one to get wrong.
 
-That is useful completed evidence: the correction answers the synthetic question it was designed to answer. Comparing the helper with another implementation of the same focal-length shortcut would only have established agreement between shortcuts.
+## Checking it honestly
 
-Another defect sat beside refraction: `floor_range` assumed the principal point was the frame centre. The forward calibration placed it about 70 px away vertically at 720 p. Correcting a refractive model while ignoring that offset would still leave a bearing error. The camera matrix needs to travel with the image resolution and the rectified coordinate system.
+I couldn’t test the sum against the sum. If I’d got the idea wrong, I’d have got it wrong twice and they’d agree.
 
-## What the model leaves out
+So I made some light. On a computer, I sent rays through a pretend window, one at a time, and let them bend. Then I had a picture of a gate that I *knew* was four metres away. I handed it over and asked. It was within one per cent, anywhere in the picture. I took my fix out, and it failed. Good.
 
-The simple angular relation treats the air-side index as approximately one. Parallel glass interfaces preserve the net angular relationship, but finite port thickness and the distance between the lens and port also shift ray origins. A real flat-port camera is not generally a perfect single-viewpoint pinhole. The linked refractive-geometry paper explains why that distinction matters.
+It also found something much simpler. I’d assumed the middle of the picture was the middle of the lens. It isn’t. It’s 70 pixels off. Nothing’s ever put together perfectly straight.
 
-The regression validates software against its stated ray model, not the assembled housing against water. An in-water check needs independently measured target positions and dimensions, the actual port geometry, the capture mode and calibration, and observations across the image rather than only at its centre.
+## What’s still missing
 
-Ranging from apparent width adds more assumptions: a known physical target dimension, an appropriate pose model and a detection whose edges correspond to that dimension. A tilted gate or an incomplete box can defeat the simple width formula even after the ray direction is corrected. The optics fix removes one source of error; it does not certify every range estimate.
+A pool.
 
-This is why I keep the theoretical cone, the synthetic regression and the missing physical calibration as different evidence. For the related ambiguity between image geometry and physical scale, continue with [Matra](/notes/matra/). [The interview bottle](/notes/interview-bottle/) follows a different measurement chain from the same underwater years.
+It’s a pretend window. It’s got no thickness, and the real one has, and the lens isn’t pressed up against it. I need to put something at a distance I’ve measured with a tape, underwater, and look at it, in the middle and at the edges. I haven’t done that.
+
+And even when it’s right, “how far’s the gate?” only works if you know how big the gate is and it’s facing you. Gates turn.
+
+If you like not knowing how big things are, [Matra’s about that](/notes/matra/). If you’d like to see what happens to a camera’s idea of speed, [that’s next](/notes/turning-a-camera-into-a-sensor/).

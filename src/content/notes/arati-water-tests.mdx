@@ -16,72 +16,72 @@ sources:
   - { label: "Compasless: SROT control board and Hengla firmware", href: "https://github.com/Compasless/srot-control-board" }
   - { label: "The project’s pool report and original player", href: "https://compasless.github.io/arati_ws/sauvc-2027.html" }
 ---
+
 import ArchiveFilm from "@/components/ArchiveFilm";
 import { aratiWater } from "@/data/facts";
 
-The shot I would keep is the boring one. Arati has dived, there is no cable left in the frame, and for seven seconds it just goes forward. I had spent years working on what an underwater vehicle sees. For this run, the evidence I wanted was simpler: could a command leave the Pi and reliably make our own hull move through water, without anyone steering it?
+My favourite shot is the boring one. Arati has gone under, there’s no cable in the picture, and for seven seconds it just goes forward.
 
-We recorded the run on **18 December 2026**. The conventional control path ran end to end: arming, diving, holding depth, timed legs and turns, and a demonstrated underwater thruster cutoff. Separate pool tests exercised more of the board’s move set and powered surfacing. Team Compasless submitted the film for **SAUVC 2027 pre-qualification**. Submission is not qualification.
+I’ve spent years on what an underwater robot sees. That night I only wanted to know one thing. Could a decision leave the computer and move our own robot through water, with nobody holding a stick?
 
-## The submitted run
+It was **18 December 2026**. It armed itself, dived, held its depth, went out, turned round, came back and stopped. Then a diver pulled the switch and it went quiet. We sent the film in as our entry for **SAUVC 2027**. We’re waiting to hear.
 
-<ArchiveFilm name="sauvc-pool" src={aratiWater.video} poster={aratiWater.image} label="SAUVC 2027 · Pre-qualification submission" caption="Team Compasless, 18 December 2026. Poolside and underwater views of the same untethered run." hasSound />
+## The film
 
-| In the film | What to look for |
+<ArchiveFilm name="sauvc-pool" src={aratiWater.video} poster={aratiWater.image} label="Our entry for SAUVC 2027" caption="Team Compasless, 18 December 2026. The same run from the poolside and from underneath." hasSound />
+
+| When | What to look for |
 |---|---|
-| **0:04** | The hand lets go. This is the start of the untethered interval, not the start of the film. |
-| **0:06** | The first straight leg. The vehicle holds magnetic heading and pressure-derived depth; it does not follow a measured position line. |
-| **0:12** | The clockwise half-turn, made out of two board-controlled quarter-turns. |
-| **0:19–0:35** | The leg back, the second half-turn and the final hold. No operator is sending stick commands. |
-| **0:35 onward** | A diver operates the physical kill switch. The edit briefly freezes that frame; the board’s half-second disarm interval is from its log, not from counting frames in the edited video. |
+| **0:04** | A hand lets go. From here nobody’s holding it. |
+| **0:06** | The first straight leg. It knows its depth and which way it’s facing. It doesn’t know where it is. |
+| **0:12** | Half a turn, made of two quarters. |
+| **0:19 to 0:35** | Back again, round again, and hold. |
+| **0:35** | A diver pulls the kill switch. The board notices half a second later. |
 
-[Open the project’s player](https://compasless.github.io/arati_ws/#sauvc-video) · [Download the original submission from GitHub](https://github.com/Compasless/arati_ws/releases/tag/sauvc-2027-prequal)
+[Watch it on the project’s site](https://compasless.github.io/arati_ws/#sauvc-video) or [download what we sent](https://github.com/Compasless/arati_ws/releases/tag/sauvc-2027-prequal).
 
-## Three nights, three different questions
+## Three nights
 
-**14 December — can this particular hull be controlled?** The first session was hand-driven from Bondor, with ropes in the pool. Kutum relayed and recorded the session; Arati’s manager did not run the driven test. The depth loop closed on the new hull, but a hull held by a rope does not prove controlled surfacing. The [first-water commit](https://github.com/Compasless/arati_ws/commit/478b7b3606f3f10db1248dfbcf1fbef914f849c6) preserves that distinction.
+**14 December. Can we drive it at all?** By hand, from a laptop, with ropes on. The depth control worked on the new hull. Then again, a robot on a rope is a robot with help. [The commit from that night](https://github.com/Compasless/arati_ws/commit/478b7b3606f3f10db1248dfbcf1fbef914f849c6) says so.
 
-**15 December — can one move finish without spoiling the next?** During a tethered sequence, the target crept from 0.20 to 0.39 m. Each entry from `DEPTH_HOLD` into `AUTO` was replacing the target with the current depth and discarding the integral effort that had been holding the hull. A succession of individually acknowledged moves was not one continuous controller. [SROT #192](https://github.com/Compasless/srot-control-board/pull/192) carried those states across the transition. Arati then ran [its own untethered missions](https://github.com/Compasless/arati_ws/commit/be3cde103503d168d386feccfe782dc2d2ef0bc3). Two relative turns could still add their overshoots: one intended 180° ended at 184°.
+**15 December. Can it do two things in a row?** It could do one. We’d ask for 20 centimetres, and five moves later it was at 39. Every new move made it forget how deep it was meant to be, and start again from wherever it happened to be sinking. [The fix](https://github.com/Compasless/srot-control-board/pull/192) lets it remember. That night it ran [its own missions with no cable](https://github.com/Compasless/arati_ws/commit/be3cde103503d168d386feccfe782dc2d2ef0bc3) for the first time. It also turned 184 degrees when we asked for 180, and looked pleased about it.
 
-**18 December — can we repeat the film route, and tell why it works?** The five completed runs include one rehearsal and four filmed takes. One take went missing on the camera side. The vehicle log and the camera recording answer different questions. The [dated measurement set](https://github.com/Compasless/arati_ws/commit/6a3aa38fe52025629c34da69a1d904fa0c57f7d0) keeps both the route and the separate tuning runs in view.
+**18 December. Can it do it again?** One rehearsal, four takes, five finishes. We lost one of the takes. The robot did its bit and the camera didn’t, which made a change. [The numbers from the night](https://github.com/Compasless/arati_ws/commit/6a3aa38fe52025629c34da69a1d904fa0c57f7d0) are all in.
 
-## Where each decision ran
+## Who was doing what
 
-| Layer | Responsibility in this run |
-|---|---|
-| **Arati on Kutum** | My ROS 2 mission runner and manager sent move intent over the onboard MAVLink connection. The tether was for setup, not for steering after release. The [untether countdown](https://github.com/Compasless/arati_ws/commit/951a8387c6a9f0f533532761dd1334473bba1ec7) checked whether the relevant processes could survive its removal. |
-| **Hengla on SROT** | Rakibul Islam led the board and firmware work. The 500 Hz loop held depth, heading and attitude; the mixer translated those demands into outputs for seven thrusters. |
-| **Power board and ESCs** | The switch cut thruster power physically. Lost telemetry was evidence of that cutoff to the firmware; the autonomy computer did not have to order the cutoff. |
-| **Bondor and Batighor** | Setup and visibility, not steering. [Batighor’s countdown change](https://github.com/Compasless/arati_ws/commit/97601602d0dd1dd08395fd246c7f82fd303b33df) put the untether handoff in front of the crew. |
+**Kutum** is the computer on board. My code runs there. It said “forward” and “turn” and “hold”, and a [countdown](https://github.com/Compasless/arati_ws/commit/951a8387c6a9f0f533532761dd1334473bba1ec7) checked that everything would survive the cable coming out.
 
-The last hold was instructive: an early version kept sending new pause commands. Every one re-entered automatic mode and disturbed the depth. The filmed route let the board keep the last target instead. Silence was the correct host command.
+**Hengla** is the firmware on the board that Rakibul Islam leads. Five hundred times a second it worked out what seven thrusters should do to make that true.
 
-## The fixes the bench could not teach us
+**The power board** holds the switch the diver pulled. It cuts the thrusters itself. It doesn’t ask my code, and I like that about it.
 
-**An unknown radio state is not a thrown switch.** The power-board radio fell quiet roughly 15 cm down, and the firmware initially inhibited the outputs. [SROT #214](https://github.com/Compasless/srot-control-board/commit/2d02cca592df614aea9ab130b20f027b8ba56aa9) distinguished loss of the radio from loss of thruster power during an already-armed run. The physical cutoff remained independent. In the recorded event, thruster power cut first; the board disarmed 0.5 s later.
+**Bondor and Batighor** were the laptops on the side. They [counted us down](https://github.com/Compasless/arati_ws/commit/97601602d0dd1dd08395fd246c7f82fd303b33df) and watched.
 
-**Getting to depth is not the same as detecting arrival.** Differentiating noisy pressure over a short interval made a nearly stationary hull look as if it was still moving. [The merged dive-arrival change](https://github.com/Compasless/srot-control-board/commit/1c38736ec9982ca3faa671491e200a9f7d9f1280) used the fused vertical-rate estimate instead. Later, the host had a different definition-of-arrival bug: it declared the negatively buoyant hull surfaced too early and disarmed beneath the waterline. [Arati #788](https://github.com/Compasless/arati_ws/commit/ece64fc4008faffef8e5768536b55634da7477b4) changed the software’s surfacing criterion. The field log also records a pressure zero offset; subsequent missions zero at the float line.
+The last hold taught me something. An early version kept telling the robot to stay still, and every time it was told, it wobbled. In the film, the computer says it once and then shuts up.
 
-**The wobble belonged to a different loop.** The team first tried attitude gains because roll and pitch were visibly oscillating. In the control trace, the heave command instead carried a 1.7 Hz oscillation. Four off-centre vertical thrusters could turn that heave oscillation into torque. After the heave gain and slew changes, the reported share of heave-command power in the 1–3 Hz band fell from 59% to 6%. The [pool scorecard](https://github.com/Compasless/arati_ws/commit/408392a0e3a5f7c3fc84eebee5aae09551e623f2) records the comparison, and [SROT #216](https://github.com/Compasless/srot-control-board/commit/8588967f13aa41c68f634e6c6eab7ed003a77c7e) addresses a different symptom: thrusters reversing in response to tiny alternating demands near zero. Those are changes to different parts of the same control path, not two names for the same fix.
+## Things you can’t learn at a desk
+
+**Radio stops about 15 centimetres down.** The power board went quiet, and the firmware took that as somebody throwing the switch. Now [it knows the difference](https://github.com/Compasless/srot-control-board/commit/2d02cca592df614aea9ab130b20f027b8ba56aa9). The real switch works either way.
+
+**It didn’t know it had arrived.** It would sit at the right depth, perfectly still, waiting to be told it was still. The pressure sensor was noisy enough to look like movement. [It now blends in the motion sensor](https://github.com/Compasless/srot-control-board/commit/1c38736ec9982ca3faa671491e200a9f7d9f1280). Then we had the opposite problem. My side decided it had reached the surface while it was still under, switched the motors off, and it sank. [I moved the finish line](https://github.com/Compasless/arati_ws/commit/ece64fc4008faffef8e5768536b55634da7477b4).
+
+**The wobble was somebody else’s fault.** It was rocking, so we tuned the part that stops it rocking. It kept rocking. In the logs, the up-and-down control was twitching 1.7 times a second, and the thrusters aren’t quite in the middle, so up-and-down came out as rocking. We calmed that down and the twitch went from 59 % of the signal to 6. [The scorecard](https://github.com/Compasless/arati_ws/commit/408392a0e3a5f7c3fc84eebee5aae09551e623f2) has both. [A separate change](https://github.com/Compasless/srot-control-board/commit/8588967f13aa41c68f634e6c6eab7ed003a77c7e) stops the thrusters flicking back and forth when there’s nearly nothing to do.
 
 ## What the numbers mean
 
-| Observation | Evidence boundary |
+| | |
 |---|---|
-| **31.9 s untethered** | In the submitted film. Not the full 44-second edit. |
-| **5 of 5 routes completed** | On 18 December, on one hull in one pool. Not a reliability estimate for new conditions. |
-| **Within 1.5 cm at dive arrival** | Relative to the board’s target and reading. An unzeroed pressure offset means it is not 1.5 cm of absolute depth accuracy against an independent instrument. |
-| **1.1 cm depth standard deviation** | The separate 0.3 m tuning hold, not every run. |
-| **88.4–90.0° measured quarter-turns** | Board headings in the route log. Neither a position measurement nor proof of a repeatable return track. |
+| **31.9 seconds** | With no cable, in the film we sent. |
+| **5 out of 5** | One night, one hull, one pool. I wouldn’t bet your robot on it. |
+| **1.5 cm** | How close its dives came to the target, by its own depth sensor. |
+| **1.1 cm** | How much it wandered in one 30 cm hold. |
+| **88.4 to 90 degrees** | What came out when we asked for 90. The third turn was the shortest every time, and I don’t know why yet. |
 
-The hull visibly crabbed sideways while holding heading. That is why I draw the line at **control in water**. The December 18 evidence does not validate visual guidance, bottom-track velocity, localization, distance moves or position hold on this hull. Tests of the individual moves do not turn the pre-qualification video into a completed competition course.
+It also drifted sideways the whole time, very calmly, facing exactly the right way. It can’t feel that. It wasn’t using its cameras, so it had no idea. That’s the next job.
 
-## After the pool
+## Afterwards
 
-We started turning the overnight fixes into repeatable checks. The host began [reporting the board’s kill-state evidence](https://github.com/Compasless/arati_ws/commit/6fce5f236e2ad69303f15ff0fd7654a1ed7c3eee), and Batighor gained [live hold scoring from the control trace](https://github.com/Compasless/arati_ws/commit/83cd1146ed9b9c14e2b7e637b39eb472e58cbb87), so the next crew would not have to infer a good hold from a convincing video. The [bottom-track mission and scorer](https://github.com/Compasless/arati_ws/commit/cedff108ace9e337caec730468cedf22db134f4d) were written **before** that experiment. A test in the repository is not a test already flown.
+We turned the late-night fixes into checks. The computer now [says why it thinks the power is on](https://github.com/Compasless/arati_ws/commit/6fce5f236e2ad69303f15ff0fd7654a1ed7c3eee), and there’s [a live score for holding still](https://github.com/Compasless/arati_ws/commit/83cd1146ed9b9c14e2b7e637b39eb472e58cbb87), so nobody has to judge it by how convincing the video looks. The [next experiment’s scoring](https://github.com/Compasless/arati_ws/commit/cedff108ace9e337caec730468cedf22db134f4d) is already written. I like to decide what counts as failing before I’m tired and in love with the result.
 
-The follow-ups unpack what the footage cannot show: [depth firmware and its water evidence](/notes/arati-depth-control/), [the independent power board and what its telemetry means](/notes/srot-power-and-hull/), and [the software-tested work on holding an XY point](/notes/arati-hold-anchor/). [Why we started Compasless](/notes/compasless-photon-to-thrust/) connects those pieces.
-
-Across Compasless, Bondor [gated move controls on board state](https://github.com/Compasless/srot-ground-station/commit/9c49ba26498101b8db6b78fe083940c35d2e1b9c), while the power board [added internal air temperature alongside pressure](https://github.com/Compasless/srot_power_subsystem/commit/d2dcaa6d221c5c8340e443f2c8c71f827522e7cd) so the two can be read together. Neither is a new underwater control result. Hengla’s [later position-hold implementation](https://github.com/Compasless/srot-control-board/commit/5e475795ec8aae66f89735b6724e16a6a285d952) depends on downward-camera observations and was not part of this film. The custom ESC firmware has a [separate 20 December in-water operator report](https://github.com/Compasless/srot-esc-firmware/commit/928842994267ec608ef34fb0bbb45734b803599b) without a pinned flashed binary or run log; do not backdate that report to the 18 December Bluejay run or read it as full hardware qualification.
-
-[The architecture and earlier bench evidence](/notes/arati/) · [Arati’s project record](/projects/arati/) · [The camera we want to make a velocity sensor](/notes/turning-a-camera-into-a-sensor/)
+If you want more: [how we got it to stop diving](/notes/arati-depth-control/), [what the power board knows](/notes/srot-power-and-hull/), [holding still by looking at the floor](/notes/arati-hold-anchor/), and [why there’s a Compasless at all](/notes/compasless-photon-to-thrust/).

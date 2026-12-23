@@ -14,84 +14,70 @@ sources:
   - { label: "NIST: Allan variance from finite time-domain data", href: "https://tf.nist.gov/phase/Properties/four.htm" }
   - { label: "NIST: confidence, correlated overlapping samples and degrees of freedom", href: "https://tf.nist.gov/phase/Properties/five.htm" }
 ---
+
+import Explore from "@/components/note/Explore";
 import Pull from "@/components/note/Pull";
 import Stats from "@/components/note/Stats";
-import Explore from "@/components/note/Explore";
 
-Leaving a board alone is a useful experiment because the intended motion is simple. It does not make its absolute position known, independently calibrate gravity, or prove zero motion from an accelerometer's magnitude alone.
+On 24 September 2026 I put the robot’s board on a table, turned on the recording, and left it alone for half an hour.
 
-The primary ledger reports a disarmed SROT board on a bench on **24 September 2026**, with the following analysed IMU record. The complete thirty-minute recording is not available in this site's published data, so these are attributed report values—not statistics I have independently recomputed from that full recording.
+That’s the whole experiment. It’s the best-behaved I’ve ever been.
+
+A motion sensor’s job is to tell you how you’re moving. If you’re not moving at all, then everything it says is its own. It’s the only time you get to hear it think.
 
 <Stats items={[
-  { v: "89,813", l: "samples" },
-  { v: "1,797.0 s", l: "of sitting still" },
-  { v: "49.98 Hz", l: "measured sample rate" },
-  { v: "9.7271 ± 0.0053", l: "reported acceleration magnitude in m/s²; mean and scatter", tone: "measured" },
+  { v: "89,813", l: "readings" },
+  { v: "1,797 s", l: "of nothing happening" },
+  { v: "49.98", l: "a second. I’d asked for 50" },
+  { v: "9.727", l: "the strength of gravity, according to it", tone: "measured" },
 ]} />
 
-A quiet magnitude trace is a useful consistency check. It is not a complete motion detector: steady translation produces no additional acceleration, and rotation about gravity can preserve the magnitude. “The bench was untouched” remains a statement about the experimental setup, not a theorem implied by one standard deviation.
+## Twenty seconds of it
 
-## Twenty seconds you can inspect
+This is a different day, and it’s real. Drag along it. That fuzz is what “perfectly still” looks like.
 
-The page does carry **1,000 accelerometer rows from a different session**, dated 15 September. Its provenance explicitly says it predates a frame-convention fix: orientation was north-east-down (NED), gyro forward-right-down (FRD) and acceleration still in the sensor's unmapped axes. Those are not interchangeable coordinate labels.
+<Explore id="imu" n="fig 1" title="A board on a table" hint="Drag the two handles" caption="Twenty seconds from 15 September. It’s shorter and earlier than the half hour, and the axes were labelled differently then, so I keep them apart." />
 
-<Explore id="imu" n="fig 1" title="A board at rest, twenty real seconds" hint="drag the two handles" caption="A separate accelerometer extract from board_still_2026-09-15.json. The first-to-last span is 19.98075 s; the median timestamp step is 20 ms. It is not the thirty-minute gyro recording." />
+## How much does it lie?
 
-Recomputing all the published rows gives an acceleration-magnitude mean of **9.71722 m/s²** and a sample standard deviation of **0.00526 m/s²**. The selector above computes statistics for the chosen window. Neither should silently be substituted for the longer record's numbers.
+It’s got three little gyros in it. They say how fast you’re turning. Any one reading might say you’re turning at about a tenth of a degree a second. You’re not. You’re on a table.
 
-The unequal axis means are compatible with a tilted mounting and projected gravity, but a single pose does not uniquely separate tilt, scale and accelerometer offset. Check the frame and mounting before calling a non-zero axis a new bias.
+But it says it in both directions, equally. If you take all 89,813 and average them, it’s **0.0003 of a degree a second**, at worst.
 
-## The headline
+So each one’s wrong and all of them together are right. I find that very cheering, and I think it’s how families work.
 
-The longer record reports these gyro means and per-sample scatter:
+It does come out that well because the board’s already corrected itself, before I ever see it. Rakibul’s firmware does that. The mistake would be to go “aha, I’ll take off the offset”, and take it off *again*.
 
-| Axis | Mean (°/s) | Scatter (°/s) |
-|---|---:|---:|
-| x | −0.000131 | 0.0888 |
-| y | +0.000321 | 0.0994 |
-| z | −0.000018 | 0.0987 |
+## How long should you listen?
 
-The means are small relative to individual-sample scatter in this one stationary session. The report describes these as rates **after the board's own bias correction**. They are not an independent calibration of the uncorrected gyro across temperature, motion and future sessions.
+So average more, and it gets better. How much more? For ever?
 
-There are two different mistakes to avoid. Subtracting the same calibrated offset twice is wrong. But it does not follow that every estimator must forbid a residual bias state: that depends on which signal it receives, its measurement model, observability and the residual errors being estimated. Small means in one run do not settle that architectural choice.
+No. If you listen for long enough, it starts to drift. It warms up. It has moods. So somewhere there’s a best amount of time, where you’ve smoothed out the fuzz and it hasn’t started wandering yet. There’s a sum for finding it, and I did the sum. It said about eleven minutes for two of them, and fourteen for the third.
+
+I drew a lovely curve. It went down, and it turned, and it started to come up again. I put it on this page.
+
+Then I looked at where the numbers were.
+
+I’d only got half an hour. You can only fit fourteen minutes into that *twice*. And fourteen minutes was the very last thing I’d tried. It hadn’t turned and come up again. There wasn’t any “again”. It went down, and I ran out of recording, and my pen carried on.
+
+I took the curve down. If you want to know what something does in fourteen minutes you need to leave it for a day. ([There are rules about this](https://tf.nist.gov/phase/Properties/five.htm).)
 
 <Pull>The cheapest experiment in robotics is leaving the robot alone and writing everything down.</Pull>
 
-## Allan deviation asks a different question
+## It thinks it’s lighter than it is
 
-A per-sample standard deviation describes scatter at that sampling scale. Allan deviation compares averages over adjacent intervals of duration **τ**, then asks how the difference changes as that interval grows:
+Gravity should be about 9.81. It says 9.73. So either the sensor’s nearly one per cent out, or I live somewhere unusual.
 
-```text
-d = mean(next block) - mean(previous block)
-Allan deviation = sqrt(mean(d²) / 2)
-```
+It also says there’s quite a lot of acceleration *sideways*. That one’s easy. The table isn’t level. Neither’s the board. If I’d gone “that’s an error, I’ll subtract it”, I’d have built a robot that thinks my table’s flat and everywhere else is a hill.
 
-For independent white rate noise, averaging produces the familiar falling trend proportional to **τ⁻¹ᐟ²**. Correlated noise and slower processes change the shape. A minimum in a finite computed curve is not automatically a well-supported bias-instability coefficient or a recommended filter averaging time.
+## What I forgot
 
-### The long end of this record is thin evidence
+I’d left it for half an hour to find out about everything. The motion sensor, the gyros, and the depth sensor.
 
-The report places the smallest computed values at approximately **660 s** for x/y and **858 s** for z. The actual script increases the averaging-block size by a factor of about 1.3 and takes the minimum among the tested points. Reconstructing that grid from 89,813 samples over 1,797.0 s puts its last two times at **659.94 and 857.92 s**. The reported z minimum is the **last tested point**, not an observed turn back upward.
+The depth sensor hadn’t started up.
 
-Only two whole, non-overlapping averaging blocks fit at either of those long intervals. Overlap lets the implementation compute many shifted differences—4,057 at its last point—but they reuse almost the same data. They are not 4,057 independent long-duration trials. [NIST's confidence discussion](https://tf.nist.gov/phase/Properties/five.htm) explains why overlapping estimates cannot simply be assigned one independent degree of freedom per difference.
+It’s in the notes. *Barometer: not initialised.* So for half an hour everything was very quiet for somebody who wasn’t in the room.
 
-The schematic curve previously shown here implied a demonstrated upturn after the minimum. That implication has been removed. Establishing the long-term noise model needs the full data, estimator conventions and confidence analysis; an attractive curve is not a substitute.
+I’ll do it again, for longer, and I’ll check they’re all awake first. And I’ll write down how warm it was, and which way everything was pointing. It turns out that doing nothing properly takes quite a lot of preparation.
 
-### The sample clock is part of the estimator
-
-The script reads rosbag record timestamps and computes one interval from the total span divided by the sample intervals. Its Allan calculation then treats that interval as uniform. It does not explicitly reject timestamp gaps or reconstruct sensor acquisition times from message headers.
-
-That is a method to inspect before treating its output as a sensor-only property. Missing samples, transport timing and an axis/frame change can affect what a record represents. [Dhara](/notes/dhara/) follows a related boundary: a numerically positive time difference can still refer to the wrong events.
-
-## Gravity, offset and the missing depth measurement
-
-The longer report's acceleration-x mean is **−0.8718 m/s²**. Gravity projected onto a tilted board can produce a large non-zero component. Subtracting that entire value as an offset would erase part of the observation rather than calibrate it.
-
-The report also flags the measured magnitude as about **0.81% below standard gravity**, using 9.80665 m/s² as its reference. Standard gravity is a convention, not an independent measurement of gravity at this bench. The discrepancy deserves calibration work; it does not, by itself, identify every part of the difference as sensor scale error.
-
-Another limitation is recorded plainly: the barometer was **not initialised** during the long session. There is no depth-noise result here. The record also describes the associated motion-mode refusals; this disarmed bench recording is not a movement trial.
-
-## What I would carry into the next experiment
-
-Keep the raw observations, their timestamps, temperature and firmware/frame configuration alongside derived summaries. State which corrections already happened on the board, whose board and firmware they are—Rakibul Islam's here—and which reference assumptions remain unverified.
-
-The useful outcome is a bounded baseline for another recording and a better question for the estimator. It is not a certificate that heading will drift at the same rate during a mission, that a residual bias can never matter, or that the depth sensor was characterised when it was not.
+[How late it all is](/notes/dhara/) is a different kind of wrong. And before I had this, [I’d made the wobble up](/notes/scoring-an-estimator-against-a-truth-that-did-not-exist/).

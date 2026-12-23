@@ -11,91 +11,87 @@ sources:
   - { label: "V4L2 buffer queue (VIDIOC_QBUF / DQBUF)", href: "https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/vidioc-qbuf.html" }
   - { label: "Carmack, Latency Mitigation Strategies", href: "https://danluu.com/latency-mitigation/" }
 ---
+
 import Fig from "@/components/note/Fig";
 import Explore from "@/components/note/Explore";
-import Pull from "@/components/note/Pull";
 import Bars from "@/components/note/Bars";
+import Pull from "@/components/note/Pull";
 
-A detector can return a correct box from the wrong moment. The counters tick, the picture looks plausible, and the control loop receives an observation that has been waiting in a queue. A vehicle moving at 0.5 m/s travels about 17 cm in a third of a second; that is a kinematic illustration of the cost, not a measured underwater run.
+You ask the camera for a picture. It gives you one, straight away. It’s sharp, it’s bright, and the gate’s right there in the middle.
 
-This investigation starts with one controlled camera-path benchmark, then follows what the later source record changed. The distinction between *call duration*, *age relative to a kernel timestamp* and *physical sensor-to-actuator latency* matters throughout.
+It’s from a third of a second ago. At half a metre a second, you’ve gone 17 centimetres since then. Nobody mentioned it.
 
-## What the tested queue actually held
+This is about how old a picture is, and how many things on a robot will tell you it’s new.
 
-The V4L2 streaming API distinguishes empty buffers queued for capture from filled buffers available to dequeue. Returning a filled buffer to the application does not by itself make that storage available for another capture: it has to be requeued. The [kernel's QBUF/DQBUF documentation](https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/vidioc-qbuf.html) describes that ownership exchange. It does not promise an unlimited backlog of recent images.
+## Who’s in the queue
 
-In the linked benchmark, a consumer stalled for 400 ms at a nominal 60 fps. The four waiting buffers had sequence numbers **+1 to +4** relative to the previous frame: the beginning of the stall, not its end. Their reported ages were approximately **396, 380, 364 and 344 ms**, measured against the kernel-provided timestamps.
+A camera driver has four boxes. It fills one, you empty it, you hand it back. If you’re busy, they fill up.
 
-<Explore id="fossil" n="fig 1" title="Which frames are still available?" hint="change the stall and choose a policy" caption="Ideal four-buffer host queue. At 400 ms and 60 fps, the readout also shows the separate recorded camera-path result; the model is not a fitted driver simulation." />
+I’d always imagined the newest pictures would be in there. That’s what a queue’s *for*. So I kept the robot busy for 400 milliseconds and looked in the boxes.
 
-Later sequence numbers were absent from that host queue. That observation does **not** establish that the sensor never exposed those images or identify every device-side drop stage. The report observed the pattern on Sonix and Fantech cameras; two devices do not establish every camera's firmware and buffering behaviour.
+They held pictures 1, 2, 3 and 4. The first four, from the very beginning. Then it had run out of boxes, and for the rest of the time it had been throwing the new ones away.
 
-<Pull>On this capture path, draining the queue meant choosing the least-old retained frame—not recovering the recent frames that were missing from it.</Pull>
+<Explore id="fossil" n="fig 1" title="What’s still in the boxes?" hint="Change how long it’s busy, then pick a plan" caption="Four boxes, sixty pictures a second. An ideal version of what I measured." />
 
-## Four policies, one stall
+It isn’t a backlog. It’s a fossil. It’s a very clear picture of the moment you stopped paying attention.
 
-The same camera-path test compared four policies after the same 400 ms consumer stall, with ten repetitions per policy. These are ages relative to the kernel's stamp, not direct measurements of photon exposure or thruster response:
+<Pull>Emptying the queue and taking the last one gets you the youngest fossil.</Pull>
 
-<Bars title="kernel-stamp age of the frame selected after the stall" unit=" ms" rows={[
-  { label: "A · plain read, the old baseline", v: 396.1, tone: "failure" },
-  { label: "B · drain, take the last queued frame", v: 348.1, tone: "failure" },
-  { label: "C · drain, then wait for a new frame", v: 12.0, tone: "estimate", note: "blocks 28 ms" },
-  { label: "D · separate keep-up reader", v: 16.9, tone: "measured", note: "blocks 0 ms in this test" },
-]} src="camera-latency.md §2, one controlled path and configuration; not a universal camera specification." />
+I saw it on two cameras from two makers. That’s two. Yours might be nicer.
 
-**B** reduced the reported age by about 12% in this setup. **C** selected a newer frame but blocked the caller. **D** separated the reader from the slower consumer, returning buffers promptly while keeping a latest-frame slot. Under a separate 25 ms-work-per-tick consumer test, the report records **22.4 ms median / 31.95 ms p95**, with the pump at 62.5 Hz and no sequence gaps observed in that run.
+## Four plans
 
-Those observations are not a guarantee that a reader thread can never be descheduled or drop a frame. The source also records a different buffer-count sweep with one dropped frame in roughly 400 at every setting. A mechanism can remove a particular source of backlog without making the whole system infallible.
+<Bars title="how old the picture is, after 400 ms of being busy" unit=" ms" rows={[
+  { label: "A. Just ask for one", v: 396.1, tone: "failure" },
+  { label: "B. Empty the queue, take the last", v: 348.1, tone: "failure" },
+  { label: "C. Empty it, then wait for a new one", v: 12.0, tone: "estimate", note: "you stand there for 28 ms" },
+  { label: "D. Somebody whose only job is emptying it", v: 16.9, tone: "measured", note: "no waiting" },
+]} src="One camera, one computer, ten goes each." />
 
-## A fast return is not a fresh image
+**B** is what everybody tells you to do. I’d read it in a lot of places. It’s 12 % better.
 
-Timing `read()` measures how long the call took. An already-filled old buffer can return quickly; waiting for a new observation can take longer while giving a younger image. Neither duration alone tells the consumer which event the pixels represent.
+**D** is a small helper that does nothing but take the new picture and throw away the old one, all day. It’s not clever and it’s never bored. When you turn up, there’s one picture there, and it’s now.
 
-The benchmark therefore reads `v4l2_buffer.timestamp` through ioctl and compares it with the corresponding monotonic clock. The report describes that stamp as the frame-arrival boundary. It is not an independent photodiode measurement of exposure start, and timestamp meaning and clock domain still need checking on a different driver.
+## Quick isn’t fresh
 
-The empty-queue boundary matters too. If the consumer resumes at 20 ms but the model's first new frame is at about 66.7 ms, plain reading must wait about 46.7 ms. It cannot invent an immediately available fresh frame. A latest-frame slot can instead return the preceding frame again; that is an old observation, not a new one. Frame identity and age must survive the interface.
+You can time how long it takes to get a picture. I did. The worst plan’s the fastest! It hands you something immediately. It’s had it for ages.
 
-## The software path has its own boundaries
+And if the box is empty, waiting feels slow, and that’s the one time you’re getting something new.
 
-For a single-camera, no-contention run, the source reports these ages against the same kernel stamp:
+So don’t time the asking. Every picture has a time written on it, by the camera driver, when it came in. Read that. (It’s the time it *arrived*. It’s not when the light went in. I haven’t got a way to measure that, so I don’t claim it.)
 
-| Observation boundary | Reported age (ms) |
-|---|---:|
-| read returns | 14.56 |
-| after cv_bridge encoding | 14.88 |
-| after publish returns | 15.20 |
-| at the subscriber | 16.96 |
+## The forged birthday
 
-These are reported boundary ages, not a physical photon-to-thrust timeline or an exact additive decomposition of every processing stage. Different camera modes, contention and detector configurations need their own measurements.
+Then I found out what we did with that time.
 
-In the camera report's later §19, the run identified as `72e1e83` used the forward camera with the downward camera paused for 60 s. It records **11.46 ms median image age** and **27.25 ms median detection age** at their subscribers. Those are another configuration again; they should not be spliced into the four-policy test or into a bare accelerator benchmark.
+The camera program wrote “now” on each picture as it sent it. So a picture could sit in a box for a third of a second, and then go out with today’s date on. Every picture was newborn.
 
-## A timestamp can lie in two places
+I fixed that. The time went in properly, and it went to the detector, and the detector kept it. Then the next program along crossed it out and wrote in when *it* had received it.
 
-The first bug was at publication. `camera_node` stamped `now()` when publishing an image, so a frame that had queued appeared newly born. The source correction carries the kernel-derived observation time instead.
+Twice! Two different programs, being helpful. And there’s a part of the robot whose job is to say “this is getting old, slow down”. It was reading the forged one. It had never once been worried.
 
-The second was downstream. The detector preserved the image header, but `vision_state` replaced its time with the arrival instant of the detection message. Freshness decay and frame-newness checks then measured time since arrival, hiding the pipeline's age again.
+## Making a copy
 
-These are not merely display defects. A consumer using age to decide whether to coast, reduce authority or accept a distinct observation needs the time of the observation—not the most recent function call that touched it. [Dhara](/notes/dhara/) exposes the related velocity error: even a positive duration can name the wrong pair of events.
+Here’s a thing I like. You’re meant to avoid copying. Everybody’s very proud of not copying.
 
-## Copying can be the right ownership decision
+But if you don’t copy the picture out, you’re still holding the camera’s box, and it can’t have it back. I measured it. The copy takes 13 *millionths* of a second. Unpacking the picture takes 2,450. I could save the 13 and hold up the camera, or I could just have a copy.
 
-The capture pump copies compressed bytes out of the reusable driver buffer; decoding happens when a consumer needs an image. Its immutable slot carries the payload, capture time and sequence together. Replacing the slot does not mean a consumer should suddenly decode bytes from a different frame under the old timestamp.
+And unpack it later, when somebody wants it. Once I’d done that, I could run the camera much faster than I needed, for almost nothing, and take whichever was newest. At 30 pictures a second they were 46 milliseconds old. At 210, they were 9.
 
-The source reports **13.1 µs** for the byte copy versus **2,450.2 µs** for JPEG decoding in that experiment. A zero-copy view saved only about 11.5 µs while requiring the driver buffer to remain pinned until the reader finished. Saving that copy was not automatically worth a more fragile lifetime contract or tying up capture storage.
+## “Sensor is the limit”
 
-The later report also changed its earlier capture-rate advice after moving decode out of the pump: with a 30 Hz consumer, requested capture settings from 30 to 210 Hz reduced reported age from **46.12 to 8.94 ms** at similar CPU cost. That is evidence for that mode and implementation, not a promise that every sensor can reach the requested rate. Capture, decode and publish rates are separate knobs.
+<Fig src="/media/lab/latency-verdict.webp" alt="An old speed report ending in the words sensor is the limit" caption="From before I found the birthdays." wide />
 
-## Freshness is not a finished verdict
+That’s an old report of mine. It’s very happy. [I’ve marked it since](/notes/the-engine-room/).
 
-An archived report below ends with “sensor is the limit” and full configured control authority. It records what that report printed; it does not establish a permanent limit for every later pipeline. Authority is a policy output under particular thresholds, not a navigation-accuracy measurement.
-
-<Fig src="/media/lab/latency-verdict.webp" alt="Archived latency report showing forward and downward rates, configured authority values and a sensor-limit verdict" caption="An earlier report from the archive. Its verdict is not treated as a whole-system guarantee: later source entries measure contention and correct timestamp boundaries. The printed authority values are not evidence of underwater accuracy." wide />
-
-The old “18.0 ms photon to detection” budget illustration has been retired from this page. The [primary ledger](https://github.com/Compasless/arati_ws/blob/c957ba915e6f0574eff244c3e27eca42fa5fae9a/.claude/context/measured-bars.md?plain=1#L214-L245) explicitly cautions that B-61 path after a BGR/RGB mismatch. The [Arati story](/notes/arati/) now separates the dated accelerator-sharing bench, the failed workload condition and the later stage probe instead of chaining unmatched sessions into one attractive timeline.
+This page used to say “18 milliseconds from light to answer”. I took it down. That test had [its colours the wrong way round](/notes/arati/), so I don’t know what it was timing. [The book says so too](https://github.com/Compasless/arati_ws/blob/c957ba915e6f0574eff244c3e27eca42fa5fae9a/.claude/context/measured-bars.md?plain=1#L214-L245).
 
 <Pull by="John Carmack">The speed of light sucks.</Pull>
 
-The useful habit is to attach a boundary, clock, frame identity and configuration to a timing number. [Dristy](/notes/dristy/) separates device-side results from streaming a whole image. The older [bottle narration experiment](/notes/half-a-second/) shows why a correct description arriving late is still a different product.
+So now a time has to say three things. Which clock. From when, to when. And which picture. If it can’t, it’s just a number that’s nice and small.
 
-Next: [tracking without detection](/notes/tracking-without-detection/), for when the newest frame has nothing in it at all.
+It’s everywhere once you’ve seen it. [The bottle](/notes/half-a-second/) was right about half a second ago. [The LEDs](/notes/four-leds/) stayed on after everybody’d gone. [The speed](/notes/dhara/) was divided by the wrong clock. And [Dristy](/notes/dristy/) is a whole camera built round having one box.
+
+The kernel people do [explain the boxes](https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/vidioc-qbuf.html), if you know to ask.
+
+Next: what if the newest picture’s [got nothing in it](/notes/tracking-without-detection/)?

@@ -6,75 +6,90 @@ series: seeing
 part: 5
 kind: essay
 repo: arati_ws
-hero: /media/lab/dualcam-fusion.webp
-heroAlt: "Two camera views with detections and IDs"
+hero: "/media/archive/perception-preview-07.webp"
+heroAlt: "A person in a workroom, with matched points and a panel of numbers over the picture"
 sources:
   - { label: "Arati measured bars, pinned snapshot: sections 54 and 88", href: "https://github.com/Compasless/arati_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md" }
   - { label: "ByteTrack (Zhang et al., 2022)", href: "https://arxiv.org/abs/2110.06864" }
   - { label: "OC-SORT (Cao et al., 2023)", href: "https://arxiv.org/abs/2203.14360" }
   - { label: "BoT-SORT (Aharon et al., 2022)", href: "https://arxiv.org/abs/2206.14651" }
 ---
+
 import Fig from "@/components/note/Fig";
 import Pull from "@/components/note/Pull";
 
-In September 2026, `continuity.py` reported *id switches: 0*. It was listening to the detections topic, which did not carry the assigned track identity. Zero was the absence of a measurement, presented as a reassuring result.
+There’s a tracker. It gives everything it sees a number, and it’s meant to keep the same number on the same thing. If it doesn’t, that’s an identity switch, and it’s bad.
 
-A second diagnostic read `d.tracking_id`, although the ROS detection message uses `id`. It raised `AttributeError` when a track finally arrived. Quiet runs did not exercise the broken branch. The implementation wrote `d2.id = str(track_id)`; the diagnostic and its documentation expected something else.
+I had a program that counted them. In September 2026 it said: *id switches: 0*.
 
-Fixing the topic and field produced the memorable number: **179 changes in 253 seconds, watching a person in a room**. That was a useful repair to the instrument. It was not yet a good reason to change the vehicle.
+Lovely.
 
-## What was actually being counted?
+It was listening to the wrong channel. The numbers weren’t on that one. It had heard nothing, all day, and reported that nothing had gone wrong.
 
-The study selected the largest box on every frame. That choice mixes two questions: did the tracker change an object's identity, or did the scoring tool simply choose a different object?
+## The other one
 
-Imagine two people whose tracks remain correctly labelled 7 and 12 throughout. Person 7 has the larger box, then person 12, then person 7 again. The selected ID is `7 → 12 → 7`: two changes, even though neither track changed identity. A counter can be implemented correctly and still measure the wrong event.
+I had a second program. It asked each thing for its `tracking_id`. The field’s called `id`. It should have crashed, and it would have, except that it only asks when there’s something there. There’d never been anything there when I ran it. The first time somebody walked past, it fell over.
 
-This is not the same as an identity-switch metric evaluated against annotated object identities. The room run also included a person walking out of view and returning. Whether the application needs identity to persist across that absence is a requirement to establish, not something the counter can decide.
+So I had two programs watching this. One was deaf and one had fainted.
 
-<Fig src="/media/lab/dualcam-fusion.webp" alt="Forward and downward camera views with detections, IDs and a fused heading" caption="Archived interface context, not the scored room recording. A visible ID tells me which track the software assigned. It does not independently establish physical identity." wide />
+I fixed both. And then I got my number: **179 switches in 253 seconds.** It was one person, in one room.
 
-## Why a bigger tracker looked attractive
+That’s one every second and a half. I started reading about bigger trackers.
 
-A short-term motion tracker predicts where a box should move and associates new detections with existing tracks. That can bridge short gaps. Long occlusions, nonlinear motion and similar nearby objects make the association harder; they do not establish that motion-based tracking is useless by definition.
+## What was I counting?
 
-The methods differ. ByteTrack also associates lower-confidence detections rather than discarding them immediately. OC-SORT uses observations to reconstruct a virtual trajectory across an occlusion and correct accumulated prediction error. BoT-SORT combines motion, camera-motion compensation and, in its re-identification variant, appearance information. None guarantees that two similar underwater props will retain the right identity under every disappearance.
+Picture two people. The tracker’s doing a perfect job. She’s 7, he’s 12.
 
-The September investigation proposed reusing XFeat descriptors already available to the anchor path, rather than necessarily adding another dedicated embedding network. Its re-identification adapter had rejection conditions: weak evidence, insufficient margin over a competing identity, the wrong class, stale memory or empty descriptors. It was **not connected to the tracker hot path**. A method in a source tree is not a measured end-to-end capability.
+My program looked at *whoever was biggest*. She walks forward: 7. He walks forward: 12. She leans in: 7.
 
-An earlier version of this article instead described appearance matching as an unaffordable deferred fix. That was not an accurate account of the proposal, and the November evidence changed the decision more substantially than a compute estimate would have.
+That’s two switches! Nobody’s changed. I’d been counting people walking about.
 
-## November: score the path the vehicle uses
+<Fig src="/media/lab/dualcam-fusion.webp" alt="Two camera views with numbered boxes" caption="Not that room. But look how sure those numbers are." wide />
 
-The 18 November audit followed the application's target-selection rule. Alignment retains `locked_id` while that track is published; it does not jump to whichever box is largest on each frame.
+## The shopping list
 
-On the 2025 `final_run/bin.mkv` recording, 592 seconds long and evaluated for the `fire` class, the old largest-box counter reported **80** changes. Following the held identity reported **20**. On the evaluated gate recording, the held-identity count was **0**. These are different recordings and protocols from September's room run, not a before/after reduction from 179.
+By then I’d got quite far. There are trackers that remember what things look like. I’d planned one. It’d compare faces, so to speak, and it had very sensible rules about when not to trust itself. I’d even written it. It wasn’t plugged in.
 
-More importantly, the examined alignment path re-locks on the next real detection regardless of the previous numeric ID. Coasting follows the locked identity between real detections. The audit did not identify a consumer-visible benefit that justified adding descriptor work to that path. The unwired re-identification and cascade modules were removed rather than promoted into shipped features.
+Then in November I did what I should have done first. I went and looked at what the robot *does* with the number.
 
-<Pull>The useful question became: what wrong command or lost observation does this number predict?</Pull>
+It picks a target, and holds on to that number while it can see it. It never jumps to whoever’s biggest. If it loses it, it takes the next good one, and it *doesn’t check whether the number’s the same*. It doesn’t mind! It just wants a gate.
 
-## A box can stay present and still be wrong
+So I counted again, the way the robot does.
 
-The same audit compared trackers against a separately labelled gate-presence record. This matters because a tracker that keeps guessing after a gate leaves the image can look excellent if the score only asks whether it published a box.
+| | Switches |
+|---|---:|
+| A ten-minute competition run, biggest box | 80 |
+| The same run, the way the robot really picks | 20 |
+| The approach to the gate | **0** |
 
-The Cockpit recording contained 6,142 frames over 191.8 seconds at 32 fps. Presence was labelled by eye from one-second contact sheets, independently of the detector: a gate bar or post counted; a sign alone did not. Margins around six absent spans were left unscored, yielding 4,915 in-view and 839 absent frames.
+Zero again. This time I’d checked it was plugged in.
 
-At the vehicle's operating thresholds—acting confidence 0.45, association floor 0.10 and a lower-confidence cache—the archived comparison was:
+I took the clever tracker out. It was good. Nobody needed it.
 
-| Path | In-view frames with a box | Absent frames with a box |
+<Pull>The question isn’t “is this number bad?” It’s “what does the robot do wrong because of it?”</Pull>
+
+## The one that never let go
+
+While I was in there I tried something nastier. What do these trackers do when the thing’s *gone*?
+
+I took three minutes of footage and went through it by eye, second by second, writing down when the gate was there. 6,142 pictures. It’s quite peaceful.
+
+| | Says “gate” when there is one | Says “gate” when there isn’t |
 |---|---:|---:|
-| Detector at 0.45 | 15.1% | 1.7% |
-| Published OC-SORT path | 37.2% | 9.1% |
-| ByteTrack at the same publication windows | 54.9% | 30.6% |
+| The detector on its own | 15.1 % | 1.7 % |
+| The tracker we use | 37.2 % | 9.1 % |
+| The one I nearly swapped to | 54.9 % | **30.6 %** |
 
-ByteTrack recovered more present frames, but also supplied a box on nearly a third of absent frames. OC-SORT stayed. Its own false-presence rate was not zero, nor lower than the detector's at these thresholds. This is a trade, not a claim that tracking solved perception.
+The last one looks wonderful in the first column. It finds the gate half the time! It also finds it a third of the time when you’ve gone past it.
 
-These labels establish **presence**, not precise box geometry, physical identity or navigation accuracy. The study also corrected playback that had previously treated a container's nominal 1,000 fps as the clip's real cadence. Association windows in seconds cannot be compared honestly with the wrong clock.
+We’d been scoring trackers on whether there was a box. If you never let go, there’s always a box.
 
-## What I keep from the investigation
+(I’d also had the video playing at the wrong speed, for a while. The file said a thousand pictures a second and it was thirty-two. Everything to do with time was out by thirty times, and it all looked fine.)
 
-There were three separate repairs: read the field the producer actually writes; count the behaviour the consumer actually uses; and evaluate retained boxes against something outside the tracker. Improving only the first would have left a perfectly functioning counter attached to the wrong engineering decision.
+## What I did in the end
 
-The result was not another model added to the stack. It was a simpler shipped path, a rejected alternative with visible numbers, and a clearer distinction between losing a target and changing a label. That is useful completed work even when the most memorable number is the one I stopped treating as a requirement.
+Nothing. That’s the result. I’d started with a frightening number and a plan to add a neural network, and I finished with less code than I’d had.
 
-For the surrounding perception problem, read [tracking without detection](/notes/tracking-without-detection/), then [how camera acquisition changes the pixels](/notes/nobody-asked-what-the-camera-decided/). The older appearance-memory experiments live in [the 2025 workbench](/notes/the-2025-workbench/); they are their own development record, not retroactive proof that this re-identification path shipped.
+I’d fixed the counter. Then it counted perfectly, and it was still counting the wrong thing. That’s the one I think about. A broken gauge is annoying. A working gauge on the wrong pipe is much worse, because you believe it.
+
+[What to do when it does lose the target](/notes/tracking-without-detection/) is the real problem. [What the camera was up to](/notes/nobody-asked-what-the-camera-decided/) is the one behind that. And [my first go at remembering what things look like](/notes/the-2025-workbench/) was called `dino`.

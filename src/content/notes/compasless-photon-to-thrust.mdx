@@ -18,27 +18,30 @@ sources:
   - { label: "comma.ai: product history from development kits onward", href: "https://blog.comma.ai/drafts/product-team" }
 ---
 
-Rakibul Islam and I started [Compasless](https://github.com/Compasless/) to build robots where we can inspect and change the whole path between sensing and action. Arati is our first initiative. Rakibul leads the vehicle hardware and SROT platform. I work on the ROS 2 autonomy stack and on the firmware and interfaces where the autonomy meets the board. That division is useful, but it isn’t a handoff over a wall: [depth](/notes/arati-depth-control/) and [power evidence](/notes/srot-power-and-hull/) only make sense if you read the code on both sides.
+Rakibul Islam and I left a team we loved, and started again, on purpose. It’s called [Compasless](https://github.com/Compasless/). Yes, I know what a compass is for.
 
-## What we mean by owning the chain
+He leads the vehicle, the board and its firmware. I do the seeing and the deciding, and I turn up in his code whenever the two meet. So far there’s one robot, and it’s called Arati.
 
-| Boundary | What we need to be able to answer | Where to inspect it |
-|---|---|---|
-| Light to a measurement | Which camera, what capture time, what motion or scale does the observation actually represent? | [Arati ROS 2 workspace](https://github.com/Compasless/arati_ws), [bottom-camera case](/notes/arati-hold-anchor/) |
-| Mission to a real-time controller | Did the board merely accept the command, or did the maneuver satisfy its completion conditions? | [Hengla firmware](https://github.com/Compasless/srot-control-board), [depth and arrival](/notes/arati-depth-control/) |
-| Command to delivered thrust | What can the control board observe, what does an ESC report, and what does a lost report mean? | [SROT ESC firmware](https://github.com/Compasless/srot-esc-firmware), [power subsystem](/notes/srot-power-and-hull/) |
-| Vehicle to people | Can the team distinguish a real result from a stale indicator or a missing recording? | [Bondor](https://github.com/Compasless/srot-ground-station), [pool report and film](/notes/arati-water-tests/) |
+## Why every layer
 
-Owning those interfaces does not mean manufacturing every component. We use commodity sensors, chips and motors, ROS 2, and MAVLink. It means we can follow a bad observation or command to the code that made the decision, change it, and show a test that would catch it next time. The project is meant to be open: publish code, tests and limitations so another engineer can inspect them. Individual repositories carry their own license terms; public source is not a blanket license grant.
+Say the robot turns 88 degrees when you ask for 90. Whose fault is it?
 
-The work includes tools that never fly. In [Bondor](https://github.com/Compasless/srot-ground-station/commit/5ea14c95c058) I tied the heartbeat to the operator’s window and kept one connection per application, so closing a client does not leave an apparently live sender behind. In the [ESC flasher](https://github.com/Compasless/srot-esc-flasher/commit/b5ebf007f45c) I worked on the handoff out of passthrough: restarting the ESCs instead of leaving them in programming mode. An upload completing is not the same as a controller returning to operation. My [custom ESC qualification plan](https://github.com/Compasless/srot-esc-firmware/pull/3) and the [configurator’s commissioning plan](https://github.com/Compasless/srot-esc-configurator/pull/1) are plans, not claims that I designed the ESCs or that the new binary flew in the SAUVC submission.
+If you bought the parts, that’s where the story ends. The camera people say it’s the software. The software people say it’s the motors. The motor people have closed the ticket.
 
-## Two inspirations, for different reasons
+We can just keep walking down. [Was the picture old?](/notes/arati-hold-anchor/) [Did the board really finish, or did it only say yes?](/notes/arati-depth-control/) [Did the power go, or did the radio?](/notes/srot-power-and-hull/) [Is the laptop showing now, or a minute ago?](https://github.com/Compasless/srot-ground-station) There’s nobody else to blame, all the way down. It’s annoying, and it’s the whole point.
 
-I look to Elon Musk and SpaceX for the decision to bring tightly coupled work in-house instead of treating a supplier boundary as untouchable. In [Gwynne Shotwell’s 2011 testimony](https://democrats-science.house.gov/imo/media/doc/2011%2005%2026%20SpaceX%20Shotwell%20Testimony%20Final.pdf), SpaceX describes building domestic expertise in propulsion, structures, avionics and operations. Falcon 9 is the example that got my attention. The lesson I take is faster feedback across boundaries, not that a rocket company’s scale or methods transfer unchanged to our pool.
+We don’t make everything. The chips, the motors and the cameras are ordinary ones. What they do next is ours, or it’s open and we can read it. It’s all public, with a licence on each part: [the thinking](https://github.com/Compasless/arati_ws), [the reflexes](https://github.com/Compasless/srot-control-board), [the motor controllers](https://github.com/Compasless/srot-esc-firmware).
 
-George Hotz, or geohot, inspires me for a different reason: put a useful intermediate system in people’s hands while you’re working on the harder problem. [comma.ai’s history](https://blog.comma.ai/drafts/product-team) follows the path from development kits to products. [openpilot](https://docs.comma.ai/) ships particular driver-assistance functions, including lane centering and adaptive cruise; it is not unsupervised self-driving. That distinction is part of the lesson. A useful release does not have to pretend it has reached the end goal.
+Some of the work never gets wet. If you closed the operator’s laptop, the program used to keep telling the robot that somebody was there. [Now it doesn’t](https://github.com/Compasless/srot-ground-station/commit/5ea14c95c058). The tool that updates the motor controllers could [leave them half asleep](https://github.com/Compasless/srot-esc-flasher/commit/b5ebf007f45c) when it was done. Now it wakes them. There’s also [a plan for testing our own controller firmware](https://github.com/Compasless/srot-esc-firmware/pull/3) and [one for setting it up](https://github.com/Compasless/srot-esc-configurator/pull/1). Those are plans. I’m good at plans.
 
-## What we can put in front of someone today
+## Two people who don’t know we exist
 
-On 18 December our hull ran the submitted timed route untethered with onboard mission, depth and heading control, and a demonstrated physical power cutoff. We reported five completed runs on that route that night on that hull. The [submitted film and trace-backed write-up](/notes/arati-water-tests/) are a useful intermediate result. It was a pre-qualification submission, not a competition result, and it does not validate visual guidance, distance moves or underwater position hold. We kept the [later position-hold work](/notes/arati-hold-anchor/) in the notebook with that boundary intact. That is how I want Compasless to push the work forward: show the piece we can stand behind, and leave the next piece inspectable.
+SpaceX decided that if a part was slowing them down, they’d make it. [Gwynne Shotwell explained it to Congress in 2011](https://democrats-science.house.gov/imo/media/doc/2011%2005%2026%20SpaceX%20Shotwell%20Testimony%20Final.pdf), and I think about it more than is healthy for someone with one robot. We’re not a rocket company. But when the person who wrote the firmware is sitting next to you, a question takes a minute.
+
+George Hotz took on self-driving, which is absurd, and then [shipped something you could use on the way there](https://blog.comma.ai/drafts/product-team). [It keeps you in your lane](https://docs.comma.ai/), and it says that’s what it does. I like that. You can be miles from the thing you promised yourself and still hand somebody something that works.
+
+## What we’ve got
+
+One robot that [swims its route](/notes/arati-water-tests/) with no cable and nobody steering, five times out of five, on one night, and a switch that stops it. It can’t find its way by looking yet. We’ve written the code for [the first piece of that](/notes/arati-hold-anchor/), and it hasn’t been in the water.
+
+When it has, it’ll be here, including if it goes badly. Especially if it goes badly. Those are the good ones.

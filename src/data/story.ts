@@ -141,7 +141,7 @@ export const chapters: Chapter[] = [
     title: "Three RoboSubs",
     kicker: "It’s hard to argue with a pool.",
     body: [
-      "Three RoboSubs with Duburi: 2024 as a junior on vision, 2025 leading the vision group, 2026 leading engineering. We came eighth of 58 in 2025, and eighth again in 2026 with a best round 53 % higher. I left in August 2026.",
+      "In 2024 the country was in an emergency and we never got on the plane. In 2025 I led the vision group and we came eighth of 58. In 2026 I led engineering, our best round was 53 % higher, and we came eighth. I left that August.",
       "In 2025 all 25 of our training runs scored 0.995, which is very nearly perfect. On video from the competition, the gate model found the gate in <span class=\"k fail\">1.5 %</span> of frames. Real water was 3.7 times blurrier, and we’d never shown the model a blurred picture. Chasing that kind of gap became the work, and part of a paper with the team: <a href=\"https://openreview.net/forum?id=qiFAySNAsW\"><em>Color is Also Class Evidence</em></a>.",
       "From October 2025 to February 2026 I also worked at Dubotech, on sonar firmware and navigation. I wanted to know what a sonar was saying before somebody turned it into a picture. I got as far as understanding it. I didn’t finish replacing it.",
     ],
@@ -153,7 +153,7 @@ export const chapters: Chapter[] = [
       { src: "/media/duburi26/tent-laptops.webp", alt: "The Duburi team working at laptops under the competition tent", caption: "Between runs. The results table leaves this out. Photo: BRACU Duburi.", tier: "Team", wide: true },
       { src: "/media/archive/dubomini-cutaway.webp", alt: "Dubomini CAD render with internal electronics visible through its lid", caption: "Dubomini, the small one. Render: BRACU Duburi.", tier: "Team" },
       { src: "/media/archive/duburi-pool-03.webp", alt: "The Duburi vehicle in a swimming pool during a test", caption: "A quiet minute in the pool.", tier: "Water" },
-      { src: "/media/certs/robosub-2024.webp", alt: "Certificate of participation, 27th RoboSub, August 2024, Irvine", caption: "27th RoboSub, 2024.", tier: "Doc" },
+      { src: "/media/certs/robosub-2024.webp", alt: "Certificate of participation, 27th RoboSub, August 2024, Irvine", caption: "2024. We didn’t get to go.", tier: "Doc" },
       { src: "/media/certs/robosub-2025.webp", alt: "Certificate of participation, 28th RoboSub, August 2025", caption: "28th, 2025.", tier: "Doc" },
       { src: "/media/certs/robosub-2026.webp", alt: "Certificate of participation, 29th RoboSub, July 2026, Irvine", caption: "29th, 2026.", tier: "Doc" },
     ],

@@ -16,6 +16,7 @@ sources:
   - { label: "srot-control-board: Hengla firmware, led by Rakibul Islam", href: "https://github.com/Compasless/srot-control-board" }
   - { label: "RoboNation score sheets (RoboSub)", href: "https://robonation.org/programs/robosub/" }
 ---
+
 import Fig from "@/components/note/Fig";
 import Gallery from "@/components/note/Gallery";
 import Explore from "@/components/note/Explore";
@@ -23,124 +24,108 @@ import Pull from "@/components/note/Pull";
 import Stats from "@/components/note/Stats";
 import { hailoSharing } from "@/data/facts";
 
-Arati (আরতি) is named for Arati of Satyajit Ray's *Mahanagar*, who carries the same resignation letter to work twice; the second time, the decision is hers ([why Arati](https://compasless.github.io/arati_ws/why-arati.html)). It is a [Compasless](https://github.com/Compasless) project, and it is the autonomous software architecture I have been writing independently since April 2026. The control board and its firmware are Rakibul Islam's work; the interfaces between those responsibilities matter.
+Arati, আরতি, is a woman in Satyajit Ray’s *Mahanagar*. She takes a resignation letter to work twice. The first time, somebody else wants her to hand it in. The second time she does it because it’s right. ([The longer version](https://compasless.github.io/arati_ws/why-arati.html).)
 
-The design is for untethered autonomy. Ordinary Wi-Fi and GNSS are not dependable through-water links, so a mission cannot assume continuous positioning or teleoperation. Tethers and acoustic systems are different engineering options, not things that cease to exist underwater. Arati's software has to decide what it can do with the observations and links actually available—and refuse when they are insufficient.
+Rakibul Islam and I had just left a team we loved. We had a robot and it needed a name.
 
-**Water record, December 2026:** the later seven-thruster platform ran the mission-to-thruster path in the pool. [Watch the submitted SAUVC pre-qualification video and follow the pool fixes](/notes/arati-water-tests/). The accelerator measurements below are a separate November bench experiment.
+He leads the vehicle, the control board and its firmware. I’ve been writing the part that sees and decides since April 2026. This is the tour.
 
 <Stats items={[
-  { v: "500 Hz", l: "control loop, on a board core nothing else may interrupt" },
-  { v: `${hailoSharing.requestedDetectorHz} + ${hailoSharing.requestedDetectorHz} Hz`, l: "two detector workers held their requested rates in a sharing bench" },
-  { v: `${hailoSharing.requestedXfeatHz} Hz`, l: "XFeat alongside those workers; one repeated input frame" },
-  { v: "4,742", l: "passing tests reported at an archived checkpoint, not field validation" },
-  { v: "5 / 5", l: "untethered video-route runs completed on 18 December 2026" },
-]} src={`Accelerator figures: ${hailoSharing.date}, ${hailoSharing.durationS} s per condition, inference calls rather than live ROS/camera throughput. Board and archived test figures have separate scopes.`} />
-
-The pool runs exercise a different part of the system from this accelerator bench. Each number needs its own method and conditions. An older performance comparison in the project's ledger was cautioned or retracted; the headline here is a smaller, dated claim.
+  { v: "500 Hz", l: "how often the board checks itself, on a core nobody else may touch" },
+  { v: "7", l: "thrusters: one pushes, two steer, two hold depth, two keep it level" },
+  { v: "5 / 5", l: "runs finished, no cable, 18 December 2026" },
+  { v: "0", l: "of those used the cameras. That’s next" },
+]} />
 
 ## Where it learned
 
-Arati began as the autonomy software for a university AUV programme, BRACU Duburi, where I led vision and then engineering. It ran on that programme's vehicles. The vehicles, the team and the name stayed there; the software and everything it had been taught came with me.
+It grew up on a university team, BRACU Duburi, where I led vision and then engineering. It ran on their robots, in their water. The robots stayed there, and so did the name. What the software had learned came with me.
 
 <Gallery items={[
   { src: "/media/arati-docs/robosub-tent.webp", alt: "The team's pit tent beside the RoboSub pool", caption: "The pit at RoboSub." },
-  { src: "/media/arati-docs/robosub-deploy.webp", alt: "Team members kneeling at the pool edge deploying the vehicle", caption: "Deployment. The vehicle belongs to the programme." },
+  { src: "/media/arati-docs/robosub-deploy.webp", alt: "Team members kneeling at the pool edge deploying the vehicle", caption: "In it goes. The robot is the team’s." },
   { src: "/media/arati-docs/team-bd-flag.webp", alt: "The team walking with the flag of Bangladesh", caption: "The people, and the flag." },
-]} credit="RoboSub photos from the university programme's campaigns." />
+]} credit="RoboSub, with BRACU Duburi." />
 
-| | 2025 | 2026 |
-|---|---:|---:|
-| final placing | 8th of 58 | 8th of 58 |
-| best round | 4,083 (semi-final 1) | 6,234 (semi-final 2) |
-| finals wild card | 4,250 | 6,500 |
-| my role | vision sub-team lead | engineering lead |
+We came eighth of 58 in 2025 with a best round of 4,083, and eighth of 58 in 2026 with 6,234. That’s 53 % better and exactly the same place, which is a very RoboSub thing to happen.
 
-Read round by round out of RoboNation's published score sheets by a script, never typed in. Best round up 53 % year on year, and both years short of the finals line. The 2025 vehicle worked, and it had a ceiling: its control ran at 20 Hz, steering a box we weren't allowed inside. That ceiling is the reason Arati exists.
+The old robot worked, up to a point, and I could tell you where the point was. We steered it twenty times a second by sending suggestions to a sealed box. If the box had its own ideas, that was that. Arati exists because I wanted to open the box.
 
-## The fast loop lives where it belongs
+## Two brains, one cable
 
-A companion computer can't hold an attitude. It sits on the far side of a cable, answering at whatever rate it can manage, and sometimes a neural net makes it late. So the reflexes live on a control board (an ESP32 with firmware called *Hengla*, written by Rakibul Islam), at 500 Hz on a core nothing else may touch. The Raspberry Pi 5, with a Hailo-8 accelerator, does nothing but think. They meet over one USB-C cable speaking MAVLink 2, and exactly one node is allowed to talk to the board.
+The clever computer is a Raspberry Pi with a vision chip. It’s good at thinking, and thinking sometimes makes it late.
 
-<Fig src="/media/arati-docs/loop-rate.svg" alt="The same disturbance drawn against a 20 Hz and a 500 Hz sampling comb, with the unanswered interval shaded on each" caption="The same push, against two clocks. At 20 Hz you aren't steering, you're voting." wide />
+You can’t balance like that. So the balancing lives on a small board with firmware called *Hengla*, and it does that five hundred times a second and nothing else. One USB cable joins them, and only one program is allowed to speak down it.
 
-The proof of the split is a reading, not a diagram: when vision spikes, control doesn't. The project's own phrase for it is *control costs vision nothing*, measured as unchanged control-loop jitter under full vision load.
+<Fig src="/media/arati-docs/loop-rate.svg" alt="The same push drawn against twenty checks a second and five hundred, with the time nobody was looking shaded on each" caption="The same push, against two clocks. At twenty a second you aren’t steering, you’re voting." wide />
 
-What crosses the cable is almost nothing. The whole of `move_forward 3 --gain 40`, the most ordinary thing the vehicle is ever asked to do, is **44 bytes**: an envelope, then a type, a duration and a speed. No thrust, no motor, no angle. Which thrusters spin and how the hull holds heading for those three seconds is the board's business. The Pi only said what it wanted.
+What goes down the cable is almost nothing. “Go forward for three seconds” is **44 bytes**. It says what and how long. It doesn’t say which thrusters, or how to stay level while you’re at it. The Pi says what it wants, and the board decides how.
 
-<Pull>A controller is not clever. It is patient, five hundred times a second.</Pull>
+<Fig src="/media/arati/wire-frame.webp" alt="The 44-byte message for move_forward, decoded byte by byte" caption="All 44 of them, taken apart. The tool that draws this puts them back together and complains if they don’t match." wide />
 
-## The hull, in CAD
+<Pull>A controller isn’t clever. It’s patient, five hundred times a second.</Pull>
 
-<Gallery items={[
-  { src: "/media/arati-docs/arati-bow.webp", alt: "Arati's final hull from the bow: a red nose with a camera port, between two swept black wings", caption: "From the bow." },
-  { src: "/media/arati-docs/arati-plan.webp", alt: "Arati's final hull from above, with the hatch, two tunnels on the centre line and a duct in each wing", caption: "From above: the hatch, the vertical tunnels, and a duct in each wing." },
-]} credit="Rendered from the team's CAD of 22 December 2026, not a photograph." />
+## Take it apart
 
-<Explore bench="hull" title="Take the hull apart" hint="drag the fader, or drag the hull to turn it" caption="The same CAD, thinned for the web to within 0.16 mm on the outside. The propellers are blue here because blue marks what moves." />
-
-This is the final hull as drawn on 22 December 2026: 74 solids, **702 mm** long, **420 mm** across the wings and **184 mm** high. Those are measurements of the drawing. Mass, buoyancy and drag still have to come from a scale and a pool.
-
-It has seven thrusters. One at the stern pushes. A pair through the sides steers. A pair at the ends holds depth and pitch. A pair in the wings holds roll. The hull in the [December pool record](/notes/arati-water-tests/) came before this one and has the same seven; what it did in the water says nothing yet about how this one will swim.
-
-## Everything down here fights you
-
-| the medium does this | so this breaks | evidence and boundary |
-|---|---|---|
-| absorbs red first | colour thresholds, contrast tricks | 17 preprocessing configs, never once positive |
-| bends light at the port glass | any angle taken in air | 63.8° in air → 46.7° in water, by Snell |
-| strongly attenuates ordinary Wi-Fi/GNSS signals | assumptions of continuous radio positioning and teleoperation | the design cannot depend on that link; no RF-propagation experiment is claimed here |
-| moves while you decide | position held by dead reckoning | simulated 0.12 m/s cross-current case: 1.374 m drift in 40 s, not an in-water measurement |
-| hides what you were tracking | detectors that assume continuity | 71 real detection gaps, catalogued |
-
-<Fig src="/media/arati-docs/field-of-view.svg" alt="Two cones from one lens: 63.8 degrees measured in air, 46.7 degrees in water through a flat port" caption="One lens, two fields of view. The 27 % the water takes is 27 % of the course a search pattern believes it's sweeping. The water figure is computed by Snell's law, not yet measured underwater, and the project says so." />
-
-## It sees, and it knows how it knows
-
-An earlier version of this page quoted **53.9 Hz through the ROS graph** and **18.0 ms “photon to detection.”** The ledger explicitly cautions those B-61 rows: the HEF path supplied BGR to a model expecting RGB, and the record says to re-take the measurements before quoting. Standalone inference was subsequently re-measured; that does not turn the old graph figure into a current, matched end-to-end result. A later matched ROS probe also retracts the claim that the graph itself cost 45% of throughput. I do not keep those earlier numbers as validated headlines.
-
-The accelerator claim used here is narrower. On **19 November 2026**, `hailo_share.py` ran the shipped forward and downward detectors plus XFeat through one Hailo-8 VDevice. Each condition lasted **15 s** and reused one real downward image. These are inference-call rates, not fresh camera frames, a ROS throughput result or an accuracy evaluation.
-
-| Requested workers | Reported rates, Hz | What the condition establishes |
-|---|---|---|
-| forward 30; downward 60; no XFeat | forward 30.1; downward 44.9 | the detector pair already saturates before the requested downward rate |
-| forward 30; downward 60; XFeat 3 | forward 30.1; downward 42.6; XFeat 3.1 | fails that original sharing budget; the extra work costs the saturated stream rate |
-| forward 30; downward 30; XFeat 3 | forward 30.1; downward 30.1; XFeat 3.1 | holds the revised requested rates in this short, repeated-frame bench |
-
-The failed first condition stays in the record. Reducing the requested workload is a second experiment, not re-scoring the first as a pass. The <a href={hailoSharing.source}>pinned benchmark and its same-day correction</a> also separate where the contention occurs: a 12 s stage probe reports downward total-call medians of **13.94 ms alone** and **23.09 ms paired**, while the chip-stage medians grow from **13.49 to 22.60 ms**. That points to accelerator contention under those conditions, rather than the earlier unmeasured guess that host work owned the queue. Medians from separate columns are not an exact additive per-frame budget.
-
-The camera-queue result is another experiment again: **396.1 to 16.9 ms** of age relative to the kernel's timestamp in a controlled consumer-stall benchmark. It does not measure the same boundary as an inference call. That distinction, and the later timestamp bugs, are in [the frame-age problem](/notes/the-frame-age-problem/).
+<Explore bench="hull" title="Take the hull apart" hint="drag the fader, or drag the hull to turn it" caption="Our own drawing of the final hull, thinned for the web. The propellers are blue because on this site blue means it moves." />
 
 <Gallery items={[
-  { src: "/media/arati-docs/mirpur-gate.webp", alt: "A gate in a hazy turquoise pool at Mirpur, boxed by the real detector", caption: "Real footage, Mirpur: the gate at 0.85." },
-  { src: "/media/arati-docs/robosub-torpedo.webp", alt: "The torpedo board underwater with a shark printed on it, its openings boxed", caption: "Real footage, RoboSub: board and openings." },
-  { src: "/media/arati-docs/hud_murky.webp", alt: "The operator display on simulated murky water, the gate still detected", caption: "Simulated murk. Same weights, fewer detections, gate held at 0.98." },
+  { src: "/media/arati-docs/arati-bow.webp", alt: "Arati's final hull from the bow: a red nose with a camera port, between two swept black wings", caption: "From the front." },
+  { src: "/media/arati-docs/arati-plan.webp", alt: "Arati's final hull from above, with the hatch, two tunnels on the centre line and a duct in each wing", caption: "From above. The clear bit is where the computers stay dry." },
+]} credit="Rendered from the team’s drawing of 22 December 2026." />
+
+It’s 702 millimetres long, 420 across the wings and 184 high. I know that because I can measure a drawing. I don’t know what it weighs, whether it floats, or how it swims. The one [in the pool film](/notes/arati-water-tests/) came before it.
+
+## Everything down there is against you
+
+| Water | So |
+|---|---|
+| eats red first | anything that looks for a colour is guessing. I tried 17 ways to fix the picture, and none of them helped |
+| bends light at the window | a camera that sees 63.8 degrees in air should see 46.7. I’ve worked that out. I haven’t measured it |
+| eats radio | no GPS, no Wi-Fi, nobody to ask |
+| moves while you think | in simulation, a gentle current took it 1.37 metres off course in 40 seconds |
+| hides things | I’ve collected 71 real moments when the detector blinked |
+
+<Fig src="/media/arati-docs/field-of-view.svg" alt="Two cones from one lens: 63.8 degrees in air, 46.7 degrees in water" caption="One lens, two answers. If your robot thinks it can see the wider one, it’s searching a pool that isn’t there." wide />
+
+## What it does when it loses you
+
+Detectors blink. The target’s there, then it isn’t, then it is. If the robot stops caring each time, it gets nowhere. If it keeps believing for ever, it chases a ghost into a wall.
+
+So it has a ladder. It believes for a bit, then a bit less, and the length of each step comes from those 71 blinks. The middle one lasted 0.155 seconds and the worst lasted four. At the bottom of the ladder it says LOST. I think that’s the best word it knows. [There’s a whole note on it](/notes/tracking-without-detection).
+
+<Gallery items={[
+  { src: "/media/arati-docs/mirpur-gate.webp", alt: "A gate in a hazy turquoise pool at Mirpur, boxed by the detector", caption: "A pool in Mirpur. It found the gate." },
+  { src: "/media/arati-docs/robosub-torpedo.webp", alt: "The torpedo board underwater with a shark printed on it, its openings boxed", caption: "RoboSub. It found the shark, and the holes in the shark." },
+  { src: "/media/arati-docs/hud_murky.webp", alt: "The operator display on simulated murky water, the gate still detected", caption: "Pretend murk. It still found the gate." },
 ]} />
 
-When the detector blinks, a *lock ladder* coasts the target through the gap, rung by rung, each rung's timeout sized against those 71 real dropouts (p50 0.155 s, p90 0.651 s, worst 4.00 s) rather than a guessed constant. One clip held its target through 175 frames with no detection at all, because an anchor matched image structure instead of asking the network again. And the ladder ends in a refusal, not an invention: LOST is an honest answer. That's [tracking without detection](/notes/tracking-without-detection).
+It can also use the floor as a speedometer. I slid a camera 30 centimetres, three times, on a bench, and it was never more than 1.09 cm out. [How that works, and what it can’t do yet](/notes/turning-a-camera-into-a-sensor).
 
-A downward camera became a candidate velocity source: three 30 cm manual slides in air gave at most 1.09 cm distance-magnitude error. That is not a general vector-velocity accuracy figure or an underwater validation. A right-invariant EKF fuses observations with depth and heading, and replays late measurements at the instant they describe instead of when they arrive. The measurements and their limits are in [turning a camera into a sensor](/notes/turning-a-camera-into-a-sensor).
+## Numbers I took back
 
-## The results it had to take back
+An older version of this page had two lovely numbers on it: 53.9 pictures a second, and 18 milliseconds from light to answer. I took them down. The test had been feeding the model pictures with red and blue swapped, and it never complained, so I didn’t notice.
 
-The ledger holds 126 entries. Eighteen of them say, in their own title, that they took an earlier result back. Ten more measured an idea and the answer was to leave it off. They stay in the same file as the ones that stand.
+Here’s one I’ll stand behind. On {hailoSharing.date}, for {hailoSharing.durationS} seconds, one chip ran both cameras’ detectors at 30 a second and a third job three times a second. It was the same picture over and over, so it’s a test of sharing, not of seeing. I’d asked for 30 and 60 first. <a href={hailoSharing.source}>It couldn’t do that</a>, so that result’s in there too.
 
-- **Image enhancement made detection better.** Gate detected in 30.4 % of frames, and 1.2 % with enhancement on. Seventeen configurations, four props, three venues. Never once positive.
-- **Thruster health was verified.** 958 of 958 ESC frames read exactly 0, with nothing plugged in. The check counted messages arriving, and messages arrive whether or not a motor exists.
-- **The depth loop works.** It had never once run closed. When it did, in simulation, it flew to +20 metres: [the sign flip](/notes/the-sign-flip-at-the-mavlink-boundary).
+The project keeps a book of measurements. When I last counted it had 126 entries, and 18 of them have “I was wrong” in the title, more or less. My favourites:
 
-<Pull>A capability map that hides the blocked rows is marketing.</Pull>
+- **Tidying up the picture helps.** It found the gate in 30.4 % of pictures. With the tidying, 1.2.
+- **All the thrusters are healthy.** 958 reports out of 958. Every one said zero, and nothing was plugged in.
+- **The depth control works.** It had never been switched on. When it was, in simulation, [the robot flew](/notes/the-sign-flip-at-the-mavlink-boundary).
 
-## A mission should read like an instruction
+<Pull>A list of what works that hides what doesn’t is an advert.</Pull>
 
-Missions are Python. Twenty-three verbs, two of them vision primitives. The vision verbs never raise: they return how and where they finished (ALIGNED, LOST, TIMEOUT, DRIFTED…), so a mission branches on reality instead of an exception. The most important line in the example mission is a comment: *never read x_px before checking saw_target*. A result that's absent must never be mistaken for a result that's zero.
+## Telling it what to do
 
-<Fig src="/media/arati/wire-frame.webp" alt="The 44-byte MAVLink frame for move_forward, decoded byte by byte" caption="The 44 bytes of move_forward, generated from the project's verb table and decoded back. The tool fails if the frame doesn't round-trip." wide />
+A mission is a short Python file, and it reads like instructions to a person. Go forward. Look for the gate. If you see it, line up. If you don’t, say so.
 
-## What still needs a pool test
+The most important line in the example is a comment. It says: check whether you saw the target *before* you ask where it was. If you ask a robot where something is and it hasn’t seen it, a badly written one says zero. Zero’s right in the middle of the picture.
 
-Hengla's depth, heading and attitude control have now run in water with timed moves. A repeated heading does not establish a repeated track. The December 18 record does not validate downward-camera velocity, position hold or the current visual-guidance path on the independent hull. The new bottom-track scorer is preparation for that work, not a result.
+## Next
 
-The essays from the notebook go deeper, one problem each: [the 71 transposes](/notes/the-71-transposes), [the canary that was already dead](/notes/the-canary-that-was-already-dead), [the bank that ran the backbone five times](/notes/the-bank-that-ran-the-backbone-five-times), [round 7](/notes/round-7-closes-no-twice), [the anchor that took a second photograph](/notes/the-anchor-that-learned-to-look-twice), [the engine room](/notes/the-engine-room). The simulator it rehearses in has [its own note](/notes/arati-sim).
+It can swim. It can’t find its way by looking, or stay over one spot, or say how far it’s gone, not in water. The tests for all three are written.
 
-<Pull by="from the Arati site, 2026">I left on principle, and I'm building this on hope rather than optimism. Hope is the decision to keep working on the better version of a thing while the current version is still broken.</Pull>
+The stories behind it, one fault each: [71 operations that were one](/notes/the-71-transposes), [a test that had already failed](/notes/the-canary-that-was-already-dead), [five times the work](/notes/the-bank-that-ran-the-backbone-five-times), [a better model that wasn’t](/notes/round-7-closes-no-twice), [the second photograph](/notes/the-anchor-that-learned-to-look-twice), [the engine room](/notes/the-engine-room), and [the pool we built](/notes/arati-sim).
+
+<Pull by="from the Arati site, 2026">I left on principle, and I’m building this on hope rather than optimism. Hope is the decision to keep working on the better version of a thing while the current version is still broken.</Pull>

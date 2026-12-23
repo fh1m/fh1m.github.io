@@ -6,76 +6,79 @@ series: truth
 part: 6
 kind: essay
 repo: arati_ws
-hero: /media/arati-docs/water-clear.webp
-heroAlt: "A simulated gate in clear water"
+hero: "/media/arati/sim-slalom.webp"
+heroAlt: "Red and white slalom poles in a simulated pool"
 sources:
   - { label: "3c7632d: the timing experiment, tighter-measurement control and retractions", href: "https://github.com/Compasless/arati_ws/commit/3c7632d7b938abad6acf7fc00fccd5b35943ef4a" }
   - { label: "0039212: the preceding result and its initialisation correction", href: "https://github.com/Compasless/arati_ws/commit/0039212cd60670838e130f1be51a330409602c33" }
   - { label: "Pinned synthetic-sensor and scoring implementation", href: "https://github.com/Compasless/arati_ws/blob/3c7632d7b938abad6acf7fc00fccd5b35943ef4a/tools/control_bench/localization_truth.py" }
 ---
+
 import Fig from "@/components/note/Fig";
 import Pull from "@/components/note/Pull";
 
-The question was supposed to be simple: does *when* a landmark fix arrives matter? My previous commit argued for getting one early. The next experiment did not support that advice for the case I was actually running.
+I wrote some advice. It said: if your robot’s going to spot a landmark, make sure it’s an *early* one. Early’s worth far more than often.
 
-This was a controlled **simulation**, not a vehicle finding a landmark underwater. The harness drove a model for 60 seconds, started the estimator with one metre of horizontal position error, and supplied healthy optical-flow velocity, depth and heading observations. A synthetic position fix arrived at 2 Hz while its visibility window was open.
+I believed it. I’d run it, and I’d seen it. I committed it to the project.
 
-A two-second window beginning at 0, 20 or 55 seconds ended at 0.202, 0.270 and 0.276 m of horizontal error respectively. Timing changed the result, but did not produce the dramatic early-versus-late distinction I had predicted. All three stayed below 0.28 m in this run.
+Minutes later I ran one more, and it was wrong.
 
-## Why a late fix could still help
+## Does it matter when?
 
-Velocity is information about how position changes, not an absolute horizontal position measurement. A vehicle can integrate its motion accurately while retaining the offset it started with. In this healthy-flow case, the launch error largely remained rather than growing into an uncontrolled drift.
+This is all simulated. The robot starts a metre from where it thinks it is, and swims about for a minute. For two seconds somewhere in that minute, it’s allowed to see a landmark.
 
-An absolute landmark fix observes something the velocity aid cannot: where the trajectory sits in the chosen world frame. If the offset is still there when the fix arrives, a late correction can still remove it. This explains the experiment without making a general claim that fix timing never matters.
+| It sees something | At the end it’s out by |
+|---|---:|
+| Right at the start | 0.20 m |
+| After 20 seconds | 0.27 m |
+| Right at the end | 0.28 m |
 
-It also depends on the landmark being placed in a known frame. Recognising a prop is not itself a position fix; the geometry, calibration and landmark location have to supply that observation first.
+So: it hardly matters.
 
-<Fig src="/media/arati-docs/water-clear.webp" alt="A rendered gate in the clear-water simulator" caption="The visual setting, not the experiment's ground truth. This study supplied synthetic world-position fixes; it did not measure successful image-based resection through this gate." wide />
+It makes sense once you’ve seen it. The robot knows how it’s *moving*. It just started in the wrong place. So it’s a metre out at the beginning, and it’s a metre out for the whole minute, in a very tidy way. Whenever you tell it, it fixes it.
 
-## More observations, with the same healthy aiding
+It’s like having your watch an hour out. It doesn’t matter whether somebody tells you at breakfast or at lunch.
 
-The archived final errors were:
+What did matter was how many.
 
-| Fix window at 2 Hz | Position-fix updates | Final horizontal error |
+| How long it can see | Sightings | Out by |
 |---|---:|---:|
-| 0.5 seconds | 1 | 0.383 m |
-| 5 seconds | 10 | 0.293 m |
-| 20 seconds | 40 | 0.139 m |
-| Continuous over 60 seconds | 120 | 0.055 m |
+| Half a second | 1 | 0.38 m |
+| 5 seconds | 10 | 0.29 m |
+| 20 seconds | 40 | 0.14 m |
+| The whole time | 120 | 0.06 m |
 
-These are results from the pinned harness revision, not a fresh hardware run. More accepted information helped this configuration. The one-fix result already removed a substantial part of the one-metre launch error; the longer sequence improved it further.
+<Fig src="/media/arati-docs/water-clear.webp" alt="A gate in a very clean simulated pool" caption="The pool in question. It’s cleaner than any pool I’ve been in." wide />
 
-The original report described the decline as roughly a square-root law. That is a useful theoretical comparison, not a fitted or validated law from these four points. For independent, unbiased observations of a fixed quantity with equal variance, averaging N samples reduces the standard deviation as `σ / √N`. Here the estimator is dynamic, its updates are weighted and gated, and the observations interact with the rest of the state. Correlated landmark errors or a shared calibration bias would not disappear just because more fixes arrived.
+I’d got it exactly the wrong way round. *Often’s* worth more than early.
 
-For example, anchoring a pure square-root curve at 0.383 m predicts about 0.121 m after ten observations; the reported value is 0.293 m. I keep the measured trend, not an assertion that the points prove the formula.
+## Then I trusted it more
 
-## The more revealing control: trust the fix more
+If the sightings help, I thought, then better sightings must help more. So I told the robot they were very, very accurate.
 
-The same investigation tested a different operating condition: a 30-second run with one metre of initial error and continuous position fixes, comparing healthy velocity aiding with that aid absent. It changed the stated position-fix standard deviation:
+And I tried it twice: once with the floor camera working, so it knows its speed, and once without.
 
-| Fix standard deviation | Final error with flow | Final error without flow |
+| How much it trusts a sighting | Knows its speed | Doesn’t |
 |---|---:|---:|
-| 0.50 m | 0.1030 m | 183.3 m |
-| 0.01 m | 0.0038 m | 564.5 m |
+| A bit | 0.10 m | 183 m |
+| Completely | **0.004 m** | **564 m** |
 
-With flow present, the tighter observation helped. Without it, greater trust amplified the failure. This was much more informative than a single good run: the same observation could improve one operating regime and damage another.
+Four millimetres. Or half a kilometre. It’s the same change.
 
-In this right-invariant filter, the world-position update included an attitude-coupling term proportional to the skew matrix of the estimated position. A larger update gain could therefore inject a larger attitude correction. The state correction also rotated velocity; without the velocity observation constraining it, position error grew and increased the coupling again. Reducing measurement noise did not repair that observation model.
+In the good case, it’s lovely. In the bad one, every sighting nudged its idea of which way it was *facing*, only a little. But the further away you think you are, the more a small turn moves you. So it was moved, so it thought it was further, so it was moved more. By the end it was in the next district, and it was sure.
 
-That does not mean accurate measurements are inherently dangerous, or that depth and heading should always be disabled when flow disappears. It identifies a failure in this implementation and configuration. A mitigation needs to be checked across dropout lengths and recovery, not inferred from the worst row alone.
+If I’d only tested the left-hand column I’d have put it on the robot. I’d have been so pleased. “Trust it more: thirty times better.”
 
-## Two claims I had to take back
+<Pull>I’d rather keep the experiment that changed my mind than only the opinion I ended up with.</Pull>
 
-The preceding commit had called landmark fixes a 508-fold rescue of the no-flow failure. That result relied on starting the estimator at exactly the true position. Once the harness supplied the initial error the estimator's uncertainty allowed, the apparent cure did not generalise. At nonzero launch errors, position fixes did not reliably rescue that regime.
+## The one before that
 
-The timing claim also changed: the earlier text said an early fix was worth much more than frequent fixes. Both commits are from **23 September 2026**, minutes apart, not two independent campaigns. Extending the harness changed the conclusion; it did not improve the filter algorithm between the two reports.
+There’s one more to own up to. In the same commit I’d said that seeing landmarks *rescued* the robot when it lost its speed. 508 times better! I’d written the number down.
 
-<Pull>I would rather keep the experiment that changed the advice than quietly leave only the advice that survived.</Pull>
+I’d started it in exactly the right place. It had nothing to be rescued from. The moment I moved it a little to one side, the rescue stopped working.
 
-## Where the result stops
+That’s two pieces of advice, both with numbers, both confidently given, and both gone the same day. I didn’t change the robot at all. I’d only changed the questions.
 
-The plant's drag was estimated, and this harness omitted currents, vibration and thermal drift. Sensor noise was configured, not identified from this particular physical campaign. Its default used one deterministic seed, and enabling additional measurements consumed more draws from the shared random generator. These are not repeated trials with every other sensor's noise sequence held identical.
+It’s a pretend robot, in a pool with no currents, and it’s one run, with one set of random numbers. So please don’t take 0.06 and go anywhere with it. But I trust the *shape* of it. And I’ve kept both of the wrong ones in the history, next to each other, a few minutes apart.
 
-So I use the results to examine mechanisms and choose stronger tests. I would not use 0.055 m as a promised navigation accuracy, treat 2 Hz of synthetic fixes as achieved camera resection, or plan a real mission as though landmark timing and viewpoint never matter. A moving camera, growing flow-scale error and correlated fixes can change all three conclusions.
-
-Start with [constructing a known truth for the estimator](/notes/scoring-an-estimator-against-a-truth-that-did-not-exist/). For the later measurement problem that this idealised harness does not settle, read [low-cost VIO and the DVL question](/notes/low-cost-vio-and-the-dvl-question/).
+This is [how I built the pretend pool](/notes/scoring-an-estimator-against-a-truth-that-did-not-exist/). And in a real one, [the sightings are late](/notes/low-cost-vio-and-the-dvl-question/).

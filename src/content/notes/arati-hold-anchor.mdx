@@ -15,28 +15,48 @@ sources:
   - { label: "Arati #808: optical-flow and visual-odometry survey", href: "https://github.com/Compasless/arati_ws/pull/808" }
 ---
 
-The [SAUVC run](/notes/arati-water-tests/) used depth and heading control with timed moves. It did not show the robot holding an XY point. The next code changes asked what I would need to see in a log before being willing to make that claim. My work crossed the downward camera, Arati’s ROS 2 manager, and the C++ movement logic on SROT. As of the 20 December changes cited here, this bottom-tracking sequence had been built and tested in software, **not flown in water**.
+Stay there.
 
-## A frame name stopped the measurements before the estimator
+It’s the easiest thing you can ask a person to do. In [the pool](/notes/arati-water-tests/) Arati could hold a depth and a direction, and all the while it was drifting sideways like a man on an airport walkway. It couldn’t tell. It wasn’t looking.
 
-The optical-flow publisher generated `downward_cam` messages. The manager expected `arati` on that input and refused them all. A test building its own message with the manager’s preferred frame hadn’t exercised the producer. I linked the test to the actual message constructor. The same pass found that the scorer silently omitted `move_distance` legs and tried to read `yaw` from a message with `yaw_deg`. The [fix](https://github.com/Compasless/arati_ws/pull/805) added a test with a real MCAP bag and made the forward-camera launch stop starting downward flow by default. These were mismatches between working pieces, not a bad flow algorithm.
+So the next job was to look at the floor. And before any of that went near water I wanted to know what I’d have to see in a log to believe it. This is all tested in software. **It hasn’t been in a pool.**
 
-Capture time matters independently of naming. Use heading for the exposure interval, not the heading when the callback happens. A rotating camera can explain pixel movement without the hull translating. [#807](https://github.com/Compasless/arati_ws/pull/807) also found that a planned 15°/s arc could reject its own observations: with a 240 ms frame baseline, a 0.03 rad inter-frame rotation gate allows about 7.16°/s. A 6°/s turn lasting 15 s preserves the 90° target while staying inside that documented test envelope. It doesn’t prove the water will provide texture or good height measurements.
+## It threw away every message
 
-## A healthy camera can still be slow
+The camera program sent its measurements marked `downward_cam`. The program that needed them was expecting `arati`, and refused every one.
 
-The firmware once reset the 400 ms arrival dwell on every tick lacking a fresh camera observation. With a measurement stamped at the midpoint of its interval, `B`, and delivered `D` later, its age just before the next update is roughly `1.5B + D`. At 160 ms between captures and 20 ms delivery latency, that can cross the 250 ms freshness bar every cycle, even at rest on the goal. I changed the logic to pause rather than reset dwell when stale, require three **distinct** camera observations for a measured arrival, and return a named velocity-loss result if starved.
+There was a test for that. The test wrote its own message, with the name the receiver wanted. It passed for as long as it existed.
 
-| Simulated camera interval | Old completion | Revised completion |
+I made the test use the real sender. While I was there, the scoring program turned out to be skipping one kind of move altogether and asking for a heading under a name nobody used. [Three small fixes](https://github.com/Compasless/arati_ws/pull/805), and every part had been working perfectly the whole time, on its own.
+
+Then the turning. If you spin a camera, the floor slides past even though you haven’t gone anywhere, so you have to subtract the spin. If you turn faster than about 7 degrees a second, though, our own check throws the picture away. I’d planned a curve at 15. [It’s 6 now](https://github.com/Compasless/arati_ws/pull/807), and it takes fifteen seconds, and that’s fine.
+
+## A slow camera isn’t a broken one
+
+To count as “there”, the robot has to be there for 0.4 seconds. If the last picture was too old, it started counting again.
+
+Give it a camera that sends a picture every 160 milliseconds and the last one is always a bit too old, just before the next arrives. So it counts, starts again, counts, starts again. It’s standing on the spot it was sent to, and it will never find out.
+
+Now it pauses instead of starting again, and it wants three different pictures before it believes itself.
+
+| A picture every | Before | After |
 |---|---|---|
-| 120 ms | 0.40 s | 0.40 s, three observations |
-| 140 ms | 0.40 s, two observations | 0.44 s, three observations |
-| 160–240 ms | Still running after 6 s | 0.50–0.80 s, three observations |
+| 120 ms | 0.40 s | 0.40 s |
+| 140 ms | 0.40 s, on two pictures | 0.44 s, on three |
+| 160 to 240 ms | Never | 0.5 to 0.8 s |
 
-This is the [stationary goal fixture](https://github.com/Compasless/srot-control-board/pull/224), not a claimed underwater response time. A short fallback can bridge a missing flow sample, but a velocity model trained on that same camera is not an independent position measurement. The host [uses it once per fresh sample and inflates its variance](https://github.com/Compasless/arati_ws/pull/799) when it fills a flow gap; the model is not allowed to certify a hold by itself.
+[That’s simulated](https://github.com/Compasless/srot-control-board/pull/224), with a robot that isn’t moving. You can play with it at the top of this page.
 
-## Holding and acquiring a new point are different events
+If a picture goes missing it’s allowed to [guess for a moment](https://github.com/Compasless/arati_ws/pull/799). It has to say it’s guessing, and it can’t use a guess to prove it stayed still.
 
-An integrated displacement can exhaust its uncertainty allowance or lose heading or flow. The old implementation could acquire a new origin, keep depth and heading, and still finish a timed hold. In [SROT #225](https://github.com/Compasless/srot-control-board/pull/225) I added telemetry for the anchor ID, reacquisitions, reported displacement uncertainty and most recent capture. Losses carry a cause. The host [publishes that state](https://github.com/Compasless/arati_ws/pull/807) on `/arati/pos_hold`; strict `require_xy` pauses require one unchanged anchor and sufficient report coverage. No telemetry is unknown, not success. The commanded `HOLD` uses the endpoint of the path; pilot release in `POS_HOLD` still deliberately brakes first.
+## The quiet cheat
 
-The 120-second stationary software sweep is revealing: at 0.005 m/s reported velocity standard deviation there was no re-anchor; at 0.020 there were four; at 0.050 there were 29. The injected variable was the **reported uncertainty**, not a measured ocean current. Before claiming an underwater hold I want the same anchor visible through the interval, the capture and gap history beside it, and an independent observation of what the hull did. My [flow survey](https://github.com/Compasless/arati_ws/pull/808) explains why sparse, gyro-compensated flow stays the first path for that evaluation rather than replacing a known interface with an unbenchmarked learned estimator.
+This is the one that bothered me.
+
+If the robot loses track of the floor, it can pick a new spot, hold that, and finish the job. It held perfectly still. It just wasn’t where you left it.
+
+So [every spot has a number now](https://github.com/Compasless/srot-control-board/pull/225), and if the number changes, [it didn’t hold](https://github.com/Compasless/arati_ws/pull/807). If it says nothing, that isn’t a yes either.
+
+I ran it for two simulated minutes, telling it that its own measurements were less and less trustworthy. When they were good it never changed spot. When they were middling it changed four times. When they were bad it changed 29 times, and every one of those used to be a success.
+
+What I want from the pool is one number that doesn’t change, the times the pictures arrived, and somebody watching who isn’t the robot. I looked at [the cleverer ways of doing this](https://github.com/Compasless/arati_ws/pull/808), and I’m starting with the simple one. I know how it breaks.

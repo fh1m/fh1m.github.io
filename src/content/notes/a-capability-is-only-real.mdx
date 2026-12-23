@@ -13,10 +13,15 @@ sources:
   - { label: "Pinned reachability audit, 24 September 2026", href: "https://github.com/Compasless/arati_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md#48-the-standing-rule-no-capability-ships-unreachable" }
   - { label: "ROS launch architecture: actions, inclusion, conditions and runtime entities", href: "https://docs.ros.org/en/lyrical/p/launch/doc/source/architecture.html" }
 ---
+
 import Fig from "@/components/note/Fig";
 import Pull from "@/components/note/Pull";
 
-Loop closure had code, tests and a launch-file connection. The September 2026 source audit found that the connection was in `vision_pi.launch.py`, while the documented bring-up path included `vision.launch.py`. The numerical capability existed. The supported path to it did not.
+There’s a feature called loop closure. If the robot comes back to somewhere it’s been, it should notice, and use that to work out how lost it’s got. It’s a lovely thing to have.
+
+We had it. It was written. It had tests, and they passed. It was even in the start-up file.
+
+It was in *a* start-up file. There were two. The instructions told you to use the other one.
 
 <figure className="wide">
 <svg viewBox="0 0 900 220" role="img" aria-labelledby="rc-t">
@@ -29,49 +34,55 @@ Loop closure had code, tests and a launch-file connection. The September 2026 so
   <rect x="700" y="150" width="170" height="40" rx="4" fill="none" stroke="var(--failure)" strokeDasharray="5 4" /><text x="714" y="175" className="t">loop closure</text>
   <text x="700" y="140" className="d">code ✓ tests ✓ caller ✗</text>
 </svg>
-<figcaption>A conceptual graph of the mismatch recorded in the audit, not the current complete ROS graph. The useful edge is the one from the command an operator actually uses.</figcaption>
+<figcaption>What you type is on the left. Everything it reaches is joined up. Now find loop closure.</figcaption>
 </figure>
 
-It became a recurring kind of defect: a lock ladder outside the selected launch path, a hold time held at zero, a bank storing a position nothing ever passed, a device path read and then ignored. Each case has code that can look reasonable in isolation. The missing part is the relationship between that code and the system people actually start.
+So it had never run. Nobody had taken it out, and nobody’d made a mistake you could point at. If you’d asked me “have you got loop closure?” I’d have shown you the file.
+
+## It wasn’t the only one
+
+Once I knew what it looked like I went round looking for more.
+
+The ladder that keeps hold of a target: not in the start-up file. A setting for how long to hold still: always zero. A memory for where things had been: very good, and nobody ever told it anything. A setting for which device to use: read in, written in the log, ignored.
+
+I’m proud of all of those, separately. Every one of them would have got through a review. You open the file, and it’s good code.
+
+The fault’s in the bit *between* files, and you can’t open that.
 
 <Pull>A capability is only real if the path to it is.</Pull>
 
-## The missing unit is an edge
+## Follow it backwards
 
-Think of the system as a directed graph. There are commands, launch descriptions, processes, subscriptions, callbacks and numerical functions. A capability is reachable only if a valid path connects the supported entry point to the work it claims to perform.
+I used to ask “is it in there?” That’s an easy one. Yes.
 
-That graph depends on configuration. A declared action can remain disabled by a condition; a launched process can be waiting for an input that never arrives; a callback can receive a value that a later stage ignores. A file's existence proves none of those edges. Even a successfully imported module may never do the relevant work.
+Now I start at the end and walk back.
 
-ROS launch makes the distinction explicit: descriptions can be introspected without executing their actions, includes can yield further entities, and substitutions or conditions can be evaluated at runtime. Seeing an action in a description is therefore not the same observation as seeing the capability operate.
+- What would you *see* if this was working?
+- What has to run for that to happen?
+- What do I type to make that run?
 
-The practical questions are small enough to ask during review:
+The good one’s the first. If I pull this out, what stops? If the answer’s “nothing”, then either it’s a very subtle feature or it isn’t on.
 
-- Which documented command reaches this consumer?
-- Which configuration and input make the relevant branch run?
-- What observable result would be absent if that branch were disconnected?
+## Two switches
 
-The last question stops the review becoming a search for matching filenames. It asks for an effect, not a decorative arrow.
+The obvious thing was to add it to the other file as well.
 
-## The fix is a decision, not more code
+Then there are two files with the same switch in them, and one day somebody changes one. That’s how you get here in the first place. So now there’s one file for settings, and everything reads it.
 
-Adding the same switch to the other launch file is tempting. It also creates two places an operator must keep aligned. The repair described by this work uses one deck-editable configuration source, with module defaults and explicit parameter overrides. The supported entry point still has to read that source: moving a value into a new file is not, by itself, an integration.
+Even that’s got a trap in it. If you say “off”, and somebody’s written the code as “use their setting, or else the normal one”, then “off” looks a lot like not saying anything. So it goes back on. “No” and “I didn’t say” aren’t the same, and computers are terrible at that. ([So was our kill switch](/lessons/the-kill-switch-that-said-clear/).)
 
-Configuration precedence needs its own contract. “Not supplied” and an explicit `false` or `0` are different states. A truthiness shortcut can silently replace an operator's deliberate override with a default. The useful behavioural check supplies those distinct states and observes which configuration the consumer uses; it does not merely look for a parameter name in the source.
+<Fig src="/media/lab/config-table-2.webp" alt="Notes listing each feature and the setting that turns it on" caption="Everything it can do, and how you’d turn it on. If it isn’t in here, it’s a rumour." wide />
 
-<Fig src="/media/lab/config-table-2.webp" alt="Archived configuration notes listing loop closure and the sensor roster" caption="The shared configuration notes. Their value depends on the supported bring-up path actually consuming them." wide />
+## Catching the next one
 
-The existing path reports malformed configuration before falling back to defaults. That is better than silently ignoring an edit, but fallback is not automatically the right safety policy for every setting. Some faults should prevent an operation. The choice depends on what the setting controls, not simply on whether the parser can recover.
+There’s a check that goes through and finds any file nobody uses. It isn’t clever. It gets excited about things that are fine. But it’s how you find a good piece of work, sitting in the dark, with all its tests passing.
 
-## A static scan is a lead, not the final measurement
+If something’s in there and isn’t used, it has to say what it’s waiting for. In writing. “I’ll plug it in later” isn’t a thing it accepts.
 
-The audit also looked for modules with no importers. It explicitly excluded launched nodes, `console_scripts` entry points and dynamically loaded missions. Those exclusions matter: a text search for imports would otherwise report legitimate runtime entry points as dead code.
+<Fig src="/media/lab/report-run.webp" alt="A table of results with the conditions beside each one" caption="Same idea for results: what I asked for, what ran, and what I was standing on at the time." wide />
 
-A missing static edge is a reason to investigate. A present edge is only a necessary part of the explanation. It does not show that the right configuration was selected, the required input arrived or the intended output reached its consumer. That is why I keep the source graph, the supported launch exercise and the relevant device measurement separate.
+I’d done it before, too. In [my 2025 folder](/notes/the-2025-workbench/) there’s an obstacle avoider that doesn’t, and a predictor nobody trained. I hadn’t learned it then. I’d just got better handwriting.
 
-The register in the source distinguishes active modules from deferred ones and names the consumer a deferred module is waiting for. A deferred module is still an experiment, not a capability available to the operator. The register is useful only while it reflects that distinction rather than functioning as an exemption list.
+What I want is for somebody else to sit down with the instructions, type what it says, and see it happen. If they need me in the room, we haven’t got it.
 
-<Fig src="/media/lab/report-run.webp" alt="A tabulated, scored run: every number with the conditions that produced it" caption="The ledger habit applied to runs: what was asked, what ran, and the conditions." wide />
-
-The earlier [vision workbench](/notes/the-2025-workbench/) contains the same lesson in another form: a modular folder can define fusion, trajectory prediction and navigation helpers without the default application instantiating them. A larger architecture diagram does not close that gap.
-
-For me, the point of this case is a clearer hand-off. The next person should be able to start from the documented command, follow the selected configuration and find the observable result—not reconstruct a launch ritual from whichever file happens to look most complete. [The reliability essay](/notes/from-worked-once-to-works-every-time/) takes the next step: checking that the guard itself can distinguish a working path from a broken one.
+After that you’ve got to check that [the checks work](/notes/from-worked-once-to-works-every-time/).

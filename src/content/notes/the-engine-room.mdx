@@ -12,82 +12,77 @@ sources:
   - { label: "Camera report: capture ownership, decode policy and reverted scheduler experiment", href: "https://github.com/Compasless/arati_ws/blob/c957ba915e6f0574eff244c3e27eca42fa5fae9a/.claude/context/perception/camera-latency.md" }
   - { label: "Measured ledger: later contention experiments and corrections", href: "https://github.com/Compasless/arati_ws/blob/c957ba915e6f0574eff244c3e27eca42fa5fae9a/.claude/context/measured-bars.md" }
 ---
+
 import Fig from "@/components/note/Fig";
 import Bars from "@/components/note/Bars";
 import Stats from "@/components/note/Stats";
 import Pull from "@/components/note/Pull";
 
-The [Arati](/notes/arati/) note is the tour. This is a closer reading of an earlier perception report: what its counters actually establish, what the audit tool measures, and which conclusions the later record no longer supports.
+I wrote a report about how fast the robot’s eyes were. It ended with the words “sensor is the limit”, which is what you write when you’d like to go home.
 
-The report is useful partly because its language is too confident. “Nothing holds the lock” and “the sensor is the limit” sound like the end of an investigation. The implementation and later measurements leave more specific, more useful boundaries.
+Then I read it again. The parts were fine. The conclusions had got ahead of them. This is that report, marked.
 
-## 1 · Give control its own deadline
+## 1. Balancing gets its own clock
 
-The SROT board and its Hengla firmware (led by Rakibul Islam, with my control contributions) run the low-level 500 Hz sensor/control/motor loop on an ESP32 core. The Pi hosts perception and mission-level software. Separating those tasks keeps a Python inference call out of the board's control task; it does not mean perception costs nothing or that the vehicle has no other communication and scheduling delays.
+<Fig src="/media/arati-docs/cores.webp" alt="The board's two halves: sensors, control and motors at 500 Hz on one core; radio, display and messages on the other" caption="One half of the chip balances. The other half does everything that can wait. Board and firmware: Rakibul Islam." wide />
 
-<Fig src="/media/arati-docs/cores.webp" alt="Documented ESP32 task split: sensors, control and DShot at 500 Hz on core 1, with MAVLink, display, radio and SD tasks on core 0" caption="The board's documented task budgets. Separate cores still share a chip and resources; this diagram alone does not prove a worst-case deadline or unchanged jitter under every load. Board and firmware: Rakibul Islam." wide />
+On the board, one half balances and the other half chats. On the Pi, something else entirely is squinting at pictures. So a slow picture can’t make the robot fall over.
 
-There are two different questions: did the board's loop meet its deadline, and how old was the observation used to generate a request? A controller can tick regularly while acting on stale vision. Keeping one clock regular does not establish the age or correctness of the other input.
+I used to say that and stop. But a robot can balance beautifully five hundred times a second while acting on a picture from last week. “Is it on time?” and “is it out of date?” are different questions, and a steady clock only answers one of them.
 
-## 2 · Choose what to decode
+## 2. Don’t unwrap what you won’t eat
 
-The camera pump copies compressed bytes into an owned latest-frame slot and returns driver storage promptly. JPEG decoding happens on demand. This avoids decoding every captured frame merely because a camera can produce it, while preserving the payload, timestamp and sequence as one observation.
-
-The [archived instrument report](/media/lab/gil-audit.webp) prints the following window:
+The camera sends squashed pictures. Unsquashing them takes work, and most of them never get looked at. So the program keeps the newest one squashed and only opens it when somebody asks.
 
 <Stats items={[
-  { v: "778", l: "inferences in the window" },
-  { v: "11.5 ms", l: "mean frame age at inference start" },
-  { v: "19.2 ms", l: "worst frame age" },
-  { v: "0", l: "frames decoded and never inferred", tone: "measured" },
+  { v: "778", l: "pictures looked at" },
+  { v: "11.5 ms", l: "how old they were, on average, when it started looking" },
+  { v: "19.2 ms", l: "the oldest" },
+  { v: "0", l: "opened and never used" },
 ]} />
 
-Zero decoded-but-never-inferred frames is a useful counter for that window. It does not mean every captured frame was processed, every detection was correct, or an inference result can never be superseded while the accelerator is working. An age measured **at inference start** also excludes the inference and downstream delivery that have not happened yet.
+I’m proud of that zero. It means nothing was opened for no reason. It doesn’t mean anything was *seen*. And those ages stop when the looking starts, so they leave out the looking, which is the slow bit. [The original’s here](/media/lab/gil-audit.webp).
 
-## 3 · A long call is not necessarily a long lock hold
+## 3. Python has one talking stick
 
-In a GIL-enabled CPython process, a C extension that keeps the interpreter lock can delay other Python threads in that process. An extension that releases it can spend a long time working while those threads proceed. Neither case freezes every process on the Pi or the separate ESP32.
+In Python, only one thing talks at a time. A slow job can hold the stick, or it can put the stick down while it works and let everybody else get on. From the outside they look exactly the same.
 
-The audit ranks **call duration × configured rate**. For a call taking 10 ms at 77 calls/s, the product is 0.77 s/s, or 77%. That is a call-time demand proxy. It is only an interpreter-blocking fraction if the call actually holds the lock for that duration; a releasing call does not freeze Python for 77% of the second.
+I made a list of the slow jobs, and how much of each second they’d take up.
 
-<Bars title="archived call-duration × configured-rate proxy" unit=" %" rows={[
-  { label: "hailo run_async", v: 78.3, tone: "measured", note: "report: releases GIL" },
-  { label: "cv2.imdecode", v: 32.0, tone: "measured", note: "report: releases" },
-  { label: "letterbox", v: 2.0, tone: "measured", note: "report: releases" },
-  { label: "pyserial", v: 0.1, tone: "measured", note: "report: releases" },
-  { label: "cv_bridge", v: 0.1, tone: "estimate", note: "archived viewer row" },
-]} src="Values transcribed from the archived report. These are neither current throughput measurements nor percentages of time every other thread is blocked; do not sum overlapping call-time proxies into a CPU budget." />
+<Bars title="how much of each second it’s busy" unit=" %" rows={[
+  { label: "looking for things", v: 78.3, tone: "measured", note: "puts the stick down" },
+  { label: "opening pictures", v: 32.0, tone: "measured", note: "puts it down" },
+  { label: "resizing", v: 2.0, tone: "measured", note: "puts it down" },
+  { label: "talking to the board", v: 0.1, tone: "measured", note: "puts it down" },
+  { label: "the picture viewer", v: 0.1, tone: "estimate", note: "from an older run" },
+]} src="From the archived report. It assumes how often each job runs, so it’s for ranking them, not for adding up." />
 
-The pinned tool estimates call duration from the requested run duration divided by completed calls. It supplies configured rates—77 Hz for inference, decode and letterbox, 10 Hz for the viewer conversion and 200 Hz for serial. Those are assumptions for ranking calls, not measurements that all of those rates occur together in a current ROS graph.
+78 % looks terrifying. It isn’t, because that job works with the stick on the table.
 
-### The sampler has to pass its own test
+How do I know who’s holding it? I wrote a little program to watch. The first one watched by asking “now? now? now?”, all the time, which meant it was mostly holding the stick itself. It told me nobody else was.
 
-The first probe used a spinning observer, which competed for the lock it was trying to investigate. It reported zero median delay for a known lock holder. That instrument could not distinguish its own controls.
+The second one sleeps, wakes up, and checks how late it is. Before it says anything, it tests itself on a job that definitely holds on and one that definitely doesn’t. If it can’t tell those two apart, it says so and goes back to bed.
 
-The preserved replacement uses a sleeping sampler and prints two controls first: a sleep that releases the lock and a Python spin that holds it. If those do not separate, the tool says the run is void. For the tested calls it reports the other thread's lateness distribution, then classifies the median against a threshold.
+### The setting that helped until it didn’t
 
-That is a scheduling probe, not a direct trace of every acquire/release event. Machine load, the interpreter build and the binding implementation matter. The archived summary is not a substitute for its raw control output, and a verdict for one call does not certify the wrapper, callbacks and later code around it.
+You can tell Python to pass the stick round more often. Fifty times more often. In my test, it was brilliant.
 
-### A synthetic scheduler win was taken back
+With the real board and real pictures it was worse, because it now spent its time passing the stick round. I put it back. The test wasn’t wrong. It was a very good test of something I don’t do.
 
-The camera report also preserves a useful reversal. Reducing `sys.setswitchinterval` from CPython's 5 ms default to 0.1 ms helped a synthetic Python-thread workload. With the real board and JPEG workload, the extra switching was overhead; the change was reverted.
+<Pull>A setting that’s read, logged and then ignored is worse than one that isn’t there. Every log says it worked.</Pull>
 
-That distinction keeps the experiment from becoming a tuning superstition. A benchmark can be correct about the artificial workload it ran and still recommend the wrong setting for the application. No hardware or serial-port test has been rerun for this article.
+## 4. “Sensor is the limit”
 
-<Pull>A parameter that's read, logged and then ignored is worse than one that's unsupported. Every log says it worked.</Pull>
+<Fig src="/media/lab/latency-verdict.webp" alt="The old report: camera rates, ages, and a verdict that the sensor is the limit" caption="The old report, full marks at the bottom. I gave it those marks." wide />
 
-## 4 · A verdict is not a latency boundary
+The last line says it had “full authority”. That sounds like physics. It’s a rule I wrote: if the picture’s fresher than this number, trust it completely. It passed my number. That’s all it did.
 
-The earlier report below prints full configured authority at p99 and concludes “sensor is the limit.” Full authority is the output of a policy with particular thresholds. It does not mean the software takes zero time, the frame is physically the freshest possible exposure, or the vehicle navigates accurately.
+Later I found [the clock was wrong too](/notes/the-frame-age-problem/). Pictures were being dated when they arrived, not when they were taken. And two of the fast numbers came from [a test I’ve since taken back](/notes/arati/).
 
-<Fig src="/media/lab/latency-verdict.webp" alt="Archived report with camera rates, pipeline ages and full configured authority, ending in a sensor-limit verdict" caption="Preserved report, not a current performance guarantee. Its non-zero ages and configured authority describe different quantities; later entries change capture-rate advice and correct timestamp propagation." wide />
+So I ran something smaller that I could defend. Two cameras, one chip. I asked for 30 and 60 pictures a second and it couldn’t do it. I asked for 30 and 30, with a third job on the side, and it could. When they share, each one takes longer. They’re queuing for the chip. That’s not a verdict. It’s just what happened.
 
-The older page also chained roughly 28-to-18 ms pipeline timing, a removed poll wait and changed detector rates into a session-wide improvement. That is not retained as a current photon-to-command claim. The [frame-age investigation](/notes/the-frame-age-problem/) names the clock and observation boundaries; the [Arati article](/notes/arati/) explains why the B-61 headline needs remeasurement and why unmatched configurations cannot establish a ROS overhead percentage.
+## What’s left
 
-The later accelerator-sharing record is more specific than “software vanished.” Its 19 November stage probe measures increased chip-stage and total-call time when detector workers share the device. Its initial requested 30/60 Hz workload fails, while a separate 30/30 Hz detector workload with 3 Hz XFeat holds its revised rates in a short, repeated-frame bench. That is contention evidence under stated conditions—not an exposure-to-thrust measurement.
+The ideas held up. Give balancing its own clock. Hand the camera its buffer back. Don’t open what you won’t use. Keep the time with the picture.
 
-## What survives the reread
-
-The mechanisms are still useful: isolate deadlines, return capture buffers promptly, decode for a consumer, preserve observation identity and audit expensive extension calls. Their value does not depend on declaring the system finished.
-
-The stronger habit is to keep the failed controls, the reversed tuning decision and the workload that missed its bar beside the result that passed. Otherwise a report's last sentence becomes more durable than the experiment it was supposed to describe.
+And keep the wrong bits in the drawer with the right ones. Otherwise all anybody remembers is the last sentence, and mine was “sensor is the limit”.

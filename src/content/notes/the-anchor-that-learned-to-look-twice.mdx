@@ -11,64 +11,64 @@ heroAlt: "The torpedo board underwater with its openings detected"
 sources:
   - { label: "Pinned frozen-reference, bank-policy and visual-audit records", href: "https://github.com/Compasless/arati_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md" }
 ---
+
 import Fig from "@/components/note/Fig";
 import Bars from "@/components/note/Bars";
 import Pull from "@/components/note/Pull";
 
-The guard read `not self._anchor.has_reference`. The anchor took a reference when it first saw the target and then kept comparing against that photograph. On the archived torpedo clips, the match weakened as the view changed:
+The robot sees a target and takes a photograph of it. From then on, it finds the target by comparing what it sees with the photograph.
 
-<Bars title="inliers against one frozen reference" rows={[
-  { label: "mirpur_torpedo · +1 s", v: 189, tone: "measured" },
-  { label: "mirpur_torpedo · +8 s", v: 24, tone: "estimate" },
-  { label: "mirpur_torpedo_1 · +1 s", v: 69, tone: "measured" },
-  { label: "mirpur_torpedo_1 · +8 s", v: 12, tone: "failure", note: "below the 15-inlier locate bar" },
-]} src="Archived fixed-reference comparisons. These counts describe geometric agreement, not physical pose accuracy or a calibrated identity probability." />
+It works well, for about a second.
 
-A fresh reference could recover stronger matches without changing the descriptor network. That suggested a useful question: was the apparent model limit actually a limit of the views I allowed it to remember?
+<Bars title="points that match the first photograph" rows={[
+  { label: "first clip, 1 second later", v: 189, tone: "measured" },
+  { label: "first clip, 8 seconds later", v: 24, tone: "estimate" },
+  { label: "second clip, 1 second later", v: 69, tone: "measured" },
+  { label: "second clip, 8 seconds later", v: 12, tone: "failure", note: "it needs 15" },
+]} src="Real torpedo-board footage, measured afterwards." />
 
-## Several photographs, one feature backend
+It’s swimming *towards* the thing. Eight seconds later it’s much bigger, and off to one side, and lit differently. And we’re still holding up the photo from the car park.
 
-`CheckpointBank` composes the existing `Anchor` rather than inventing another feature matcher. References keep their image features and geometry; the bank decides which to query, retain and replace. Its early five-slot capacity came from a prototype, not from a measured optimum.
+I’d thought the matcher wasn’t good enough. It was fine. There’s one line of code that says “if we haven’t got a photo, take one”. Well, we’ve got one. So it never took another.
 
-The relevant variable is not merely reference age. A target can change scale, viewpoint or visible region as the vehicle approaches it. A distant full view may give few usable correspondences when a close crop fills the camera. Several suitable references can cover that change, provided that searching them stays affordable and that an incorrect view does not become trusted memory.
+## An album
 
-This is also why an inlier count needs a picture beside it. A high count can describe background structure rather than the intended prop. A homography can be consistent with a wrong region. I need to see the projected quadrilateral and surviving correspondences, not just the largest number in a table.
+So I gave it an album. As you get closer, take more. When you’re looking for the thing, try a few.
 
-<Pull>A table of inlier counts says a match is consistent. It does not say what was matched.</Pull>
+I ran it on the clip, and it was hopeless. Close up, with the board filling the whole picture, it said it didn’t recognise it.
 
-## The visual check found three defects
+The numbers said seven matches. Eight matches. They don’t tell you anything, numbers like that. So I drew it. I had it draw every photo it was trying, and every match, and the outline of where it thought the board was, on top of the video. Then I sat and watched it be wrong.
 
-The audit tool overlaid the matched quadrilateral, warped annotations, correspondences and identity verdict on real footage. The close-range torpedo views were the revealing ones: the board filled the image, yet the bank refused them at seven or eight inliers because it had not acquired a suitable reference.
+<Pull>A number tells you it matched. It doesn’t tell you what.</Pull>
 
-The source audit found three separate admission problems:
+There were three things, and they were all about getting *into* the album.
 
-1. **The confidence floor refused most candidate views.** `CONF_FLOOR = 0.60` rejected 10 of 13 candidates on footage whose detector median was 0.49. The candidate-selection rule was excluding views before the geometric checks could help.
-2. **A thin bank was asked to judge its own bootstrap.** Agreement was required before the bank had enough different references to establish it. This repeated a condition addressed in the older `dino_idea_v12.py`: its rejection gate only became active once more than two templates existed. Porting the first-reference exception had missed the thin-bank case.
-3. **A healthy match prevented new coverage.** The stale policy enrolled only after a match became bad. While the current view still matched, the bank failed to collect views it would need later. By the time a close view failed, the missing evidence could not be recovered from memory.
+**It was too fussy.** A photo only went in if the detector was 60 % sure. On that footage it’s usually about 49. So it turned down ten out of thirteen.
 
-The corrections lowered the candidate floor to 0.25, delayed the agreement requirement until three references existed, and admitted useful candidates while capacity remained. The lower floor was not proof that weak detections were reliable identities: geometric agreement, the detector class and a separate 40-inlier recognition bar still had distinct jobs.
+**It wanted a second opinion.** A new photo had to agree with the ones already in there. There weren’t any in there. I’d had this exact bug a year before, in [the `dino` folder](/notes/the-2025-workbench/), and I’d fixed it, and then I’d written it again.
 
-## What changed on the recorded clip
+**It waited until it was lost.** It took a new photo when the old ones stopped working. By then it’s lost! It can’t see the thing. It can’t take a picture of it. You’ve got to take them while everything’s going well, and that’s when nobody thinks of it.
 
-The archived protocol enrolled on the first third of the clip and evaluated on the rest:
+## Better
 
-| Policy | References retained | Frames with an asserted identity | Median inliers |
-|---|---:|---:|---:|
-| Original policy | 1 | 0% | 0 |
-| Stale-only after the admission fixes | 5 | 26% | 23 |
-| Stale plus scale coverage | 5 | 26% | 23 |
-| Enrol while there is room | 11 | 33% | 27 |
+| | Photos kept | Recognised it |
+|---|---:|---:|
+| Before | 1 | 0 % |
+| Less fussy | 5 | 26 % |
+| Takes one whenever there’s room | 11 | 33 % |
 
-That is completed replay evidence for a better admission policy on this clip. It is not a 33% field identity-accuracy score. Assertion frequency needs negative examples and independently labelled identity to establish false recognition; more assertions alone can be worse if they are wrong.
+That’s one clip. And it’s how often it *said* it recognised it. I’d need a lot of things that aren’t torpedo boards before I could tell you how often it’s right.
 
-There was another correction worth keeping. An early scale-coverage comparison appeared to halve performance because the harness implemented the policy backwards: it skipped covered views instead of treating an uncovered scale as an additional reason to enrol. Once corrected, scale coverage was neutral on this clip. Its benefit in the production admission path remained unmeasured.
+There was a fourth idea, about taking photos at different distances. I tried it, and it was terrible. It halved everything. Then I found I’d written it backwards: it was carefully avoiding the distances it hadn’t got. The right way round, it made no difference at all. I’ve kept that in. I was very nearly about to tell people it was a bad idea.
 
-<Fig src="/media/arati-docs/hud_murky.webp" alt="The archived operator display with a gate detection in murky water" caption="Operator-view context from the same archive. The audit went beyond the box to inspect which image region and correspondences supported a match." />
+<Fig src="/media/arati-docs/hud_murky.webp" alt="The operator's view of a gate in murky water" caption="What you see. I’d been believing this instead of looking underneath it." wide />
 
-## Memory can also preserve a mistake
+## The wrong photo
 
-A bank needs more than a generous capacity. An incorrect detection admitted as a reference can make later matching look self-consistent. Similar props of the same class can defeat a class check, and a strong background match can survive geometric filtering. The source's thresholds are decision rules, not calibrated probabilities that remove those risks.
+The thing with an album is that you can get a wrong one in there. Then it recognises the wrong thing, and it’s very pleased, because it matches the album.
 
-I therefore keep this result scoped to the reference-policy question. It does not establish underwater pose accuracy, solve long-term identity across every disappearance, or prove that a larger bank is always better. The [later target-selection audit](/notes/179-identity-switches/) is a separate case where the proposed identity machinery did not justify its cost to the examined consumer.
+So there are rules, and they’re only rules. A bigger album isn’t a better one. Later I looked at [whether the robot needed to know who’s who at all](/notes/179-identity-switches/), and for that job, it didn’t.
 
-What carries forward is more practical: render what the algorithm believes, give bootstrap and mature-memory states different rules, and evaluate admission changes against the future views they are meant to serve. Profiling that same bank found another concrete problem—[recomputing the query features five times](/notes/the-bank-that-ran-the-backbone-five-times/).
+But I still do the drawing. When something’s wrong with a robot I don’t want to know its score. I want to see what it thinks it’s looking at.
+
+Then I timed the album, and [it was doing everything five times](/notes/the-bank-that-ran-the-backbone-five-times/).

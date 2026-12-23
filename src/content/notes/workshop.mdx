@@ -5,8 +5,8 @@ date: "2026-11"
 series: machines
 part: 7
 kind: project
-hero: /media/notes/start-page-2023.webp
-heroAlt: "October 2023: a black new-tab page with a large clock on a tiling-window desktop"
+hero: "/media/own/den-duo.webp"
+heroAlt: "Two of the Den’s screens, one above the other, both very pink"
 sources:
   - { label: "start-page", href: "https://github.com/fh1m/start-page" }
   - { label: "Tilde Enhanced by Ozenc Bilgili, the template", href: "https://github.com/ozencb/tilde-enhanced" }
@@ -19,136 +19,102 @@ sources:
   - { label: "The editor's actual environment resolver", href: "https://github.com/fh1m/.dotfiles/blob/main/home/.config/nvim/lua/sensei/environment.lua" }
   - { label: "Sensei guests: sources, original writing and staged dialogue", href: "https://github.com/fh1m/.dotfiles/blob/main/docs/digital-den/SENSEI-GUESTS.md" }
 ---
+
 import Fig from "@/components/note/Fig";
 import Gallery from "@/components/note/Gallery";
 import Pull from "@/components/note/Pull";
 import Explore from "@/components/note/Explore";
 
-The oldest pictures here are not of robots. They are screenshots of my editor: July 2022, then October, with another arrangement of buffers, colours and status lines. The control panels came before the underwater team.
+The oldest pictures on this site aren’t of robots. They’re of my text editor.
 
-In October 2023 there was a browser start page: mostly a clock, a box to type into and shortcuts to the places I kept opening. The current workbench is considerably less restrained. Two machines have names, five panels have jobs, the desktop has a companion, and there is still usually a terminal in the middle of it.
+July 2022. Then October, with the panels moved about and different colours. I took photographs of it as it grew. Other people have children.
 
-These belong in the same record as the vehicles. They are the surroundings in which the code gets written, a derivation stays open, a test carries on running, or an evening disappears into a tool that was supposed to save five minutes.
+This is about the desk: the editor, the new tab, two computers with names, and the small creature who lives on the desktop. None of it’s ever won anything. Every robot here was written on it.
 
-## 2022: an editor as a time capsule
-
-The [nvim-pde archive](https://github.com/fh1m/nvim-pde) calls itself a personal development environment. Its README is mostly dated screenshots; the configuration and plugin locks are preserved too. It is a Neovim configuration, not a new editor implementation.
+## 2022: the editor
 
 <Gallery items={[
-  { src:"/media/notes/nvim-2022-07-05.webp", alt:"The July 2022 Neovim setup with split buffers, completion and a colourful status line", caption:"5 July 2022. Ranger's source is open in my editor; it is not code I am claiming to have authored." },
-  { src:"/media/notes/nvim-2022-10-12.webp", alt:"The October 2022 Neovim setup with a changed arrangement of buffers and theme", caption:"12 October 2022. Another dated view of the same habit." },
-]} credit="Preserved screenshots from github.com/fh1m/nvim-pde." />
+  { src:"/media/notes/nvim-2022-07-05.webp", alt:"My Neovim setup in July 2022, with split panes and a colourful status line", caption:"July. (The code that’s open is Ranger’s. I was reading it.)" },
+  { src:"/media/notes/nvim-2022-10-12.webp", alt:"My Neovim setup in October 2022, rearranged with a different theme", caption:"October. Completely different, as you can see." },
+]} />
 
-An editor screenshot records a different kind of progress from a release. Completion, file navigation, syntax parsing, diagnostics and a status line have to agree about the buffer under the cursor. They look like one interface, but they are separate pieces with separate configuration and failure modes.
+It’s Neovim, which is an editor you have to build yourself, out of other people’s bits, for ever. [There are seven of these screenshots](https://github.com/fh1m/nvim-pde), and I must have thought every one of them was the last.
 
-That separation is useful to understand. A language server provides language-specific analysis; the editor is its client. A plugin manager installs editor extensions. A tool installer finding a Python executable does not establish that the language server, debugger and test runner are using the Python environment in which the project actually works.
+I thought I was choosing colours. What I was really doing was finding out that “the editor” is about nine programs that have agreed to look like one, and that they stop agreeing on a Tuesday. That’s been more useful than the colours.
 
-The older screenshots are worth keeping without pretending every old choice was an architectural breakthrough. They show the setup I was using before Duburi, before a robotics workbench needed containers and serial devices, and before the same environment had to work on more than one machine.
+## 2023: the new tab
 
-## 2023: a new tab that takes a key
+Every time you open a new tab, you’re about to go somewhere. So I made mine a clock and a box, and you type where.
 
-The start page began with [Ozenc Bilgili's Tilde Enhanced](https://github.com/ozencb/tilde-enhanced). I changed its keys and configuration for my own routes around the web; the template deserves its credit.
+<Fig src="/media/notes/start-page-2023.webp" alt="The 2023 start page: a large clock on a dark tiled desktop" caption="October 2023." wide />
 
-<Fig src="/media/notes/start-page-2023.webp" alt="The October 2023 start page, showing a large clock on the old tiling-window desktop" caption="October 2023, on the old bspwm setup. A period image, not a reconstruction made for this site." wide />
+It’s built on [Ozenc Bilgili’s Tilde Enhanced](https://github.com/ozencb/tilde-enhanced), with my own keys. `g` is GitHub. `g:kalman filter` searches GitHub. `r/r/robotics` goes straight there. There are 21 of them, and the average one’s 1.38 letters long. I worked that out. Nobody asked.
 
-The idea is small enough to learn in a minute. An exact key opens a saved destination. A colon asks that destination to search; a slash asks for a path. Across the 21 shortcuts in the repository, keys average 1.38 characters against 13.3 characters for their domains. Those are lengths in a configuration, not a measured productivity gain.
-
-The parser's interesting part is precedence. A URL must not become a search just because it contains punctuation. `d` and `dc` must remain different keys, not competing prefixes. A search argument can contain another colon or an ampersand without accidentally becoming part of the URL's control syntax.
-
-| Input | Interpretation |
+| You type | You get |
 |---|---|
-| `g` | The saved GitHub destination |
-| `g:kalman filter` | GitHub search, with the query URL-encoded |
-| `r/r/robotics` | The Reddit origin plus `/r/robotics` |
-| `dc/help` | The Discord origin plus `/help`, replacing its saved `/app` path |
-| `example.org` | A URL; the original parser supplies `http://` when no protocol is present |
-| Unrecognized text | The default web search |
+| `g` | GitHub |
+| `g:kalman filter` | GitHub, searching |
+| `r/r/robotics` | Reddit, the robotics bit |
+| `dc/help` | Discord’s help page |
+| `example.org` | example.org |
+| anything else | a normal search |
 
-The distinction between a saved URL and its origin matters. Appending `/help` to `https://discord.com/app` would produce `/app/help`; the original parser strips the saved path first. It is a small interface contract, and easy to get wrong in a friendly-looking preview.
+<Explore bench="query" title="Try it" hint="dc/help, or g:camera & motion" caption="Nine of the keys. It tells you where it would have gone. It doesn’t go." fallback="An exact key opens a place. key:words searches it. key/path goes to that page. Anything else is a search." />
 
-<Explore bench="query" title="Try the shortcut grammar without leaving the page" hint="Try dc/help, g:camera & motion, or r/r/robotics" caption="A nine-key excerpt of the start page. This shows the chosen rule and destination; it does not open a website, submit a search or record what you type." fallback="An exact key chooses a saved destination. key:query searches it; key/path starts at its origin. Unrecognized text falls back to web search." />
+It’s harder than it looks. `d` and `dc` are different places. A web address is full of colons and slashes that don’t mean what mine mean. If somebody searches for “camera & motion”, that & had better not get loose.
 
-There are useful rough edges in the old implementation. Raw URLs and exact keys are checked before the trimmed search/path forms, so whitespace is not treated identically in every branch. The example above preserves that behaviour rather than advertising a cleaner grammar than the source implements.
+And from 2023, for years, the box said DuckDuckGo and searched Google. I’d changed one and not the other. It worked perfectly the whole time, and it was lying to me every day. The label says Google now.
 
-During the later clean-up I also found a less mathematical mismatch: the default search had been labelled DuckDuckGo while pointing to Google since 2023. The label says Google now. A configuration can be technically functional and still tell the wrong story about what it does.
+<Fig src="/media/notes/start-page-search.webp" alt="The start page with g:kalman filter typed in" caption="Going to GitHub without going to GitHub." />
 
-<Fig src="/media/notes/start-page-search.webp" alt="The start page with g:kalman filter entered" caption="Searching GitHub without going to GitHub first." />
+## The Den
 
-## The Den: the workbench gets a home address
+**Arete** is the laptop. **Homie** is the PC that stays home. Put them together and it’s five screens and one keyboard.
 
-**Arete** is the laptop. **Homie** is the home PC. Docked, the arrangement has two external displays, the laptop display, its ScreenPad and Homie's display. It is two computers sharing a workbench, not one machine with a magically larger pool of memory or GPU RAM.
+<Fig src="/media/den/den-layout.webp" alt="The five screens of the Den, across two computers, with a small illustrated figure typing" caption="Who sits where. The screens are real. The pink lines and the typist are drawn." wide />
 
-<Fig src="/media/den/den-layout.webp" alt="Illustrated arrangement of the two-host, five-panel Digital Den, using real application captures with pink input routes and an illustrated avatar" caption="The Den's physical arrangement and application roles. The application captures are real; the connecting routes and avatar are illustrative. Open the original to read the small panels." wide />
+It’s very pink. I’ve thought about that, and it’s staying.
 
-The panels have different jobs. Code and review can stay on the main display while a derivation and its experimental Canvas remain above it. Documentation, calendar and weather have another place; the ScreenPad can hold a file picker, a USB check or a short result without taking over the main workspace. Homie has its own graphics, storage and host policy.
+The screens have jobs. Code goes on the big one. Whatever I’m trying to understand goes above it, so I have to look up at it. The little strip gets the short things. Homie has its own work and gets on with it.
 
-This is the grown-up version of the old screenshots, but it is still a personal desktop. The hot pink is allowed to be hot pink. Music, wallpaper and a small illustrated colleague do not have to disappear just because a terminal contains robotics code.
+[All of it’s in Git](https://github.com/fh1m/.dotfiles/blob/main/docs/architecture.md): the bars, the menus, the colours, the keys. If the laptop goes in the river, the desk doesn’t. (The passwords aren’t in there.)
 
-## What actually draws the desktop
+## Which Python?
 
-The [architecture map](https://github.com/fh1m/.dotfiles/blob/main/docs/architecture.md) separates responsibilities that a screenshot makes look like one application:
+If you do robots you have about four Pythons. The editor finds one. The tests use another. The debugger’s found one in a cupboard somewhere. All three are perfectly happy, and none of them’s the one the robot uses.
 
-- **Hyprland, the compositor,** places application windows and manages the physical displays and workspaces.
-- **Quickshell, the shell,** draws the bars, dropdowns, launcher, notifications and overlays. Screen-specific surfaces are created per output rather than assuming every monitor has the same geometry.
-- **QML services** hold shared state and adapt system sources. The open panel and its location belong to shared shell state, not a separate contradictory copy in every button.
-- **The working applications** remain applications: a light terminal, persistent tmux sessions, Neovim, Obsidian, browsers and project tools.
+So there’s [one place that decides](https://github.com/fh1m/.dotfiles/blob/main/home/.config/nvim/lua/sensei/environment.lua), and everybody asks it. There’s also a command that tells you which one it picked, because it sometimes picks wrong, and I’d rather know than be reassured.
 
-This boundary explains a practical design choice. A desktop panel can request a workspace change, but it should not become an alternative window manager. A calendar can be part of the shell without making a terminal session depend on the calendar being healthy. The code, the reasoning and the surrounding controls can share a visual language without sharing every failure.
+<Fig src="/media/den/arete-main.webp" alt="Neovim and a terminal beside Arati's repository, with a sum being checked" caption="A normal evening." wide />
 
-The public tree also distinguishes configuration from machine state. Shared files are rendered for the selected hardware profile; replaced files are backed up. Credentials, selected vaults and private pairing state do not become portable merely because the visible desktop is in Git.
+## Where’s my mouse?
 
-## One Python, or three disagreeing tools
+You push the pointer off the top of the laptop and it lands on the other computer. It’s wonderful. Then one day the other computer’s asleep, and your mouse is in there.
 
-One of the more consequential parts of the current editor is not visible in a screenshot: [`environment.lua`](https://github.com/fh1m/.dotfiles/blob/main/home/.config/nvim/lua/sensei/environment.lua).
+So I worked on getting back before I worked on going. Tap Ctrl twice and it shows you where it is. Three times and it comes home. There’s one more, for emergencies, that drops everything. If a screen’s unplugged, that edge turns back into a wall.
 
-A robotics repository may be opened on the host while its dependencies live in a virtual environment or a container. If diagnostics inspect one interpreter, tests launch another and the debugger launches a third, all three tools can be internally consistent and disagree with the program that actually runs.
+You can copy on one and paste on the other, if it’s words or a picture. Anything marked private stays put. Files go the proper way.
 
-The resolver gives these tools one place to ask. An explicit editor selection wins. Otherwise a runnable interpreter in the project profile wins; if that does not resolve, the code checks project `.venv` and `venv` paths, then the active environment or `python3` on the path. Project profiles are matched by root, preferring the most specific matching root.
+I like this bit of the desk most, and there’s nothing to see. It’s only there for when it goes wrong.
 
-There is a detail worth reading in the implementation: a fallback profile can already contain the host interpreter. Merely creating a `.venv` does not therefore guarantee that it will be selected first. `DevInfo` exposes the resolved state; `DevEnvironment` validates a chosen executable and makes the selection explicit. The useful property is inspectability, not an assertion that automatic detection never makes the wrong choice.
+## Zondo
 
-<Fig src="/media/den/arete-main.webp" alt="Neovim and tmux beside Arati's public repository, with a numerical calibration check open" caption="The current workbench, with a source-backed numerical check open beside its repository. This is a desktop capture, not a measurement of a vehicle." wide />
+There’s a small person who lives on the desktop. He’s called Zondo. He finds a corner nobody’s using, types, and wanders about. Now and then he says something. If I need the space, he goes. He can’t see what I’m typing. I made sure of that, and I think he’s relieved.
 
-## Sharing a mouse means designing a way back
+He has [visitors](https://github.com/fh1m/.dotfiles/blob/main/docs/digital-den/SENSEI-GUESTS.md): Feynman, Hotz, Carmack, Karpathy, Jim Keller, Chris Lattner, Paul Graham, Tim Urban, Kanye West and Rick Rubin. When they say something they really said, there’s a link to where. When I’ve made it up, it says so. I’d want that, if it were me.
 
-Moving between hosts sounds trivial until the cursor is somewhere else and the recovery key is being captured by the wrong machine.
+And there’s a radio.
 
-The Den defines physical crossing routes: from the top of the laptop to Homie, or from the right edge of the upper external display, with corresponding return edges. A disconnected configured output disables that edge rather than leaving an invisible destination.
+<Fig src="/media/den/radio-panel.webp" alt="The radio panel: FM controls and a moving picture of the airwaves" caption="It picks up FM, and draws the air. The numbers up the side aren’t calibrated, so don’t build anything." />
 
-The recovery controls are deliberately distinct. Double Ctrl locates the cursor. Triple Ctrl pauses sharing and brings it home. Ctrl+Alt+Esc releases native capture. The receiving machine keeps its own local input usable. These are not decorative shortcut choices; they make it possible to recover when the cross-host convenience is the thing that fails.
+You plug in a stick and an aerial and you can *see* the stations, sitting there in a row, all day, going through your walls. It isn’t for anything. I recommend it.
 
-Clipboard transfer is narrower than “share everything.” The public design supports text and PNG offers, excludes sensitive offers, limits payloads and keeps other formats local. Shared storage has an explicit writable area; older volumes remain read-only. A network disconnect is not a reason to change ownership, reset a repository or erase a disk.
+## The other small things
 
-The same distinction applies to continuity. Tmux preserves a running session while its server lives. Git preserves source history. Encrypted snapshots preserve the selected backup scope. None is a substitute for all the others, and a second drive in the same PC is not protection against losing the PC.
+There’s [an attempt at comma.ai’s puzzle](https://github.com/fh1m/comma-calib-challenge), where you work out how crookedly a camera’s stuck to a windscreen from what the road does. I didn’t finish. But [I’ve been thinking about it since](/notes/turning-a-camera-into-a-sensor).
 
-## A little less solemn
+There’s [a login with no password](/notes/passless), and [a chat you can read until you can’t](/notes/secure-p2p-chat). And two of my oldest projects have new names: Arduino-Vision is [Four LEDs](/notes/four-leds), and Track_and_Predict is [Half a second](/notes/half-a-second).
 
-Zondo is the Den's illustrated deskbuddy. He finds an unoccupied corner, types, wanders and offers short text bubbles. Applications win the space; quiet, fullscreen, lock and reduced-motion rules take precedence. The renderer is separate from the input service and does not need to inspect code, clipboard contents or keystrokes to be a companion.
+[The key-reading code](https://github.com/fh1m/start-page/blob/main/js/queryParser.js) is short, if you’d like a new tab of your own. And [here’s how to get your mouse back](https://github.com/fh1m/.dotfiles/blob/main/docs/digital-den/README.md).
 
-There is also a [Sensei guests collection](https://github.com/fh1m/.dotfiles/blob/main/docs/digital-den/SENSEI-GUESTS.md), drawn from the people named on Arati's own reference shelf: Richard Feynman, George Hotz, John Carmack, Andrej Karpathy, Jim Keller, Chris Lattner, Paul Graham, Tim Urban, Kanye West and Rick Rubin.
-
-Its most important distinction is editorial. Real excerpts keep their sources. Interpretations are labelled as interpretations; original workshop prompts and staged dialogue are not passed off as historical quotations. Zondo's final question belongs to the desktop's writing, not to the visitor's biography. The public validation record also names which host was actually checked rather than treating a shared configuration as proof of deployment everywhere.
-
-The desk has other rabbit holes. Music gets artwork and a queue. A comic can be a research break. The radio panel turns an RTL-SDR receiver into an invitation to look at signals rather than another permanently running dashboard.
-
-<Fig src="/media/den/radio-panel.webp" alt="Readable detail of Homie's RTL-SDR radio panel, showing broadcast FM controls and an uncalibrated relative spectrum" caption="The radio panel, cropped from the real desktop capture so its labels remain readable. The spectrum is explicitly relative and uncalibrated; it is not a calibrated RF power measurement." />
-
-A spectrum separates signal content by frequency; a waterfall adds time so changes have a history. That is a different way of looking at a familiar neighbourhood. The public receiver controls are on demand, with bounded observations and saved receipts—not a claim that the workstation should silently scan in the background.
-
-## A camera question from 2023
-
-The tools archive also contains my attempt at [comma.ai's calibration challenge](https://github.com/fh1m/comma-calib-challenge): recover camera pitch and yaw relative to the direction of travel from dashcam video. It remains a fork and an attempt, not a leaderboard result I can substantiate here.
-
-The question is useful even without a score. Pitch and yaw describe camera alignment, not the car's global position. Image motion mixes camera motion, scene geometry and independently moving objects. A method that treats every moving pixel as an equally good clue has already made a strong assumption about the scene.
-
-That question reappears in the later [camera-as-a-sensor work](/notes/turning-a-camera-into-a-sensor): what has to be known before pixel motion can become a useful physical measurement? The earlier attempt stays in the story because it is part of the thread, not because every old repository needs to be rewritten as a success.
-
-## The other small tools
-
-[Passless](/notes/passless) asks what a login can keep when it does not store a password. [The terminal chat](/notes/secure-p2p-chat) makes the wire traffic visible before and after an authenticated-encryption handshake. [Cipher project](https://github.com/fh1m/cipher-project) is a different kind of exercise: classical ciphers, including recovering a Hill key from known plaintext through matrix arithmetic modulo 26.
-
-The old names are kept reachable too. Arduino-Vision became the [Four LEDs study](/notes/four-leds); Track_and_Predict became [Half a second](/notes/half-a-second). The newer analyses do not make the earlier demonstrations cease to exist.
-
-For the browser tool, read [`queryParser.js`](https://github.com/fh1m/start-page/blob/main/js/queryParser.js) alongside the configuration: the grammar and the chosen destinations are separate concerns. For the current workstation, start with the [architecture map](https://github.com/fh1m/.dotfiles/blob/main/docs/architecture.md), then the [input and recovery guide](https://github.com/fh1m/.dotfiles/blob/main/docs/digital-den/README.md). They explain why the desk looks the way it does, and what happens when part of it is absent.
-
-<Pull>The workbench is allowed to have a personality. It still needs a way to recover.</Pull>
+<Pull>The desk’s allowed to have a personality. It still needs a way home.</Pull>

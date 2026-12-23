@@ -87,3 +87,5 @@
 @media (max-width: 56rem) { .folio ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (max-width: 36rem) { .desk { grid-template-columns: minmax(0, 1fr); } .folio ul { gap: 1.4rem; } .folio li, .folio li:first-child { grid-column: 1 / -1; } .folio li:first-child a { grid-template-columns: minmax(0, 1fr); gap: 1rem; } .folio li:not(:first-child) a { grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1rem; } .folio li:not(:first-child) .plate { --bez: .3rem; } .folio li:not(:first-child) .glass { aspect-ratio: 1; } }
 
 .page .next { margin-inline: 0; }
+/* Drawings inside notes speak in the site's own voice, whatever font they were drawn with. */
+.note .prose figure > svg text { font-family: var(--sans) !important; }

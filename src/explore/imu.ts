@@ -38,11 +38,11 @@ export function mount(root: HTMLElement) {
     const direction = Math.atan2(Math.hypot(sx, sy), sz) * 180 / Math.PI;
     set(win, { x: x(a), width: x(b) - x(a) });
     set(meanL, { x1: x(a), x2: x(b), y1: y(mean), y2: y(mean) });
-    say(`<b>${count}</b> samples in the ${a.toFixed(2)}–${b.toFixed(2)} s selection. |a| mean ± sample SD: <b class="k-measured">${mean.toFixed(4)} ± ${sd.toFixed(4)} m/s²</b>. The mean acceleration vector is <b class="k-estimate">${direction.toFixed(1)}°</b> from +sensor-Z; that is not an independently calibrated board tilt.`);
+    say(`<b>${count}</b> readings between ${a.toFixed(2)} and ${b.toFixed(2)} s. Gravity, according to it: <b class="k-measured">${mean.toFixed(4)} ± ${sd.toFixed(4)} m/s²</b>. The board seems to lean by <b class="k-estimate">${direction.toFixed(1)}°</b>, or the table does.`);
     poke();
   };
   handle(el, "Window start", "me", (px) => [Math.max(L, Math.min(x(b) - 20, px)), B + 22], (px) => { a = ((px - L) / (R - L)) * t[t.length - 1]; stats(); }, [x(a), B + 22]);
   handle(el, "Window end", "me", (px) => [Math.min(R, Math.max(x(a) + 20, px)), B + 22], (px) => { b = ((px - L) / (R - L)) * t[t.length - 1]; stats(); }, [x(b), B + 22]);
-  h("p", { class: "bench-note" }, root, "This 15 September accelerometer fixture is a different session from the reported thirty-minute record. A quiet magnitude trace does not independently establish zero motion, sensor calibration or gyro-bias behaviour.");
+  h("p", { class: "bench-note" }, root, "Real readings, 15 September 2026. Nothing was moving. That’s all it is.");
   stats();
 }

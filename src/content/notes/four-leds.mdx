@@ -7,6 +7,7 @@ part: 2
 kind: regrade
 repo: four-leds
 hero: /media/notes/four-leds-deadband_sweep.webp
+heroInline: true
 heroAlt: "Settling time and failure rate against the size of the buzzer zone, for on/off and dimmed LEDs"
 heroPlot: true
 sources:
@@ -16,103 +17,74 @@ sources:
   - { label: "v2: laptop protocol and Uno firmware", href: "https://github.com/fh1m/four-leds/tree/main/rig" }
   - { label: "Åström and Murray: Feedback Systems, free textbook", href: "https://fbswiki.org/wiki/index.php/Main_Page" }
 ---
+
 import Fig from "@/components/note/Fig";
 import Pull from "@/components/note/Pull";
 import Explore from "@/components/note/Explore";
 
-April 2024. A laptop runs YOLOv5 on a webcam, finds a bottle, and remembers where it sat still for three seconds. Move the camera away and an Arduino lights the way back: red for left, green for right, white for up, blue for down, and a buzzer when you're within ±50 px.
+April 2024. A laptop with a webcam finds a bottle and remembers where it is. Move the camera, and four LEDs light the way back: red for left, green for right, white for up, blue for down. Get within 50 pixels and it buzzes.
 
-It worked on my desk. That was the extent of the evidence then: a demonstration, not a measurement of how quickly or reliably someone could return to the target. The laptop did not move the camera. I did.
+It worked on my desk. I thought I’d built something that aims a camera.
 
-That small distinction changes the project. The detector is the sensor, the LEDs are a display, the person supplies both the interpretation and the motion. I had built part of a control loop, then let the operator quietly supply the parts I had not designed. Looking back at this alongside the later vehicle work is more useful than pretending it was an early autonomous robot.
+I hadn’t. Nothing in it moved. The laptop looked, the lights lit up, and then *I* moved the camera. I was the motor. I’d built three quarters of a control loop and used a person for the rest, and I hadn’t noticed, because the person was me and he was being very helpful.
 
-## What the camera remembers
+## What a light can’t say
 
-The reference is an image position, not a place in the room. If a detected bottle has box corners `(x₁, y₁)` and `(x₂, y₂)`, its centre is `((x₁ + x₂)/2, (y₁ + y₂)/2)`. Compare that centre with the stored reference and there are two errors: horizontal and vertical.
+A light can say left. It can’t say how far. If you’re 51 pixels off or 200 pixels off, it’s the same light, just as bright and just as sure of itself.
 
-This is enough to say which way the target appears to have moved. It does not recover the camera's position, the bottle's distance, or a three-dimensional trajectory. Moving the bottle can change the same image coordinates as moving the camera. A larger bounding box is not, by itself, a calibrated range measurement.
+So you go left. It’s still on, so you keep going. It goes off, and by the time you’ve noticed, you’re past it. Now the other one’s on.
 
-The original ±50 px acceptance zone is a square in image coordinates: both errors must be inside their limits. It is not a 50 px radius. The distinction matters near a corner, where each coordinate can be acceptable even though the distance from the centre exceeds 50 px.
+## I took the person out
 
-Four on/off indicators can communicate direction, including a diagonal through two lights at once. They do not communicate how much motion is left. A target 51 px away and one 200 px away produce the same instruction. The hardware did not prohibit a richer signal; the binary display policy did.
+In 2026 I went back and did it properly, which meant replacing me. The new me is a very simple man. He reacts a quarter of a second late, he moves at a fixed top speed, and his hands shake a bit. He starts somewhere random and gets eight seconds. I made 200 of him.
 
-## Regrading a desk demonstration
+A quarter of a second is a normal sort of number that I picked. I didn’t measure anybody. [He’s all here](https://github.com/fh1m/four-leds/blob/main/fourleds/run.py), if you’d like to make him quicker.
 
-In 2026 I returned to the rig as a human-in-the-loop study. There were no recruited participants and no measured reaction-time distribution. The “person” in the plots is a deliberately simple model, whose assumptions can be read and changed in [`fourleds/run.py`](https://github.com/fh1m/four-leds/blob/main/fourleds/run.py):
+Then I gave him two sets of lights. The 2024 kind, on or off. And a kind that gets dimmer as you get closer.
 
-- **250 ms reaction delay.** A command is acted on 25 simulation steps after it is displayed.
-- **600 px/s maximum motion.** This is image-space speed, not a measured hand speed or a speed in metres per second.
-- **10 ms integration steps.** Each trial lasts eight seconds, with Gaussian velocity noise of standard deviation 25 px/s added separately on both axes at each step.
-- **Random starts.** Each coordinate begins uniformly between −220 and +220 px. There are 200 trials at each zone size; each display mode starts its random generator from seed `2024`.
-- **Held detections.** The LEDs retain the last observation between detection updates. The source requests 15 Hz, but `int(1 / 15 / 0.01)` gives six steps: the implemented period is 60 ms, or about 16.67 Hz. The archived plots include that rounding, not an exact 15 Hz sensor.
+<Fig src="/media/notes/four-leds-deadband_sweep.webp" alt="How often the modelled person fails, and how long they take, for each width of target, with both kinds of light" caption="At ±50 pixels, my 2024 setting, on-off lights fail 191 people out of 200. Dimming ones fail 4. They’re not real people. Nobody was upset." wide plot />
 
-The two policies get the same motion limit, reaction delay and noise model. The on/off policy asks for full speed whenever an axis is outside the zone. The proportional policy scales the command with error, reaching full brightness at four times the zone half-width. Inside the zone, either policy switches that axis off.
-
-That is a comparison of display policies **under these assumptions**, not a finding that real people behave like delayed motors.
-
-<Fig src="/media/notes/four-leds-deadband_sweep.webp" alt="Simulated failure rate and conditional median settling time against buzzer-zone half-width for binary and proportional displays" caption="The original model, rerun from its published source. At ±50 px, 191 of 200 binary-display trials and 4 of 200 proportional-display trials fail the eight-second criterion. These are simulated trials, not people." wide plot />
-
-## What “settled” actually means
-
-The scorer looks at both axes. A trial succeeds only if it spends at least the final second of its eight-second run inside the acceptance square. Its settling time is the first step after the last excursion outside. A brief pass through the centre does not count.
-
-| Zone half-width | On/off: failed within 8 s | Dimmed: failed within 8 s | Dimmed: median among successes |
+| How close is close enough | On-off: failed | Dimming: failed | Dimming: typical time |
 |---:|---:|---:|---:|
-| ±10 px | 100.0 % | 100.0 % | No successes |
-| ±20 px | 99.5 % | 99.5 % | 0.00 s, one success |
-| ±30 px | 97.5 % | 6.5 % | 3.34 s |
-| ±40 px | 97.5 % | 2.5 % | 1.11 s |
-| **±50 px, the 2024 setting** | **95.5 %** | **2.0 %** | **1.04 s** |
-| ±75 px | 81.0 % | 0.0 % | 0.52 s |
-| ±100 px | 0.5 % | 0.5 % | 0.50 s |
+| ±10 px | 100 % | 100 % | nobody made it |
+| ±20 px | 99.5 % | 99.5 % | 0 seconds |
+| ±30 px | 97.5 % | 6.5 % | 3.3 s |
+| ±40 px | 97.5 % | 2.5 % | 1.1 s |
+| **±50 px, what I used** | **95.5 %** | **2.0 %** | **1.0 s** |
+| ±75 px | 81.0 % | 0 % | 0.5 s |
+| ±100 px | 0.5 % | 0.5 % | 0.5 s |
 
-The ±20 px row is a good warning about reporting a median without its denominator. The sole successful dimmed trial has a settling time of zero: it begins inside and never needs to leave. That is not evidence of an extraordinarily fast controller. At ±30 px the successful trials take longer, yet the display is much more useful because almost all the trials succeed.
+To pass, he has to be on target for the whole last second. Waving past it doesn’t count.
 
-Likewise, “failed within eight seconds” does not mean “can never settle.” The run is finite. A zero observed failure rate in 200 trials is not a guarantee either; a different seed, motion model or starting distribution can change it. The small reversal between the ±75 and ±100 px rows is another reason not to turn the table into a universal law.
+Now look at ±20. Zero seconds! Fastest in the table. That’s one man out of 200, and he started on the target and didn’t move. If you ever see an average with no “out of how many” next to it, think of him.
 
-## Why the indicator hunts
+## Why he can’t stop
 
-Before changing a neural network, the arithmetic is worth doing. At 600 px/s with a 250 ms delay, motion continues for roughly **150 px** after the display changes and before the model responds. The original acceptance zone is only 100 px wide.
+It’s one sum. He moves at 600 pixels a second and he’s a quarter of a second late. So after the light changes, he goes another **150 pixels**.
 
-So the model can cross the whole zone while still carrying out the instruction that brought it there. The next observation asks for the opposite direction, but that instruction also arrives late. A bang-bang display has supplied a sign without supplying a braking policy.
+The target’s 100 wide.
 
-<Fig src="/media/notes/four-leds-one_try.webp" alt="Simulated horizontal-error traces for binary and dimmed displays at ±50 px and ±20 px acceptance zones" caption="One illustrative model trial, not an experimental recording of a person's hand. The ±50 px trace shows hunting; the tighter zone also defeats the high-gain proportional policy." wide plot />
+He can go in one side and out the other before he finds out he’s arrived. Then the other light comes on, and he’s late for that as well.
 
-<Pull>The demonstration worked with a person in the loop. It did not establish that the display had taught the person how to slow down.</Pull>
+<Fig src="/media/notes/four-leds-one_try.webp" alt="Side-to-side error over eight seconds, for on-off and dimming lights, with a wide and a narrow target" caption="One go each. With the narrow target, even the dimming lights can’t help him." wide plot />
 
-The estimate `distance ≈ speed × delay` is intentionally rough. Sampling adds another wait; the hand model is not a real wrist; camera motion does not always translate to a constant pixel speed. Its value is diagnostic: the missing time scale is already large enough to explain why simply following the lights can overshoot.
+<Pull>It worked with a person in the loop. I never asked whether it was the person that worked.</Pull>
 
-## Why dimming helps, until it doesn't
+## Dimming helps, until you get greedy
 
-In the model, a dimmer light means a smaller commanded speed. Near the target, the proportional policy is approximately `velocity = −K × delayed_error`. With maximum speed 600 px/s and a full-brightness ramp of `4b` pixels, where `b` is the zone half-width, the effective gain is `K = 600 / (4b)` per second.
+Dimmer means slower. He eases off as he gets close, so being late doesn’t matter as much.
 
-At `b = 50 px`, that gain is 3 s⁻¹. At `b = 20 px`, it is 7.5 s⁻¹. Tightening the zone has not merely demanded more precision: this implementation has also made the response more aggressive.
+Then I made the target smaller, and it fell apart again. That surprised me until I read my own code. I’d tied the two together: a smaller target also made the lights fade later, so he was still flying when he got there. I’d asked for more care and turned up the speed.
 
-A useful reference is the ideal continuous delayed loop `ė(t) = −K e(t − τ)`. Try an exponential solution and its characteristic equation is `s + K exp(−sτ) = 0`. At the first imaginary-axis crossing, setting `s = jω` gives:
+There’s a rule for this, and it’s lovely. Multiply how hard you react by how late you are. If you get past about 1.57 (half of pi, for some reason it’s always pi) you’ll swing for ever. The wide target comes to 0.75. The narrow one comes to 1.875.
 
-```text
-K cos(ωτ) = 0
-ω = K sin(ωτ)
-first crossing: ωτ = π/2, ω = K
-therefore: Kτ = π/2
-```
+It’s a rule for a perfect, smooth, noiseless man, and mine isn’t. But it tells you what to change. Want more precision? Slow down. Don’t just squint harder.
 
-Below that first boundary the ideal linear loop is stable; at the boundary it loses that margin. The narrow-zone setting gives `Kτ = 7.5 × 0.25 = 1.875`, larger than `π/2 ≈ 1.571`. The original ±50 px setting gives 0.75.
+<Explore bench="delay" title="Be a quarter of a second late" hint="Try both lights, then make yourself slower" caption="One direction only, and no shaky hands. It’s for seeing why, not for marking." fallback="With on-off lights the model crosses the target before the change of mind arrives. Dimming slows it down near the target, but too much delay still makes it swing." />
 
-This is an explanation to test, not an exact stability proof for the plotted simulation. The simulation has a deadband, saturation, sampled observations and noise, which the linear equation omits. A real person can anticipate, change speed and learn. Still, the calculation identifies a specific intervention: reduce gain independently of the required precision, rather than treating a smaller zone as permission to respond harder.
+## The LEDs that couldn’t dim
 
-<Explore bench="delay" title="Give the indicator time to catch up" hint="Compare the two displays, then increase reaction delay" caption="A simplified six-second, one-axis browser model, starting 180 px away and without the study's random noise. It explains the mechanism; it is not a reproduction of the Monte Carlo table or a measurement of your reaction time." fallback="With a delayed binary display, the model can cross the target before the reversal arrives. Proportional feedback reduces motion near the target, but excessive gain or delay can still make it hunt." />
-
-## Taking the idea back to an Uno
-
-The v2 code changes more than the LED brightness. The laptop side uses YOLOv8, retains the hold-still reference mechanism, and sends numerical errors rather than direction words. It is an implementation of the idea to evaluate, not evidence that the simulated success rate transfers to a physical rig.
-
-On a classic ATmega328P Uno, the pin allocation matters:
-
-- **PWM exists on pins 3, 5, 6, 9, 10 and 11.** v1 put white and blue on 12 and 13, so two of its four directions cannot express intermediate brightness.
-- **`tone()` conflicts with PWM on pins 3 and 11.** Green moves from 11 to 9. The buzzer moves to 3, where losing PWM is harmless because the buzzer does not need a dimming channel.
-
-This is a constraint of that board and timer implementation, not a statement about every board sold under the Arduino name. A control idea that ignores which timer owns an output has not reached the hardware yet.
+So in version two, the lights dim. I went to wire it up and found that, on an Arduino Uno, only some of the pins can. Two of my four lights were on pins that couldn’t. And the buzzer borrows the clock that two of the others need.
 
 <figure className="wide">
 <svg viewBox="0 0 960 250" role="img" aria-labelledby="pins-t">
@@ -125,55 +97,43 @@ This is a constraint of that board and timer implementation, not a statement abo
   {[[9,"buzz","#a3a8ae"],[10,"red","#ff5c4d"],[11,"green","#b8f34a"],[12,"white","#f2f0e8"],[13,"blue","#4d7cff"]].map(([p, l, c]) => (<g><circle cx={108 + (Number(p) - 2) * 72} cy="112" r="12" fill={String(c)} opacity="0.9" /><text x={108 + (Number(p) - 2) * 72} y="146" textAnchor="middle" className="p">{l}</text></g>))}
   {[[3,"buzz","#a3a8ae"],[5,"blue","#4d7cff"],[6,"white","#f2f0e8"],[9,"green","#b8f34a"],[10,"red","#ff5c4d"]].map(([p, l, c]) => (<g><circle cx={108 + (Number(p) - 2) * 72} cy="190" r="12" fill={String(c)} opacity="0.9" /><text x={108 + (Number(p) - 2) * 72} y="224" textAnchor="middle" className="p">{l}</text></g>))}
 </svg>
-<figcaption>Pin map, from the two sketches. Dashed outline: the pins that can actually do PWM. v1 put two of four LEDs where dimming is impossible.</figcaption>
+<figcaption>The dashed ones can dim. In version one, white and blue are sitting on pins that can’t.</figcaption>
 </figure>
 
-## A protocol is part of the control loop
+It’s a good idea, it’s right on paper, and it’s impossible on pins 12 and 13.
 
-[`rig/main_v2.py`](https://github.com/fh1m/four-leds/blob/main/rig/main_v2.py) defines “far” as one quarter of the frame width. It divides each pixel error by that distance, multiplies by 100, clips to ±100 and sends a newline-terminated command:
+## When the laptop stops talking
+
+[The new version](https://github.com/fh1m/four-leds/blob/main/rig/main_v2.py) sends numbers instead of directions:
 
 ```text
 E 50 -25
 ```
 
-For a 640 px-wide frame, this corresponds to an 80 px rightward error and a 40 px upward error. The same frame-width scale is used for both axes. The example is useful because the numbers can be checked at both ends of the serial connection; it is not just an illustration of what a message might look like.
+Halfway to the right, a quarter of the way up. Near enough gets dim and the buzzer waits for both.
 
-The sketch lights only the indicator for the appropriate sign on each axis. Beyond its acceptance threshold it maps magnitude to PWM levels from 20 to 255, keeping a small visible floor rather than fading all the way to an imperceptible light. The buzzer sounds only when **both** errors are acceptable.
+The first one had no idea what silence meant. If the laptop crashed, the last light would just stay on. Left. Left. Still left. There’d be nobody there, and it would be very sure.
 
-There is an important difference from the study. Firmware `ZONE = 12` is 12 percent of “far,” nominally 3 percent of frame width: about 19.2 px at 640 px width, before integer quantization. It is **not** the original ±50 px zone. Its brightness ramp also differs from the model's `4b` ramp. The plotted 2.0 percent failure rate therefore cannot honestly be presented as a measured result for this firmware.
+A light that’s on because something’s true and a light that’s on because nobody turned it off look exactly the same. So now, if it hears nothing for 0.4 seconds, everything goes dark. (Give or take. It checks between messages, so half a message can hold it up.) I’ve kept finding that same fault in [robots](/notes/the-frame-age-problem/) since.
 
-## When the camera stops seeing
+One thing I should say before somebody measures it: the real version two has a smaller target than the one in my table, so that lovely 2 % belongs to the simulation. I haven’t earned it on the desk yet.
 
-No bottle means no fresh error message. Without a freshness rule, a disconnected camera or a lost detection could leave a perfectly bright instruction pointing toward an old target.
+## The bug I left in
 
-The sketch tracks the last parsed message and asks the outputs to go dark after 400 ms without an update. That is a useful change in meaning: darkness says “I do not have a current instruction,” rather than silently pretending the last one remains true.
+The 2024 program was meant to send `left,down`. It sends `leftdown`. I got the order of two operations wrong.
 
-It is not a hard 400 ms deadline. The loop uses blocking `Serial.readStringUntil('\n')`; an incomplete serial line can delay the watchdog check until that read times out. The distinction between a configured timeout and a guaranteed response time is exactly the kind of detail a working demonstration hides.
+It works perfectly. The Arduino doesn’t split the message up. It just looks for “left” somewhere in it, and “down” somewhere in it, and they’re both somewhere in it.
 
-The reference-acquisition rule has limits too. In v2, “still” means successive detected centres move by less than eight pixels for three seconds. Slow accumulated drift can satisfy that condition; it is not a pose tracker. The detector takes the first returned bottle box rather than maintaining a target identity across multiple bottles. Those are concrete boundaries of the present implementation, not problems a nicer LED animation solves.
-
-## The bug I kept
-
-The 2024 `main.py` has an operator-precedence bug: it sends `leftdown` instead of `left,down`. It works anyway because the Arduino checks whether each direction word *appears* in the line, not whether it received the intended comma-separated format.
-
-That is why an end-to-end demonstration can pass while the interface contract is wrong. The producer and consumer accidentally tolerate each other. Replace either side with a parser that enforces the intended format and the same diagonal instruction can fail.
-
-The original stays in the repository, bug included. The v2 protocol has explicit numerical fields; the tests retain the old behaviour on record. Keeping the historical version separate makes the change legible without rewriting what the 2024 project actually was.
+I could fix it. I’ve left it exactly as it was, in the repository, as a pet.
 
 <Pull>Two bugs cancelling out is still two bugs.</Pull>
 
-## What followed the lights
+## What it was
 
-This belongs beside the [2024 bottle tracker](/notes/half-a-second), not above it as a more impressive project. Both started as camera demonstrations. One narrated motion with suspicious precision; the other reduced it to four lights. Both forced the later question: how old is the observation by the time somebody acts on it?
+I’d filed it under vision. The vision was fine.
 
-Underwater gate centring makes that question less forgiving. A detector updates, an observation waits, a controller asks for thrust, and a vehicle continues moving while the request takes effect. A person can quietly compensate for a bad display. A vehicle needs that compensation in its model, controller and stopping behaviour.
+It was a control problem with a person in the middle, who was late, and a light that shouted. I had all the parts of that sentence on my desk in 2024. I just hadn’t put them in order.
 
-The connection is a way of thinking, not a claim that an Arduino desk rig validates an AUV. The later [frame-age measurements](/notes/the-frame-age-problem) ask what the camera pipeline actually delivers; [Arati](/notes/arati) keeps bench results separate from water trials. Four LEDs is an earlier point on that same thread.
+## If you’d like to go further
 
-## Read, change, check
-
-For the experiment, start with [`display()`, `trial()` and `score()`](https://github.com/fh1m/four-leds/blob/main/fourleds/run.py), not the plot alone. Change delay, motion speed and the proportional ramp separately. Check failure rate **and** conditional settling time, then repeat with other seeds. A policy that looks faster only because almost every difficult trial failed is not an improvement.
-
-For the hardware boundary, compare [`error_line()`](https://github.com/fh1m/four-leds/blob/main/rig/main_v2.py) with [`level()`, `show()` and the watchdog](https://github.com/fh1m/four-leds/blob/main/rig/fourleds_v2/fourleds_v2.ino). Track units all the way from pixels through normalized percentages to PWM duty. Before interpreting a physical trial, make its acceptance zone and ramp match the model you intend to test.
-
-For the theory, Åström and Murray's freely available [*Feedback Systems*](https://fbswiki.org/wiki/index.php/Main_Page) provides the feedback, stability and frequency-domain foundations behind the delayed-loop argument. Arduino's [`tone()` reference](https://docs.arduino.cc/language-reference/en/functions/advanced-io/tone/) documents the PWM conflict. The useful next reading is the one that explains a constraint in this rig, not a longer list of vaguely related robotics links.
+Change [the pretend man](https://github.com/fh1m/four-leds/blob/main/fourleds/run.py) and see what it takes to help him. [The Arduino side](https://github.com/fh1m/four-leds/blob/main/rig/fourleds_v2/fourleds_v2.ino) is short. Åström and Murray’s [*Feedback Systems*](https://fbswiki.org/wiki/index.php/Main_Page) is free and explains the half-pi thing properly, and Arduino have a page on [the buzzer stealing the clock](https://docs.arduino.cc/language-reference/en/functions/advanced-io/tone/). My other project from that spring, [the bottle that got narrated](/notes/half-a-second), has the same problem in a different hat.

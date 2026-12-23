@@ -11,7 +11,7 @@ export function mount(root: HTMLElement) {
   const meas = data.prose.frameAge;
   let stall = 400, fps = 60, pol = 0;
   const N = 4;
-  const { slots } = sentence(root, `The consumer reads frame 31, then gets busy for {stall}. The camera keeps running at {fps}. Choose the next read policy: {policy}.`);
+  const { slots } = sentence(root, `The robot takes picture 31, then gets busy for {stall}. The camera carries on at {fps}. When it comes back it uses plan {policy}.`);
   const W = 860, H = 250, L = 30, R = 840;
   h("p", { class: "x-out" }, root, "Upper row: retained host buffers during the stall. Lower row: not retained there. Pale marks show later model arrivals; the dashed line is when the consumer resumes.");
   const el = svg(root, W, H, "Ideal host-buffer timeline: retained frames above, unavailable frames below, and a marker for the frame selected by the read policy");
@@ -55,7 +55,7 @@ export function mount(root: HTMLElement) {
     const m = meas.policies[pol];
     const exact = Math.round(stall) === 400 && fps === 60;
     const usedSequence = 31 + Math.round(usedT / dt);
-    say(`Policy ${p.k}: ${p.what}. Model uses frame <b>${usedSequence}</b>${usedSequence === 31 ? " again" : ""}: <b><output aria-label="Model frame age" aria-live="off">${age.toFixed(0)} ms</output></b> old, blocked <b><output aria-label="Model blocking wait" aria-live="off">${blocked.toFixed(0)} ms</output></b>. ${exact ? `Recorded camera-path result, 10 reps: <b class="k-measured">${m.ageMs} ms</b> old, blocked <b>${m.blockedMs} ms</b>.` : "Set 400 ms at 60 fps to compare the separate recorded result."}`);
+    say(`Plan ${p.k}: ${p.what}. It gets picture <b>${usedSequence}</b>${usedSequence === 31 ? " again" : ""}: <b><output aria-label="Model frame age" aria-live="off">${age.toFixed(0)} ms</output></b> old, after waiting <b><output aria-label="Model blocking wait" aria-live="off">${blocked.toFixed(0)} ms</output></b>. ${exact ? `Recorded camera-path result, 10 reps: <b class="k-measured">${m.ageMs} ms</b> old, after waiting <b>${m.blockedMs} ms</b>.` : "Set 400 ms at 60 fps to compare the separate recorded result."}`);
   };
   scrub(slots.stall, { value: stall, min: 20, max: 800, step: 10, fmt: (v) => `${v.toFixed(0)} ms`, label: "How long the consumer is busy", tone: "me" }, (v) => { stall = v; draw(); poke(); });
   scrub(slots.fps, { value: fps, min: 15, max: 120, step: 5, fmt: (v) => `${v.toFixed(0)} fps`, label: "Camera frame rate", tone: "medium" }, (v) => { fps = v; draw(); poke(); });
@@ -63,5 +63,5 @@ export function mount(root: HTMLElement) {
   const setPol = (i: number) => { pol = i; polSpan.innerHTML = `<b class="k-me">${pols[i].k}, ${pols[i].name}</b>`; draw(); };
   choice(root, "Read policy", pols.map((p, i) => ({ label: `${p.k} · ${p.name}`, on: () => setPol(i) })), 0);
   setPol(0);
-  h("p", { class: "bench-note" }, root, "Frame 31 starts at model time zero. Camera phase, exposure, transfer and reader scheduling are omitted; the model is not fitted to the recorded ages.");
+  h("p", { class: "bench-note" }, root, "An ideal camera with four boxes. The real one is a little less tidy, and those numbers are in the bars below.");
 }

@@ -18,7 +18,7 @@ export function mount(root: HTMLElement) {
     return 1;
   };
   let timeout = 0.8;
-  const { slots } = sentence(root, `Underwater, the detector blinks. If the vehicle coasts for {t} after losing sight, it rides through about <b class="k-measured">{cov}</b> of the ${c.gaps.n} real gaps, and gives up on the rest.`);
+  const { slots } = sentence(root, `Underwater, the detector blinks. If the robot keeps believing for {t} after it loses sight, it gets through about <b class="k-measured">{cov}</b> of the ${c.gaps.n} real gaps, and gives up on the rest.`);
   const W = 860, H = 300, L = 70, R = 830, T = 26, B = 250;
   const tmin = 0.04, tmax = 6;
   const x = (t: number) => L + (Math.log(t / tmin) / Math.log(tmax / tmin)) * (R - L);
@@ -40,7 +40,7 @@ export function mount(root: HTMLElement) {
     set(cur, { x1: x(timeout), x2: x(timeout) });
     const cv = cover(timeout);
     slots.cov.textContent = `${Math.round(cv * 100)}%`;
-    say(`dots are measured percentiles; the dashed line between them is interpolated. The upright lines are the shipped rungs with the coverage measured for each. A coast much longer than the gaps isn't safer: it's the vehicle steering confidently at where something used to be.`);
+    say(`The dots are measured and the line joins them up. The upright lines are the rungs we use. Believing for longer isn’t safer. It’s steering, with confidence, at where something used to be.`);
   };
   scrub(slots.t, { value: timeout, min: tmin, max: tmax, log: true, fmt: (v) => `${v < 1 ? (v * 1000).toFixed(0) + " ms" : v.toFixed(2) + " s"}`, label: "Coast time", tone: "me" }, (v) => { timeout = v; draw(); poke(); });
   draw();

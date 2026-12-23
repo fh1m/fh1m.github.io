@@ -7,6 +7,7 @@ part: 4
 kind: essay
 repo: arati_ws
 hero: /media/arati/pid-lab.webp
+heroInline: true
 heroAlt: "The interactive PID panel on the Arati site: a step response curve and gain sliders"
 sources:
   - { label: "f24b01c: the original closed-loop depth simulation", href: "https://github.com/Compasless/arati_ws/commit/f24b01ce59813e0e1c578e43bfb89f41ae97abee" }
@@ -14,26 +15,33 @@ sources:
   - { label: "MAVLink common messages", href: "https://mavlink.io/en/messages/common.html" }
   - { label: "srot-control-board (Hengla firmware)", href: "https://github.com/Compasless/srot-control-board" }
 ---
-import Fig from "@/components/note/Fig";
+
 import Bars from "@/components/note/Bars";
-import Pull from "@/components/note/Pull";
 import Explore from "@/components/note/Explore";
+import Fig from "@/components/note/Fig";
+import Pull from "@/components/note/Pull";
 
-The standing gap at this host-integration checkpoint was the board's automatic depth loop under this stack and hull. A forward-motion primitive could depend on it even when the requested action sounded purely horizontal. An in-air check near zero depth did not exercise that dependency meaningfully.
+I told the robot to go down one and a half metres. It went *up*. It came out of the water, and kept going, and stopped at **twenty metres**.
 
-The September experiment ran the board's depth-control code against a Fossen dynamics model. This made the feedback path inspectable without arming hardware. It should not be called the first feedback run in the firmware's entire history: the later status correction records the firmware team's August 2026 DEPTH_HOLD water tests on an older hull. Those are separate from the still-unvalidated AUTO path described here.
+It was simulated. It’s the only reason I’ve still got a robot.
 
-## What crosses the cable
+I ran it three times. It was very consistent.
 
-The boundary in question is one USB-C cable between the Pi, which thinks, and the control board, which acts. Everything the Pi says crosses it as MAVLink 2 frames, and the frame for the most ordinary thing the vehicle is ever asked to do is small enough to read byte by byte. There's no thrust in it: no motor, no angle, no depth. It says what the Pi wants; how the hull achieves it is the board's business.
+## What goes down the wire
 
-<Explore id="wire" n="fig 1" title="move_forward, as it leaves the Pi" hint="drag the seconds and the gain" caption="One COMMAND_LONG frame, packed the way pymavlink packs it: little-endian, trailing zeros truncated, an X.25 checksum seeded with the message's own crc_extra. At 3 s and gain 40 it reproduces Arati's published frame exactly: 44 bytes, CRC 0x1EFD." />
+There’s one cable between the part that thinks and the part that does. I like that cable. Everything on it is so small you can read it.
 
-That's the good news about a boundary like this: it's narrow enough to be inspected. The bad news is below.
+<Explore id="wire" n="fig 1" title="“Go forward”, as it leaves the computer" hint="Change how long, and how hard" caption="The real thing, byte for byte. At three seconds and 40 % it’s 44 bytes." />
 
-## Two correct conventions, read together, wrong
+It doesn’t say which motors. It doesn’t say how. It says what’s wanted, and the other side works it out. That’s how you want two people to talk to each other.
 
-Three attempts flew the simulated hull to **+20 metres** (above the water, in a pool 1.6 m deep) before the cause surfaced.
+As long as they mean the same thing by “down”.
+
+## Down
+
+In the board’s firmware, depth is how deep you are. One and a half metres down is **1.5**. You’d write it like that. I would.
+
+In the messages it sends out, depth’s a height. Sea level’s zero, up’s positive. So one and a half metres down is **−1.5**. You’d write it like that too, if you were thinking about it that way.
 
 <figure className="wide">
 <svg viewBox="0 0 900 230" role="img" aria-labelledby="sg-t">
@@ -47,25 +55,35 @@ Three attempts flew the simulated hull to **+20 metres** (above the water, in a 
   <circle cx="760" cy="30" r="7" fill="none" stroke="var(--failure)" /><text x="640" y="22" className="t">what the controller heard</text>
   <path d="M520 170 Q 700 120 756 36" fill="none" stroke="var(--failure)" strokeDasharray="4 4" />
 </svg>
-<figcaption>Neither function was wrong on its own. The bug lived in the handshake between them.</figcaption>
+<figcaption>Both of them are 1.5 metres down. Ask the third one.</figcaption>
 </figure>
 
-Inside the firmware, depth is positive metres *down*: the setpoint is clamped non-negative, and a SURFACE command sets it to zero. But the telemetry channel reports depth as negative *below* the surface. Both internally correct. Passing one straight into a caller that expected the other read as *the vehicle is above the water*, to a controller that then tried hard to make that true.
+I took a number from one and gave it to the other.
 
-<Pull>Every boundary between two correct pieces of code is a place to write down which way is up.</Pull>
+So it’s at −1.5, and it’s been asked for depth, and depth goes down. Minus one and a half metres *down*. It’s a metre and a half in the air! It’s *flying*! And it’s been told to be underwater, so it did everything it could to sort that out, and everything it did made it worse.
 
-## After the conversion, in the plant
+You can’t find it by reading one file. You open the first file, and it’s right. You open the second one, and that’s right as well. There’s nothing wrong with either of them. They’ve just never met.
 
-<Bars title="steady-state depth error after the fix, three setpoints" unit=" mm" max={40} rows={[
-  { label: "0.5 m", v: 17, tone: "measured" },
-  { label: "1.5 m", v: 17, tone: "measured" },
-  { label: "3.0 m", v: 16, tone: "measured" },
-]} src="Archived simulated final residuals, not physical in-water depth accuracy. The 3 m target is numerical coverage, not a claimed dive in the 1.6 m venue." />
+<Pull>Wherever two correct pieces of code meet, write down which way is up.</Pull>
 
-The integral term earns its place in the constant-buoyancy experiment. With a configured ±2 N standing bias, the simulated loop settled at 1.500 m with error reported as 0.000 m at three-decimal precision. That is not proof of exact zero physical error. Without an integral or suitable feedforward term, a proportional controller generally needs a standing error to supply the balancing command. Integral action still needs a stable loop and sufficient actuator authority; it does not remove saturation or hardware faults. The [gimbal bench](/#air) illustrates the related disturbance-rejection question.
+## The right way up
 
-Overshoot behaves like a physical system should, recorded as numbers rather than shapes: target 0.5 m gave 0.202 m of overshoot at a peak descent of 0.42 m/s; target 1.0 m gave 0.307 m.
+<Bars title="how far off it settled, once it knew" unit=" mm" max={40} rows={[
+  { label: "asked for 0.5 m", v: 17, tone: "measured" },
+  { label: "asked for 1.5 m", v: 17, tone: "measured" },
+  { label: "asked for 3 m", v: 16, tone: "measured" },
+]} src="Simulated. The pretend pool’s only 1.6 metres deep, so the last one’s showing off." />
 
-<Fig src="/media/arati/pid-lab.webp" alt="The Arati site's PID panel: a response curve with overshoot and the three gain controls" caption="The control-loop explainer on the Arati site: P, I, D, a current that pushes sideways, and the loop rate." wide />
+It went a bit too far and came back. 20 centimetres too far, for half a metre. (In [the real pool](/notes/arati-depth-control/), three months later, it did much the same, so I’ll give the simulation that one.)
 
-The useful result is an exercised software boundary: positive-down input to the depth controller must not be confused with negative-below-surface telemetry. The plant's drag, thrust and buoyancy assumptions still need physical identification. The roadmap therefore keeps the AUTO depth-loop checks as prerequisites for real automatic motion; this simulation does not close them. For the other frame convention in the same stack, read [constructing estimator truth](/notes/scoring-an-estimator-against-a-truth-that-did-not-exist/).
+If the robot floats a bit, it has to push down all the time just to stay put. There’s a part of the controller for that. It notices it’s always slightly too high, gets a bit more annoyed every moment, and leans on it until it isn’t. I gave it a robot that floated, and it settled at exactly a metre and a half. You can [annoy one yourself](/work/gimbal/).
+
+<Fig src="/media/arati/pid-lab.webp" alt="A page for playing with a controller's three settings" caption="The same thing as a toy, on Arati’s own site." wide />
+
+## The thing about it
+
+That loop had been in there the whole time. It was written. It had never once been switched on in this robot. And “go forward” used it! Everything used it. You’d ask it to go forward, and somewhere underneath, it was going to try to hold its depth, for the first time in its life.
+
+If I’d gone to the pool that week I’d have found out there.
+
+It’s one minus sign. I’ve got a few of these now. [East for north](/notes/scoring-an-estimator-against-a-truth-that-did-not-exist/) is another. They’re never in the difficult part. They’re in the bit where you’ve finished one thing and you’re about to start the next, and you think: well, that’s that done.

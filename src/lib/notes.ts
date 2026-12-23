@@ -17,7 +17,9 @@ export const NoteMeta = z.object({
   sources: z.array(z.object({ label: z.string(), href: z.string() })).default([]),
   hero: z.string().optional(),
   heroAlt: z.string().optional(),
+  heroCaption: z.string().optional(),
   heroPlot: z.boolean().default(false),
+  /** The picture belongs further down, where the text talks about it. Cards still use it; the page opens with a pictogram. */
   heroInline: z.boolean().default(false),
 });
 export type Note = z.infer<typeof NoteMeta> & { slug: string };

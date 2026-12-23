@@ -11,23 +11,34 @@ heroAlt: "The torpedo board underwater, its openings boxed by the detector"
 sources:
   - { label: "Pinned bank profiling and feature-sharing comparison: section 33", href: "https://github.com/Compasless/arati_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md" }
 ---
-import Fig from "@/components/note/Fig";
+
 import Bars from "@/components/note/Bars";
+import Fig from "@/components/note/Fig";
 import Pull from "@/components/note/Pull";
 
-The number that should have moved didn't. A recognition lookup cost 42.3 ms at `top_k = 1024`, 36.3 ms at 512, 13.3 ms at 256. Halving the keypoints from 1024 to 512 cut the multiply-accumulates in the matcher by about three quarters, and the time by 14 %.
+Looking something up in [the album](/notes/the-anchor-that-learned-to-look-twice) was too slow. So I gave it less to do. Half the points.
 
-<Bars title="ms per lookup, against keypoints kept" unit=" ms" rows={[
-  { label: "top_k = 1024", v: 42.3, tone: "dim" },
-  { label: "top_k = 512", v: 36.3, tone: "estimate" },
-  { label: "top_k = 256", v: 13.3, tone: "measured" },
-]} src="When a cost refuses to scale with the thing that should dominate it, something fixed is the cost." />
+Comparing half the points is about a quarter of the work. I ran it, and waited to be impressed.
 
-<Pull>The profiling number that looked boring was the whole finding.</Pull>
+<Bars title="time to look something up" unit=" ms" rows={[
+  { label: "1024 points", v: 42.3, tone: "dim" },
+  { label: "512 points", v: 36.3, tone: "estimate" },
+  { label: "256 points", v: 13.3, tone: "measured" },
+]} src="On the robot’s little computer." />
 
-## Five passes over the same pixels
+It was 14 % faster.
 
-`Anchor.locate()` detects features internally. That's fine for one reference photograph. But `CheckpointBank.locate()` asks several references about the *same* frame, and each of them called the full detector on identical pixels. A four-wide shortlist ran the neural backbone four times on one image, plus once more for the signature path: **five backbone passes per lookup, four of them recomputing something already in memory.**
+I nearly shrugged. It’s a boring number. It’s the sort of thing where you say “oh well, overheads”.
+
+But I’d just taken away three quarters of the work, and it hadn’t noticed. So that wasn’t the work.
+
+<Pull>The number that looked boring was the whole story.</Pull>
+
+## What it was doing instead
+
+When you compare a picture with one photo, you find the interesting points in the picture first. That’s the slow bit. It’s the neural network.
+
+The album has several photos. So for each one it said: “right, compare this with the picture.” And each time, it found the interesting points in the picture. The same picture. It hadn’t gone anywhere.
 
 <figure className="wide">
 <svg viewBox="0 0 900 220" role="img" aria-labelledby="bank-t">
@@ -42,41 +53,38 @@ The number that should have moved didn't. A recognition lookup cost 42.3 ms at `
   <rect className="g" x="600" y="96" width="110" height="28" rx="3" /><text x="614" y="115" className="t">backbone ×1</text>
   {[0,1,2,3].map((i) => <g><line x1="710" y1="110" x2="770" y2={55 + i * 36} stroke="var(--measured)" /><rect className="b" x="770" y={43 + i * 36} width="100" height="24" rx="3" /><text x="782" y={60 + i * 36} className="t">ref {i + 1}</text></g>)}
 </svg>
-<figcaption>Detect once, hand the features to every reference. The arithmetic is identical; it just stops being repeated.</figcaption>
+<figcaption>Before and after. It’s the same sum.</figcaption>
 </figure>
 
-## The fix is smaller than the bug
+Four photos, and once more for good luck. It ran five times, and the answer was the same every time. It’s like reading a letter out loud to five people, one at a time, in the same room.
 
-`Anchor.locate_features(k1, d1)` accepts query features that have already been extracted. The bank detects once and passes those features to each reference. At a four-reference shortlist, the archived lookup time fell from **169.1 ms to 94.4 ms**, about 1.8 times faster. The recorded matching outputs were unchanged: the optimisation removed repeated extraction rather than deliberately reducing the evidence.
+The code’s perfectly clear, if you look at either half. One says “for each photo, compare.” The other says “to compare, find the points.” They’re both right.
 
-<Bars title="one bank lookup at the shipping width" unit=" ms" rows={[
-  { label: "five backbone passes", v: 169.1, tone: "failure" },
-  { label: "one pass, shared", v: 94.4, tone: "measured" },
+## The fix
+
+Find the points once. Hand them round.
+
+<Bars title="one lookup" unit=" ms" rows={[
+  { label: "five times", v: 169.1, tone: "failure" },
+  { label: "once", v: 94.4, tone: "measured" },
 ]} />
 
-It also overturned an earlier cost model. That model assumed detection happened once, so moving the backbone to the accelerator saved a fixed amount regardless of shortlist width. The actual implementation repeated it `k + 1` times. Removing the repetition recovered about 75 ms in this CPU comparison before another model or accelerator optimisation was needed.
+The answers didn’t change at all. I checked, because if they had, I’d have fixed something else by accident.
 
-<Fig src="/media/arati-docs/mirpur-gate.webp" alt="A gate in hazy turquoise water at Mirpur, boxed by the detector" caption="The kind of frame the bank exists for: real Mirpur footage, where one reference photograph isn't enough. Why a bank at all is in <a href='/notes/the-anchor-that-learned-to-look-twice'>the anchor essay</a>." />
+I’d been planning to move that network to the fast chip. I’d worked out how much time it would save. And my sums assumed it ran *once*, because obviously it runs once. I’d have made a thing five times faster that didn’t need doing four times out of five.
 
-## A cost model with the right boundary
+<Fig src="/media/arati-docs/mirpur-gate.webp" alt="A gate in hazy turquoise water at Mirpur, boxed by the detector" caption="The sort of picture it’s for. One of these. Once." />
 
-Let F be query feature extraction, M the work of matching one reference, S the other lookup overhead, and k the shortlist width. The repeated path costs approximately `(k + 1)F + kM + S`; the shared path costs `F + kM + S`. This is an explanatory decomposition, not a claim that every term stays constant across hardware or workload.
+## Before you share
 
-It also explains why reducing keypoints did not yield the expected end-to-end speedup. A pairwise descriptor comparison depends on the number of query/reference pairs, while repeatedly extracting features carries a different cost. Reducing one term does not remove the other. Profiling at the complete lookup boundary made that visible.
+You’ve got to be careful, handing things round. It only works if everybody’s asking about the *same* picture, the same size, cut the same way. If one of them quietly wanted it smaller, now they’ve got the wrong points, and they won’t say.
 
-The bank comparison is not the same benchmark as the bare accelerator's throughput. It includes reference search and matching. [The export investigation](/notes/the-71-transposes/) keeps sustained chip throughput separate from the latency of an application-facing call.
+And if somebody scribbles on it, everyone’s got the scribble.
 
-## Sharing a result has conditions
+It’s only on this job, too. I can’t tell you everything’s 1.8 times faster now. I can tell you it’s stopped doing one silly thing.
 
-The extraction can be shared because the consumers are asking about the same query image with the same feature configuration. If one path changes its crop, resize, colour preparation or model weights, it is no longer safe to assume the features are interchangeable.
+## What I do now
 
-The cache lifetime matters too. Features from one captured frame must not quietly become evidence for the next. Coordinates need to remain in a defined image space, and consumers must not mutate a shared descriptor array in place. If an asynchronous backend reuses an output buffer, retaining a view without ownership can make apparently cached features change underneath the matcher.
+When I make something smaller and it doesn’t get faster, I stop. I used to think that meant the idea hadn’t worked. Now I think it’s the best thing that can happen. It’s telling you where the time *isn’t*.
 
-These are the invariants I would preserve when extending this optimisation, not additional capabilities demonstrated by the historical timing result.
-
-## What the saved time does not establish
-
-An unchanged inlier count is evidence that this reuse did not intentionally approximate the matching path. It is not a field recognition-accuracy metric, a promise that every query will be 1.8 times faster, or a bound on complete capture-to-control latency. The archive supplies this particular workload and comparison, not a distribution over every scene.
-
-The useful result is more concrete than a general “faster AI” claim: the same frame stopped running through the same extractor five times. That left more of the budget available for the work that actually differs between references. The question of which views deserved those references is [the anchor-policy story](/notes/the-anchor-that-learned-to-look-twice/); the question of whether the resulting observation is still current is [the frame-age problem](/notes/the-frame-age-problem/).
-
+[Which photos should be in there](/notes/the-anchor-that-learned-to-look-twice/) is a different question. [Whether the picture’s still true](/notes/the-frame-age-problem/) is another. And [the network itself](/notes/the-71-transposes/) got onto the chip in the end.
