@@ -1,6 +1,6 @@
 ---
 title: "Pareidolia"
-dek: "My first face detector found me. Three years later it also found two backpacks. What does a 2001 detector actually look at?"
+dek: "My first face detector found me. Three years later it also found two backpacks and a curtain. So I looked up what it was looking for."
 date: "2026-11"
 series: seeing
 part: 1
@@ -17,52 +17,68 @@ import Fig from "@/components/note/Fig";
 import Pull from "@/components/note/Pull";
 import Stats from "@/components/note/Stats";
 
-My first computer-vision program, November 2023, opened a webcam, ran OpenCV's Haar cascade and drew a green box on my face. It felt like magic. Magic is a bad place to stop: a machine that finds faces has to be looking for *something*.
+My first computer vision program, in November 2023, opened the webcam and put a green box round my face. I hadn’t told it what I look like. I hadn’t told it what a *face* looks like. I’d given it the name of a file, and the file knew.
 
-<Fig src="/media/notes/face-2023.webp" alt="A webcam crop of Fahim's face in 2023, inside the detector's green box" caption="<b>November 2023.</b> Found. The green border is the 2023 detector's own box, cropped from the original screenshot." />
+<Fig src="/media/notes/face-2023.webp" alt="A webcam crop of Fahim’s face in 2023, inside the detector’s green box" caption="<b>November 2023.</b> Found. The green’s the program’s own box." />
 
-The detector is the Viola–Jones cascade (2001), as shipped in OpenCV's `haarcascade_frontalface_default.xml`: **25 stages and 2,913 tiny comparisons**. Each one asks whether one rectangle of pixels is brighter than the rectangle next to it. That's the whole model. You can print it.
+It felt like magic, and I left it there for three years. Then I opened the file.
+
+It’s from 2001. Two people called Viola and Jones. And there’s no face in it. There are **2,913 tiny questions**, and every one of them is the same question: is this rectangle darker than the one next to it? That’s it. That’s everything it knows. You can print it out.
 
 ## The first nine questions
 
-Every 24 × 24 window in the image has to pass stage 0 before anything else looks at it. Stage 0 asks nine light-versus-dark questions:
+It goes over the picture in little squares, and each square gets asked nine things to start with.
 
-<Fig src="/media/notes/pareidolia-stage0.webp" alt="The nine stage-0 Haar features drawn over a detected face" caption="Stage 0, all nine features. Dark band of eyes over lighter cheeks; a bright bridge of nose between dark sockets; a darker mouth line under a lighter lip." wide />
+<Fig src="/media/notes/pareidolia-stage0.webp" alt="The nine stage-0 Haar features drawn over a detected face" caption="All nine. Are the eyes darker than the cheeks? Is there a light bit between two dark bits? Is there a dark line with a lighter bit under it?" wide />
 
-No eyes, no skin, no idea what a person is. A face is whatever has its shadows in the right places. Most windows fail within these nine questions, which is why this ran in real time on 2001 hardware. You can step through the nine on my own 2023 face in the [interactive face-detector bench](/work/pareidolia/); the bench computes each comparison on the real pixels.
+If it doesn’t like the answers, that’s the end of that square, and it’s on to the next. Nearly everything in the world fails in nine questions. That’s why it could keep up with a video in 2001. It isn’t quick at faces. It’s very, very quick at *not* faces.
+
+If you get through, there are 24 more rounds. [You can go through the first one yourself](/work/pareidolia/), on my actual face.
 
 ## How far can you tilt your head?
 
-The face is rotated in 2° steps about its own centre, padded with flat grey so the detector can't cheat on a mirrored copy. A hit only counts if it lands on the real face at a plausible size.
+I turned the picture two degrees at a time to see when it’d lose me.
 
-<Fig src="/media/notes/pareidolia-rotation.webp" alt="Strip of detection hits and misses across in-plane tilt angles" caption="Found continuously from −16° to +22°. Lopsided because the face in the photo already leans." wide plot />
+<Fig src="/media/notes/pareidolia-rotation.webp" alt="Strip of detection hits and misses across in-plane tilt angles" caption="Tall where it found me. From −16° to +22°, and lopsided, because I was already leaning." wide plot />
 
-That's a window of about 38°. It comes back for two frames near −55°, for reasons the cascade does not explain. A *frontal* face detector means it: tilt your head like a curious dog and you stop existing.
+About 38 degrees altogether. So if you put your head on one side, the way a dog does when you say something interesting, you’re not a person any more.
+
+It also finds me for a moment at about −55. I don’t know why. It’s got 2,913 reasons and none of them are any help.
 
 ## Faces in things
 
-With the neighbour vote loosened from 5 to 3, the cascade ran over twelve images with no people in them: coffee, a rocket, gravel, grass, the Moon, the Hubble deep field, tissue under a microscope, a page of text.
+Then I gave it twelve pictures with nobody in them. Coffee. Gravel. Grass. A rocket. The Moon. Some very distant galaxies. I told it to be a bit less fussy than usual, three votes for a face and not five.
 
-<Fig src="/media/notes/pareidolia-coins.webp" alt="The patches the detector called faces, mostly heads on ancient coins" caption="The nine 'faces' it found. Seven are portrait heads on ancient Greek coins." wide />
+It found nine people.
 
-It found **9 faces**. Seven are on a tray of ancient Greek coins, which really do carry portrait heads. So the detector was *right*, and I was the one who assumed. The other two, a motion-blurred clock and a patch of gravel, are true pareidolia: the brain's habit of seeing faces in sockets and clouds, reproduced in 2,913 rectangles.
+<Fig src="/media/notes/pareidolia-coins.webp" alt="Eight of the patches the detector called faces: seven heads on ancient coins and a blurred clock" caption="Eight of the nine. The gravel isn’t shown." wide />
 
-## Back to the bedroom
+Seven of them are on a tray of ancient Greek coins. Which have faces on. They’re portraits! It was right, and I’d put it down as wrong, because *I* had decided there was nobody in the picture.
 
-The same detector, run again on the original 2023 screenshot:
+The other two are a blurry clock and some gravel. That’s the real thing. It’s got a name, pareidolia. It’s when you see a face in a plug socket. You do it, I do it, and so, it turns out, do 2,913 rectangles.
 
-<Fig src="/media/notes/pareidolia-rerun.webp" alt="The 2023 frame rerun with three detections: the face, two backpacks on a door, a curtain fold" caption="Three faces. One is me. One is <b>two backpacks hanging on the door</b>: a dark blob over a dark blob, which is all stage 0 ever wanted. The small one is a fold in the curtain." wide />
+## Back in my bedroom
 
-Fair disclosure: the new loop equalises the histogram first, which the 2023 one didn't. That brings out shadows, including the backpacks'. Same model, slightly different question, very different furniture.
+So then I ran it on the first picture again.
+
+<Fig src="/media/notes/pareidolia-rerun.webp" alt="The 2023 frame rerun with three detections: the face, two backpacks on a door, a curtain fold" caption="Three people. One’s me. One’s <b>two backpacks on a door</b>. The little one’s a curtain." wide />
+
+I’d never been alone in there.
+
+To be fair to 2023, that isn’t quite the same test. The new version evens out the light first, which brings up the shadows, and backpacks are mostly shadow. The old one never saw them.
+
+But look at them. Dark lump on top, dark lump underneath, light door all round. That’s *all it ever asked for*.
 
 <Stats items={[
-  { v: "2,913", l: "rectangle comparisons in the whole model" },
-  { v: "−16° … +22°", l: "head tilt it tolerates before you stop existing" },
-  { v: "7 of 9", l: "'false' faces that were real faces on coins", tone: "estimate" },
+  { v: "2,913", l: "questions, and that’s the whole thing" },
+  { v: "−16° … +22°", l: "how far you can tilt before you’re furniture" },
+  { v: "7 of 9", l: "mistakes that were really faces, on coins", tone: "estimate" },
 ]} />
 
-## Why it matters to me
+## Why I’m fond of it
 
-Every detector I trained after this, on underwater vehicles and rovers, was a deeper and more opaque version of this one. This was the last time I could print the whole model, read it, and point at the exact rectangle that made the mistake.
+Everything I’ve trained since, for the underwater robots and the rover, is much better than this. It’s also got millions of numbers in it, and when it’s wrong I can’t open it up and find the one that did it.
 
-<Pull>The detector wasn't wrong about the backpacks. It answered the question it was asked. Most vision bugs are a question asked badly.</Pull>
+With this one I can. I can put my finger on the rectangle.
+
+<Pull>It wasn’t wrong about the backpacks. It answered the question. I just hadn’t read the question.</Pull>

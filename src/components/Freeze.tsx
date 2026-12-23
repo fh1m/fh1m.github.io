@@ -3,12 +3,12 @@ import { useEffect, useRef, useState } from "react";
 /** Hold to freeze the camera. The old rule counts a dead picture as "holding still"; the new one stops believing it after 0.4 s. */
 const STALE = 0.4;
 export default function Freeze() {
-  const vid = useRef<HTMLVideoElement>(null), t0 = useRef(0), raf = useRef(0), [age, setAge] = useState(-1), [last, setLast] = useState(0);
-  const freeze = () => { if (t0.current) return; vid.current?.pause(); t0.current = performance.now(); const tick = () => { setAge((performance.now() - t0.current) / 1000); raf.current = requestAnimationFrame(tick); }; tick(); };
-  const thaw = () => { if (!t0.current) return; cancelAnimationFrame(raf.current); setLast((performance.now() - t0.current) / 1000); t0.current = 0; setAge(-1); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) vid.current?.play().catch(() => {}); };
+  const vid = useRef<HTMLVideoElement>(null), t0 = useRef(0), timer = useRef(0), [age, setAge] = useState(-1), [last, setLast] = useState(0);
+  const freeze = () => { if (t0.current) return; vid.current?.pause(); t0.current = performance.now(); const tick = () => setAge((performance.now() - t0.current) / 1000); tick(); timer.current = window.setInterval(tick, 50); }; // a clock, not a frame counter: frames stop on a computer that is still warming up the 3D
+  const thaw = () => { if (!t0.current) return; clearInterval(timer.current); setLast((performance.now() - t0.current) / 1000); t0.current = 0; setAge(-1); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) vid.current?.play().catch(() => {}); };
   useEffect(() => {
     const v = vid.current!, still = matchMedia("(prefers-reduced-motion: reduce)").matches, io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !still) v.play().catch(() => {}); else { v.pause(); thaw(); } }); io.observe(v);
-    for (const n of ["pointerup", "pointercancel", "blur"]) addEventListener(n, thaw); return () => { io.disconnect(); cancelAnimationFrame(raf.current); for (const n of ["pointerup", "pointercancel", "blur"]) removeEventListener(n, thaw); };
+    for (const n of ["pointerup", "pointercancel", "blur"]) addEventListener(n, thaw); return () => { io.disconnect(); clearInterval(timer.current); for (const n of ["pointerup", "pointercancel", "blur"]) removeEventListener(n, thaw); };
   }, []);
   const on = age >= 0, stale = age > STALE;
   return (

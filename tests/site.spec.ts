@@ -263,3 +263,10 @@ test("tables name themselves and never have an empty heading", async ({ page }) 
     const names = await page.locator("main .data-region").evaluateAll((l) => l.map((e) => e.getAttribute("aria-label"))); expect(new Set(names).size, path).toBe(names.length);
   }
 });
+test("nothing on a wide screen has to be scrolled sideways to be read", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  for (const path of ["/notes/green-at-depth/", "/notes/trust-issues/", "/notes/the-sign-flip-at-the-mavlink-boundary/"]) {
+    await page.goto(path); await page.locator(".x, .term").first().scrollIntoViewIfNeeded(); await page.waitForTimeout(600);
+    expect(await page.locator("main *").evaluateAll((l) => l.filter((e) => /auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 2 && e.clientWidth > 40).map((e) => e.className)), path).toEqual([]);
+  }
+});

@@ -104,8 +104,10 @@ export async function mountStage(el: HTMLElement, first: Name, ev: StageEvents =
   };
   /** Picks the sharpness once, before anything is shown, so it never has to change under someone's hand. */
   const tune = async () => { await cost(1); let c = await cost(1); if (c > 80) { dpr = Math.min(dpr, .75); r.setPixelRatio(dpr); size(); skip = 2; return; } /* no point measuring a crawl more carefully */ c = await cost(); while (c > 13 && dpr > .9 && !closed) { dpr = Math.max(.9, dpr * Math.max(.75, Math.sqrt(12 / c))); r.setPixelRatio(dpr); size(); c = await cost(3); } skip = c > 7.5 ? 2 : 1; };
+  /** Whoever has scrolled on is reading something else. Leave the computer to them. */
+  const inView = async () => { while (!seen && !closed) await new Promise((ok) => { setTimeout(ok, 200); }); };
   /** Loads the other machines while nobody is waiting, and draws each once into a single pixel so its first entrance doesn't stutter. */
-  const warm = async () => { for (const n of LINEUP) { if (closed) return; if (n in slots) continue; await new Promise<void>((ok) => { const f = () => ok(); if ("requestIdleCallback" in window) setTimeout(() => requestIdleCallback(f, { timeout: 2500 }), 700); else setTimeout(f, 1100); }); await load(n).catch(() => {}); const q = slots[n]; if (closed || !q || n === current) continue; const was = q.m.root.visible; q.m.root.visible = true; r.setScissor(0, 0, 1, 1); r.setScissorTest(true); r.render(scene, cam); r.setScissorTest(false); q.m.root.visible = was; draw(); } };
+  const warm = async () => { for (const n of LINEUP) { await inView(); if (closed) return; if (n in slots) continue; await new Promise<void>((ok) => { const f = () => ok(); if ("requestIdleCallback" in window) setTimeout(() => requestIdleCallback(f, { timeout: 2500 }), 700); else setTimeout(f, 1100); }); await load(n).catch(() => {}); const q = slots[n]; if (closed || !q || n === current) continue; const was = q.m.root.visible; q.m.root.visible = true; r.setScissor(0, 0, 1, 1); r.setScissorTest(true); r.render(scene, cam); r.setScissorTest(false); q.m.root.visible = was; draw(); } };
   /** Never more than two pictures waiting on the graphics chip. Without this a busy chip collects a queue of them, then the page freezes for half a second while it clears. */
   const gl2 = r.getContext() as WebGL2RenderingContext, queue: WebGLSync[] = [];
   const busy = () => { while (queue.length && gl2.getSyncParameter(queue[0], gl2.SYNC_STATUS) === gl2.SIGNALED) gl2.deleteSync(queue.shift()!); return queue.length > 1 && !gl2.isContextLost(); };
@@ -150,7 +152,7 @@ export async function mountStage(el: HTMLElement, first: Name, ev: StageEvents =
 
   el.append(cvs); ro.observe(el); size(); io.observe(el);
   // Nothing is drawn until the shaders are ready, so they can be built in the background instead of freezing the page.
-  void load(first).then(() => r.compileAsync(scene, cam)).then(prime).then(() => { if (closed) return; lit = true; slots[first]!.m.root.visible = true; draw(); return settled(); }).then(async () => { if (closed) return; if (!still) await tune(); if (closed) return; ev.ready?.(); settle(); start(); void warm(); });
+  void load(first).then(() => r.compileAsync(scene, cam)).then(prime).then(inView).then(() => { if (closed) return; lit = true; slots[first]!.m.root.visible = true; draw(); return settled(); }).then(async () => { await inView(); if (closed) return; if (!still) await tune(); if (closed) return; ev.ready?.(); settle(); start(); void warm(); });
   return {
     spot() { const v = remote.root.localToWorld(remote.zones.stick[0].clone()).project(cam); return [(v.x + 1) / 2 * W.w, (1 - v.y) / 2 * W.h]; },
     show, aim(s, now) { goal = s; if (now || still) { ease(1, true); draw(); } },

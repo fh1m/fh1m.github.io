@@ -1,6 +1,6 @@
 ---
 title: "Green, at depth"
-dek: "In 2023 I found arrows by asking each pixel whether it was green. Then I took the question for a swim."
+dek: "In 2023 I found arrows by asking every pixel whether it was green. Then I put some water in the way."
 date: "2026-11"
 series: water
 part: 2
@@ -17,70 +17,75 @@ import Gallery from "@/components/note/Gallery";
 import Pull from "@/components/note/Pull";
 import Explore from "@/components/note/Explore";
 
-November 2023. I had just joined an underwater robotics team, and the vehicle had to follow green arrows. So I wrote forty lines of OpenCV that asked every pixel one question: *is your hue between 50 and 70?*
+November 2023. I’d just joined an underwater robotics team, and the robot had to follow green arrows. So I wrote forty lines of code that went to every pixel in the picture and asked, *are you green?* Somewhere between 50 and 70 on the colour wheel. Yes or no.
 
 It worked beautifully. On my desk.
 
-<Fig src="/media/notes/green-at-depth-desk-2023-arrow.webp" alt="The 2023 script running on a desk: a hollow green arrow outlined, plus several green reflections" caption="<b>November 2023.</b> The file was called arrow detection. It detected green, and also a few reflections that were feeling green that day." />
+<Fig src="/media/notes/green-at-depth-desk-2023-arrow.webp" alt="The 2023 script running on a desk: a hollow green arrow outlined, plus several green reflections" caption="<b>November 2023.</b> The file’s called arrow detection. It’s detected green. Also some reflections, which were feeling green that day." />
 
-Three years later I went back to find out exactly how wrong it was, and when.
+There’s no water on my desk. Three years later I went back to see how much that mattered.
 
-## Water is a filter that thickens with distance
+## Water’s a colour, and there’s a lot of it
 
-Light travelling through water loses red about twenty times faster than blue. The water also glows back at the camera with its own blue-green haze. A pixel underwater is two things added together:
+Water eats red. It eats it about twenty times faster than it eats blue, so the deeper the water you’re looking through, the less red gets back to you. And the water glows a bit, blue-green, all the way along. So what the camera gets is two things added up:
 
 ```
 I = J · e^(−k·d)  +  B · (1 − e^(−k·d))
-    what's there     what the water adds
+    what’s there     what the water adds
 ```
 
-`J` is the object's real colour, `B` the veiling light, `d` the metres of water between lens and object, `k` a per-channel attenuation. I used pure-water absorption from Pope & Fry (1997), scaled by four to stand in for a real pool. That scale is a knob, not a measurement, and the note says so wherever the number appears.
+`d` is how much water’s in the way. When there’s none, you get the thing. When there’s loads, you get the water. The `k` is how greedy it is, one for each colour, and I took those from people who measured very pure water in 1997. Pools aren’t very pure. So I multiplied by four. That’s a guess, and wherever you see it, it’s still a guess.
 
-Sink it yourself. The card below goes through the same model, and the 2023 threshold judges it live. The dots on the curve are not the model: they're **real**, the mean red-to-green ratio over 119 frames of the team's own 2025 footage, per venue.
+Here. Sink it yourself.
 
-<Explore id="colour" n="fig 1" title="What water does to colour" hint="drag the depth" caption="Beer–Lambert per channel with veiling light, k = pure-water absorption ×4. Venue dots are measured (arati_ws <code>tools/studies/colour_loss.py</code>, 119 frames); where a dot lands on the model curve is an inference, as if the camera had done nothing to the colour, and is labelled so." />
+<Explore id="colour" n="fig 1" title="What water does to colour" hint="drag the depth" caption="The sum above, for each colour, with k = pure water ×4. The dots are real: the team’s own 2025 footage, 119 pictures (arati_ws <code>tools/studies/colour_loss.py</code>). Where a dot lands on the curve is me supposing the camera hadn’t fiddled with the colour. It probably had." />
 
-Read the venues against the curve and something odd shows up: the final-run footage comes back almost colour-neutral. That doesn't mean the water there was kinder. It means the camera, or its white balance, was set differently. Two venues, two answers, from the same pipeline, which is why a colour number has to be measured per venue instead of quoted once.
+The curve’s arithmetic. The dots are real pools. And one of them’s odd: the footage from the final run is hardly blue at all. That isn’t nicer water. That’s a camera that had been set differently, and quietly put the red back. Two pools, two answers. So you can’t measure it once and be done, which is a shame, because I’d have liked that.
 
-## Sinking the card
+## Down it goes
 
-A synthetic RoboSub-style card (green arrow, orange gate post, sandy floor) goes down in 0.5 m steps. Because the card is synthetic, the true mask is known to the pixel, so every strategy gets an honest score: intersection-over-union against ground truth.
+I drew a card. Green arrow, orange post, some sand. Because I drew it, I know exactly which pixels are arrow, so I can mark the homework properly. One means every pixel right. Nought means it’s found something else entirely.
 
-<Fig src="/media/notes/green-at-depth-iou_vs_depth.webp" alt="Line chart of mask IoU against water depth for three strategies: as-is falls to zero by 5 m, gray-world follows it, inverting the water lasts to about 6 m" caption="IoU against the true arrow mask. <b>As-is</b> and <b>gray-world</b> both drop below 0.5 at 3.5 m. Inverting the water holds until 6.0 m." wide plot />
+Then I sank it, half a metre at a time, and gave it to three programs. The old one. The old one with the colours evened out first. And one that knows how deep it is and takes the water away again.
 
-| water path | as-is | gray-world | invert the water |
+<Fig src="/media/notes/green-at-depth-iou_vs_depth.webp" alt="Line chart of mask IoU against water depth for three strategies: as-is falls to zero by 5 m, gray-world follows it, inverting the water lasts to about 6 m" caption="How much of the arrow each one found. Two of them are half wrong by 3.5 m. Taking the water away gets you to 6." wide plot />
+
+| Water in the way | The old one | Colours evened out | Water taken away |
 |---:|---:|---:|---:|
 | 0 m | 1.000 | 1.000 | 1.000 |
 | 2 m | 0.777 | 0.995 | 1.000 |
 | 3 m | 0.532 | 0.605 | 0.987 |
 | 5 m | 0.000 | 0.015 | 0.621 |
 | 10 m | 0.000 | 0.000 | 0.421 |
-| **below 0.5 at** | **3.5 m** | **3.5 m** | **6.0 m** |
+| **Half wrong at** | **3.5 m** | **3.5 m** | **6.0 m** |
 
-## Three things I didn't expect
+## It saw things first
 
-**The first failure is a hallucination, not blindness.** At 2 m the *orange* gate post turns green enough to pass. The detector now reports two arrows. A detector that sees nothing at least tells you so. One that sees the wrong thing points the vehicle at a post with total confidence.
+I’d expected it to go blind. It doesn’t, to begin with. At 2 metres the *orange* post has lost so much red that it’s turned green, and the program finds two arrows.
 
-**White balance fixes the hallucination but not the drowning.** Gray-world removes the fake arrow, then loses the real one at the same depth as before. The haze flattens saturation below the threshold's floor of 100, and no amount of rebalancing puts saturation back.
+I’d much rather it went blind. If a robot can’t see, it can say so. This one can see perfectly well, and it’s off to visit a post.
 
-**Knowing the physics buys depth until the noise collects the bill.** If you know the range (a DVL or sonar gives you that on a real vehicle) you can divide the water back out. That works until the red channel is so dim that dividing by it mostly amplifies sensor noise. Then the gate post comes back as speckle.
+Evening out the colours cures that. The post’s a post again. And then the real arrow disappears at exactly the same depth as before, because the glow’s washed everything out, and you can’t even out something that isn’t there.
 
-<Pull>Water decides when the threshold dies. Engineering only gets to move the depth.</Pull>
+Taking the water away is the clever one. You need to know how far off the arrow is, and then you divide. But by 6 metres there’s so little red left that you’re dividing by nearly nothing, and everything the camera got slightly wrong comes back enormous. The post turns into a sort of confetti.
 
-## Finishing the 2023 job
+<Pull>The water decides that it stops working. All I get to decide is where.</Pull>
 
-The repo now also contains the detector I meant to write: one that finds *an arrow*, not just green, and says which way it points.
+## What I meant to write in 2023
 
-- **Shape is a second opinion colour can't fake.** An arrow is solid but notched: its area is 55 to 92 % of its convex hull. The gate post is a rectangle at about 100 %. That single check removes the 2 m hallucination without any white balance.
-- **The head is the wide end.** My first attempt took the point farthest from the centroid as the tip, and got every arrow backwards. The head's bulk drags the centroid forward, so the tail corners win. Version two looks along the long axis and picks the end that is wider across.
+Not “is it green?” That was never the question. “Is it an *arrow*?”
+
+An arrow’s got notches. If you stretched a rubber band round it there’d be gaps: it fills between 55 and 92 % of the band. A post fills about 100. So measure that, and the post’s out, however green it’s feeling. No colour correction at all.
+
+Then, which way’s it pointing? I said the tip’s the bit furthest from the middle. That’s obvious, and it got every single arrow backwards. The head’s the heavy end, so the middle’s nearly in the head, and the furthest thing away is the *tail*. So now it looks along the arrow and asks which end’s fatter.
 
 <Gallery items={[
-  { src: "/media/notes/green-at-depth-detect_2m.webp", alt: "The new detector at 2 m of simulated water: the arrow is boxed with its direction, the orange post is ignored", caption: "2 m of water. The post is ignored, the arrow is found and pointed." },
-  { src: "/media/notes/green-at-depth-detect_2023_rerun.webp", alt: "The original 2023 desk frame rerun through the new detector: one arrow found, pointing left", caption: "The original 2023 frame, rerun. One arrow, pointing left, reflections ignored." },
-]} credit="Both frames from github.com/fh1m/green-at-depth, reproducible with fixed seeds." />
+  { src: "/media/notes/green-at-depth-detect_2m.webp", alt: "The new detector at 2 m of simulated water: the arrow is boxed with its direction, the orange post is ignored", caption: "2 metres of pretend water. One arrow, pointing the right way. The post’s been left alone." },
+  { src: "/media/notes/green-at-depth-detect_2023_rerun.webp", alt: "The original 2023 desk frame rerun through the new detector: one arrow found, pointing left", caption: "The picture from 2023, again. One arrow, pointing left." },
+]} credit="Both come out of github.com/fh1m/green-at-depth, the same every time." />
 
-## What it taught, later
+## And then a real pool
 
-The same lesson, learned for real in pools on the Duburi vehicles, is why the team's vision moved from colour rules to learned detectors trained on underwater footage. It's also why the paper we later wrote argued that [colour is class evidence](/notes/duburi): the colour shift isn't only noise to remove; sometimes it's the signal.
+All that sinking happened in a computer. But the team ended up in the same place with real water: we stopped writing rules about colour, and trained something on pictures of the actual pool. We even [wrote a paper](/notes/duburi/) about it, saying the colour water gives things isn’t only a nuisance. Sometimes it’s how you know what you’re looking at.
 
-The 2023 script is still in the repo, untouched, next to its original README. Nostalgia is allowed if it comes with a test suite.
+The forty lines from 2023 [are still there](https://github.com/fh1m/green-at-depth), next to the new one. I haven’t touched them. They’re very sure of themselves.

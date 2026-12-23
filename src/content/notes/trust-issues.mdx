@@ -1,6 +1,6 @@
 ---
 title: "Trust issues"
-dek: "A sensor, a straight line, and how many liars it can take."
+dek: "How many of your readings can lie to you before you’re wrong about where the bottom is?"
 date: "2026-11"
 series: truth
 part: 1
@@ -17,19 +17,25 @@ import Pull from "@/components/note/Pull";
 import Stats from "@/components/note/Stats";
 import Term from "@/components/note/Term";
 
-My first machine-learning script, November 2023, fit a line through 100 polite, made-up points with ordinary least squares. Least squares is a wonderful listener. It weighs every point equally, including the ones that are lying.
+In November 2023 I wrote my first bit of machine learning. A hundred dots, and it drew a straight line through them. They were made-up dots, very well behaved.
 
-<Fig src="/media/notes/trust-issues-2023.webp" alt="The 2023 plot: a blue least-squares line through test points" caption="<b>November 2023.</b> Top right, one point sits about two units above the line. In that script it's honest Gaussian noise. On a real sensor it's exactly what a liar looks like, and the line would lean towards it all the same." plot />
+The way it does it is called least squares, and it’s lovely, because it listens to everybody. Every dot gets a say. It’s very fair.
 
-On a robot, points lie all the time. The pressure sensor that tells an underwater vehicle its depth gets calibrated by fitting exactly this kind of line, raw counts to metres. The calibration data arrives with bubbles on the port, cable tugs and the occasional bit-flip on the bus. So the real question: **what fraction of the data can lie before the depth estimate is useless?** Statisticians call that the *breakdown point*. I call it the moment the vehicle starts believing the pool is deeper than it is.
+<Fig src="/media/notes/trust-issues-2023.webp" alt="The 2023 plot: a blue least-squares line through test points" caption="<b>November 2023.</b> There’s a dot top right, a good way above the line. In that program it’s only bad luck. On a real sensor it could be a lie, and the line would lean towards it just the same." plot />
 
-## The interrogation
+Then I started working on robots, and the dots started lying.
 
-Each trial is a 120-reading calibration run. A growing fraction of the readings gets a spike of +2 to +6 m. Four estimators fit the line, scored on mean depth error across the sensor's range, median over 40 trials.
+An underwater robot knows how deep it is from a pressure sensor. The sensor gives you a number that isn’t metres, so you take a lot of readings at depths you know, and draw a line through them, and that line’s what turns the one into the other. And while you’re doing that there’s a bubble on it, or somebody’s pulled the cable. So some of your readings are rubbish. They don’t *say* they’re rubbish.
 
-<Fig src="/media/notes/trust-issues-breakdown.webp" alt="Median depth error against the fraction of lying readings for least squares, Huber, Theil-Sen and RANSAC" caption="Depth error against the fraction of liars. Least squares leaves on the first lie. RANSAC is still flat at 60 %." wide plot />
+So: **how many of them can lie before the robot’s wrong about where the bottom is?**
 
-| liars | least squares | Huber | Theil–Sen | RANSAC |
+## Asking around
+
+I made up 120 readings, and had some of them lie, by 2 to 6 metres. Then a few more. Then more than half. And I gave them to four different ways of drawing a line, forty times over.
+
+<Fig src="/media/notes/trust-issues-breakdown.webp" alt="Median depth error against the fraction of lying readings for least squares, Huber, Theil-Sen and RANSAC" caption="How wrong the depth is, against how many are lying. One of them goes straight away. One of them’s still fine at 60 %." wide plot />
+
+| How many lie | Least squares | Huber | Theil–Sen | RANSAC |
 |---:|---:|---:|---:|---:|
 | 0 % | 0.3 cm | 0.3 cm | 0.5 cm | 0.3 cm |
 | 5 % | 22.7 cm | 0.4 cm | 0.6 cm | 0.4 cm |
@@ -37,22 +43,29 @@ Each trial is a 120-reading calibration run. A growing fraction of the readings 
 | 35 % | 137.9 cm | 8.6 cm | 1.2 cm | 0.3 cm |
 | 50 % | 199.5 cm | 185.7 cm | 8.2 cm | 0.4 cm |
 | 60 % | 244.3 cm | 239.3 cm | 292.3 cm | 0.5 cm |
-| **under 5 cm until** | **0 %** | **30 %** | **45 %** | **60 %+** |
+| **Within 5 cm until** | **0 %** | **30 %** | **45 %** | **60 %+** |
 
-## Verdicts
+## The four of them
 
-- **Least squares** breaks with *one* liar; its breakdown point is 0 %. Five percent bad readings put the vehicle 23 cm off in depth.
-- **Huber** bends instead of breaking, and it's cheap enough for a microcontroller. It collapses abruptly between 35 and 40 %.
-- **Theil–Sen** takes the median of all pairwise slopes. Its theoretical breakdown is about 29 %, but it holds longer here because these liars scatter rather than agree.
-- **RANSAC** wins this round, and the reason matters more than the win. It trusts the largest group that *agrees*. These liars disagree with each other, so they never outvote the truth.
+**Least squares** listens to everybody. That’s what’s wrong with it. Five in a hundred are lying and it’s 23 centimetres out. It only takes one, really.
 
-<Pull>No estimator survives an organised lie. That's what a second, independent sensor is for.</Pull>
+**Huber** listens to everybody, but if you’re shouting it listens a bit less. It’s cheap, too, so it’ll run on a very small chip. It’s fine, and it’s fine, and then somewhere between 35 and 40 % it isn’t at all.
 
-A sensor that drifts consistently (a conspiracy, rather than a crowd of individual liars) would beat RANSAC too. That's the limit of statistics: it can outvote noise, but it can't outvote a systematic error. Physics, or a different instrument, has to do that.
+**Theil–Sen** draws a line between every two dots there are, and takes the middle one. On paper it should give up at about 29 %. It did better here, because my liars weren’t organised.
 
-## From a study to a tool
+**RANSAC** picks a couple of dots, draws a line and asks, who’s with me? Then it does it again with a different couple. The biggest crowd wins. More than half the readings were lying and it was half a centimetre out.
 
-The study became a tool. Give it a CSV of raw readings against ground truth and it fits a calibration that doesn't take the liars' side. RANSAC decides *who* to believe, then plain least squares refits the believers, because least squares is still the best judge of honest witnesses.
+That sounds impossible. How can it be right when most of them are wrong? Because they’re all wrong *differently*. There’s one way to tell the truth, and everybody telling it says the same thing.
+
+<Pull>It isn’t that the truth has the most votes. It’s that the lies can’t agree.</Pull>
+
+And that’s how you’d beat it. If the sensor’s drifted, and every reading’s out by the same amount, that’s a crowd. They all agree. It’ll believe them, and so would I. There’s no sum that gets you out of that. You need a different sensor, one that wasn’t there when they got their story straight.
+
+## So I made it into something you can use
+
+You give it your readings and it gives you the line, and it tells you who it didn’t believe.
+
+RANSAC decides who’s honest. Then the honest ones go to least squares. Because once you’ve got the liars out of the room, listening to everybody’s the best thing you can do.
 
 <Term title="python -m trustissues.calibrate examples/synthetic_calibration.csv --plot fit.png" lines={[
   "truth = 0.0124264 * raw + -1.71894",
@@ -63,12 +76,12 @@ The study became a tool. Give it a CSV of raw readings against ground truth and 
   "plain least squares would be off by up to 2.233 truth units across this range",
 ]} />
 
-<Fig src="/media/notes/trust-issues-calibrate.webp" alt="Believed readings as dots along the fitted calibration line, refused readings as crosses well above it, and the steeper dashed line plain least squares would have drawn" caption="The tool on its example file: a made-up sensor with a quarter of its readings spiked. Dashed: what least squares would have believed. The inlier band defaults to 2.5 robust standard deviations of a rough fit, so it works in any unit." plot />
+<Fig src="/media/notes/trust-issues-calibrate.webp" alt="Believed readings as dots along the fitted calibration line, refused readings as crosses well above it, and the steeper dashed line plain least squares would have drawn" caption="A made-up sensor with a quarter of its readings spoiled. The crosses weren’t believed. The dashed line’s what you’d have got by being fair. It works out how close is close enough for itself (2.5 robust standard deviations), so it doesn’t mind what your units are." plot />
 
 <Stats items={[
-  { v: "0 %", l: "breakdown point of least squares: one liar is enough", tone: "failure" },
-  { v: "60 %+", l: "lying readings RANSAC shrugged off, when the liars disagree", tone: "measured" },
-  { v: "46 / 60", l: "readings the tool believed on its example file" },
-]} src="Seeded, deterministic. python -m trustissues.run reproduces the table in about 50 s." />
+  { v: "0 %", l: "how many liars least squares can take", tone: "failure" },
+  { v: "60 %+", l: "how many RANSAC could, as long as they hadn’t met", tone: "measured" },
+  { v: "46 / 60", l: "readings it believed in the example" },
+]} src="The same every time: python -m trustissues.run does the whole table in about 50 s." />
 
-Try it with your own hands in the [calibration bench](/work/trust-issues/): drag the slider and watch the dashed line get talked into things.
+[Have a go at lying to it](/work/trust-issues/). There’s a slider. Watch the dashed line. It’ll believe anything.
