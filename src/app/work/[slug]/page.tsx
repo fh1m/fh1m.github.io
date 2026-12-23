@@ -11,7 +11,7 @@ import Chain from "@/components/Chain";
 import ArchiveFilm from "@/components/ArchiveFilm";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { projects, commitCount } from "@/data/elements";
+import { projects, commitCount, commitsTaken } from "@/data/elements";
 import { projectContext } from "@/data/project-context";
 import { mediaSize } from "@/lib/media-size";
 import { href } from "@/lib/format";
@@ -54,7 +54,7 @@ export default async function Project({ params }: { params: Promise<{ slug: stri
       {solo ? <SoloBench id={solo.id}>{title}</SoloBench> : <header className="project-top">{title}{top ? <Media src={top} alt={p.heroAlt ?? p.title} max={820} tall={520} plot={PLOT.test(top)} shared /> : <Picto name={slug} live />}</header>}
       <dl className="facts">
         <div><dt>When</dt><dd>{when(p.years)}</dd></div><div><dt>My part</dt><dd>{cap(p.role)}</dd></div><div><dt>How far it got</dt><dd>{cap(p.status)}</dd></div>
-        {p.repo && <div><dt>Code</dt><dd><a href={`https://github.com/${p.repo}`}>{p.repo}</a>{p.commitsKey && <span className="soft commits">{commitCount(p.commitsKey)} commits when last counted</span>}</dd></div>}
+        {p.repo && <div><dt>Code</dt><dd><a href={`https://github.com/${p.repo}`}>{p.repo}</a>{p.commitsKey && <span className="soft commits">{commitCount(p.commitsKey)} commits on {commitsTaken}</span>}</dd></div>}
       </dl>
       {slug === "arati" && <><Film /><Pair robots={firstHull} title="This is the one you just watched" lead="Arati’s hull on the night of the film. It doesn’t look like this any more. The one at the top of the page is the next one, and it hasn’t been in the water yet." credit="From our own CAD, September 2026. By December it had a few more things strapped to it. Rakibul Islam leads the hardware." /></>}
       {slug === "duburi" && <Pair robots={duburiPair} title="Turn them round. Take them apart." lead="These are the team’s own drawings, down to the bolts. You can’t break these two." credit="CAD: BRACU Duburi. The hulls are the team’s mechanical work. I made these pictures from it, and the drawings stay with them." />}

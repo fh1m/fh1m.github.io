@@ -48,3 +48,5 @@
 }
 /* A table of short numbers fits a phone if it stops holding its arms out. */
 @media (max-width: 40rem) { .data-region--wide table { min-width: 0; font-size: .875rem; } .data-region--wide :is(td, th) { padding-inline: .25rem; } .data-region--wide :is(td, th):first-child { padding-left: 0; white-space: normal !important; } .data-region--wide :is(td, th):last-child { padding-right: 0; } }
+/* A tablet has room for two things side by side. */
+@media (min-width: 40.01rem) and (max-width: 56rem) { .who2 > div, .who2 > div:last-child { grid-column: span 6; } .chair-tabs { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding: 0; } .how li > * { max-width: 38rem; } }

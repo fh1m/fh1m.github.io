@@ -491,3 +491,11 @@ test("the bit that was listening is the green board", async ({ page }) => {
   await page.goto("/story/"); const x = page.locator(".x").first(), say = x.locator(".readout"), b = (name: string) => x.getByRole("button", { name, exact: true }).click(); await x.scrollIntoViewIfNeeded(); await expect(x).toContainText("Which bit’s listening?");
   await b("Press the remote"); await expect(say).toContainText("It goes!"); await b("The shell"); await b("The motor"); await b("Press the remote"); await expect(say).toContainText("Something heard you"); await b("The motor"); await b("The green board"); await b("Press the remote"); await expect(say).toContainText("the bit that was listening");
 });
+test.describe("on a tablet", () => {
+  test.use({ viewport: { width: 820, height: 1180 }, hasTouch: true });
+  test("every button is on the screen, and two people stand side by side", async ({ page }) => {
+    await page.goto("/thinking/"); expect(await page.locator(".chair-tabs button").evaluateAll((a) => a.filter((e) => e.getBoundingClientRect().right > innerWidth).length)).toBe(0);
+    await page.goto("/work/arati/"); const two = page.locator(".who2 > div"); const [a, b] = [await two.nth(0).boundingBox(), await two.nth(1).boundingBox()]; expect(Math.abs(a!.y - b!.y)).toBeLessThan(4); expect(b!.x).toBeGreaterThan(a!.x + 200);
+  });
+});
+test("a card's reading time is set like its date", async ({ page }) => { await page.goto("/notes/"); expect(await page.locator(".folio-when").evaluateAll((a) => a.filter((e) => getComputedStyle(e).fontSize !== getComputedStyle(e.querySelector("time")!).fontSize).length)).toBe(0); });

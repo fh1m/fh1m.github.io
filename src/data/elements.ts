@@ -7,7 +7,8 @@ import commitsData from "./commits.json";
 import { domainColours } from "./palette";
 import { hailoSharing, aratiWater } from "./facts";
 /** Commit counts come from the snapshot (scripts/mine-commits.mjs), never typed in. */
-export const commitCount = (key: string) => (commitsData.projects as Record<string, { commits: unknown[] }>)[key].commits.length.toLocaleString("en-US");
+export const commitCount = (key: string) => (commitsData.projects as Record<string, { commits: number }>)[key].commits.toLocaleString("en-US");
+export const commitsTaken = new Date(commitsData.taken).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 export interface Project {
   slug: string; element: Element; title: string; years: string; role: string;
