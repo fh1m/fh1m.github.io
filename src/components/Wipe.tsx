@@ -5,7 +5,7 @@ import type { Pic } from "./Media";
 export default function Wipe({ a, b, w, h, label }: { a: Pic; b: Pic; w: number; h: number; label: string }) {
   const el = useRef<HTMLElement>(null);
   return (
-    <figure className="plate wipe" ref={el} style={{ "--w": `${w}px`, "--at": 50 } as React.CSSProperties}>
+    <figure className="plate wipe" ref={el} style={{ "--w": `${w}px`, "--r": (w / h).toFixed(3), "--at": 50 } as React.CSSProperties}>
       <div className="glass"><img src={a.src} alt={a.alt} width={w} height={h} loading="lazy" /><img src={b.src} alt={b.alt} width={w} height={h} loading="lazy" /><i aria-hidden="true" />
         <input type="range" min={0} max={100} defaultValue={50} aria-label={label} onChange={(e) => el.current!.style.setProperty("--at", e.target.value)} /></div>
       <figcaption><span>{a.caption}</span><span>{b.caption}</span></figcaption>

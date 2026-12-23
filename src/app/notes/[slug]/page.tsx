@@ -1,3 +1,4 @@
+import { projects } from "@/data/elements";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { allNotes, noteBySlug, seriesTitle } from "@/lib/notes";
@@ -20,6 +21,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const n = noteBySlug((await params).slug);
   return n ? { title: n.title, description: n.dek, alternates: { canonical: `/notes/${n.slug}/` } } : {};
 }
+/** A note wears the colour of the project it came out of. */
+const toneOf = (slug: string) => projects.find((p) => p.notes.some((n) => n.href.replace(/\/$/, "") === `/notes/${slug}`))?.slug;
 export default async function NotePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params, n = noteBySlug(slug);
   if (!n) notFound();
@@ -27,7 +30,7 @@ export default async function NotePage({ params }: { params: Promise<{ slug: str
   const top = n.hero && !n.heroInline, open = OPENS[slug];
   const shelf = allNotes().filter((x) => x.series === n.series).sort((a, b) => a.part - b.part), next = shelf[(shelf.findIndex((x) => x.slug === slug) + 1) % shelf.length];
   return (
-    <article className="page note">
+    <article className="page note" data-tone={toneOf(slug)}>
       <header className="page-head"><h1>{n.title}</h1><p>{n.dek}</p><p className="meta"><a href="/notes/">{seriesTitle[n.series]}</a>, {formatDate(n.date)}</p></header>
       {top ? <div className="note-hero"><Media src={n.hero!} alt={n.heroAlt ?? ""} caption={n.heroCaption} max={960} plot={n.heroPlot} /></div>
         : open ? <div className="note-open"><Explore bench={open[0]} title={open[1]} hint={open[2]} /></div>

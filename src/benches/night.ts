@@ -1,6 +1,6 @@
 /** Nine versions of one program from the night of 22 November 2025. night.json holds two characters a line: indent (+32 when the version before didn't have it) and length. Shapes only, no code. Times are the files' own; five were saved again in 2026, so theirs are gone. */
 import data from "./night.json";
-import { canvas, slider, readout } from "./ui";
+import { canvas, slider, readout, tone } from "./ui";
 const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_", ROWS = 150, COLS = 15;
 const V: [string, string][] = [
   ["11:13 pm", "It finds dots in the webcam, and colours them in."], ["", "Press S and it remembers what it’s looking at. Then it tries to find it again."], ["", "Now it knows what things are called as well."], ["", "It was flickering. So it learned to change its mind slowly."],
@@ -12,7 +12,7 @@ export function mount(el: HTMLElement) {
   let v = 0, from = 0, k = 1, raf = 0, last = 0, seen = false, touring = !still, wait = 0;
   const draw = () => {
     c.clearRect(0, 0, cv.w, cv.h); const pad = 12, cw = (cv.w - pad * 2) / COLS, rh = (cv.h - pad * 2) / ROWS, L = lines[v], end = from + (L.length - from) * k, unit = (cw - 4) / 44;
-    for (const bright of [false, true]) { c.fillStyle = bright ? "#f2f7fc" : "#0a68ff"; c.globalAlpha = bright ? 1 : .8; for (let i = 0; i < end; i++) { const [ind, len, fresh] = L[i]; if (!len || fresh !== bright) continue; const x = pad + Math.floor(i / ROWS) * cw, w = Math.min(cw - 4 - ind * unit, len * unit); if (w > 0) c.fillRect(x + ind * unit, pad + (i % ROWS) * rh, w, Math.max(.8, rh * .66)); } } c.globalAlpha = 1;
+    for (const bright of [false, true]) { c.fillStyle = bright ? "#f2f7fc" : tone.main; c.globalAlpha = bright ? 1 : .8; for (let i = 0; i < end; i++) { const [ind, len, fresh] = L[i]; if (!len || fresh !== bright) continue; const x = pad + Math.floor(i / ROWS) * cw, w = Math.min(cw - 4 - ind * unit, len * unit); if (w > 0) c.fillRect(x + ind * unit, pad + (i % ROWS) * rh, w, Math.max(.8, rh * .66)); } } c.globalAlpha = 1;
   };
   const tell = () => { const [t, what] = V[v]; say(`<b>${lines[v].length.toLocaleString("en-GB")} lines.</b> ${t ? `Saved at ${t}. ` : ""}${what}`); };
   const go = (n: number) => { from = n > v ? Math.min(lines[v].length, lines[n].length) : 0; v = n; k = still || from === 0 ? 1 : 0; tell(); draw(); if (k < 1 && !raf) { last = 0; raf = requestAnimationFrame(loop); } };

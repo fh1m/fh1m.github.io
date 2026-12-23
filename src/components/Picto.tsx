@@ -44,7 +44,32 @@ const ART: Record<string, ReactNode> = {
 };
 /** Boards share the pictograms of the parts they are. */
 const ALSO: Record<string, string> = { hengla: "board", "srot-boards": "magnet" };
+/**
+ * What each thing is made of. The body of a pictogram is filled with its material, drawn in its project's own colour (data/tone.ts), and the moving part takes whichever of the two stands out.
+ * gloss: moulded and painted. steel: brushed. clear: tinted plastic. print: layer lines. mask: a circuit board. screen: scan lines. paper: squared paper. hide: dimpled leather. chalk: plain, as it always was.
+ */
+type Stuff = "gloss" | "steel" | "clear" | "print" | "mask" | "screen" | "paper" | "hide" | "chalk";
+const OF: Record<string, Stuff> = {
+  arati: "gloss", duburi: "steel", "arati-sim": "screen", rupsha: "gloss", "mongol-tori": "steel", "e-bhapa": "clear", durbin: "hide", gimbal: "print", aerd: "steel", meghdhut: "print", "green-at-depth": "paper", "interview-bottle": "clear", "four-leds": "mask", dristy: "mask",
+  den: "screen", pareidolia: "print", "half-a-second": "gloss", "trust-issues": "paper", passless: "steel", "secure-p2p-chat": "screen", "start-page": "gloss", nvim: "screen", evals: "steel", "happy-little-trees": "print", dhrubotara: "paper", dhara: "clear", matra: "paper", "comma-calib": "print", hengla: "mask", bondor: "screen", "srot-boards": "gloss",
+};
+/** Bodies that carry the colour themselves, so the moving part is white. */
+const DYED = new Set<Stuff>(["gloss", "clear", "mask", "screen", "hide"]);
+const T = "var(--signal)", D = "var(--signal-deep)";
+const STUFF: Record<Exclude<Stuff, "chalk">, ReactNode> = {
+  gloss: <><rect width="120" height="120" fill={T} /><rect width="120" height="120" fill="url(#shine)" /></>,
+  steel: <><rect width="120" height="120" fill="#c9d2dc" /><rect width="120" height="120" fill="url(#shine)" />{Array.from({ length: 24 }, (_, i) => <rect key={i} y={i * 5} width="120" height={i % 3 ? .8 : 1.6} fill={i % 2 ? "#fff" : "#5d6b7b"} opacity={i % 2 ? .5 : .3} />)}</>,
+  clear: <><rect width="120" height="120" fill={T} opacity=".74" /><path d="M-10 60 50-10h22L-10 86ZM40 130 130 24v14L58 130Z" fill="#fff" opacity=".34" /></>,
+  print: <><rect width="120" height="120" fill="#e9edf1" /><rect width="120" height="120" fill="url(#shine)" />{Array.from({ length: 30 }, (_, i) => <rect key={i} y={i * 4} width="120" height="1.3" fill="#3b4857" opacity=".34" />)}</>,
+  mask: <><rect width="120" height="120" fill={T} /><rect width="120" height="120" fill={D} opacity=".62" /><path d="M0 18h34l12 12h74M0 46h20l16 16h40l14-14h30M0 78h50l12 12h58M0 104h28l10-10h20M84 0v22l12 12v40M18 120V96" fill="none" stroke="#fff" strokeOpacity=".42" strokeWidth="2" />{[[34, 18], [76, 62], [62, 90], [96, 74], [20, 46]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="3.4" fill="#fff" fillOpacity=".7" />)}</>,
+  screen: <><rect width="120" height="120" fill={T} />{Array.from({ length: 30 }, (_, i) => <rect key={i} y={i * 4 + 2} width="120" height="2" fill="#000" opacity=".26" />)}<rect width="120" height="120" fill="url(#shine)" /></>,
+  paper: <><rect width="120" height="120" fill="#eef2f5" />{Array.from({ length: 12 }, (_, i) => <g key={i} fill={T} opacity=".55"><rect x={i * 10} width="1" height="120" /><rect y={i * 10} width="120" height="1" /></g>)}</>,
+  hide: <><rect width="120" height="120" fill={D} /><rect width="120" height="120" fill="#6b4a33" opacity=".78" />{Array.from({ length: 196 }, (_, i) => <circle key={i} cx={(i % 14) * 9 + (Math.floor(i / 14) % 2) * 4.5} cy={Math.floor(i / 14) * 9} r="1.7" fill="#fff" opacity=".2" />)}<rect width="120" height="120" fill="url(#shine)" /></>,
+};
 export const hasPicto = (n: string) => n in ART;
 export default function Picto({ name, live, className }: { name: string; live?: boolean; className?: string }) {
-  return <svg className={`picto ${className ?? ""}`} viewBox="0 0 120 120" aria-hidden="true" data-live={live || undefined}>{ART[ALSO[name] ?? name]}</svg>;
+  const stuff = OF[name] ?? "chalk", id = `m-${name}`;
+  return <svg className={`picto ${className ?? ""}`} viewBox="0 0 120 120" aria-hidden="true" data-live={live || undefined} data-tone={name in OF ? name : undefined} data-dyed={DYED.has(stuff) || undefined} style={stuff === "chalk" ? undefined : ({ "--stuff": `url(#${id})` } as React.CSSProperties)}>
+    {stuff !== "chalk" && <defs><linearGradient id="shine" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".5" /><stop offset=".38" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".42" /></linearGradient><pattern id={id} width="120" height="120" patternUnits="userSpaceOnUse">{STUFF[stuff]}</pattern></defs>}
+    {ART[ALSO[name] ?? name]}</svg>;
 }

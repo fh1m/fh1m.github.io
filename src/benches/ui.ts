@@ -1,7 +1,13 @@
 /** Shared building blocks for the test benches: a crisp canvas, a labelled slider, a live readout. */
 import { siteTheme, domainColours } from "../data/palette";
 
+/** The colour of the page a demo is on, as hex. Set when a demo draws its first canvas, because every page has one colour (data/tone.ts). */
+export const tone = { main: "#0a68ff", ink: "#6cb0ff" };
+const hex = (v: string, or: string) => { const n = v.match(/[\d.]+/g); return v.trim().startsWith("#") ? v.trim() : n && n.length >= 3 ? "#" + n.slice(0, 3).map((x) => Math.round(+x).toString(16).padStart(2, "0")).join("") : or; };
+export function retone(el: HTMLElement) { const c = getComputedStyle(el); tone.main = hex(c.getPropertyValue("--signal"), tone.main); tone.ink = hex(c.getPropertyValue("--signal-ink"), tone.ink); Object.assign(C, { medium: tone.ink, estimate: tone.ink, pink: tone.ink, time: tone.main }); }
+
 export function canvas(parent: HTMLElement, aspect = 0.62, label = "") {
+  retone(parent);
   const c = document.createElement("canvas");
   c.className = "bench-canvas";
   c.style.setProperty("--canvas-ratio", String(1 / aspect));

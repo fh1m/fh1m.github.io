@@ -29,7 +29,7 @@ export default function Rack({ cards, kinds }: { cards: Card[]; kinds: [string, 
       <div className="sieve"><div role="group" aria-label="Show">{[["all", "All"], ...kinds].map(([k, t]) => <button key={k} type="button" className="key" aria-pressed={show === k} onClick={() => pick(k)}>{t}</button>)}</div><p aria-live="polite">{show === "all" ? `All ${n}` : `${n} of ${cards.length}`}</p></div>
       <ul className="rack">{cards.map((c) => { const on = show === "all" || c.kind.includes(show), big = on && seen < 2; if (on) seen++; return (
         <li key={c.slug} data-slug={c.slug} data-big={big || undefined} hidden={!on}>
-          <a className="card" href={c.href} data-carry><Window c={c} eager={seen < 5} />
+          <a className="card" href={c.href} data-carry data-tone={c.slug}><Window c={c} eager={seen < 5} />
             <span className="card-words"><b>{c.title}{c.bn && <span lang="bn">{c.bn}</span>}</b><Picto name={c.slug} /><span className="card-line">{c.line}</span><span className="card-how">{c.when}. {c.how}.</span></span></a>
         </li>); })}</ul>
     </div>

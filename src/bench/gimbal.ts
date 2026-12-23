@@ -27,7 +27,7 @@ export async function gimbal(paint: Paint): Promise<Machine> {
   c.add(box(.62, .05, .46, .012), BB, { p: [-.62, .22, .62] }).add(box(.18, .06, .18, .01), K, { p: [-.62, .27, .6] }).add(box(.14, .1, .16, .01), BS, { p: [-.86, .28, .62] }); for (const z of [.44, .8]) c.add(box(.46, .08, .05, .008), K, { p: [-.6, .27, z] });
   c.add(wire([[-.4, .28, .8], [-.1, .2, 1.0], [.2, .3, 1.24], [.36, .72, 1.18]], .02), paint.get("signal", "brain")).add(wire([[-.7, .28, .44], [-1.1, .3, .4], [-1.42, .8, .2], [-1.24, 1.3, .06]], .02), paint.get("ivory", "brain")).into(brain);
   const e = new Build(), nose = group(eye, [0, H, 0]); e.add(box(.3, .06, .3, .012), paint.get("board", "eye"), { p: [0, 1.09, 0] }).add(box(.11, .05, .11, .008), paint.get("graphite", "eye"), { p: [0, 1.14, 0] }).add(box(.04, .06, .2, .006), paint.get("steel", "eye"), { p: [-.11, 1.14, 0] }).into(nose);
-  const jets = new Dashes(paint.get("signal", "muscle"), 46); inner.add(jets.mesh);
+  const jets = new Dashes(paint.get("tint", "muscle"), 46); inner.add(jets.mesh);
   const from = new THREE.Vector3(0, -.98, 0), dir = new THREE.Vector3(0, -1, 0), A = new THREE.Vector3(), B = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   let ax = 0, ay = 0, vx = 0, vy = 0, kick = 0, burn = 0;
   return {

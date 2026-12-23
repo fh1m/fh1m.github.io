@@ -11,7 +11,7 @@
 @font-face { font-family: "Obel Mono"; src: url("/fonts/obelmono.woff2") format("woff2"); font-display: swap; }
 :root {
   color-scheme: dark;
-  --room: #000; --ink-1: #edf3f8; --ink-2: #a2b1c0; --ink-3: #778a9c; --edge: #c4dcf526; --signal: #0a68ff; --signal-ink: #6cb0ff; --on-signal: #fff; --panel: #070d14; --key: #121e2a;
+  --room: #000; --ink-1: #edf3f8; --ink-2: #a2b1c0; --ink-3: #778a9c; --edge: #c4dcf526; --signal: #0a68ff; --signal-ink: #6cb0ff; --on-signal: #fff; --signal-deep: #052f73; --panel: #070d14; --key: #121e2a;
   --t-s: .84rem; --t-m: .95rem; --t-l: clamp(1.05rem, .98rem + .22vw, 1.2rem); --t-xl: clamp(1.3rem, 1.05rem + .6vw, 1.7rem); --t-2xl: clamp(1.7rem, 1.15rem + 1.25vw, 2.5rem); --t-3xl: clamp(2.3rem, 1.4rem + 2.2vw, 3.9rem);
   --gut: clamp(1.25rem, 2.8vw, 3.5rem); --gap: clamp(1rem, 1.7vw, 2rem); --air: clamp(4rem, 6vw, 6.5rem);
   --click: cubic-bezier(.3, 1.9, .45, 1); --lift: cubic-bezier(.16, 1.12, .3, 1); --slide: cubic-bezier(.65, 0, .15, 1);
@@ -51,7 +51,7 @@ a { color: inherit; text-decoration-color: var(--ink-3); text-decoration-thickne
 
 /* Things you press. They have travel. */
 .push, .lever { appearance: none; border: 0; background: none; color: inherit; font: 620 var(--t-m)/1.1 var(--sans); display: inline-flex; align-items: center; gap: 1rem; padding: 0; min-height: 3.25rem; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; text-align: left; }
-.push i { flex: none; width: 3.1rem; height: 3.1rem; border-radius: 50%; background: radial-gradient(circle at 50% 38%, #4a97ff, #0a68ff 55%, #0850c8); box-shadow: 0 .36rem 0 #063a94, 0 .42rem 0 .26rem #14202c; translate: 0 -.2rem; transition: translate .25s var(--click), box-shadow .25s var(--click); } .push:active i, [data-frozen] .push i { translate: 0 .14rem; box-shadow: 0 .06rem 0 #063a94, 0 .12rem 0 .26rem #14202c; transition-duration: .06s; }
+.push i { flex: none; width: 3.1rem; height: 3.1rem; border-radius: 50%; background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--signal), #fff 28%), var(--signal) 55%, color-mix(in srgb, var(--signal), #000 22%)); box-shadow: 0 .36rem 0 var(--signal-deep), 0 .42rem 0 .26rem #14202c; translate: 0 -.2rem; transition: translate .25s var(--click), box-shadow .25s var(--click); } .push:active i, [data-frozen] .push i { translate: 0 .14rem; box-shadow: 0 .06rem 0 var(--signal-deep), 0 .12rem 0 .26rem #14202c; transition-duration: .06s; }
 .lever i, .switch i { flex: none; position: relative; width: 3.7rem; height: 2rem; border-radius: 1rem; background: #0f131c; box-shadow: inset 0 0 0 1px #c4dcf52e, inset 0 .25rem .5rem #000; } .lever i::after, .switch i::after { content: ""; position: absolute; left: .22rem; top: .22rem; width: 1.56rem; height: 1.56rem; border-radius: 50%; background: linear-gradient(#f4f9fd, #b6bfd0); box-shadow: 0 .2rem .35rem #000a; transition: translate .4s var(--click), background .2s; } .lever[aria-pressed="true"] i::after, .switch[aria-checked="true"] i::after { translate: 1.7rem 0; background: linear-gradient(#4a97ff, #0a68ff); }
 .switch { appearance: none; border: 0; background: none; color: inherit; font: 620 var(--t-m)/1.1 var(--sans); display: inline-flex; align-items: center; gap: 1rem; padding: .5rem 0; cursor: pointer; }
 
@@ -69,3 +69,8 @@ html[data-off] body > *:not(.foot) { opacity: .06; } body > * { transition: opac
   :root { --room: #fff; --signal-ink: #0850c8; --ink-1: #111; --ink-2: #444; --edge: #0003; color-scheme: light; --sans: "Liberation Sans", Arial, sans-serif; }
   body { font-size: 10pt; line-height: 1.38; } .bar, .foot, .skip, .noprint { display: none !important; }
 }
+
+/* The room is black and the site is blue. Each project brings its own colour (data/tone.ts), and it arrives as a change of light. */
+@property --signal { syntax: "<color>"; inherits: true; initial-value: #0a68ff; }
+@property --signal-ink { syntax: "<color>"; inherits: true; initial-value: #6cb0ff; }
+@media (prefers-reduced-motion: no-preference) { .bench { transition: --signal .7s var(--slide), --signal-ink .7s var(--slide); } }

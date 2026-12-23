@@ -1,6 +1,6 @@
 /** E-Bhapa, modelled from the 2024 photographs: two acrylic decks, four hobby wheels, an Arduino with a motor shield, and a face. */
 import * as THREE from "three";
-import { SIGNAL, Build, Paint, box, damp, group, plate, rod, turned, wire, type Machine, breathe } from "./kit";
+import { Build, Paint, box, damp, group, plate, rod, turned, wire, type Machine, breathe } from "./kit";
 
 export async function eBhapa(paint: Paint): Promise<Machine> {
   const root = group(), body = group(root), muscle = group(root), brain = group(root), eye = group(root);
@@ -40,7 +40,7 @@ export async function eBhapa(paint: Paint): Promise<Machine> {
   c.into(brain);
   await breathe();
   const loom = new Build();
-  loom.add(wire([[.02, 1.34, .27], [.0, 1.62, .5], [-.3, 1.4, .72], [-.5, .9, .6], [-.5, .66, .45]], .02), V).add(wire([[.15, 1.34, .27], [.24, 1.7, .56], [.5, 1.36, .74], [.4, .9, .6], [.32, .66, .46]], .02), K).add(wire([[.02, 1.34, -.27], [-.05, 1.6, -.5], [-.34, 1.4, -.7], [-.5, .9, -.6], [-.5, .66, -.45]], .02), V);
+  loom.add(wire([[.02, 1.34, .27], [.0, 1.62, .5], [-.3, 1.4, .72], [-.5, .9, .6], [-.5, .66, .45]], .02), paint.get("red", "brain")).add(wire([[.15, 1.34, .27], [.24, 1.7, .56], [.5, 1.36, .74], [.4, .9, .6], [.32, .66, .46]], .02), K).add(wire([[.02, 1.34, -.27], [-.05, 1.6, -.5], [-.34, 1.4, -.7], [-.5, .9, -.6], [-.5, .66, -.45]], .02), paint.get("red", "brain"));
   loom.into(brain);
 
   await breathe();
@@ -54,7 +54,7 @@ export async function eBhapa(paint: Paint): Promise<Machine> {
   const nerves = new Build(); nerves.add(wire([[1.04, 1.74, .05], [.82, 1.5, .12], [.74, 1.22, .1], [.5, 1.3, .14]], .018), EI).add(wire([[1.04, 1.74, -.05], [.88, 1.42, -.14], [.76, 1.2, -.1], [.52, 1.3, -.14]], .018), EG).into(eye);
 
   // What the sensor does: a click spreads out in front, again and again. Four arcs, one behind the other.
-  const waves = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.TorusGeometry(1, .008, 6, 40, 1.1), new THREE.MeshBasicMaterial({ color: SIGNAL, transparent: true, depthWrite: false })); m.rotation.set(Math.PI / 2, 0, -.55); m.visible = false; const g = group(eye, [1.24, 2.04, 0]); g.add(m); return { g, m }; });
+  const waves = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.TorusGeometry(1, .008, 6, 40, 1.1), new THREE.MeshBasicMaterial({ color: "#ffb055", transparent: true, depthWrite: false })); m.rotation.set(Math.PI / 2, 0, -.55); m.visible = false; const g = group(eye, [1.24, 2.04, 0]); g.add(m); return { g, m }; });
   let ping = -1, next = 2.2;
   let spin = 0, v = 0, hop = 0, vh = 0, lean = 0;
   return {

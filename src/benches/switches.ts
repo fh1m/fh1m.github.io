@@ -1,6 +1,6 @@
 /** Two people, one perfect tracker, two ways of counting. The people are made up; the two counting rules are the ones in the note: whoever is biggest, and the one it picked. */
-import { canvas, readout, buttons } from "./ui";
-const INK = "#edf3f8", BLUE = "#2f80ff", DIM = "#8fa3b5", RED = "#ff5747";
+import { canvas, readout, buttons, tone } from "./ui";
+const INK = "#edf3f8", DIM = "#8fa3b5", RED = "#ff5747";
 export function mount(el: HTMLElement) {
   const tall = el.clientWidth < 560, still = matchMedia("(prefers-reduced-motion: reduce)").matches, cv = canvas(el, tall ? .95 : .48, "Two people walking towards a camera and back, each with a numbered box"), c = cv.ctx, tell = readout(el); tell("");
   const P = [{ id: 7, z: .72, to: .72, x: .3, ph: 0 }, { id: 12, z: .4, to: .4, x: .7, ph: 1.9 }]; let big = 0, count = 0, flash = 0, raf = 0, last = 0, t = 0, seen = false, next = 1.6, who = 1, free = true;
@@ -12,7 +12,7 @@ export function mount(el: HTMLElement) {
   const draw = () => {
     const w = cv.w, h = cv.h; c.clearRect(0, 0, w, h); [...P.keys()].sort((a, b) => P[a].z - P[b].z).forEach((i) => person(P[i], i));
     const X = tall ? 14 : w * .7, Y = tall ? h * .76 : h * .2, two = (x: number, y: number, name: string, n: number, col: string) => { c.textAlign = "left"; c.textBaseline = "alphabetic"; c.fillStyle = DIM; c.font = "600 13px Archivo, sans-serif"; c.fillText(name, x, y); c.fillStyle = col; c.font = `700 ${tall ? 40 : 54}px Archivo, sans-serif`; c.fillText(String(n), x, y + (tall ? 42 : 56)); };
-    two(X, Y, "My counter: who’s biggest?", count, flash > 0 ? RED : INK); two(tall ? w * .62 : X, tall ? Y : Y + h * .4, tall ? "Really changed" : "Numbers that really changed", 0, BLUE);
+    two(X, Y, "My counter: who’s biggest?", count, flash > 0 ? RED : INK); two(tall ? w * .62 : X, tall ? Y : Y + h * .4, tall ? "Really changed" : "Numbers that really changed", 0, tone.main);
   };
   const judge = () => { const b = P[0].z >= P[1].z ? 0 : 1; if (b !== big) { big = b; count++; flash = .5; words(); } };
   const words = () => tell(count === 0 ? "She’s 7. He’s 12. The tracker never gets them mixed up. Make one of them walk forward." : count < 3 ? `<b>${count === 1 ? "A switch!" : "Another one!"}</b> Except she’s still 7, and he’s still 12.` : count < 8 ? `${count} switches. Nobody’s changed. They’re just walking about.` : `<b>${count}</b>. This is about where I started reading about bigger trackers.`);

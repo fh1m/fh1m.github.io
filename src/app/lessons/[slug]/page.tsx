@@ -1,3 +1,4 @@
+import { TONES } from "@/data/tone";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { lessons } from "@/data/lessons";
@@ -25,7 +26,7 @@ export default async function Lesson({ params }: { params: Promise<{ slug: strin
   if (!l) notFound();
   const c = cases.find((x) => x.lesson === slug), play = TRY[slug], next = lessons[(lessons.indexOf(l) + 1) % lessons.length];
   return (
-    <article className="page lesson">
+    <article className="page lesson" data-tone={[FACE[slug], l.project].find((k) => k && k in TONES)}>
       <header className="page-head">
         <h1>{l.title}</h1>
         <p className="meta"><a href="/lessons/">Things I got wrong</a>, {formatDate(l.date)}</p>

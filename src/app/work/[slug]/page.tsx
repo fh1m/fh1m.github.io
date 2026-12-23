@@ -47,7 +47,7 @@ export default async function Project({ params }: { params: Promise<{ slug: stri
   const seen = new Set<unknown>([top, ...(w.tabs?.items.map((t) => t.src) ?? []), w.wipe?.a[0], w.wipe?.b[0]]), shots: Pic[] = [...(p.hero ? [[p.hero, p.heroAlt ?? ""] as [string, string]] : []), ...(p.gallery ?? []), ...(w.shots ?? [])].filter(([src]) => !seen.has(src) && seen.add(src)).map(([src, caption]) => ({ src, alt: caption, caption, plot: PLOT.test(src) }));
   const turn = w.turn && <section className="turn" aria-label="What I got wrong"><p><span>I thought</span><s>{w.turn.thought}</s></p><p><span>It turned out</span><b>{w.turn.found}</b></p>{w.turn.href && <p className="go"><a href={href(w.turn.href)}>{w.turn.link}</a></p>}</section>;
   return (
-    <article className="project">
+    <article className="project" data-tone={slug}>
       {solo ? <SoloBench id={solo.id}>{title}</SoloBench> : <header className="project-top">{title}{top ? <Media src={top} alt={p.heroAlt ?? p.title} max={820} tall={520} plot={PLOT.test(top)} shared /> : <Picto name={slug} live />}</header>}
       <dl className="facts">
         <div><dt>When</dt><dd>{when(p.years)}</dd></div><div><dt>My part</dt><dd>{cap(p.role)}</dd></div><div><dt>How far it got</dt><dd>{cap(p.status)}</dd></div>

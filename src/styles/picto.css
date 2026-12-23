@@ -1,6 +1,6 @@
 /* Pictogram motion. Runs when the pictogram is live, or when the link or button around it is pointed at. */
 .picto { display: block; width: 100%; aspect-ratio: 1; overflow: visible; }
-.picto .b { fill: currentColor; } .picto .k { fill: var(--room); } .picto .y { fill: var(--signal); } .picto .y .k { fill: var(--room); }
+.picto .b { fill: var(--stuff, currentColor); } .picto .k { fill: var(--room); } .picto .y { fill: var(--signal); } .picto .y .k { fill: var(--room); } .picto[data-dyed] .y { fill: #f4f8fb; } .picto[data-dyed] .y .k { fill: var(--room); }
 .picto .o7 { opacity: .7; } .picto .o4 { opacity: .42; } .picto .o2 { opacity: .22; }
 .picto [class*="m-"] { transform-box: fill-box; transform-origin: center; animation: var(--n, none) var(--d, 2s) var(--e, ease-in-out) infinite paused; }
 .picto[data-live] [class*="m-"], a:hover .picto [class*="m-"], a:focus-visible .picto [class*="m-"], button:hover .picto [class*="m-"], button[aria-checked="true"] .picto [class*="m-"] { animation-play-state: running; }

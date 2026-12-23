@@ -22,4 +22,4 @@
 @media (prefers-reduced-motion: reduce) { .patch:popover-open { animation: none; } }
 @media print { .bar, .patch { display: none !important; } }
 /* White, not the page ink, on the signal: 4.7 to 1 instead of 4.2. */
-.key[aria-pressed="true"], .try-keys button[aria-pressed="true"] { color: #fff; }
+.key[aria-pressed="true"], .try-keys button[aria-pressed="true"] { color: var(--on-signal); }

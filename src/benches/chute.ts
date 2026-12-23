@@ -1,10 +1,10 @@
 /** When to open the parachute. Simple numbers for a small rocket, made up for this page: they show the trade, not any flight. */
-import { canvas, slider, readout, C } from "./ui";
+import { canvas, slider, readout, C, tone } from "./ui";
 export function mount(el: HTMLElement) {
   const cv = canvas(el, .46, "A rocket's path up, over and down under a parachute"), say = readout(el); let wind = 5, late = 2;
   const draw = () => { const { ctx, w, h } = cv, dt = .05, pts: [number, number, boolean][] = []; let x = 0, y = 0, vx = 0, vy = 92, t = 0, top = 0, out = false, hit = 0, snap = 0; while (y >= 0 && t < 400) { if (vy < 0 && !top) top = t; if (top && !out && t > top + late) { out = true; snap = Math.hypot(vx - wind, vy); } const k = out ? .22 : .0009, s = Math.hypot(vx - wind, vy); vx -= k * s * (vx - wind) * dt; vy -= (9.81 + k * s * vy) * dt; x += vx * dt; y += vy * dt; t += dt; pts.push([x, y, out]); hit = Math.abs(vy); }
     const sx = (w - 60) / 900, sy = (h - 34) / 460; ctx.clearRect(0, 0, w, h); ctx.strokeStyle = "#ffffff40"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, h - 18); ctx.lineTo(w, h - 18); ctx.stroke(); const P = (p: [number, number, boolean]) => [34 + p[0] * sx, h - 18 - p[1] * sy] as const; ctx.lineWidth = 3; for (const under of [false, true]) { ctx.strokeStyle = under ? C.medium : "#e9eff7"; ctx.beginPath(); let go = false; for (const p of pts) if (p[2] === under) { const [a, b] = P(p); go ? ctx.lineTo(a, b) : ctx.moveTo(a, b); go = true; } ctx.stroke(); }
-    const first = pts.find((p) => p[2]); if (first) { const [a, b] = P(first); ctx.fillStyle = "#0a68ff"; ctx.beginPath(); ctx.arc(a, b - 6, 12, Math.PI, 0); ctx.fill(); }
+    const first = pts.find((p) => p[2]); if (first) { const [a, b] = P(first); ctx.fillStyle = tone.main; ctx.beginPath(); ctx.arc(a, b - 6, 12, Math.PI, 0); ctx.fill(); }
     say(out ? `Opens at <b>${snap.toFixed(0)} m/s</b>, lands <b>${Math.abs(x).toFixed(0)} m</b> away at ${hit.toFixed(0)} m/s. ${snap > 45 ? "Too late. That tears a parachute off." : Math.abs(x) > 400 ? "Too gentle. Bring a car." : "Somewhere you can walk to."}` : "<b>It never opened.</b> That’s a debris field."); };
   slider(el, { label: "Open this long after the top", min: 0, max: 11, step: .5, value: late, unit: " s", id: "ch-l" }, (v) => { late = v; draw(); }); slider(el, { label: "Wind", min: 0, max: 12, step: .5, value: wind, unit: " m/s", id: "ch-w" }, (v) => { wind = v; draw(); }); cv.onResize(draw); draw();
 }

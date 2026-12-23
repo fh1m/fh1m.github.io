@@ -72,7 +72,7 @@ export function HomeBench({ children, all }: { children: ReactNode; all: number 
   now.current = at; useEffect(() => { box.current = el.current; stage.current?.aim(frame(), true); }, [el, frame, stage, state]); useEffect(() => { stage.current?.aim(frame()); }, [at, frame, stage]);
   const me = bench.find((b) => b.id === at)!; const pick = (id: Name) => { if (stage.current) stage.current.show(id); else setAt(id); };
   return (
-    <section className="bench" ref={root} data-machine={at} data-state={state} aria-label="The bench">
+    <section className="bench" ref={root} data-tone={at === "arm" ? "mongol-tori" : at} data-machine={at} data-state={state} aria-label="The bench">
       <div className="bench-stick">
         <div className="stage-view" ref={el}>{state === "ready" && <Cue stage={stage} gone={mine} />}<Still id={state === "none" ? at : "e-bhapa"} gone={state === "ready"} /></div>
         {state !== "none" && <Keys stage={stage} onTurn={(d) => pick(bench[(bench.indexOf(me) + d + bench.length) % bench.length].id)} />}

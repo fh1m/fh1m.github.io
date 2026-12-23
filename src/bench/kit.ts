@@ -25,15 +25,31 @@ const SPEC: Record<Finish, THREE.MeshStandardMaterialParameters> = {
   shell: { color: "#191e26", roughness: .26, metalness: .2 },
   tint: { color: "#8cc0ea", roughness: .08, metalness: 0, transparent: true, opacity: .3, depthWrite: false },
 };
+/** A surface you could name with your eyes shut. print: the layers of a 3D print. brush: metal that has been rubbed one way. hide: dimpled leather. */
+export type Grain = "print" | "brush" | "hide";
+type Look = THREE.MeshStandardMaterialParameters & { grain?: Grain };
+/** What one machine is made of, where that differs from the shared kit: by finish, or by finish and job ("ivory/eye"). */
+export type Livery = Partial<Record<Finish | `${Finish}/${Job}`, Look>>;
+const GRAIN: Record<Grain, number> = { print: 1, brush: 2, hide: 3 };
+/** One shader for all three, so a new surface never costs a new compile. It fades out before it gets finer than a pixel. */
+const texture = (m: THREE.MeshStandardMaterial, g: Grain) => {
+  m.customProgramCacheKey = () => "grain"; m.onBeforeCompile = (sh) => { sh.uniforms.uGrain = { value: GRAIN[g] };
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vG;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvG = position;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vG; uniform float uGrain;\nfloat gHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }").replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
+      if (uGrain < 1.5) { float y = vG.y * 34., k = 1. - clamp(fwidth(y) * 1.6, 0., 1.), l = smoothstep(.2, .95, abs(fract(y) - .5) * 2.); diffuseColor.rgb *= 1. - .2 * l * k; roughnessFactor = min(1., roughnessFactor + .3 * l * k); }
+      else if (uGrain < 2.5) { vec2 q = vec2(vG.y * 90., vG.z * 90.); float k = 1. - clamp(fwidth(q.x) + fwidth(q.y), 0., 1.), n = gHash(floor(q)); roughnessFactor *= 1. + (n - .5) * .9 * k; diffuseColor.rgb *= 1. + (n - .5) * .14 * k; }
+      else { vec3 q = vG * 26.; float k = 1. - clamp((fwidth(q.y) + fwidth(q.z)) * .8, 0., 1.), d = length(fract(vec2(q.z + floor(q.y) * .5, q.y)) - .5); diffuseColor.rgb *= 1. + (smoothstep(.18, .42, d) - .6) * .55 * k; roughnessFactor = clamp(roughnessFactor + (.4 - d) * .5 * k, .2, 1.); }`); };
+};
 const QUIET = new THREE.Color("#12151b");
 const BOTH = new Set<Finish>(["ivory", "graphite", "red", "shell", "steel"]);
 
 /** One set of materials per job, so a machine can go quiet except for the part being talked about. */
 export class Paint {
+  constructor(private livery: Livery = {}) {}
   private made = new Map<string, { m: THREE.MeshStandardMaterial; base: THREE.Color; job: Job }>();
   get(f: Finish, job: Job = "body") {
     const k = f + job; let e = this.made.get(k);
-    if (!e) { const m = new THREE.MeshStandardMaterial({ ...SPEC[f], side: BOTH.has(f) ? THREE.DoubleSide : THREE.FrontSide }); e = { m, base: m.color.clone(), job }; this.made.set(k, e); }
+    if (!e) { const { grain, ...own } = { ...this.livery[f], ...this.livery[`${f}/${job}`] } as Look, m = new THREE.MeshStandardMaterial({ ...SPEC[f], side: BOTH.has(f) ? THREE.DoubleSide : THREE.FrontSide, ...own }); if (grain) texture(m, grain); e = { m, base: m.color.clone(), job }; this.made.set(k, e); }
     return e.m;
   }
   /** 0 = its own colour, 1 = in the background. */

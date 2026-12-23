@@ -7,11 +7,13 @@ import "@/styles/home.css";
 import "@/styles/pages.css";
 import "@/styles/think.css";
 import "@/styles/narrow.css";
+import "@/styles/fit.css";
 import "@/styles/wire.css";
 import Bar from "@/components/Bar";
 import Fx from "@/components/Fx";
 import Off from "@/components/Off";
 import { person } from "@/data/facts";
+import { toneCss } from "@/data/tone";
 
 const about = "Fahim Faisal is an autonomy engineer in Dhaka. He makes robots see, decide and move without anyone holding the remote.";
 export const metadata: Metadata = {
@@ -28,7 +30,7 @@ export const viewport: Viewport = { themeColor: "#000000" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <head><link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossOrigin="anonymous" /></head>
+      <head><link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossOrigin="anonymous" /><style dangerouslySetInnerHTML={{ __html: toneCss }} /></head>
       <body>
         <a className="skip" href="#main">Skip to content</a>
         <Bar email={person.email} />

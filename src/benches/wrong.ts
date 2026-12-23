@@ -1,11 +1,12 @@
 /** Ten mistakes you can make yourself, one for each lesson that had only words. Every number comes from the commit or file the lesson links to; anything drawn bigger or made up says so in the words under it. */
-import { canvas, slider, readout, buttons } from "./ui";
-export const BLUE = "#0a68ff", INK = "#edf3f8", DIM = "#8fa3b5", EDGE = "#22364a", id = () => `w-${Math.random().toString(36).slice(2, 8)}`, still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+import { canvas, slider, readout, buttons, tone } from "./ui";
+export let BLUE = tone.main;
+export const INK = "#edf3f8", DIM = "#8fa3b5", EDGE = "#22364a", id = () => `w-${Math.random().toString(36).slice(2, 8)}`, still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 export type Pen = CanvasRenderingContext2D;
 export interface Board { c: Pen; w: number; h: number; tall: boolean; t: number; dt: number }
 /** A canvas that draws every frame while it's on screen, or once per change when motion is off. */
 export function board(el: HTMLElement, label: string, draw: (b: Board) => void, wide = .4, narrow = .86) {
-  const tall = el.clientWidth < 560, cv = canvas(el, tall ? narrow : wide, label), c = cv.ctx, calm = still(); let raf = 0, last = 0, t = 0, seen = false;
+  const tall = el.clientWidth < 560, cv = canvas(el, tall ? narrow : wide, label), c = cv.ctx, calm = still(); BLUE = tone.main; let raf = 0, last = 0, t = 0, seen = false;
   const one = (dt: number) => { c.clearRect(0, 0, cv.w, cv.h); c.lineCap = "round"; c.lineJoin = "round"; c.textBaseline = "middle"; draw({ c, w: cv.w, h: cv.h, tall, t, dt }); };
   const loop = (n: number) => { raf = 0; if (!seen) return; const dt = last ? Math.min(.05, (n - last) / 1000) : .016; last = n; t += dt; one(dt); raf = requestAnimationFrame(loop); };
   if (!calm) new IntersectionObserver(([e]) => { seen = e.isIntersecting; last = 0; if (seen && !raf) raf = requestAnimationFrame(loop); }).observe(cv.el);
@@ -120,7 +121,7 @@ export function rota(el: HTMLElement) {
     [0, 1].forEach((i) => { c.strokeStyle = EDGE; c.lineWidth = 3; c.beginPath(); c.moveTo(X[i] + 24, Y[i]); c.bezierCurveTo(w * .35, Y[i], w * .35, cy, cx - S, cy); c.stroke(); });
     for (let i = bits.length - 1; i >= 0; i--) { const q = bits[i]; if (!still()) q.p += dt * .9; if (q.p > 1) { bits.splice(i, 1); continue; } const t = q.p, u = 1 - t, a = [X[q.who] + 24, w * .35, w * .35, cx - S], b = [Y[q.who], Y[q.who], cy, cy], f = (z: number[]) => u * u * u * z[0] + 3 * u * u * t * z[1] + 3 * u * t * t * z[2] + t * t * t * z[3]; box(c, f(a) - 6, f(b) - 5, 12, 10, 2, q.who ? INK : BLUE); }
     [0, 1].forEach((i) => { const on = R[k][i] > 0; box(c, X[i] - 24, Y[i] - 17, 48, 34, 7, on ? INK : EDGE); c.fillStyle = "#000"; c.beginPath(); c.arc(X[i], Y[i], 11, 0, 7); c.fill(); c.fillStyle = on ? BLUE : EDGE; c.beginPath(); c.arc(X[i], Y[i], 5, 0, 7); c.fill(); say(c, i ? "Floor camera" : "Front camera", X[i] - 24, Y[i] + (i ? 34 : -33), { fill: DIM }); });
-    box(c, cx - S, cy - S, S * 2, S * 2, 8, "#101c28", DIM, 2.5); say(c, "chip", cx, cy + 1, { at: "center", size: 15 }); const nx = tall ? cx : cx + S + 16, at = tall ? "center" as const : "left" as const; say(c, `${Math.round(R[k][0])} a second`, nx, tall ? cy - S - 18 : cy - 14, { fill: "#6aa6ff", size: tall ? 15 : 17, at }); say(c, k === 1 ? "35 a second" : k === 2 ? "asleep" : `starting… ${Math.floor(wait)} s`, nx, tall ? cy + S + 20 : cy + 14, { size: tall ? 15 : 17, at });
+    box(c, cx - S, cy - S, S * 2, S * 2, 8, "#101c28", DIM, 2.5); say(c, "chip", cx, cy + 1, { at: "center", size: 15 }); const nx = tall ? cx : cx + S + 16, at = tall ? "center" as const : "left" as const; say(c, `${Math.round(R[k][0])} a second`, nx, tall ? cy - S - 18 : cy - 14, { fill: tone.ink, size: tall ? 15 : 17, at }); say(c, k === 1 ? "35 a second" : k === 2 ? "asleep" : `starting… ${Math.floor(wait)} s`, nx, tall ? cy + S + 20 : cy + 14, { size: tall ? 15 : 17, at });
   }, .4, .74);
   const tell = readout(el), set = (i: number) => { k = i; wait = 0; due = [0, 0]; tell(["The front camera got there first, and it’s not letting go. The floor camera’s “starting”. <b>You can wait if you like.</b>", "They swap after every picture. A swap takes 4 milliseconds, and they get <b>about 35 each</b>.", "One works, one sleeps. Full speed, and nobody’s fighting. On a mission that’s usually what you want."][i]); again(); }; pick(el, "Who gets the chip?", ["Whoever’s first", "Take turns", "One at a time"], set); set(0);
 }
