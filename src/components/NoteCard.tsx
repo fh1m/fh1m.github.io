@@ -4,6 +4,7 @@ import { mediaSize } from "@/lib/media-size";
 import { standIn } from "@/lib/blur";
 import Picto from "./Picto";
 import { sized } from "@/lib/sized";
+import { noteMinutes } from "@/lib/deep";
 /** A picture for the card where the note has none, or shares one with its neighbour. `p:` is a pictogram. */
 const FACE: Record<string, string> = {
   "arati-depth-control": "p:hengla", "arati-hold-anchor": "p:see", "compasless-photon-to-thrust": "/media/bench/arati-card.webp", "srot-power-and-hull": "p:srot-boards", dhara: "p:dhara", matra: "p:matra", "the-71-transposes": "p:dristy", "reading-the-ping360": "/media/archive/sonar-view-2025.webp",
@@ -22,7 +23,7 @@ export default function NoteCard({ n, eager }: { n: Note; eager?: boolean }) {
   return (
     <a href={`/notes/${n.slug}/`} data-carry>
       <span className="plate" style={face.startsWith("p:") ? undefined : { maxWidth: mediaSize(face)?.width }}><NoteWindow n={n} eager={eager} /></span>
-      <span className="folio-words"><b>{n.title}</b><span>{n.dek}</span><time>{formatDate(n.date)}</time></span>
+      <span className="folio-words"><b>{n.title}</b><span>{n.dek}</span><span className="folio-when"><time>{formatDate(n.date)}</time>, {noteMinutes(n.slug)} minutes</span></span>
     </a>
   );
 }

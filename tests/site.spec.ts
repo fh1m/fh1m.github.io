@@ -473,3 +473,8 @@ test.describe("no note needs a sideways scroll", () => {
     for (const u of ["trust-issues", "four-leds", "interview-bottle", "passless", "dhrubotara", "the-2025-workbench"]) { await page.goto(`/notes/${u}/`); expect(await page.locator(".data-region, .diagram-region, .table-scroll").evaluateAll((a) => a.filter((e) => e.scrollWidth > e.clientWidth + 1).length), u).toBe(0); }
   });
 });
+test("say how long you've got and it fills the time", async ({ page }) => {
+  await page.goto("/notes/"); const x = page.locator(".howlong"), t = x.getByRole("slider"), rows = x.locator("li a"), sum = () => x.locator(".howlong-bar i:not([data-left])").evaluateAll((a) => a.reduce((n, e) => n + +e.textContent!, 0));
+  expect(await sum()).toBeGreaterThan(7); expect(await sum()).toBeLessThanOrEqual(10); await t.fill("30"); await expect(rows).not.toHaveCount(3); expect(await sum()).toBeGreaterThan(26); expect(await sum()).toBeLessThanOrEqual(30);
+  const was = await rows.allTextContents(); await x.getByRole("button", { name: "Something else" }).click(); await expect.poll(() => rows.allTextContents()).not.toEqual(was); await t.fill("1"); await expect(rows).toHaveText(["One thing I was wrong about"]); await expect(rows).toHaveAttribute("href", "/lessons/");
+});
