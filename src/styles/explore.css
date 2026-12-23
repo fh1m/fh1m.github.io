@@ -51,7 +51,7 @@
 .x-wait { color: var(--faint); margin: 2rem 0; }
 .x > figcaption, .x-src { margin-top: 1rem; max-width: 40rem; color: var(--soft); font-size: var(--f-xs); line-height: 1.5; }
 .x-svg { overflow:visible; user-select:none; }
-.x-svg text { font-family: var(--sans); }
+.x-svg text { font-family: var(--sans); paint-order: stroke; stroke: #0b1119; stroke-width: 4px; stroke-linejoin: round; } /* a dark edge, so a line behind a label never runs through the letters */
 .x-tick { font-size:13.5px; fill:var(--dim); } .x-axl { font-size:13.5px; fill:var(--dim); } .x-lbl { font-size:13.5px; fill:var(--dim); }
 .x-big { font-family: var(--mono) !important; }
 .x-say { font: 400 var(--t1)/1.7 var(--sans); color: var(--ink); max-width: 72ch; margin: .9rem 0 .2rem; }

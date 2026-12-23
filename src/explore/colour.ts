@@ -5,7 +5,7 @@
  * Where a dot sits on the model curve is an inference ("as if the camera did nothing"), and is labelled so.
  */
 import data from "../data/arati.json";
-import { C, s, svg, set, h, scrub, sentence, readout, handle, axis, scale, poke } from "./kit";
+import { C, s, svg, room, set, h, scrub, sentence, readout, handle, axis, scale, poke } from "./kit";
 
 const K = [0.2224 * 4, 0.0447 * 4, 0.0094 * 4];
 const VEIL = [0.08, 0.42, 0.55];
@@ -19,15 +19,15 @@ function hsv(r: number, g: number, b: number) {
 
 export function mount(root: HTMLElement) {
   let depth = 2;
-  const { slots } = sentence(root, `Sink the card through {d} of water. Red keeps <b class="k-failure">{r}</b> of its light, green <b class="k-measured">{g}</b>, blue <b class="k-medium">{b}</b>. The 2023 rule "hue between 50 and 70" now sees {verdict}.`);
+  const { slots } = sentence(root, `Sink the card through {d} of water. Red keeps <b class="k-failure">{r}</b> of its light, green <b style="color:#4fd077">{g}</b>, blue <b class="k-medium">{b}</b>. The 2023 rule "hue between 50 and 70" now sees {verdict}.`);
   const wrap = h("div", { class: "x-sink" }, root);
-  const W = 560, H = 320, L = 52, R = 540, T = 20, B = 270, MAXD = 10;
+  const W = room(wrap, 560), H = 320, L = W < 560 ? 44 : 52, R = W - 20, T = 20, B = 270, MAXD = 10;
   const el = svg(wrap, W, H, "Fraction of red, green and blue light left against water depth, with real venue measurements");
   const x = scale(0, MAXD, L, R), y = scale(0, 1, B, T);
   const g = s("g", {}, el);
   axis(g, { dir: "x", x0: L, x1: R, y0: B, y1: B, ticks: [0, 2, 4, 6, 8, 10], at: x, fmt: (v) => `${v} m`, label: "water between lens and card" });
   axis(g, { dir: "y", x0: L, x1: R, y0: B, y1: T, ticks: [0, 0.25, 0.5, 0.75, 1], at: y, fmt: (v) => `${Math.round(v * 100)}%`, label: "light left" });
-  const tones = [C.failure, C.measured, C.medium];
+  const tones = [C.failure, "#4fd077", C.medium]; // these three are the colours they stand for
   K.forEach((k, i) => {
     const d = Array.from({ length: 101 }, (_, j) => { const dd = (MAXD * j) / 100; return `${j ? "L" : "M"}${x(dd).toFixed(1)} ${y(Math.exp(-k * dd)).toFixed(1)}`; }).join("");
     s("path", { d, fill: "none", stroke: tones[i], "stroke-width": 2.5 }, g);
@@ -41,7 +41,7 @@ export function mount(root: HTMLElement) {
     if (v.rn >= 0.99) continue; // the neutral clip: camera or white balance differed, not the water
     const dEq = -Math.log(v.rn) / (K[0] - K[1]);
     s("circle", { cx: x(dEq), cy: y(v.rn), r: 6, fill: C.me }, g);
-    s("text", { x: x(dEq) + 10, y: y(v.rn) + 4, class: "x-lbl", fill: C.me }, g).textContent = `${v.venue}: red at ${Math.round(v.rn * 100)}% of green`;
+    s("text", { x: x(dEq) + 10, y: y(v.rn) + 4, class: "x-lbl", fill: C.me }, g).textContent = W < 480 ? `${v.venue}, ${Math.round(v.rn * 100)}%` : `${v.venue}: red at ${Math.round(v.rn * 100)}% of green`;
   }
   const cursor = s("line", { y1: T, y2: B, stroke: C.me, opacity: 0.5 }, el);
 

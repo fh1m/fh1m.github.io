@@ -5,7 +5,7 @@ export { default as Choices } from "./Choices";
 /** Numbers, never without what they were standing on. [what, value, conditions, tone?]. A bar is drawn when `of` gives the whole. */
 export function Measured({ rows, head = ["", "Measured", "Under what conditions"], src }: { rows: [string, string, string, number?][]; head?: [string, string, string]; src?: ReactNode }) {
   const top = Math.max(0, ...rows.map((r) => r[3] ?? 0));
-  return <div className="measured wide"><table><thead><tr>{head.map((h, i) => <th key={i} scope="col">{h || <span className="visually-hidden">What</span>}</th>)}</tr></thead><tbody>{rows.map(([a, v, c, n]) => <tr key={a + v}><th scope="row">{a}</th><td><b>{v}</b>{n !== undefined && <i style={{ "--k": top ? n / top : 0 } as React.CSSProperties} aria-hidden="true" />}</td><td dangerouslySetInnerHTML={{ __html: c }} /></tr>)}</tbody></table>{src && <p className="source">{src}</p>}</div>;
+  return <div className="measured wide"><table><thead><tr>{head.map((h, i) => <th key={i} scope="col">{h || <span className="visually-hidden">What</span>}</th>)}</tr></thead><tbody>{rows.map(([a, v, c, n]) => <tr key={a + v}><th scope="row" data-l={head[0] || undefined}>{a}</th><td data-l={head[1] || undefined}><b>{v}</b>{n !== undefined && <i style={{ "--k": top ? n / top : 0 } as React.CSSProperties} aria-hidden="true" />}</td><td data-l={(c && head[2]) || undefined} dangerouslySetInnerHTML={{ __html: c }} /></tr>)}</tbody></table>{src && <p className="source">{src}</p>}</div>;
 }
 /** Things that broke, one drawer each: what happened, why, and what changed. */
 export interface Fault { title: string; saw: string; was: string; now?: string; href?: string; link?: string }

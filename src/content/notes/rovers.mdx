@@ -47,7 +47,7 @@ So there are three maps. Where it is in the picture, where it is on a keyboard, 
 The arm’s two sticks: **15.5 inches and 14**. To reach a point you need two angles, and there’s a triangle in it, and it’s school geometry.
 
 <figure className="wide">
-<svg viewBox="0 0 1000 340" role="img" aria-labelledby="arm-geometry-title arm-geometry-desc">
+<svg data-fold="15 5 462 330|475 5 430 295" viewBox="0 0 1000 340" role="img" aria-labelledby="arm-geometry-title arm-geometry-desc">
 <title id="arm-geometry-title">Two-link geometry and the archived servo mapping</title>
 <desc id="arm-geometry-desc">A two-link schematic beside the equations. The source uses mirrored X coordinates, then subtracts 60 degrees from the shoulder and adds 10 degrees to the relative elbow angle. Ideal radial reach is 1.5 to 29.5 inches, before command limits.</desc>
 <g fill="none" stroke="var(--line-2)" strokeWidth="1.5"><path d="M340 260H435M340 260V65"/><path d="M340 260L83 94" strokeDasharray="5 5"/></g>
@@ -56,7 +56,7 @@ The arm’s two sticks: **15.5 inches and 14**. To reach a point you need two an
 <g fill="var(--ink)" fontFamily="var(--mono)" fontSize="15"><text x="310" y="169">15.5 in</text><text x="133" y="77">14 in</text><text x="53" y="124">target</text><text x="441" y="266">X</text><text x="334" y="57">Y</text><text x="216" y="206">r</text></g>
 <g fill="var(--ink)" fontFamily="var(--sans)" fontSize="18" fontWeight="600"><text x="20" y="29">Two-link schematic</text><text x="480" y="29">Source coordinates → servo angles</text></g>
 <g fill="var(--ink)" fontFamily="var(--mono)" fontSize="15"><text x="480" y="66">X = −x; Y = y; r² = x² + y²</text><text x="480" y="102">cos q2 = (r² − L1² − L2²) / (2 L1 L2)</text><text x="480" y="138">q1 = atan2(y, −x)</text><text x="525" y="168">− atan2(L2 sin q2, L1 + L2 cos q2)</text><text x="480" y="214">servo1 = q1 − 60°; servo2 = q2 + 10°</text></g>
-<g fill="var(--dim)" fontFamily="var(--sans)" fontSize="16"><text x="480" y="258">Ideal radial reach: 1.5–29.5 in</text><text x="480" y="286">Then apply the source’s joint limits and integer writes.</text><text x="20" y="321">Planar position only—not contact, stiffness or a verified keypress.</text></g>
+<g fill="var(--dim)" fontFamily="var(--sans)" fontSize="16"><text x="480" y="258">Ideal radial reach: 1.5–29.5 in</text><text x="480" y="286">Then apply the source’s joint limits and integer writes.</text><text x="20" y="321">Position only. Not contact, stiffness or a real keypress.</text></g>
 </svg>
 <figcaption>Shoulder, elbow, target. The equations are the ones in my old file, and it had X the wrong way round.</figcaption>
 </figure>

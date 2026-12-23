@@ -4,7 +4,7 @@
  * Illustrative single-Debye inputs at 25 °C: εs 78.4, ε∞ 5.2, τ 8.27 ps; conductivity sea 4 S/m, pool 0.01 S/m.
  * Bulk plane-wave loss only, not a measured link budget, antenna model or near-field calculation.
  */
-import { C, s, svg, set, h, scrub, sentence, readout, choice, handle, axis, scale, poke } from "./kit";
+import { C, s, svg, room, set, h, scrub, sentence, readout, choice, handle, axis, scale, poke } from "./kit";
 
 const E0 = 8.854e-12, CL = 299792458;
 function alphaDbPerM(f: number, sigma: number) {
@@ -27,7 +27,7 @@ export function mount(root: HTMLElement) {
   const TOP = -128.5, FLOOR = -167;
   let f = 1.57542e9, water: "sea" | "fresh" = "sea", depth = 0.02;
   const { slots } = sentence(root, `A signal at {f} arrives at the surface as strong as GPS does. In {water}, it loses <b class="k-failure">{rate}</b> per metre, and a good receiver gives up after <b class="k-estimate">38.5 dB</b>. So it is gone by <b class="k-failure">{dead}</b>.`);
-  const W = 860, H = 330, L = 70, R = 830, T = 24, B = 280;
+  const W = room(root, 860), H = 330, L = W < 560 ? 48 : 70, R = W - (W < 560 ? 18 : 30), T = 24, B = 280;
   const el = svg(root, W, H, "Signal level against depth below the surface, with the receiver's tracking floor");
   const grid = s("g", {}, el), plot = s("g", {}, el);
   const say = readout(root);
@@ -36,7 +36,7 @@ export function mount(root: HTMLElement) {
   let x = scale(0, maxD, L, R);
   const line = s("path", { fill: "none", stroke: C.medium, "stroke-width": 3, class: "x-glow", style: `color:${C.medium}` }, plot);
   const floor = s("line", { x1: L, x2: R, y1: y(FLOOR), y2: y(FLOOR), stroke: C.estimate, "stroke-dasharray": "6 5" }, plot);
-  s("text", { x: R, y: y(FLOOR) - 8, "text-anchor": "end", class: "x-lbl", fill: C.estimate }, plot).textContent = "receiver gives up (−167 dBm)";
+  s("text", { x: R, y: y(FLOOR) - 8, "text-anchor": "end", class: "x-lbl", fill: C.estimate }, plot).textContent = W < 560 ? "it gives up here" : "receiver gives up (−167 dBm)";
   const deadMark = s("line", { y1: T, y2: B, stroke: C.failure, "stroke-dasharray": "2 4" }, plot);
   const deadLbl = s("text", { y: T + 12, class: "x-lbl", fill: C.failure }, plot);
   const surf = s("text", { x: L + 40, y: T - 8, class: "x-lbl", fill: C.medium }, plot); surf.textContent = "← surface";
@@ -70,7 +70,7 @@ export function mount(root: HTMLElement) {
   }, (px, py) => {
     depth = Math.max(0, (px - L) / (R - L) * maxD);
     const lvl = TOP - alphaDbPerM(f, water === "sea" ? 4 : 0.01) * depth;
-    set(probe, { x: Math.min(px + 14, R - 150), y: py - 14 }); probe.textContent = `${fmtD(depth)}: ${lvl.toFixed(0)} dBm`;
+    set(probe, { x: Math.min(px + 14, R - 150), y: py - (W < 560 ? 34 : 14) }); probe.textContent = `${fmtD(depth)}: ${lvl.toFixed(0)} dBm`;
     say(`at <b>${fmtD(depth)}</b> the signal is <b class="${lvl > FLOOR ? "k-measured" : "k-failure"}">${lvl > FLOOR ? `${(lvl - FLOOR).toFixed(0)} dB above` : `${(FLOOR - lvl).toFixed(0)} dB below`}</b> what a receiver can hear`);
     poke();
   }, [L + 60, T + 40], 8);

@@ -4,7 +4,7 @@
  * Ranging comparisons live in the article's native table: ray-traced model tests, not pool measurements.
  */
 import data from "../data/arati.json";
-import { C, s, svg, set, scrub, sentence, readout, choice, poke } from "./kit";
+import { C, s, svg, room, set, scrub, sentence, readout, choice, poke } from "./kit";
 
 const deg = (r: number) => (r * 180) / Math.PI, rad = (d: number) => (d * Math.PI) / 180;
 const hfov = (c: { w: number; K: number[][] }) => 2 * deg(Math.atan(c.w / 2 / c.K[0][0]));
@@ -16,7 +16,7 @@ export function mount(root: HTMLElement) {
   ];
   let cam = 0, n = 1.333, range = 3, prop = 1.5;
   const { slots } = sentence(root, `The {cam} sees <b>{air}</b> across in air. Behind a flat window in a medium of index {n}, it sees <b class="k-medium">{water}</b>. At {range}, a {prop}-wide gate {fits}.`);
-  const W = 860, H = 340, PX = 140, CY = 170, SC = 110;
+  const W = room(root, 860), small = W < 560, H = 340, PX = small ? 78 : 140, CY = 170, SC = small ? (W - PX - 14) / 4 : 110, far = small ? W - PX : 660;
   const el = svg(root, W, H, "A camera behind a flat port: its field of view in air, dashed, and in water, solid");
   s("rect", { x: PX, y: 20, width: W - PX - 20, height: H - 40, fill: C.medium, opacity: 0.05 }, el);
   s("line", { x1: PX, x2: PX, y1: 30, y2: H - 30, stroke: C.chalk, "stroke-width": 3 }, el);
@@ -34,8 +34,8 @@ export function mount(root: HTMLElement) {
     const fa = cams[cam].fov / 2;
     const fw = deg(Math.asin(Math.sin(rad(fa)) / n));
     const cone = (half: number, len: number) => { const dx = len, dy = Math.tan(rad(half)) * len; return `M${PX - 20} ${CY} L${PX - 20 + dx} ${CY - dy} M${PX - 20} ${CY} L${PX - 20 + dx} ${CY + dy}`; };
-    set(airL, { d: cone(fa, Math.min(660, 140 / Math.tan(rad(fa)))) });
-    const len = Math.min(660, 130 / Math.tan(rad(fw))), dy = Math.tan(rad(fw)) * len; // stay inside the frame
+    set(airL, { d: cone(fa, Math.min(far, 140 / Math.tan(rad(fa)))) });
+    const len = Math.min(far, 130 / Math.tan(rad(fw))), dy = Math.tan(rad(fw)) * len; // stay inside the frame
     set(watL, { d: `M${PX - 20} ${CY} L${PX - 20 + len} ${CY - dy} L${PX - 20 + len} ${CY + dy} Z` });
     const gx = PX - 20 + range * SC, half = (prop / 2) * SC; // one scale for both axes, so the cone and the gate agree
     const visHalf = Math.tan(rad(fw)) * range;

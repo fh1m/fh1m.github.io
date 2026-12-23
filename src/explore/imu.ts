@@ -5,13 +5,13 @@
  * Rest is the recorded setup, not something a scalar acceleration norm proves.
  */
 import data from "../data/arati.json";
-import { C, s, svg, set, h, readout, handle, axis, poke } from "./kit";
+import { C, s, svg, room, set, h, readout, handle, axis, poke } from "./kit";
 
 export function mount(root: HTMLElement) {
   const rows = data.imuStill.rows as number[][];
   const t = rows.map((r) => r[0]);
   const mag = rows.map((r) => Math.hypot(r[1], r[2], r[3]));
-  const W = 860, H = 280, L = 70, R = 830, T = 24, B = 230;
+  const W = room(root, 860), small = W < 560, H = 280, L = small ? 48 : 70, R = small ? W - 14 : 830, T = 24, B = 230;
   const lo = Math.min(...mag), hi = Math.max(...mag), pad = (hi - lo) * 0.25;
   const x = (v: number) => L + (v / t[t.length - 1]) * (R - L);
   const y = (v: number) => B - ((v - (lo - pad)) / (hi - lo + 2 * pad)) * (B - T);

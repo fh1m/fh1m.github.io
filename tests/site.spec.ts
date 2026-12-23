@@ -251,7 +251,7 @@ test("the work filter is a link, and Back keeps it", async ({ page }) => {
   await cards.first().click(); await expect(page).toHaveURL(/\/work\/[a-z-]+\/$/); await page.goBack(); await expect(page).toHaveURL(/show=boards/); await expect(cards).toHaveCount(n);
 });
 test("a picture opens full size and Escape puts it back", async ({ page }) => {
-  await page.goto("/work/duburi/"); await page.locator("a[data-zoom]").first().click(); await expect(page.locator("dialog.zoom")).toBeVisible(); await page.keyboard.press("Escape"); await expect(page.locator("dialog.zoom")).toBeHidden();
+  await page.goto("/work/duburi/", { waitUntil: "networkidle" }); /* before the script is up, the link simply opens the picture */ await page.locator("a[data-zoom]").first().click(); await expect(page.locator("dialog.zoom")).toBeVisible(); await page.keyboard.press("Escape"); await expect(page.locator("dialog.zoom")).toBeHidden();
 });
 
 /** The colour pairs that carry small text on the signal blue must stay above 4.5 to 1. */
@@ -404,3 +404,30 @@ test("a burned computer comes back, minus whatever nobody copied", async ({ page
 });
 test("a long note has a gauge that knows where you are", async ({ page }) => { await page.setViewportSize({ width: 1568, height: 900 }); await page.goto("/notes/duburi/"); const g = page.locator(".note-side .gauge"); await g.getByRole("link", { name: "Two robots" }).click(); await expect(g.locator("li[data-on]")).toHaveText("Two robots"); });
 test("nothing off screen keeps the computer busy", async ({ page }) => { for (const u of ["/work/", "/notes/", "/work/den/"]) { await page.goto(u); await page.waitForTimeout(3000); expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && a.timeline === document.timeline && (a.effect?.getTiming().iterations === Infinity)).filter((a) => { const r = (a.effect as KeyframeEffect).target!.getBoundingClientRect(); return r.bottom < 0 || r.top > innerHeight; }).length), u).toBe(0); } });
+test.describe("a phone gets the whole page, not a corner of it", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  test("every measured number still says what it measures", async ({ page }) => {
+    for (const s of ["dhara", "hengla", "green-at-depth"]) { await page.goto(`/work/${s}/`); const cells = page.locator(".measured tbody td:first-of-type"); expect(await cells.count(), s).toBeGreaterThan(0); expect(await cells.evaluateAll((a) => a.filter((e) => !/[a-z]/i.test(getComputedStyle(e, "::before").content)).length), s).toBe(0); }
+  });
+  test("code wraps instead of running off", async ({ page }) => {
+    for (const u of ["/work/gimbal/", "/notes/the-71-transposes/", "/notes/matra/"]) { await page.goto(u); expect(await page.locator("pre").evaluateAll((a) => a.filter((e) => e.scrollWidth > e.clientWidth + 1).length), u).toBe(0); }
+  });
+  test("a long set of pictures is a strip you swipe", async ({ page }) => {
+    await page.goto("/work/duburi/"); const s = page.locator(".project-shots .shots:not(.few)").first(); await s.scrollIntoViewIfNeeded(); expect(await s.evaluate((e) => e.scrollWidth > e.clientWidth * 2 && e.clientHeight < 700)).toBe(true); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+  test("the diagrams you drag are drawn to fit", async ({ page }) => {
+    for (const u of ["low-cost-vio-and-the-dvl-question", "one-lens-two-fields-of-view", "tracking-without-detection", "the-frame-age-problem"]) { await page.goto(`/notes/${u}/`); const x = page.locator(".x").first(); await x.scrollIntoViewIfNeeded(); await expect(x.locator("svg.x-svg").first()).toBeVisible(); expect(await x.locator(".diagram-region").evaluateAll((a) => Math.max(...a.map((e) => e.scrollWidth - e.clientWidth))), u).toBeLessThanOrEqual(1); }
+  });
+  test("the score chart fits, and no two task groups share a colour", async ({ page }) => {
+    await page.goto("/story/"); const x = page.locator(".x").filter({ hasText: "Where the points came from" }).first(); await x.scrollIntoViewIfNeeded(); const svg = x.locator("svg[role=group]"); await expect(svg).toBeVisible(); expect(await svg.evaluate((e) => e.getBoundingClientRect().right <= innerWidth)).toBe(true);
+    const c = await x.locator(".bench-note").first().locator("span > span").evaluateAll((a) => a.map((e) => getComputedStyle(e).color)); expect(c.length).toBe(6); expect(new Set(c).size).toBe(6);
+  });
+  test("a wide drawing is stacked in halves, and still described once", async ({ page }) => {
+    for (const u of ["e-bhapa", "rockets", "secure-p2p-chat", "four-leds"]) { await page.goto(`/notes/${u}/`); const d = page.locator(".diagram-fold").first(); await expect(d.locator("svg:visible[aria-hidden=true]")).toHaveCount(2); await expect(d.getByRole("img")).toHaveCount(1); expect(await d.evaluate((e) => e.scrollWidth - e.clientWidth), u).toBeLessThanOrEqual(1); }
+  });
+});
+test("however fast it turns, the robot stays in the picture", async ({ page }) => {
+  await page.goto("/notes/low-cost-vio-and-the-dvl-question/"); const x = page.locator(".x").first(); await x.scrollIntoViewIfNeeded(); const box = x.locator("svg.x-svg"); await expect(box).toBeVisible();
+  for (const [name, key] of [["Fix latency", "End"], ["Speed", "End"], ["Yaw rate", "Home"]] as const) await x.getByRole("slider", { name }).press(key);
+  expect(await box.evaluate((e) => { const b = e.getBoundingClientRect(); return [...e.querySelectorAll("g > path, text")].every((p) => { const r = p.getBoundingClientRect(); return r.left >= b.left - 2 && r.right <= b.right + 2 && r.top >= b.top - 2 && r.bottom <= b.bottom + 2; }); })).toBe(true);
+});

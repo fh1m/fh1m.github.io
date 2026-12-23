@@ -26,11 +26,19 @@ export default function rehypeReading() {
       if (tag === "svg") {
         const viewBox = node.properties?.viewBox ?? node.properties?.viewbox ?? node.attributes?.find((a) => a.name === "viewBox")?.value;
         const [, , width, height] = String(viewBox ?? "").trim().split(/[ ,]+/).map(Number);
+        const at = (n, name) => n.attributes?.find((a) => a.name === name);
+        const fold = at(node, "data-fold")?.value; /* the parts a phone stacks; the whole drawing stays for wide screens and screen readers */
+        const parts = fold ? String(fold).split("|").map((view) => {
+          const copy = structuredClone({ ...node, position: undefined }); at(copy, "viewBox").value = view.trim();
+          copy.attributes = copy.attributes.filter((a) => !["role", "aria-labelledby", "data-fold"].includes(a.name)).concat({ type:"mdxJsxAttribute", name:"aria-hidden", value:"true" });
+          copy.children = copy.children.filter((c) => !["title", "desc", "defs"].includes(tagOf(c)) && !(c.name && ["title", "desc", "defs", "style"].includes(c.name)));
+          return copy;
+        }) : [];
         return element("div", {
-          className:["diagram-region"], tabIndex:0, role:"region",
+          className:["diagram-region", ...(fold ? ["diagram-fold"] : [])], tabIndex:0, role:"region",
           ariaLabel:`Technical diagram${section ? `: ${section}` : ""}; scroll horizontally if needed`,
           ...(width > 0 && height > 0 ? { style:`--diagram-width:${width / 16}rem;--diagram-aspect:${width / height}` } : {}),
-        }, [node]);
+        }, [node, ...parts]);
       }
       if (node.children) {
         let heading = section;

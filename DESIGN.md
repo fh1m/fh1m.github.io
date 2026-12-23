@@ -77,3 +77,10 @@ Reading text is `--t-m` (about 18 px), labels `--t-s` (about 16 px), nothing und
 Nothing moves off screen, and pictograms take turns (`Fx.tsx`). A new endless animation must sit inside something that gets `data-rest`. Cards use `sized()`; after adding a picture run `node scripts/blur.mjs && node scripts/sizes.mjs`.
 `Bar.tsx` keeps the name, five places and Menu in sight. The menu searches `/find.json`, built from every project, note and lesson. A new page type must be added there.
 Demos: `helm` follows `arati_batighor/seat.py`, `burn` follows `kutum/README.md`. If those rules change, change both.
+
+## Diagrams on a phone
+
+- A diagram you drag asks `room(root, designWidth)` in `src/explore/kit.ts` how wide it may be and lays itself out at that width. Never rely on a sideways scroll.
+- A wide drawing in a note takes `data-fold="x y w h|x y w h"` on its `<svg>`: the parts a phone stacks. Keep each part under about 460 units wide so the lettering stays near 12 px. The whole drawing remains for wide screens and screen readers. `className="fold-only"` marks a label only the stacked version needs.
+- Labels have a dark edge (`paint-order: stroke`), so a line can pass behind one.
+- A colour that stands for a real colour (red, green or blue light) is that colour, whatever the theme says.

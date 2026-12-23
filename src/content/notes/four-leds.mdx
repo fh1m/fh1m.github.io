@@ -87,13 +87,14 @@ It’s a rule for a perfect, smooth, noiseless man, and mine isn’t. But it tel
 So in version two, the lights dim. I went to wire it up and found that, on an Arduino Uno, only some of the pins can. Two of my four lights were on pins that couldn’t. And the buzzer borrows the clock that two of the others need.
 
 <figure className="wide">
-<svg viewBox="0 0 960 250" role="img" aria-labelledby="pins-t">
+<svg data-fold="10 5 495 230|505 5 445 230" viewBox="0 0 960 250" role="img" aria-labelledby="pins-t">
   <title id="pins-t">Arduino Uno digital pins 2 to 13. Version 1: buzzer on 9, red 10, green 11, white 12, blue 13. Version 2: buzzer 3, blue 5, white 6, green 9, red 10. Pins 3, 5, 6, 9, 10 and 11 can do PWM.</title>
   <style>{`.p{font:15px var(--mono);fill:var(--dim)}.h{font:13.5px var(--mono);fill:var(--dim)}.pwm{fill:none;stroke:var(--measured);stroke-dasharray:3 3}.pin{fill:var(--surface);stroke:var(--line)}`}</style>
   <text x="20" y="22" className="h">pin</text>
   {[2,3,4,5,6,7,8,9,10,11,12,13].map((p, i) => (<g><rect className="pin" x={80 + i * 72} y="34" width="56" height="34" rx="3" />{[3,5,6,9,10,11].includes(p) && <rect className="pwm" x={77 + i * 72} y="31" width="62" height="40" rx="4" />}<text x={108 + i * 72} y="56" textAnchor="middle" className="p">{p}</text></g>))}
   <text x="20" y="118" className="h">v1</text>
   <text x="20" y="196" className="h">v2</text>
+  <text x="512" y="118" className="h fold-only">v1</text><text x="512" y="196" className="h fold-only">v2</text>
   {[[9,"buzz","#a3a8ae"],[10,"red","#ff5c4d"],[11,"green","#b8f34a"],[12,"white","#f2f0e8"],[13,"blue","#4d7cff"]].map(([p, l, c]) => (<g><circle cx={108 + (Number(p) - 2) * 72} cy="112" r="12" fill={String(c)} opacity="0.9" /><text x={108 + (Number(p) - 2) * 72} y="146" textAnchor="middle" className="p">{l}</text></g>))}
   {[[3,"buzz","#a3a8ae"],[5,"blue","#4d7cff"],[6,"white","#f2f0e8"],[9,"green","#b8f34a"],[10,"red","#ff5c4d"]].map(([p, l, c]) => (<g><circle cx={108 + (Number(p) - 2) * 72} cy="190" r="12" fill={String(c)} opacity="0.9" /><text x={108 + (Number(p) - 2) * 72} y="224" textAnchor="middle" className="p">{l}</text></g>))}
 </svg>

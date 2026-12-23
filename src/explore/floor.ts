@@ -4,13 +4,13 @@
  * f = 513.94 px (the downward camera at the flow resolution, from the bench runs).
  * Recorded bench slides are server-rendered separately in FlowRecords.astro.
  */
-import { C, s, svg, set, h, scrub, sentence, readout, reduced, poke } from "./kit";
+import { C, s, svg, room, set, h, scrub, sentence, readout, reduced, poke } from "./kit";
 
 export function mount(root: HTMLElement) {
   const F = 513.94;
   let v = 0.3, hgt = 0.72, err = 0;
   const { slots } = sentence(root, `The vehicle moves at {v} over a floor {h} below the camera. The floor slides <b class="k-me">{px}</b> across the image. If we believe the height is off by {err}, we report <b>{rep}</b>, and dead reckoning drifts <b class="k-failure">{drift}</b> every minute.`);
-  const W = 860, H = 230;
+  const W = room(root, 860), H = 230, SC = W < 560 ? 140 : 260; // px per metre
   const el = svg(root, W, H, "Schematic horizontal camera span over a moving, flat floor");
   const floor = s("g", {}, el);
   const dots: { x: number; y: number }[] = Array.from({ length: 140 }, (_, i) => ({ x: (i * 97.13) % W, y: 20 + ((i * 53.71) % (H - 40)) }));
@@ -24,7 +24,7 @@ export function mount(root: HTMLElement) {
   const draw = () => {
     const pxs = (v * F) / hgt;
     const rep = (pxs * hgt * (1 + err)) / F;
-    const fpw = (640 / F) * hgt * 260;
+    const fpw = (640 / F) * hgt * SC;
     set(fp, { x: (W - fpw) / 2, width: fpw });
     span.textContent = `Horizontal camera span: ${((640 / F) * hgt).toFixed(2)} m across a 640 px image. The drawing is schematic.`;
     set(arrow, { d: `M${W / 2 - 60} ${H / 2} h${120} m-12 -8 l12 8 l-12 8` });
@@ -35,7 +35,7 @@ export function mount(root: HTMLElement) {
   };
   const tick = (now: number) => {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    offset = (offset + v * 260 * dt) % W;
+    offset = (offset + v * SC * dt) % W;
     dots.forEach((d, i) => ds[i].setAttribute("cx", String((d.x - offset + W * 4) % W)));
     raf = requestAnimationFrame(tick);
   };

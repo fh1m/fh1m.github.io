@@ -65,7 +65,7 @@ Why not use the big lock for everything? Because it’s tiny. RSA with this padd
 ## What one message looks like
 
 <figure className="wide">
-<svg viewBox="0 0 900 210" role="img" aria-labelledby="chat-blob-title chat-blob-desc">
+<svg data-fold="15 5 372 182|382 55 503 90" viewBox="0 0 900 210" role="img" aria-labelledby="chat-blob-title chat-blob-desc">
   <title id="chat-blob-title">The actual AES-GCM blob layout used by the chat</title>
   <desc id="chat-blob-desc">A 12-byte nonce is followed by a 16-byte authentication tag and variable-length ciphertext. The complete blob is Base64 encoded for the outer JSON envelope. Associated data binds the message purpose and key ID without encrypting that context.</desc>
   <style>{`.chat-byte{font:15px var(--mono);fill:var(--ink)}.chat-byte-title{font:600 18px var(--display);fill:var(--ink-hi)}`}</style>

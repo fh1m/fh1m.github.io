@@ -7,7 +7,7 @@
  * Simulated: a slow sway plus a 10° gust at 2 s, gyro with a 3 °/s bias and noise, accelerometer
  * with vibration noise. The true tilt is known, so the error is exact.
  */
-import { C, s, svg, h, scrub, readout, choice, axis, scale } from "./kit";
+import { C, s, svg, room, h, scrub, readout, choice, axis, scale } from "./kit";
 
 const DT = 0.01, N = 600; // 6 s at 100 Hz
 type Mode = "flashed" | "fixed" | "ms";
@@ -44,7 +44,7 @@ function run(mode: Mode, alpha: number) {
 
 export function mount(root: HTMLElement) {
   let mode: Mode = "flashed", alpha = 0.96;
-  const W = 640, H = 300, L = 52, R = 624, T = 16, B = 262;
+  const W = room(root, 640), H = 300, L = W < 560 ? 40 : 52, R = W - 16, T = 16, B = 262;
   const el = svg(root, W, H, "True tilt of the rocket and the estimator’s guess over six seconds");
   const x = scale(0, (N - 1) * DT, L, R), y = scale(-15, 30, B, T);
   const g = s("g", {}, el);

@@ -4,14 +4,14 @@
  * and the node keeps running, publishing, answering parameters and consuming 30 fps of camera,
  * with zero detections. Three monitoring policies, and when each one would tell anyone.
  */
-import { C, s, svg, readout, choice, scale } from "./kit";
+import { C, s, svg, room, readout, choice, scale } from "./kit";
 
 type Policy = "liveness" | "output" | "exit";
 const T_END = 20, FAIL = 2, WINDOW = 3;
 
 export function mount(root: HTMLElement) {
   let policy: Policy = "liveness";
-  const W = 640, H = 270, L = 150, R = 624, T = 18;
+  const W = room(root, 640), H = 270, L = W < 560 ? 124 : 150, R = W - (W < 560 ? 6 : 16), T = 18;
   const el = svg(root, W, H, "Five signals from a detector node over twenty seconds, and when an alarm fires");
   const x = scale(0, T_END, L, R);
   const lanes = ["process alive", "topics up", "parameters answer", "camera frames", "detections"];
@@ -42,7 +42,8 @@ export function mount(root: HTMLElement) {
     const alarm = policy === "liveness" ? null : policy === "output" ? FAIL + WINDOW : FAIL;
     if (alarm !== null) {
       s("line", { x1: x(alarm), x2: x(alarm), y1: T, y2: H - 30, stroke: C.me, "stroke-width": 3 }, dyn);
-      s("text", { x: x(alarm) + 6, y: H - 34, class: "x-lbl", fill: C.me }, dyn).textContent = policy === "exit" ? "process exits: supervisor alarms" : "alarm: frames in, nothing out";
+      const flip = x(alarm) + 190 > W;
+      s("text", { x: x(alarm) + (flip ? -6 : 6), y: H - 34, "text-anchor": flip ? "end" : "start", class: "x-lbl", fill: C.me }, dyn).textContent = policy === "exit" ? "process exits: supervisor alarms" : "alarm: frames in, nothing out";
     }
     say(policy === "liveness"
       ? `Every liveness check stays green for all ${T_END} s. <b style="color:${C.failure}">No alarm, ever.</b> The vehicle would run its whole mission blind.`

@@ -14,7 +14,7 @@ export default function FlowRecords() {
             const diagnostic = r.when === "04:20:05";
             return (
               <tr key={r.when}>
-                <th scope="row">{diagnostic ? "Diagonal" : names[r.phase] ?? r.phase}<small>{r.when}{diagnostic && ` · ${r.axis_deg.toFixed(1)}°`}</small></th>
+                <th scope="row">{diagnostic ? "Diagonal" : names[r.phase] ?? r.phase}<br /><small>{r.when}{diagnostic && `, ${r.axis_deg.toFixed(1)}°`}</small></th>
                 <td className="num">{(r.abs_m * 100).toFixed(2)} cm</td>
                 <td className="num">{diagnostic ? "Not comparable" : `${r.implied_h_m.toFixed(3)} m`}</td>
               </tr>

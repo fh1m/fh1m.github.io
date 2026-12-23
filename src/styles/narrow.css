@@ -34,8 +34,15 @@
 @media screen and (max-width: 56rem) and (max-height: 32rem) { .bench-stick, .deck { position: relative; top: auto; margin-top: 0; } .bench-stick, .solo .stage-view { height: 92svh; } .name { font-size: 13.6vw; display: flex; } .name span:last-child { font-stretch: 104%; } }
 /* Lettering in a drawing shrinks with the drawing. On a phone the drawing is made wider instead, inside the strip that slides sideways, so its smallest words come out at about 12 px. */
 @media (max-width: 40rem) {
-  .diagram-region > svg { min-width: min(var(--diagram-width, 50rem), 50rem); } .x-pan { min-width: 50rem; } .x-pan text { font-size: 15px !important; }
+  .diagram-region > svg { min-width: min(var(--diagram-width, 50rem), 50rem); }
   .chair-draw svg text { font-size: 19px; } .chair-draw svg text[font-size="13"], .chair-draw svg text[font-size="12"] { font-size: 17px; } .fix-run svg text { font-size: 21px; }
   .gauge ol { gap: 0; } .gauge a { padding: .55rem 0; } .spot pre { line-height: 2.5; } .spot pre button { padding: .42em .22em; }
 }
 @media (max-width: 56rem) { .solo + .facts { border-top: 0; } }
+/* On a phone a table of numbers becomes a list, so every number carries its column's name with it. Code wraps. A long set of pictures is a strip to swipe through. */
+@media (max-width: 40rem) {
+  .measured [data-l]::before { content: attr(data-l); display: block; color: var(--ink-3); font-size: .86rem; font-weight: 450; line-height: 1.35; } .measured tr { display: grid !important; gap: .55rem; }
+  .prose pre, .deep-words pre, .prose pre code, .deep-words pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .diagram-fold { overflow: hidden; } .diagram-fold > svg:first-child { position: absolute; width: 1px; min-width: 0; height: 1px; opacity: 0; } .diagram-fold > svg + svg { display: block; width: 100%; min-width: 0; height: auto; } .diagram-fold > svg + svg + svg { margin-top: 1.4rem; } .diagram-fold text:is(.t, .d) { font-size: 15px !important; } .fold-only { display: inline; }
+  .shots:not(.few), .chapter-shots .shots:not(.few) { width: auto; align-self: stretch; flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; margin-inline: calc(var(--gut) * -1); padding-inline: var(--gut); scroll-padding-inline: var(--gut); scrollbar-width: none; align-items: flex-start; } .shots:not(.few) > .plate.media { flex: 0 0 auto; width: min(78vw, calc(15rem * var(--r) + 1rem)); max-width: none; scroll-snap-align: start; }
+}

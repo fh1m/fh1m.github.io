@@ -32,6 +32,12 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Attrs = 
   return e;
 }
 
+/** The width to draw at: the design width, or on a phone whatever room there is, so nothing needs a sideways scroll. */
+export function room(root: Element, w: number) {
+  const c = getComputedStyle(root), free = Math.floor(root.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight));
+  return free > 0 && free < 560 && free < w ? Math.max(280, free) : w;
+}
+
 /** An SVG with a fixed viewBox, labelled for assistive tech. */
 export function svg(root: Element, w: number, height: number, label: string) {
   const region = h("div", { class: "diagram-region explorable-plot", role: "region", "aria-label": label, style: `--diagram-width:${w / 16}rem;--diagram-aspect:${w / height}` }, root);
