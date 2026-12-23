@@ -22,7 +22,7 @@ export default function Notes() {
         return (
           <section key={s} id={s} className="folio" aria-labelledby={`${s}-h`}>
             <header><h2 id={`${s}-h`}>{seriesTitle[s]}</h2><p>{says}</p></header>
-            <ul>{list.map((n, i) => <li key={n.slug}><NoteCard n={n} eager={s === "machines" && i < 4} /></li>)}</ul>
+            <ul data-cols={(list.length - 1) % 5 === 0 ? 5 : (list.length - 1) % 4 === 0 ? 4 : (list.length - 1) % 3 === 0 ? 3 : 4}>{list.map((n, i) => <li key={n.slug}><NoteCard n={n} eager={s === "machines" && i < 4} /></li>)}</ul>
           </section>
         );
       })}

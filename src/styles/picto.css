@@ -26,3 +26,6 @@
 @keyframes p-unfold { 0%, 12%, 100% { rotate: 0deg; } 45%, 75% { rotate: 148deg; } }
 .picto .m-hand { --n: p-spin; --d: 6s; --e: steps(12); } .picto .m-cursor { --n: p-cursor; --d: 1s; --e: steps(1); } .picto .m-needle { --n: p-needle; --d: 2.6s; --e: cubic-bezier(.5, 0, .2, 1); } .picto .m-flow { --n: p-flow; --d: 1.8s; } .picto .m-measure { --n: p-measure; --d: 3.2s; --e: cubic-bezier(.7, 0, .2, 1); }
 @keyframes p-cursor { 50% { opacity: 0; } } @keyframes p-needle { 0%, 100% { rotate: 20deg; } 45% { rotate: 158deg; } 60% { rotate: 128deg; } } @keyframes p-flow { 50% { translate: 0 6px; } } @keyframes p-measure { 0%, 100% { translate: -34px 0; } 50% { translate: 34px 0; } }
+/* Most pictograms rest while two take their turn (components/Fx.tsx). Pointing at one wakes it. The moving ones get a layer of their own, so the rest of the page isn't redrawn with them. */
+:is(a, button):is(:hover, :focus-visible) .picto[data-rest] [class*="m-"], .picto[data-rest]:hover [class*="m-"] { animation-play-state: running !important; }
+.picto[data-live]:not([data-rest]) { will-change: transform; }

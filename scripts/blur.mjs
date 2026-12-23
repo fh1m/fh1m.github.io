@@ -3,7 +3,7 @@ import { readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
 const root = "public", out = {};
-for (const f of readdirSync(join(root, "media"), { recursive: true }).filter((f) => f.endsWith(".webp")).sort()) {
+for (const f of readdirSync(join(root, "media"), { recursive: true }).filter((f) => f.endsWith(".webp") && !f.startsWith("_s/")).sort()) {
   const b = await sharp(join(root, "media", f)).resize(12).webp({ quality: 35, alphaQuality: 0 }).toBuffer();
   out[`/media/${f}`] = b.toString("base64");
 }

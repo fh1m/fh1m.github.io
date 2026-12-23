@@ -8,13 +8,15 @@ import { NoteWindow } from "@/components/NoteCard";
 import Explore from "@/components/note/Explore";
 import Picto from "@/components/Picto";
 import Chain from "@/components/Chain";
+import Gauge from "@/components/deep/Gauge";
+import { noteMinutes } from "@/lib/deep";
 /** Notes with no photograph open with the working demo that makes their point: [bench, title, hint]. */
 const OPENS: Record<string, [string, string, string]> = {
   "arati-depth-control": ["dive", "Dive to 20 cm and stop", "The first one is how our robot really behaved, simplified."],
   "arati-hold-anchor": ["dwell", "Has it arrived yet?", "Slow the camera down and see which rule still notices."],
   "srot-power-and-hull": ["magnet", "Pull the magnet", "Then take away the radio, and try to arm it."],
 };
-const FACE: Record<string, string> = { dhara: "dhara", "e-bhapa": "e-bhapa", dristy: "dristy", passless: "passless", "four-leds": "four-leds", "from-worked-once-to-works-every-time": "evals", "happy-little-trees": "happy-little-trees", "interview-bottle": "interview-bottle", "nobody-asked-what-the-camera-decided": "see", pareidolia: "pareidolia", "round-7-closes-no-twice": "trust-issues", "the-sign-flip-at-the-mavlink-boundary": "arati", "the-tree-the-launcher-would-not-forward-signals-to": "secure-p2p-chat", "tracking-without-detection": "half-a-second", "reading-the-ping360": "hengla", "the-engine-room": "move", "the-frame-age-problem": "see", "what-thirty-minutes-of-sitting-still-taught-us": "durbin" };
+const FACE: Record<string, string> = { "the-71-transposes": "dristy", dhara: "dhara", "e-bhapa": "e-bhapa", dristy: "dristy", passless: "passless", "four-leds": "four-leds", "from-worked-once-to-works-every-time": "evals", "happy-little-trees": "happy-little-trees", "interview-bottle": "interview-bottle", "nobody-asked-what-the-camera-decided": "see", pareidolia: "pareidolia", "round-7-closes-no-twice": "trust-issues", "the-sign-flip-at-the-mavlink-boundary": "arati", "the-tree-the-launcher-would-not-forward-signals-to": "secure-p2p-chat", "tracking-without-detection": "half-a-second", "reading-the-ping360": "hengla", "the-engine-room": "move", "the-frame-age-problem": "see", "what-thirty-minutes-of-sitting-still-taught-us": "durbin" };
 export const dynamicParams = false;
 export const generateStaticParams = () => allNotes().map((n) => ({ slug: n.slug }));
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -36,7 +38,7 @@ export default async function NotePage({ params }: { params: Promise<{ slug: str
         : open ? <div className="note-open"><Explore bench={open[0]} title={open[1]} hint={open[2]} /></div>
         : slug === "compasless-photon-to-thrust" ? <div className="note-open"><Chain /></div>
         : FACE[slug] ? <div className="note-face"><Picto name={FACE[slug]} live /></div> : null}
-      <div className="prose"><Body /></div>
+      <div className="note-read"><div className="note-side"><Gauge minutes={noteMinutes(slug)} label="In this note" /></div><div className="prose"><Body /></div></div>
       {n.sources.length > 0 && <section className="prose section" aria-labelledby="sources-h"><h2 id="sources-h">Sources</h2><ol>{n.sources.map((s) => <li key={s.href}><a href={s.href}>{s.label}</a></li>)}</ol></section>}
       {next.slug !== slug && <a className="next" href={`/notes/${next.slug}/`}><span>Next in {seriesTitle[n.series]}</span><b>{next.title}</b><span className="next-line">{next.dek}</span><span className="card next-window" aria-hidden="true"><NoteWindow n={next} /></span></a>}
     </article>

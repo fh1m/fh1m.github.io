@@ -1,0 +1,3 @@
+import sizes from "@/data/sizes.json";
+/** The smaller copies of a picture, for the browser to choose from. `shown` is the widest it will be, as a CSS length. Pictures that load lazily are measured by the browser itself (“auto”), so `shown` only matters where that isn’t supported. Regenerate with `node scripts/sizes.mjs`. */
+export const sized = (src: string | undefined, shown: string, eager = false) => { const s = src ? (sizes as Record<string, number[]>)[src] : undefined; if (!s) return {}; const [own, ...small] = s; return { srcSet: [...small.map((w) => `${src!.replace("/media/", "/media/_s/").replace(/\.webp$/, `-${w}.webp`)} ${w}w`), `${src} ${own}w`].join(", "), sizes: eager ? shown : `auto, ${shown}` }; };

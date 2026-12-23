@@ -17,17 +17,25 @@ export default function Fx() {
       const card = t.closest<HTMLElement>("a[data-carry]"); if (card) { const g = card.querySelector<HTMLElement>(".glass"); if (g) { g.style.viewTransitionName = "shot"; } return; }
       const z = t.closest<HTMLElement>("a[data-zoom]"); if (!z) return; e.preventDefault();
       const img = z.querySelector("img")!; last.current = z; img.style.viewTransitionName = "zoom";
-      swap(() => { img.style.viewTransitionName = ""; set({ src: img.currentSrc || img.src, alt: img.alt, cap: z.closest("figure")?.querySelector("figcaption")?.textContent ?? "", w: +(z.dataset.zoom || 1200), plot: !!z.closest(".plot"), from: z }); });
+      // The page shows a smaller copy. Fetch the real one first, but don’t make anybody wait long for it.
+      const full = new Image(); full.src = z.getAttribute("href")!; void Promise.race([full.decode().catch(() => {}), new Promise((ok) => { setTimeout(ok, 500); })]).then(() => swap(() => { img.style.viewTransitionName = ""; set({ src: full.src, alt: img.alt, cap: z.closest("figure")?.querySelector("figcaption")?.textContent ?? "", w: +(z.dataset.zoom || 1200), plot: !!z.closest(".plot"), from: z }); }));
     };
     // Coming back with the Back button: the card must not keep the name it left with.
     const show = () => document.querySelectorAll<HTMLElement>(".card .glass").forEach((g) => { g.style.viewTransitionName = ""; });
     document.addEventListener("pointermove", move, { passive: true }); document.addEventListener("click", click); addEventListener("pageshow", show);
     return () => { document.removeEventListener("pointermove", move); document.removeEventListener("click", click); removeEventListener("pageshow", show); };
   }, []);
-  // Pictograms and small demos move only while they can be seen. Off screen they cost a layout on every frame, and nobody is watching.
+  // Demos and diagrams move only while they can be seen. Off screen they cost a layout on every frame, and nobody is watching.
   useEffect(() => {
     const io = new IntersectionObserver((l) => { for (const e of l) e.target.toggleAttribute("data-rest", !e.isIntersecting); }, { rootMargin: "80px" });
-    document.querySelectorAll(".picto, .mark, .beat-rig").forEach((e) => io.observe(e)); return () => io.disconnect();
+    const known = new WeakSet<Element>(), look = () => document.querySelectorAll(".mark, .beat-rig, .flow, .x, .chair-draw, .how").forEach((e) => { if (!known.has(e)) { known.add(e); io.observe(e); } }); look(); const t = setInterval(look, 4000); return () => { io.disconnect(); clearInterval(t); };
+  }, []);
+  // Pictograms take turns, two at a time, and then everything is still for a moment. A moving SVG makes the browser redraw what is around it on every frame, and a page of them kept a laptop busy for nothing. Pointing at one always wakes it (picto.css).
+  useEffect(() => {
+    const seen = new Set<Element>(), known = new WeakSet<Element>(); let turn = 0, beat = 0;
+    const io = new IntersectionObserver((l) => { for (const e of l) if (e.isIntersecting) seen.add(e.target); else { seen.delete(e.target); e.target.toggleAttribute("data-rest", true); } });
+    const next = () => { document.querySelectorAll(".picto[data-live], button[aria-checked] .picto").forEach((e) => { if (known.has(e) || e.closest(".patrol")) return; known.add(e); e.toggleAttribute("data-rest", true); io.observe(e); }); if (document.hidden) return; const now = [...seen].filter((e) => e.isConnected); now.forEach((e, i) => { const n = now.length, go = beat % 3 === 0 && (n < 3 || i === turn % n || i === (turn + (n >> 1)) % n); e.toggleAttribute("data-rest", !go); }); if (beat++ % 3 === 0) turn++; };
+    next(); const first = setTimeout(() => { beat = 0; next(); }, 150), t = setInterval(next, 2600); return () => { io.disconnect(); clearTimeout(first); clearInterval(t); };
   }, []);
   useEffect(() => { if (open && !box.current!.open) box.current!.showModal(); }, [open]);
   const shut = () => { const img = open?.from.querySelector("img"); swap(() => { box.current?.close(); set(null); if (img) img.style.viewTransitionName = "zoom"; }); setTimeout(() => { if (img) img.style.viewTransitionName = ""; }, 700); last.current?.focus({ preventScroll: true }); };

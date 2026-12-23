@@ -151,10 +151,11 @@ test("no picture or film is shown larger than it was made, or squashed", async (
       const out: string[] = [];
       for (const m of document.querySelectorAll<HTMLImageElement | HTMLVideoElement>("main img:not(.bench-still), main video")) {
         if (m instanceof HTMLImageElement) { m.loading = "eager"; await m.decode().catch(() => {}); } else if (!m.videoWidth) { m.preload = "metadata"; m.load(); await new Promise((r) => { m.onloadedmetadata = r; setTimeout(r, 4000); }); }
-        const w = m instanceof HTMLImageElement ? m.naturalWidth : m.videoWidth, h = m instanceof HTMLImageElement ? m.naturalHeight : m.videoHeight, b = m.getBoundingClientRect(), src = m.currentSrc.split("/").pop(), pad = 2 * parseFloat(getComputedStyle(m).paddingLeft);
+        // With several copies to choose from, naturalWidth is the space the browser was told about. What counts is how many pixels the copy it chose really has.
+        const pick = m instanceof HTMLImageElement ? m.srcset.split(", ").find((c) => m.currentSrc.endsWith(c.split(" ")[0])) : undefined, w = pick ? parseInt(pick.split(" ")[1]) : m instanceof HTMLImageElement ? m.naturalWidth : m.videoWidth, h = m instanceof HTMLImageElement ? m.naturalHeight : m.videoHeight, b = m.getBoundingClientRect(), src = m.currentSrc.split("/").pop(), pad = 2 * parseFloat(getComputedStyle(m).paddingLeft);
         if (!w || !b.width || src?.endsWith(".svg")) continue;
         if (b.width - pad > w * 1.01) out.push(`${at} ${src} ${Math.round(b.width)} > ${w}`);
-        if (Math.abs((b.width - pad) / (b.height - pad) / (w / h) - 1) > .02 && getComputedStyle(m).objectFit !== "contain" && !m.closest("a[data-carry], .shelf, .next")) out.push(`${at} ${src} ratio`);
+        if (Math.abs((b.width - pad) / (b.height - pad) / ((m instanceof HTMLImageElement ? m.naturalWidth : w) / h) - 1) > .02 && getComputedStyle(m).objectFit !== "contain" && !m.closest("a[data-carry], .shelf, .next")) out.push(`${at} ${src} ratio`);
       } return out; }, path));
   }
   expect(bad).toEqual([]);
@@ -212,13 +213,17 @@ test("the story ends with Ma, in one typeface", async ({ page }) => {
   expect(fonts.filter((f) => !f.isCustomFont).map((f) => f.familyName)).toEqual([]);
 });
 
-test("the wire opens a patch panel that keys can drive and Escape can close", async ({ page }) => {
-  await page.goto("/story/"); await page.locator(".bar-go").click(); const panel = page.locator("#patch"); await expect(panel).toBeVisible();
-  await expect(panel.locator("a")).toHaveCount(8); await expect(panel.locator("a[aria-current]")).toHaveText(/Story/);
-  await panel.locator("a").first().focus(); await page.keyboard.press("ArrowDown"); await expect(panel.locator("a").nth(1)).toBeFocused(); await expect(panel.locator("a").nth(1)).toHaveAttribute("data-near", "");
+test("the menu opens on a search box, keys drive it, and Escape closes it", async ({ page }) => {
+  await page.goto("/story/"); await page.locator(".bar-go").click(); const panel = page.locator("#patch"), box = panel.getByRole("searchbox"); await expect(panel).toBeVisible(); await expect(box).toBeFocused();
+  await page.keyboard.press("ArrowDown"); await expect(panel.locator("a").first()).toBeFocused(); await page.keyboard.press("ArrowDown"); await expect(panel.getByRole("link", { name: /How I think/ })).toBeFocused(); await expect(panel.locator("a[data-near]")).toHaveCount(1);
   await page.keyboard.press("Escape"); await expect(panel).toBeHidden(); await expect(page.locator(".bar-go")).toBeFocused();
   await page.locator(".bar-go").click(); await panel.getByRole("link", { name: /How I think/ }).click(); await expect(page).toHaveURL(/\/thinking\/$/);
 });
+test("a slash opens the search, and a few letters find the page", async ({ page }) => {
+  await page.goto("/notes/"); await page.keyboard.press("/"); const panel = page.locator("#patch"), box = panel.getByRole("searchbox"); await expect(box).toBeFocused(); await box.fill("lighthouse"); await expect(panel.locator(".patch-hits a").first()).toContainText("Batighor");
+  await box.fill("zzzz"); await expect(panel).toContainText("Nothing with that in it"); await box.fill("dubotech"); await expect(panel.locator(".patch-hits")).toContainText("Résumé"); await box.fill("durbin"); await expect(panel.locator(".patch-hits a").first()).toContainText("Durbin"); await page.keyboard.press("Enter"); await expect(page).toHaveURL(/\/work\/durbin\/$/);
+});
+test("the main places are always written at the top, and the one you're in is marked", async ({ page }) => { await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/work/arati/"); const p = page.locator(".places a"); await expect(p).toHaveText(["Work", "How I think", "Story", "Notes", "Résumé"]); await expect(page.locator('.places [aria-current="page"]')).toHaveText("Work"); });
 test("the joints on the wire go to this page's sections", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/thinking/"); const joints = page.locator(".wire a"); await expect(joints).toHaveCount(5);
   await joints.nth(3).click(); await expect(page).toHaveURL(/#no-h$/); await expect(page.locator("#no-h")).toBeInViewport();
@@ -390,3 +395,12 @@ test.describe("two toys", () => {
   });
   test("with less motion E-Bhapa stays parked", async ({ page }) => { await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/now/"); await expect(page.locator(".patrol-say")).toContainText("parked"); await expect(page.locator(".patrol-code")).toBeHidden(); });
 });
+test("one pilot at a time, and anybody can stop it", async ({ page }) => {
+  await page.goto("/work/batighor/"); const x = page.locator(".x").first(), say = x.locator(".readout"), press = (name: string) => x.getByRole("button", { name }).click(); await x.scrollIntoViewIfNeeded(); await press("Send “forward”"); await expect(say).toContainText("Refused"); await press("I ask for the helm"); await press("Send “forward”"); await press("Shut my laptop"); await expect(say).toContainText("so it stops", { timeout: 15_000 }); await expect(x.locator(".helm-bot")).toContainText("Holding still");
+  await press("Open my laptop"); await press("I ask for the helm"); await press("Start a mission"); await press("Shut my laptop"); await expect(say).toContainText("keeps flying", { timeout: 15_000 }); await press("Rakibul presses STOP"); await expect(say).toContainText("Anybody can stop it");
+});
+test("a burned computer comes back, minus whatever nobody copied", async ({ page }) => {
+  await page.goto("/work/kutum/"); const x = page.locator(".x").first(), say = x.locator(".readout"), press = (name: string) => x.getByRole("button", { name }).click(); await x.scrollIntoViewIfNeeded(); await press("Burn it"); await expect(say).toContainText("hadn’t made a copy"); await press("Run setup.sh"); await expect(say).toContainText("screwdriver"); await press("Screwdriver"); await press("Run setup.sh"); await expect(say).toContainText("robot’s mind", { timeout: 10_000 }); await press("Run deploy.sh"); await expect(say).toContainText("Nearly"); await expect(x.locator(".burn [data-gone]")).toHaveCount(1);
+});
+test("a long note has a gauge that knows where you are", async ({ page }) => { await page.setViewportSize({ width: 1568, height: 900 }); await page.goto("/notes/duburi/"); const g = page.locator(".note-side .gauge"); await g.getByRole("link", { name: "Two robots" }).click(); await expect(g.locator("li[data-on]")).toHaveText("Two robots"); });
+test("nothing off screen keeps the computer busy", async ({ page }) => { for (const u of ["/work/", "/notes/", "/work/den/"]) { await page.goto(u); await page.waitForTimeout(3000); expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && a.timeline === document.timeline && (a.effect?.getTiming().iterations === Infinity)).filter((a) => { const r = (a.effect as KeyframeEffect).target!.getBoundingClientRect(); return r.bottom < 0 || r.top > innerHeight; }).length), u).toBe(0); } });

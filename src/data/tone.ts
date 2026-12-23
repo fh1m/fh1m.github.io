@@ -9,7 +9,7 @@ export const TONES: Record<string, [string, string]> = {
   "green-at-depth": ["#27c463", "the arrow"], "interview-bottle": ["#3cc4e8", "bottle plastic"], "four-leds": ["#ff5470", "one LED"], dristy: ["#2dd4c0", "its own boxes"], den: ["#ec4f93", "the desktop"], pareidolia: ["#e79a72", "skin"],
   "half-a-second": ["#f0b13c", "late light"], "trust-issues": ["#f2794b", "the liars"], passless: ["#7cc7f2", "a key"], "secure-p2p-chat": ["#7bd389", "a terminal"], "start-page": ["#6f86ff", "a clock at night"], nvim: ["#e0669f", "the 2022 theme"],
   evals: ["#b7c3d3", "a gauge"], "happy-little-trees": ["#63b558", "leaves"], dhrubotara: ["#ffd489", "a star"], dhara: ["#29b2ff", "a stream"], matra: ["#ee6f45", "a ruler's edge"], "comma-calib": ["#8bd450", "openpilot's lane"],
-  hengla: ["#1fae83", "solder mask"], bondor: ["#f4a63f", "harbour lights"], "srot-boards": ["#cf8a4e", "copper"],
+  batighor: ["#ffd23f", "the lamp"], kutum: ["#c98f5a", "driftwood"], hengla: ["#1fae83", "solder mask"], bondor: ["#f4a63f", "harbour lights"], "srot-boards": ["#cf8a4e", "copper"],
 };
 const lum = (hex: string) => { const [r, g, b] = [1, 3, 5].map((i) => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
 const mix = (hex: string, to: number, k: number) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - k) + to * k).toString(16).padStart(2, "0")).join("");

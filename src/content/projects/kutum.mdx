@@ -1,0 +1,45 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## The code was fine
+
+At RoboSub 2025, the computer inside the robot burned.
+
+Everybody asks about the code, and the code was fine. It was in git. It’s the *machine* we’d lost. Which version of the driver? Which settings? What did we type to make the second camera appear? That was all on the card that burned, and in people’s heads.
+
+Abanindranath Tagore used to make little figures out of driftwood and broken branches, things everybody else had stepped over. He called them **কুটুম কাটাম**. A Raspberry Pi is the thing people step over. It’s what you’d use for a weather station. So that’s its name.
+
+<Flow title="What a computer’s made of, from the bottom" note="Every box has a file that puts it there. Except the first." stops={[
+  { name: "The board", rate: "a screwdriver", does: "A Raspberry Pi 5 with 4 GB, and a Hailo-8 next to it: a chip that only multiplies, on about two and a half watts." },
+  { name: "Ubuntu", mine: true, rate: "setup.sh", does: "And the small print: which camera gets which name, so “the bottom one” is always the bottom one, whatever order you plugged them in." },
+  { name: "The chip’s driver", mine: true, rate: "setup.sh", does: "Built from its public source, at one version. It used to be built by hand. Nobody’d written down whose hands." },
+  { name: "ROS 2", mine: true, rate: "env.sh", does: "The same in every terminal. It wasn’t, once, and that took a while to notice." },
+  { name: "Python", mine: true, rate: "setup.sh", does: "With every version nailed down. One of them, the newest release was an <i>empty box</i>. It installs perfectly. There’s nothing in it." },
+  { name: "Arati", mine: true, rate: "deploy.sh", does: "Built from clean, every single time, next to the one that’s running." },
+]} />
+
+## We’d done it again
+
+Here’s the embarrassing part. We learned all that in 2025. Then we got the new computer, and set it up by hand, and for two months it worked beautifully. In November 2026 I sat down and really looked at it. **Nobody could have rebuilt that one either.**
+
+<Broke items={[
+  { title: "The ghost with a stop button", saw: "Something was starting, failing, and starting again, every three seconds.", was: "Its program had been deleted long ago. The part that starts it hadn’t been told. And its way of <i>stopping</i> was to kill whatever was using the camera. It was trying to stop itself, over and over, by shooting the camera.", now: "If a program’s gone, so is the thing that starts it. The doctor looks for them." },
+  { title: "Checking for updates, underwater", saw: "Now and then the robot got slow, for no reason, in the middle of a run.", was: "It was asking the internet if there was any new firmware. 46 % of a processor core, on a robot that hasn’t got any internet.", now: "It isn’t allowed to wonder about that any more." },
+  { title: "The clock that forgot", saw: "Switch it off, switch it on, and it’s the wrong year.", was: "It’s got a little battery so it can remember the date. We’d fitted the battery. We hadn’t switched on the bit that <i>charges</i> it.", now: "One line, in a file. All its recordings have the right date on them, which you’d miss more than you’d think." },
+  { title: "The only copy", saw: "The compiled model that matches one picture to another was on the robot.", was: "And nowhere else. One dead card and it was gone. After everything.", now: "There’s a command that copies off whatever only the robot has. You run it after every day in the water." },
+]} />
+
+## Changing its mind safely
+
+You’ve got a robot with motors on it, and you want to give it new code. What could go wrong?
+
+<Choices items={[
+  { ask: "You can’t tell if the motors are armed. Send the update?", options: ["Probably fine", "Refuse"], took: 1, why: "Not knowing isn’t “no”. It asks the board if it’s armed. If the board’s plugged in and won’t answer, nothing gets written. It’s the same rule as the kill switch, and I seem to need it everywhere." },
+  { ask: "Update the files where they are, or build a whole new copy?", options: ["In place, it’s quicker", "A new one, beside it"], took: 1, why: "If somebody trips over the cable halfway, an update in place leaves you with half of each. This builds the new one next door and swaps them in one move. If it fails, the robot never knew.", cost: "About a minute, every time. There are five old ones on the card in case you’d like to go back." },
+  { ask: "There are proper tools for this. Use one?", options: ["Yes, like a grown-up", "Five small scripts"], took: 1, why: "It’s one robot. A proper tool’s a second language to keep in your head for a problem that’s five files long. When there are three robots, ask me again." },
+]} />
+
+<Measured head={["Is a Raspberry Pi enough?", "", ""]} src="Measured on the robot’s own computer, in 2026, on a desk." rows={[["Idle, with two cameras, two detectors and the control loop going", "70 %", "It’s mostly waiting"], ["Building everything from nothing", "44.4 s", "Six packages then. There are eight now"], ["Hottest it got", "51 °C", "It never had to slow down"]]} />
+
+<Unknown items={["Whether it really comes back from an empty card in one go. I’ve done every step on the real robot. I haven’t done them all, in order, starting from nothing. I’d rather find out on a Sunday than in California."]} />
+
+<Aside>It’ll burn again. The last one did. The difference is that this time it’s only a Tuesday.</Aside>

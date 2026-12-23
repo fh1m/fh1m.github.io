@@ -2,8 +2,8 @@
 import { useId, useState } from "react";
 import type { Tab } from "@/data/work";
 /** One frame, several pictures, a key for each. The next picture is drawn in the way a rolling shutter reads one. */
-export default function Tabs({ title, items, credit, size }: { title: string; items: Tab[]; credit?: string; size: { width: number; height: number }[] }) {
-  const [at, set] = useState(0), id = useId(), t = items[at], tall = Math.max(...size.map((s) => s.height / s.width)), wide = Math.max(...size.map((s) => s.width));
+export default function Tabs({ title, items, credit, size, start = 0 }: { /** Which one is showing at first. A page doesn’t open on the picture it already has at the top. */ start?: number; title: string; items: Tab[]; credit?: string; size: { width: number; height: number }[] }) {
+  const [at, set] = useState(start), id = useId(), t = items[at], tall = Math.max(...size.map((s) => s.height / s.width)), wide = Math.max(...size.map((s) => s.width));
   return (
     <section className="tabs" aria-labelledby={`${id}h`}>
       <div className="tab-side">

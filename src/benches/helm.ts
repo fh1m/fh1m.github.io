@@ -1,0 +1,23 @@
+/** Who may drive Arati from a browser. The rules and both times are the ones in arati_batighor/seat.py: silence for 3 s loses the helm, 10 s without an answer passes it on, and anybody may stop. */
+import { buttons, readout, retone } from "./ui";
+type Who = "Fahim" | "Rakibul"; const LOST = 3, ANSWER = 10, OTHER: Record<Who, Who> = { Fahim: "Rakibul", Rakibul: "Fahim" };
+export function mount(el: HTMLElement) {
+  retone(el); let pilot: Who | "" = "", asks: Who | "" = "", left = 0, quiet = 0, shut = false, run: "" | "verb" | "mission" = "", timer = 0;
+  const v = document.createElement("div"); v.className = "helm"; const card = (w: Who) => `<div data-w="${w}"><p class="duo-name">${w}’s laptop</p><p data-role></p><i><b></b></i></div>`;
+  v.innerHTML = `${card("Fahim")}<div class="helm-bot"><p class="duo-name">Arati</p><p data-run></p><p data-pilot></p></div>${card("Rakibul")}`; el.append(v); const say = readout(el), $ = (s: string) => v.querySelector<HTMLElement>(s)!;
+  const show = (t?: string) => {
+    for (const w of ["Fahim", "Rakibul"] as Who[]) { const c = $(`[data-w="${w}"]`), me = pilot === w, off = w === "Fahim" && shut; c.dataset.on = String(me); c.dataset.shut = String(off); c.querySelector("[data-role]")!.textContent = off ? "Lid’s shut" : me ? "Pilot" : asks === w ? `Asked. ${Math.ceil(left)}…` : "Watching"; c.querySelector<HTMLElement>("i b")!.style.scale = `${me && w === "Fahim" && shut ? Math.max(0, 1 - quiet / LOST) : me ? 1 : asks === w ? 1 - left / ANSWER : 0} 1`; }
+    $("[data-pilot]").textContent = pilot ? `Pilot: ${pilot}` : "Nobody has the helm"; $("[data-run]").textContent = run === "mission" ? "Flying its mission" : run ? "Going forward" : "Holding still"; $(".helm-bot").dataset.doing = run; lid.textContent = shut ? "Open my laptop" : "Shut my laptop"; if (t) say(t);
+  };
+  const seat = (w: Who | "") => { pilot = w; asks = ""; left = 0; quiet = 0; };
+  const tick = () => { // ten a second, and only while something is being counted
+    if (!el.isConnected) return clearInterval(timer); if (pilot === "Fahim" && shut && (quiet += .1) > LOST) { const to = asks, was = run; if (run === "verb") run = ""; seat(to); show(`<b>Three seconds of nothing.</b> I’ve lost the helm. ${was === "mission" ? "It keeps flying its mission. A shut laptop mustn’t end a run it’s doing by itself." : was ? "I’d sent it forward by hand, so it stops." : ""}${to ? ` ${to} had asked, so it’s ${to}’s now.` : ""}`); }
+    else if (asks && (left -= .1) <= 0) { const w = asks, from = pilot; seat(w); show(`<b>${from} didn’t answer.</b> Ten seconds, and it’s ${w}’s.`); } else show();
+    if (!(pilot === "Fahim" && shut) && !asks) { clearInterval(timer); timer = 0; } };
+  const go = () => { timer ||= window.setInterval(tick, 100); };
+  const ask = (w: Who) => { if (w === "Fahim" && shut) return show("My laptop’s shut."); if (pilot === w) return show(`${w} already has it.`); if (!pilot) { seat(w); return show(`<b>It was free.</b> ${w} has the helm.`); } if (asks) return show("Somebody’s asked already."); asks = w; left = ANSWER; go(); show(`${w} would like the helm. ${pilot} can give it, or just say nothing.`); };
+  const send = (what: "verb" | "mission") => { if (shut) return show("My laptop’s shut."); if (pilot !== "Fahim") return show(`<b>Refused.</b> Only the pilot sends that. ${pilot ? `That’s ${pilot}.` : "Nobody’s the pilot."}`); run = what; show(what === "verb" ? "Off it goes. Now shut the laptop." : "It’s flying by itself now. Now shut the laptop."); };
+  buttons(el, [{ label: "I ask for the helm", on: () => ask("Fahim") }, { label: "Rakibul asks", on: () => ask("Rakibul") }, { label: "The pilot gives it", on: () => { if (!asks) return show(pilot ? "Nobody’s asked." : "Nobody has it to give."); if (pilot === "Fahim" && shut) return show("My laptop’s shut. Wait for it."); const w = asks, from = pilot; seat(w); show(`${from} gave it up. ${w} has the helm.`); } }], "The helm");
+  const [, , lid] = buttons(el, [{ label: "Send “forward”", on: () => send("verb") }, { label: "Start a mission", on: () => send("mission") }, { label: "Shut my laptop", on: () => { shut = !shut; quiet = 0; if (shut && pilot === "Fahim") go(); show(shut ? pilot === "Fahim" ? "Click. The robot’s stopped hearing from me." : "Click. I wasn’t driving, so nobody minds." : pilot === "Fahim" ? "Back in time." : "I’m back. I’ll have to ask, like anybody."); } }, { label: "Rakibul presses STOP", on: () => { const was = run; run = ""; show(was ? `<b>Stopped.</b> ${pilot === "Rakibul" ? "" : "Rakibul isn’t the pilot. It doesn’t matter. "}Anybody can stop it.` : "It’s already still. It didn’t ask who was pressing, though."); } }], "The robot");
+  show("Nobody has the helm. Ask for it.");
+}

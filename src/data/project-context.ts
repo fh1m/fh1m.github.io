@@ -29,6 +29,16 @@ export const projectContext: Record<string, { problem: string; approach: string;
     approach: "I write what Arati sees with, how it works out where it is, and how it runs a mission. I also contribute to the board’s firmware, the power board and the operator’s app. Rakibul Islam leads the vehicle, the board and its firmware.",
     boundary: "December’s runs prove the mission, the board’s control and the kill switch, on that hull, in that pool. The camera wasn’t steering, and holding a position hasn’t been tried in water yet.",
   },
+  batighor: {
+    problem: "A robot underwater can’t tell you what it’s thinking. You’re standing at the side of a pool with a laptop, and so is somebody else, and you both want to press something.",
+    approach: "The robot serves its own control room as a web page. It’s built on Lichtblick, an open-source viewer, with my panels, my layouts, and a set of rules about who’s driving.",
+    boundary: "Lichtblick and the bridge under it are other people’s open source, and very good. The pictures here are the real software on a bench, looking at recorded pool footage with a pretend board, so the depth and the map in them mean nothing.",
+  },
+  kutum: {
+    problem: "At RoboSub 2025 the robot’s computer burned. The code was safe. The machine wasn’t, and nobody could say exactly what had been on it.",
+    approach: "So the next one is a folder. Every setting has a file that puts it there, and another that checks. If it burns, and it will, you need a new Raspberry Pi and a screwdriver.",
+    boundary: "Every step has been done on the real robot, one at a time. The whole rebuild from an empty card, start to finish in one go, hasn’t been tried yet.",
+  },
   "arati-sim": {
     problem: "A pool day costs a day. Most bugs don’t need water to show themselves, so they should turn up at a desk.",
     approach: "Gazebo makes the water and thirteen competition courses. The board’s own control code is compiled for the laptop and flies the simulated hull, so what I test is the code that swims, not a stand-in for it. An operator lab starts runs and keeps the results.",

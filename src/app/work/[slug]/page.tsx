@@ -65,7 +65,7 @@ export default async function Project({ params }: { params: Promise<{ slug: stri
       {slug === "arati" && <><Who /><NameOf /><Chain /><Freeze /><Turns /></>}
       {FILMS[slug] ? <div className="film-turn"><ArchiveFilm {...FILMS[slug]} />{turn}</div> : turn}
       {w.fixes && <section className="fixes" aria-labelledby="fixes-h"><h2 id="fixes-h">Look closer</h2><ul>{w.fixes.map(([t, x, h]) => <li key={t}><a href={h}><b>{t}</b><span>{x}</span></a></li>)}</ul></section>}
-      {w.tabs && <Tabs {...w.tabs} size={w.tabs.items.map((t) => mediaSize(t.src)!)} />}
+      {w.tabs && <Tabs {...w.tabs} start={Math.max(0, w.tabs.items.findIndex((t) => t.src !== top))} size={w.tabs.items.map((t) => mediaSize(t.src)!)} />}
       {p.figures && p.figures.length > 0 && <dl className="figures">{p.figures.map(([n, l]) => <div key={l}><dt><Roll>{n}</Roll></dt><dd>{l.replace(" · ", ", ")}</dd></div>)}</dl>}
       {shots.length > 0 && <section className="project-shots" aria-label="Pictures"><Shots items={shots} tall={shots.length < 3 ? 26 : 17} /></section>}
       {Long && <section className="deep" aria-labelledby="long-h"><header><h2 id="long-h">The long version</h2><p>How it works, what I’d argue for, what was measured, and what went wrong.</p></header><Gauge minutes={long.minutes} /><div className="deep-words"><Long /></div></section>}

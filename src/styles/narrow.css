@@ -3,7 +3,7 @@
  * the name takes two full lines, the machine gets its own window that stays put, and the story passes underneath it.
  */
 @media screen and (max-width: 56rem) {
-  :root { --air: clamp(4.5rem, 17vw, 8rem); --t-3xl: clamp(2.6rem, 12vw, 4.6rem); --t-2xl: clamp(1.9rem, 8vw, 3.2rem); --t-xl: clamp(1.4rem, 5.6vw, 2rem); --t-l: clamp(1.1rem, 4.4vw, 1.3rem); --t-m: 1rem; --t-s: .875rem; }
+  :root { --air: clamp(4.5rem, 17vw, 8rem); --t-3xl: clamp(2.6rem, 12vw, 4.6rem); --t-2xl: clamp(1.9rem, 8vw, 3.2rem); --t-xl: clamp(1.4rem, 5.6vw, 2rem); --t-l: clamp(1.18rem, 4.7vw, 1.35rem); --t-m: 1.0625rem; --t-s: .9375rem; }
   html { scroll-padding-top: 4.5rem; }
   .go { gap: .4rem 1.6rem; } .go a { padding: .65rem 0; } .go a::after { bottom: .3rem; }
 

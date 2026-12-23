@@ -40,7 +40,7 @@ export default async function Lesson({ params }: { params: Promise<{ slug: strin
         <h2>What was going on</h2><p dangerouslySetInnerHTML={{ __html: l.truth }} />
         <h2>So</h2><p className="so" dangerouslySetInnerHTML={{ __html: l.lesson }} />
         <h2>What I do now</h2><p dangerouslySetInnerHTML={{ __html: l.recommendation }} />
-        {l.refs.length > 0 && <><h2>Proof</h2><ul>{l.refs.map((r) => <li key={r.href}><a href={r.href}>{r.label}</a></li>)}</ul></>}
+        {l.refs.length > 0 && <><h2>Proof</h2><ul>{l.refs.map((r) => <li key={r.href}><a href={r.href}>{/^[0-9a-f]{7,}$/.test(r.label) ? `The commit, ${r.label.slice(0, 7)}` : r.label}</a></li>)}</ul></>}
       </div></div>
       <a className="next" href={`/lessons/${next.slug}/`}><span>The next thing I was sure about</span><b>{next.title}</b><span className="next-line">{next.lesson.replace(/<[^>]+>/g, "")}</span><span className="card next-window" aria-hidden="true"><span className="glass"><Picto name={FACE[next.slug] ?? next.project} live /></span></span></a>
     </article>

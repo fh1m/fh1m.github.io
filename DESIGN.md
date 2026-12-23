@@ -71,3 +71,9 @@ Every fact needs a source: a repository, a commit, a report or a note. Jokes may
 
 ## Two toys (`src/styles/play.css`)
 `Spot`: add a line only if it is quoted from a public repository and really was wrong. `Patrol`: E-Bhapa's constants are the firmware's own; if the firmware changes, change both. It runs only while it can be seen, and parks when less motion is asked for.
+
+## Text size, speed and finding things (24 December 2026)
+Reading text is `--t-m` (about 18 px), labels `--t-s` (about 16 px), nothing under 13.5 px. Fahim has said both "too big" and "too small"; this is the size that was right. Change the tokens, not single rules.
+Nothing moves off screen, and pictograms take turns (`Fx.tsx`). A new endless animation must sit inside something that gets `data-rest`. Cards use `sized()`; after adding a picture run `node scripts/blur.mjs && node scripts/sizes.mjs`.
+`Bar.tsx` keeps the name, five places and Menu in sight. The menu searches `/find.json`, built from every project, note and lesson. A new page type must be added there.
+Demos: `helm` follows `arati_batighor/seat.py`, `burn` follows `kutum/README.md`. If those rules change, change both.

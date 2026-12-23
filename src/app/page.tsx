@@ -14,6 +14,14 @@ import { proof } from "@/data/home";
 import { person } from "@/data/facts";
 import { noteBySlug } from "@/lib/notes";
 
+/** The same places as the résumé (data/facts.ts, roles), in a line each: [who, what I was, when, what I did, page, pictogram]. */
+const BEEN: [string, string, string, string, string, string][] = [
+  ["Compasless", "Co-founder, with Rakibul Islam", "2026 to now", "Arati, an underwater robot. We make every layer of it, in public.", "/work/arati/", "arati"],
+  ["BRACU Duburi", "Vision lead for 2025, engineering lead for 2026", "Sep 2023 to Aug 2026", "Teaching underwater robots to see. RoboSub, twice.", "/work/duburi/", "duburi"],
+  ["Dubotech", "Junior autonomous engineer", "Oct 2025 to Feb 2026", "Sonar firmware, and finding your way in deep water.", "/notes/reading-the-ping360/", "hengla"],
+  ["BRACU Mongol-Tori", "Autonomy", "Dec 2024 to May 2025", "A rover arm that types on a real keyboard.", "/work/mongol-tori/", "mongol-tori"],
+  ["AERD, then the LASSET lab", "Guidance and control", "Feb 2023 to Feb 2025", "Rockets: where it’s going, and how it comes down.", "/work/aerd/", "aerd"],
+];
 const PICKS = ["green-at-depth", "e-bhapa", "179-identity-switches", "happy-little-trees"];
 
 export default function Home() {
@@ -37,6 +45,12 @@ export default function Home() {
         <h2 id="proof-h">Hiring? Check my working.</h2>
         <ProofList items={proof} plates={proof.map((p) => p.img ? <Media key={p.href} src={p.img} alt={p.alt!} caption={p.cap} max={620} /> : <figure key={p.href} className="proof-picto"><Picto name={p.picto} live /><figcaption>{p.cap}</figcaption></figure>)} />
         <p className="go"><a href="/cv/fahim-faisal-cv.pdf">Résumé as PDF</a><a href="/now/#github">My GitHub numbers, with sources</a></p>
+      </section>
+
+      <section className="been" id="been" aria-labelledby="been-h">
+        <h2 id="been-h">Where I’ve been</h2>
+        <ul>{BEEN.map(([org, role, when, what, h, icon]) => <li key={org}><a href={h}><Picto name={icon} live /><span><b>{org}</b><span>{role}</span></span><span>{what}</span><small>{when}</small></a></li>)}</ul>
+        <p className="go"><a href="/cv/">All of it, on two pages</a><a href="/story/">How I got from one to the next</a></p>
       </section>
 
       <section className="your-go" id="your-go" aria-labelledby="your-go-h">

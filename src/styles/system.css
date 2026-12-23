@@ -12,7 +12,7 @@
 :root {
   color-scheme: dark;
   --room: #000; --ink-1: #edf3f8; --ink-2: #a2b1c0; --ink-3: #778a9c; --edge: #c4dcf526; --signal: #0a68ff; --signal-ink: #6cb0ff; --on-signal: #fff; --signal-deep: #052f73; --panel: #070d14; --key: #121e2a;
-  --t-s: .84rem; --t-m: .95rem; --t-l: clamp(1.05rem, .98rem + .22vw, 1.2rem); --t-xl: clamp(1.3rem, 1.05rem + .6vw, 1.7rem); --t-2xl: clamp(1.7rem, 1.15rem + 1.25vw, 2.5rem); --t-3xl: clamp(2.3rem, 1.4rem + 2.2vw, 3.9rem);
+  --t-s: clamp(.95rem, .91rem + .08vw, 1.02rem); --t-m: clamp(1.06rem, .96rem + .2vw, 1.22rem); --t-l: clamp(1.2rem, 1.02rem + .36vw, 1.48rem); --t-xl: clamp(1.3rem, 1.05rem + .6vw, 1.7rem); --t-2xl: clamp(1.7rem, 1.15rem + 1.25vw, 2.5rem); --t-3xl: clamp(2.3rem, 1.4rem + 2.2vw, 3.9rem);
   --gut: clamp(1.25rem, 2.8vw, 3.5rem); --gap: clamp(1rem, 1.7vw, 2rem); --air: clamp(4rem, 6vw, 6.5rem);
   --click: cubic-bezier(.3, 1.9, .45, 1); --lift: cubic-bezier(.16, 1.12, .3, 1); --slide: cubic-bezier(.65, 0, .15, 1);
   --sans: "Archivo", "Anek Bangla", "Helvetica Neue", Arial, sans-serif; --mono: "Obel Mono", ui-monospace, monospace;

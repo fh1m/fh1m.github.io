@@ -3,6 +3,7 @@ import { formatDate } from "@/lib/format";
 import { mediaSize } from "@/lib/media-size";
 import { standIn } from "@/lib/blur";
 import Picto from "./Picto";
+import { sized } from "@/lib/sized";
 /** A picture for the card where the note has none, or shares one with its neighbour. `p:` is a pictogram. */
 const FACE: Record<string, string> = {
   "arati-depth-control": "p:hengla", "arati-hold-anchor": "p:see", "compasless-photon-to-thrust": "/media/bench/arati-card.webp", "srot-power-and-hull": "p:srot-boards", dhara: "p:dhara", matra: "p:matra", "the-71-transposes": "p:dristy", "reading-the-ping360": "/media/archive/sonar-view-2025.webp",
@@ -13,7 +14,7 @@ const faceOf = (n: Note) => FACE[n.slug] ?? n.hero ?? "p:see";
 /** What a note looks like through its window. */
 export function NoteWindow({ n, eager }: { n: Note; eager?: boolean }) {
   const face = faceOf(n);
-  return <span className={`glass${n.heroPlot && face === n.hero ? " glass-plot" : ""}`}>{face.startsWith("p:") ? <Picto name={face.slice(2)} live /> : <img src={face} alt="" loading={eager ? "eager" : "lazy"} decoding="async" style={standIn(face)} />}</span>;
+  return <span className={`glass${n.heroPlot && face === n.hero ? " glass-plot" : ""}`}>{face.startsWith("p:") ? <Picto name={face.slice(2)} live /> : <img src={face} {...sized(face, "(max-width: 56rem) 94vw, 54vw", eager)} alt="" loading={eager ? "eager" : "lazy"} decoding="async" style={standIn(face)} />}</span>;
 }
 /** One note as a window and three lines. The window never grows past the picture’s own width. */
 export default function NoteCard({ n, eager }: { n: Note; eager?: boolean }) {

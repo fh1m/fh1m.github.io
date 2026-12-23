@@ -148,7 +148,7 @@ export async function buildStage(host: Host, first: Name, ev: StageEvents = {}):
   /** Loads the other machines while nobody is waiting, and draws each once into a single pixel so its first entrance doesn't stutter. */
   const warm = async () => {
     if (ev.dial) return; // a project page has one machine, and its dial pulls it apart
-    if (handheld) await host.touched(); // on a phone the other five wait until somebody is playing
+    await host.touched(); // the other five wait until somebody is playing: loading them held the page up while people were reading
     for (const n of LINEUP) { await inView(); if (closed) return; if (n in slots) continue; await new Promise<void>((ok) => { const f = () => ok(); if (typeof requestIdleCallback === "function") setTimeout(() => requestIdleCallback(f, { timeout: 2500 }), 700); else setTimeout(f, 1100); }); await load(n).catch(() => {}); const q = slots[n]; if (closed || !q || n === current) continue; const was = q.m.root.visible; q.m.root.visible = true; r.setScissor(0, 0, 1, 1); r.setScissorTest(true); r.render(scene, cam); r.setScissorTest(false); q.m.root.visible = was; draw(); } };
   /** Never more than two pictures waiting on the graphics chip. Without this a busy chip collects a queue of them, then the page freezes for half a second while it clears. */
   const gl2 = r.getContext() as WebGL2RenderingContext, queue: WebGLSync[] = [];

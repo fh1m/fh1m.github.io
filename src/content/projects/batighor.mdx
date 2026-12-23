@@ -1,0 +1,43 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## Two people, one robot, one STOP button
+
+Once it’s under, you can’t see its face. It might be locked on to the gate, or it might be locked on to a man’s leg. You need to see what it’s seeing, and you need to see it *now*, on whatever laptop’s got battery left.
+
+বাতিঘর is a lighthouse. It watches the water. Arati’s one is a web page, and the robot serves it. You join its network, open the page, and you’re in. There’s nothing to install, which matters, because there’s no internet at a swimming pool.
+
+<Flow title="From its eye to yours" note="The viewer is Lichtblick and the bridge is Foxglove’s. Both are open source, and I’m grateful for both." stops={[
+  { name: "A picture", mine: true, rate: "its own JPEG", does: "Exactly what it was looking at, not a nicer one made for me." },
+  { name: "Its opinions", mine: true, rate: "drawn on top", does: "Every box, what it’s called, how sure it is. Things it nearly believed are there too, thinner. They’re drawn from the same picture they were worked out on, so a box is never a bit behind." },
+  { name: "The bridge", rate: "Foxglove", does: "Turns the robot’s messages into something a browser can read. By default it’ll let any browser do anything at all. I turned nearly all of that off." },
+  { name: "The page", mine: true, rate: "Lichtblick, with my panels", does: "Fifteen tabs. The drawing’s done by your laptop, not by the robot. It’s got enough on." },
+  { name: "The helm", mine: true, rate: "the only way back", does: "Looking’s free. If you want to <i>do</i> something, there’s one door, and it asks who you are." },
+]} />
+
+## One pilot
+
+Two people who both think they’re driving is worse than nobody driving. So there’s a seat, and one person’s in it.
+
+If you want it, you ask. They can give it to you, or say nothing for ten seconds, and then it’s yours anyway, because they’ve probably gone to find a towel. If the pilot’s laptop goes quiet for three seconds, they’ve lost it.
+
+And **STOP isn’t part of any of that.** Stop, come up, and switch off are for everybody, always, in big red letters at the top of every tab.
+
+<Choices items={[
+  { ask: "The pilot’s laptop dies while the robot’s flying a mission. What should the robot do?", options: ["Stop. Nobody’s driving", "Carry on"], took: 1, why: "It was never being driven. That’s what a mission is. If a shut lid could end it, we’d have built a very long cable. But if the pilot had sent “forward” by hand, that <i>does</i> stop. Somebody was holding that one." },
+  { ask: "Someone wants to nudge a detector’s settings in the middle of a run.", options: ["Let them, it might help", "Not until it’s over"], took: 1, why: "A run has to finish with what it started with. Otherwise you’ve got a result, and no idea what it’s a result <i>of</i>." },
+  { ask: "The battery hasn’t reported. What do you show?", options: ["0.0 V", "Two dashes"], took: 1, why: "Zero’s a measurement. It means somebody looked, and it was flat. Two dashes means nobody’s told me. I’ve been caught by that zero, and it’s not allowed on any tab." },
+]} />
+
+## Things it did to me
+
+<Broke items={[
+  { title: "The tab nobody was looking at", saw: "The robot’s computer was working harder than it should.", was: "One tab shows how old everything is, from the camera to the motors. It was measuring all of that, all day, with nobody on that tab. 17 % of a processor core.", now: "It only measures while somebody’s watching. I’d quite like that for myself.", href: "https://github.com/Compasless/arati_ws/blob/main/src/arati_batighor/arati_batighor/chain.py", link: "chain.py" },
+  { title: "One slow laptop", saw: "The video looked fine. The numbers next to it were seconds old.", was: "Messages wait their turn. The pictures came to about 1.5 megabytes a second and that connection carried 0.96, so the robot’s depth was standing in a queue behind its own photographs.", now: "If anybody’s laptop falls behind, everybody’s video slows down until it catches up. The robot’s own eyes don’t. And the top of the screen says whose laptop it is. So you know which tab to close." },
+  { title: "The wide-open door", saw: "Any browser on the network could send the robot any order it liked, straight past my one-pilot rule.", was: "The bridge does that unless you tell it not to. My rules were a polite notice on a door with no lock.", now: "A browser can knock on one door, the helm. There’s a test that tries all the others and has to be refused." },
+]} />
+
+<Measured head={["On the wall", "", "Why"]} src="From the source, and measured on the robot’s own computer." rows={[["Tabs", "15", "Twelve too many, until you need the thirteenth"], ["Silence before you lose the helm", "3 s", "It hears from you every second. Three missed, and you’ve gone"], ["Time to answer when somebody asks", "10 s", "Long enough to say no"], ["Things you install", "0", "Bring any laptop"]]} />
+
+<Unknown items={["How it copes with a crowded pool deck and bad radio. A busy competition hasn’t had a go at it yet.", "Whether anybody but me finds the fifteenth tab.", "The pictures on this page are from a bench. Real software, recorded pools, a pretend board. In December it counted us down and watched from the side."]} />
+
+<Aside>It isn’t there to make the robot look clever. It’s there for the moment when it isn’t being.</Aside>

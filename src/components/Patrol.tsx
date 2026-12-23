@@ -35,7 +35,7 @@ export default function Patrol() {
       v += (want - v) * Math.min(1, dt * 7); x = Math.max(0, Math.min(W - w, x + v * dir * dt)); if (old.current && !a.held && ahead > -r / 2) x = dir > 0 ? Math.max(0, Math.min(x, b - w)) : Math.min(W - w, Math.max(x, b + r)); const spin = old.current && now === "stuck" ? 62 : v;
       a.spin += (b - a.b * (W - r)) / (r / 2); a.b = b / Math.max(1, W - r); el.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`; el.toggleAttribute("data-idle", Math.abs(spin) < 5); el.toggleAttribute("data-stuck", now === "stuck"); bl.style.transform = `translate3d(${b.toFixed(1)}px,0,0) rotate(${a.spin.toFixed(2)}rad)`;
     };
-    const io = new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); if (e.isIntersecting) { last = performance.now(); W = f.clientWidth; raf = requestAnimationFrame(step); } }), ro = new ResizeObserver(() => { W = f.clientWidth; }); io.observe(f); ro.observe(f);
+    const io = new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); el.toggleAttribute("data-idle", !e.isIntersecting); if (e.isIntersecting) { last = performance.now(); W = f.clientWidth; raf = requestAnimationFrame(step); } }), ro = new ResizeObserver(() => { W = f.clientWidth; }); io.observe(f); ro.observe(f);
     return () => { io.disconnect(); ro.disconnect(); cancelAnimationFrame(raf); };
   }, []);
   const roll = (e: React.PointerEvent<HTMLButtonElement>) => {

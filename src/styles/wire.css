@@ -23,3 +23,13 @@
 @media print { .bar, .patch { display: none !important; } }
 /* White, not the page ink, on the signal: 4.7 to 1 instead of 4.2. */
 .key[aria-pressed="true"], .try-keys button[aria-pressed="true"] { color: var(--on-signal); }
+/* The places everybody looks for, in words, where everybody looks for them. */
+.bar-me { display: flex; align-items: center; gap: .8rem; padding-right: 1.1rem; color: var(--ink-1); text-decoration: none; } .bar-me b { font: 660 var(--t-m)/1 var(--sans); letter-spacing: -.02em; white-space: nowrap; }
+.places { flex: none; display: flex; align-items: center; list-style: none; margin: 0; padding: 0 .4rem 0 1.2rem; } .places a { position: relative; display: grid; align-items: center; height: 3.5rem; padding: 0 .8rem; color: var(--ink-2); font: 600 var(--t-s)/1 var(--sans); text-decoration: none; white-space: nowrap; transition: color .2s; } .places a:is(:hover, :focus-visible, [aria-current]) { color: var(--ink-1); }
+.places a::after { content: ""; position: absolute; left: .8rem; right: .8rem; bottom: .75rem; height: 3px; border-radius: 2px; background: var(--signal); scale: 0 1; transform-origin: 0 50%; transition: scale .3s var(--slide); } .places a:is(:hover, [aria-current])::after { scale: 1 1; }
+.bar-go { background: none; } .patch-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+.patch-find { flex: 0 1 26rem; min-width: 0; height: 3.2rem; padding: 0 1.1rem; border: 1px solid #c4dcf53d; border-radius: .7rem; background: #070b10; color: var(--ink-1); font: 500 var(--t-m)/1 var(--sans); position: relative; z-index: 3; } .patch-find::placeholder { color: var(--ink-3); } .patch-find:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.patch:has(.patch-hits) .rope { opacity: .22; } .rope { transition: opacity .3s; } .patch-find { color-scheme: dark; }
+.patch ul.patch-hits { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; align-content: start; gap: .4rem var(--gap); } .patch .patch-hits li a { height: auto; grid-template-columns: auto minmax(0, 1fr); gap: .3rem 1.2rem; padding-block: .8rem; } .patch .patch-hits .jack { width: 2.9rem; margin: 0; grid-row: 1 / 3; } .patch .patch-hits b { font-size: var(--t-l); line-height: 1.15; letter-spacing: -.02em; align-self: end; } .patch-hits a span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .patch-none { color: var(--ink-2); }
+@media (max-width: 72rem) { .places { display: none; } }
+@media (max-width: 760px) { .patch ul.patch-hits { grid-template-columns: 1fr; } .patch-top { gap: .8rem; } .patch-find { flex-basis: 100%; } .bar-me { padding-right: .7rem; gap: .6rem; } }

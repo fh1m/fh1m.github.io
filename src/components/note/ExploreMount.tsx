@@ -14,9 +14,13 @@ const BENCHES: Record<string, () => Promise<Mod>> = {
   "time-units": () => import("@/benches/time-units"), "colour-depth": () => import("@/benches/colour-depth"), haar: () => import("@/benches/haar"),
   dwell: () => import("@/benches/dwell"), ahead: () => import("@/benches/ahead"), passkey: () => import("@/benches/passkey"), cipher: () => import("@/benches/cipher"), tree: () => import("@/benches/tree"), shift: () => import("@/benches/shift"), limits: () => import("@/benches/limits"), horizon: () => import("@/benches/horizon"), dive: () => import("@/benches/dive"), window: () => import("@/benches/window"), magnet: () => import("@/benches/magnet"), leak: () => import("@/benches/leak"), chute: () => import("@/benches/chute"),
   "w-ack": async () => ({ mount: (await import("@/benches/wrong")).ack }), "w-clahe": async () => ({ mount: (await import("@/benches/wrong")).clahe }), "w-glasses": async () => ({ mount: (await import("@/benches/wrong")).glasses }), "w-sign": async () => ({ mount: (await import("@/benches/wrong")).sign }), "w-guard": async () => ({ mount: (await import("@/benches/wrong")).guard }), "w-age": async () => ({ mount: (await import("@/benches/wrong")).age }), "w-memory": async () => ({ mount: (await import("@/benches/wrong")).memory }), "w-crawl": async () => ({ mount: (await import("@/benches/wrong")).crawl }), "w-outside": async () => ({ mount: (await import("@/benches/wrong")).outside }), "w-rota": async () => ({ mount: (await import("@/benches/wrong")).rota }),
+  helm: () => import("@/benches/helm"), burn: () => import("@/benches/burn"),
   hull: () => import("@/benches/hull"), flight: () => import("@/benches/flight"), ping: () => import("@/benches/ping"), night: () => import("@/benches/night"), trust: () => import("@/benches/trust"), canary: () => import("@/benches/canary"), unfold: () => import("@/benches/unfold"), "t-copies": async () => ({ mount: (await import("@/benches/tell")).copies }), "t-reading": async () => ({ mount: (await import("@/benches/tell")).reading }), "t-album": async () => ({ mount: (await import("@/benches/tell")).album }), "t-lie": async () => ({ mount: (await import("@/benches/tell")).lie }), "t-family": async () => ({ mount: (await import("@/benches/tell")).family }), switches: () => import("@/benches/switches"), liars: () => import("@/benches/liars"), recorder: () => import("@/benches/recorder"), robosub: () => import("@/benches/robosub"),
 };
 let bus: EventTarget | undefined;
+
+/** Resolves when the page has been still for a moment. Starting a demo takes a few frames, and mid-scroll is when they would be missed. */
+const calm = () => new Promise<void>((ok) => { let t = 0; const end = () => { clearTimeout(t); clearTimeout(cap); removeEventListener("scroll", again); ok(); }, again = () => { clearTimeout(t); t = window.setTimeout(end, 130); }, cap = window.setTimeout(end, 8000); addEventListener("scroll", again, { passive: true }); again(); });
 
 /** Mounts an interactive diagram when it scrolls near. Before that, and without JS, the fallback text stands in. */
 export default function ExploreMount({ id, bench, fallback }: { id?: string; bench?: string; fallback: string }) {
@@ -30,15 +34,15 @@ export default function ExploreMount({ id, bench, fallback }: { id?: string; ben
     const io = new IntersectionObserver(async ([e]) => {
       if (!e.isIntersecting || done) return;
       done = true; io.disconnect();
-      try { const m = await load(); el.replaceChildren(); m.mount(el, (bus ??= new EventTarget())); setState("ready"); }
+      try { await calm(); const m = await load(); el.replaceChildren(); m.mount(el, (bus ??= new EventTarget())); setState("ready"); }
       catch (err) { console.warn("diagram failed", id ?? bench, err); setState("error"); }
-    }, { rootMargin: "300px 0px" });
+    }, { rootMargin: "500px 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, [id, bench]);
   return (
     <div className="x-body" ref={ref} data-state={state}>
-      <p className="x-wait">{state === "error" ? "This diagram did not load. The text around it says the same thing in words." : fallback}</p>
+      {state === "error" ? <p className="x-wait">This one didn’t load. The words around it say the same thing.</p> : <><noscript><p className="x-wait">{fallback}</p></noscript><span className="x-load" aria-hidden="true" /></>}
     </div>
   );
 }
