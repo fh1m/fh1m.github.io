@@ -15,6 +15,7 @@ sources:
   - { label: "BoT-SORT (Aharon et al., 2022)", href: "https://arxiv.org/abs/2206.14651" }
 ---
 
+import Explore from "@/components/note/Explore";
 import Fig from "@/components/note/Fig";
 import Pull from "@/components/note/Pull";
 
@@ -43,6 +44,8 @@ Picture two people. The tracker’s doing a perfect job. She’s 7, he’s 12.
 My program looked at *whoever was biggest*. She walks forward: 7. He walks forward: 12. She leans in: 7.
 
 That’s two switches! Nobody’s changed. I’d been counting people walking about.
+
+<Explore bench="switches" title="She’s 7. He’s 12." hint="Send one of them forward." fallback="A tracker keeps number 7 on her and 12 on him the whole time. A counter that watches whoever is biggest counts a switch every time one walks in front of the other." caption="I drew these two. The rule that’s counting them is the one I really used." />
 
 <Fig src="/media/lab/dualcam-fusion.webp" alt="Two camera views with numbered boxes" caption="Not that room. But look how sure those numbers are." wide />
 

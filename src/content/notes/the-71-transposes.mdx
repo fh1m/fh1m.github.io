@@ -14,6 +14,7 @@ sources:
   - { label: "Pinned export, throughput and single-call measurements: section 28", href: "https://github.com/Compasless/arati_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md" }
 ---
 
+import Explore from "@/components/note/Explore";
 import Term from "@/components/note/Term";
 import Pull from "@/components/note/Pull";
 
@@ -38,20 +39,7 @@ But 71 transposes is a funny number. Nobody sits down and writes 71 transposes. 
 
 It was one line. It’s a helper called `_unfold2d`, and all it does is take a little 8 by 8 square of the picture and lay it out in a row. When you export it, that one line comes out as 213 operations in five dimensions. It’s like asking somebody to pass the salt and getting a floor plan.
 
-<figure className="wide">
-<svg viewBox="0 0 900 230" role="img" aria-labelledby="s2d-t">
-  <title id="s2d-t">Space-to-depth: an 8 by 8 patch of a single-channel image becomes one pixel with 64 channels. The image shrinks 8 times in each direction and gains 64 times the channels; no values change.</title>
-  <style>{`.c{fill:#0b1a10;stroke:var(--measured);stroke-width:.6}.h{fill:var(--measured);opacity:.75}.t{font:13px var(--mono);fill:var(--dim)}`}</style>
-  {Array.from({ length: 64 }, (_, i) => <rect class={i % 9 === 0 ? "h" : "c"} x={40 + (i % 8) * 18} y={30 + Math.floor(i / 8) * 18} width="16" height="16" />)}
-  <text x="40" y="204" className="t">8 × 8 patch, 1 channel</text>
-  <path d="M220 100 H 360" stroke="var(--dim)" strokeWidth="1.5" markerEnd="url(#ar)" />
-  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--dim)" /></marker></defs>
-  <text x="230" y="90" className="t">pixel_unshuffle(8)</text>
-  {Array.from({ length: 64 }, (_, i) => <rect class={i % 9 === 0 ? "h" : "c"} x={400 + i * 7.4} y={92} width="6.4" height="16" />)}
-  <text x="400" y="140" className="t">1 pixel, 64 channels. Same numbers, new address.</text>
-</svg>
-<figcaption>All 213 of them, doing this. The numbers just move house.</figcaption>
-</figure>
+<Explore bench="unfold" title="All 213 of them, doing this" hint="Then try it with the rows and columns swapped." fallback="An 8 by 8 square of picture becomes one row of 64 numbers. No number changes. In the wrong order it still runs, and the picture comes back turned over." />
 
 No numbers change. They just move. It’s got a name, it’s *space-to-depth*, and there’s a function that does it, and the chip had supported it all along.
 
@@ -61,7 +49,7 @@ I changed the line. All 213 went.
 
 It compiled. That’s when you’re in most danger.
 
-If I’d got the order slightly wrong, everything would still *run*. The matches would just be a bit worse. And later I’d squash the network to fit the chip, and it’d get a bit worse again, and I’d have blamed the squashing. For months, probably.
+If I’d got the order slightly wrong, like that second button up there, everything would still *run*. The matches would just be a bit worse. And later I’d squash the network to fit the chip, and it’d get a bit worse again, and I’d have blamed the squashing. For months, probably.
 
 So I ran the old one and the new one next to each other and compared every number that came out.
 
