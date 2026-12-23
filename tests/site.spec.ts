@@ -140,6 +140,7 @@ test.describe("the bench", () => {
   });
 });
 
+/* Cards, the shelf and the "next" link are windows onto a picture: they crop on purpose, and the page behind them shows it whole. */
 test("no picture or film is shown larger than it was made, or squashed", async ({ page }) => {
   test.setTimeout(240_000);
   await page.setViewportSize({ width: 1920, height: 1080 });
@@ -153,7 +154,7 @@ test("no picture or film is shown larger than it was made, or squashed", async (
         const w = m instanceof HTMLImageElement ? m.naturalWidth : m.videoWidth, h = m instanceof HTMLImageElement ? m.naturalHeight : m.videoHeight, b = m.getBoundingClientRect(), src = m.currentSrc.split("/").pop(), pad = 2 * parseFloat(getComputedStyle(m).paddingLeft);
         if (!w || !b.width || src?.endsWith(".svg")) continue;
         if (b.width - pad > w * 1.01) out.push(`${at} ${src} ${Math.round(b.width)} > ${w}`);
-        if (Math.abs((b.width - pad) / (b.height - pad) / (w / h) - 1) > .02 && getComputedStyle(m).objectFit !== "contain") out.push(`${at} ${src} ratio`);
+        if (Math.abs((b.width - pad) / (b.height - pad) / (w / h) - 1) > .02 && getComputedStyle(m).objectFit !== "contain" && !m.closest("a[data-carry], .shelf, .next")) out.push(`${at} ${src} ratio`);
       } return out; }, path));
   }
   expect(bad).toEqual([]);

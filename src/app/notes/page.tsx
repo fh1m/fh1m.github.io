@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { allNotes, seriesTitle, type Note } from "@/lib/notes";
 import Picto from "@/components/Picto";
 import { formatDate } from "@/lib/format";
+import { mediaSize } from "@/lib/media-size";
 export const metadata: Metadata = { title: "Notes", description: "What broke, in detail: robots, cameras, clocks, and old work graded again.", alternates: { canonical: "/notes/" } };
 /** What each chapter is about, and the note that opens it. */
 const CHAPTERS: Record<Note["series"], [string, string]> = {
@@ -31,7 +32,7 @@ export default function Notes() {
             <header><h2 id={`${s}-h`}>{seriesTitle[s]}</h2><p>{says}</p></header>
             <ul>{list.map((n, i) => { const face = FACE[n.slug] ?? n.hero ?? "p:see"; return (
               <li key={n.slug}><a href={`/notes/${n.slug}/`} data-carry>
-                <span className="plate"><span className={`glass${n.heroPlot && face === n.hero ? " glass-plot" : ""}`}>{face.startsWith("p:") ? <Picto name={face.slice(2)} live /> : <img src={face} alt="" loading={s === "machines" && i < 4 ? "eager" : "lazy"} decoding="async" />}</span></span>
+                <span className="plate" style={i || face.startsWith("p:") ? undefined : { maxWidth: mediaSize(face)?.width }}><span className={`glass${n.heroPlot && face === n.hero ? " glass-plot" : ""}`}>{face.startsWith("p:") ? <Picto name={face.slice(2)} live /> : <img src={face} alt="" loading={s === "machines" && i < 4 ? "eager" : "lazy"} decoding="async" />}</span></span>
                 <span className="folio-words"><b>{n.title}</b><span>{n.dek}</span><time>{formatDate(n.date)}</time></span>
               </a></li>); })}</ul>
           </section>
