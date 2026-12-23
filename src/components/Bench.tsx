@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import type { Name, Shot, Stage } from "@/bench/stage";
+import type { Name, Shot, Stage, StageEvents } from "@/bench/stage";
+import { canGoFar, farStage } from "@/bench/far";
 import { bench, jobs } from "@/data/bench";
 import Picto from "./Picto";
 
@@ -20,11 +21,10 @@ function useStage(first: Name, frame: () => Shot, on: { drive?(x: number, y: num
   const [at, setAt] = useState<Name>(first), [said, setSaid] = useState(""), [state, setState] = useState<"wait" | "ready" | "none">("wait"), [mine, setMine] = useState(false);
   useEffect(() => {
     let dead = false;
-    seen(el.current).then(() => { if (dead) throw 0; return again(() => import("@/bench/stage")); }).then(async (m) => { if (dead || !el.current) return; try {
-      const made = await m.mountStage(el.current, first, { drive: (x, y) => cb.current.drive?.(x, y), change: setAt, said: setSaid, pressed: () => cb.current.pressed?.(), ready: () => setState("ready"), touched: () => setMine(true), slow: () => queueMicrotask(() => { stage.current?.dispose(); stage.current = null; setState("none"); }), dial: cb.current.dial ? (d) => cb.current.dial?.(d) : undefined });
-      if (dead) { made.dispose(); return; }
-      stage.current = made; made.aim(fr.current(), true);
-    } catch { if (!dead) setState("none"); } }).catch(() => { if (!dead) setState("none"); });
+    const ev: StageEvents = { drive: (x, y) => cb.current.drive?.(x, y), change: setAt, said: setSaid, pressed: () => cb.current.pressed?.(), ready: () => setState("ready"), touched: () => setMine(true), slow: () => queueMicrotask(() => { stage.current?.dispose(); stage.current = null; setState("none"); }), dial: cb.current.dial ? (d) => cb.current.dial?.(d) : undefined };
+    const take = (made: Stage) => { if (dead) { made.dispose(); return; } stage.current = made; made.aim(fr.current(), true); };
+    const here = async () => { if (dead || !el.current) return; const m = await again(() => import("@/bench/stage")); if (dead || !el.current) return; take(await m.mountStage(el.current, first, ev)); };
+    void seen(el.current).then(async () => { if (dead || !el.current) return; if (canGoFar()) try { await farStage(el.current, first, ev, take); return; } catch { stage.current = null; } await here(); }).catch(() => { if (!dead) setState("none"); });
     return () => { dead = true; stage.current?.dispose(); stage.current = null; };
   }, [first]);
   useEffect(() => {
@@ -46,8 +46,11 @@ function Keys({ stage, onTurn }: { stage: React.RefObject<Stage | null>; onTurn?
 /** Four blue arrowheads round the stick on touch layouts, until someone takes it. */
 function Cue({ stage, gone }: { stage: React.RefObject<Stage | null>; gone: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => { const put = () => { const p = stage.current?.spot(); if (p && ref.current) ref.current.style.translate = `${p[0]}px ${p[1]}px`; }; put(); const t = setTimeout(put, 900); addEventListener("resize", put); return () => { clearTimeout(t); removeEventListener("resize", put); }; }, [stage]);
-  return <span className="cue" ref={ref} data-gone={gone || undefined} aria-hidden="true"><i /><i /><i /><i /></span>;
+  useEffect(() => { // Follows the stick, and leaves with the remote.
+    if (gone) return; const put = () => { const p = stage.current?.spot(), e = ref.current; if (!e) return; e.toggleAttribute("data-away", !p); if (p) { const to = `${p[0].toFixed(0)}px ${p[1].toFixed(0)}px`; if (to !== e.style.translate) e.style.translate = to; } };
+    put(); const t = setInterval(put, 160); return () => clearInterval(t);
+  }, [stage, gone]);
+  return <span className="cue" ref={ref} data-away data-gone={gone || undefined} aria-hidden="true"><i /><i /><i /><i /></span>;
 }
 /** The machine as a picture. It holds the place until the real one is ready, then steps aside; without WebGL it stays. */
 const Still = ({ id, gone }: { id: Name; gone?: boolean }) => <img className="bench-still" data-gone={gone || undefined} fetchPriority="high" src={`/media/bench/${id}.webp`} width={1920} height={1000} alt={`${bench.find((b) => b.id === id)!.name} on a turntable, wired to a remote control`} />;

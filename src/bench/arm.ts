@@ -1,6 +1,6 @@
 /** The typing arm: two links in their real proportion (15.5 and 14 inches), real two-link inverse kinematics, a threaded rod for a finger. */
 import * as THREE from "three";
-import { Build, Paint, box, damp, group, plate, rod, turned, wire, type Machine, breathe } from "./kit";
+import { Build, Paint, box, damp, group, plate, rod, turned, wire, type Machine, breathe, sheet } from "./kit";
 
 const ROWS = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"], U = .068, L1 = 15.5 * U, L2 = 14 * U, PITCH = .2, KX = .62, SAY = ["SALAM ", "DHAKA ", "HELLO "];
 export async function arm(paint: Paint): Promise<Machine> {
@@ -10,7 +10,7 @@ export async function arm(paint: Paint): Promise<Machine> {
   spot.set(" ", [KX + PITCH * 2 + .1, 0]);
   const kb = new Build(); kb.add(box(1.06, .12, 2.26, .05), G, { p: [KX + .2, .07, 0] }).into(body);
   const caps = [...spot.keys()], capG = [box(.17, .11, .17, .03), box(.17, .11, 1.1, .03)], key = new Map<string, THREE.Group>();
-  const cv = document.createElement("canvas"); cv.width = 512; cv.height = 256; const cx = cv.getContext("2d")!; cx.fillStyle = "#1b1916"; cx.font = "600 44px Archivo, Helvetica, Arial"; cx.textAlign = "center"; cx.textBaseline = "middle"; caps.forEach((c, i) => cx.fillText(c, (i % 8) * 64 + 32, Math.floor(i / 8) * 64 + 34));
+  const cv = sheet(512, 256); const cx = cv.getContext("2d")!; cx.fillStyle = "#1b1916"; cx.font = "600 44px Archivo, Helvetica, Arial"; cx.textAlign = "center"; cx.textBaseline = "middle"; caps.forEach((c, i) => cx.fillText(c, (i % 8) * 64 + 32, Math.floor(i / 8) * 64 + 34));
   const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 4; const ink = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, clippingPlanes: paint.get("ivory").clippingPlanes, polygonOffset: true, polygonOffsetFactor: -2 });
   caps.forEach((c, i) => {
     const [x, z] = spot.get(c)!, g = group(body, [x, .17, z]), m = new THREE.Mesh(capG[c === " " ? 1 : 0], I); m.castShadow = m.receiveShadow = true; g.add(m); key.set(c, g); if (c === " ") return;

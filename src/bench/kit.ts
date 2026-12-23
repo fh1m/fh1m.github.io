@@ -116,6 +116,9 @@ export interface Machine {
 }
 export const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt));
 
+/** A scrap of canvas to paint a texture on. Works on the page and on a worker, which has no document. */
+export const sheet = (w: number, h: number) => { const c = typeof document === "undefined" ? new OffscreenCanvas(w, h) as unknown as HTMLCanvasElement : document.createElement("canvas"); c.width = w; c.height = h; return c; };
+
 /** Lets the page answer whoever is touching it before the next piece of work. */
 export const breathe = () => new Promise<void>((ok) => { setTimeout(ok); });
 

@@ -3,7 +3,7 @@
  * No page knowledge lives here. Pages tell it which machine, how open, and where on screen to stand (see Shot).
  */
 import * as THREE from "three";
-import { Paint, Build, PAINT, SIGNAL, JOBS, box, damp, group, rod, turned, type Job, type Machine, studioInSteps, breathe } from "./kit";
+import { Paint, Build, PAINT, SIGNAL, JOBS, box, damp, group, rod, turned, type Job, type Machine, studioInSteps, breathe, sheet } from "./kit";
 import { makeRemote } from "./remote";
 import { eBhapa } from "./ebhapa";
 import { arm } from "./arm";
@@ -22,21 +22,49 @@ export type Name = (typeof LINEUP)[number];
 export interface Shot { x: number; y: number; size: number; az: number; el: number; open: Record<Job, number>; hush: Record<Job, number>; remote: number }
 export const calm: Record<Job, number> = { body: 0, eye: 0, brain: 0, muscle: 0 };
 export interface StageEvents { drive?(x: number, y: number): void; change?(n: Name): void; said?(s: string): void; ready?(): void; /** The button went down. */ pressed?(): void; touched?(): void; /** If given, the dial calls this instead of changing machine. */ dial?(dir: number): void; /** This computer cannot draw it at a watchable rate, even at the lowest resolution. */ slow?(): void }
-export interface Stage { /** Where the stick is on screen, in px from the stage's corner. */ spot(): [number, number]; show(n: Name): void; aim(s: Shot, now?: boolean): void; stick(x: number, y: number): void; release(): void; press(): void; key(k: string): void; dispose(): void }
+export interface Stage { /** Where the stick is on screen, in px from the stage's corner. Nothing while the remote is out of the picture. */ spot(): [number, number] | null; show(n: Name): void; aim(s: Shot, now?: boolean): void; stick(x: number, y: number): void; release(): void; press(): void; key(k: string): void; dispose(): void }
 
-/** Sets the scene in short steps, so the page keeps answering while it is built. */
-export async function mountStage(el: HTMLElement, first: Name, ev: StageEvents = {}): Promise<Stage> {
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const r = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" }), cvs = r.domElement; r.debug.checkShaderErrors = process.env.NODE_ENV !== "production"; /* asking for the log makes the page wait for every shader */ r.setClearColor(0x000000, 1);
+export type Zone = "stick" | "dial" | "button" | "table";
+/** A finger or a pointer. u, v: where on the canvas, 0 to 1. x, y: in page pixels, for how far it moved. */
+export interface Hand { u: number; v: number; x: number; y: number; type: string; id: number }
+/** Everything the bench needs from wherever it is running. The page is one such place (mountStage below), a worker is the other (worker.ts). */
+export interface Host {
+  canvas?: OffscreenCanvas; still: boolean; coarse: boolean; dpr: number; /** Set if the canvas should get its CSS size from three. */ styled: boolean;
+  size(): { w: number; h: number }; place?(c: HTMLCanvasElement): void;
+  watch(size: () => void, seen: (yes: boolean) => void): () => void;
+  hands(h: { down(e: Hand): void; move(e: Hand): void; up(): void }): void;
+  /** What is being held, and what the pointer should look like. */ hold(z: Zone | null, id?: number): void; cursor(c: string): void;
+  /** Resolves when somebody first touches the page. */ touched(): Promise<void>;
+  /** Where the grabbable things are, as [u, v, radius in canvas heights]. A page that hears from a worker needs it to decide at once whether a finger is scrolling or steering. */ zones?(z: Partial<Record<Zone, [number, number, number]>>): void;
+}
+
+/** The bench in the page itself. */
+export function mountStage(el: HTMLElement, first: Name, ev: StageEvents = {}): Promise<Stage> {
+  let cvs: HTMLCanvasElement, held: Zone | null = null;
+  const at = (e: PointerEvent): Hand => { const q = cvs.getBoundingClientRect(); return { u: (e.clientX - q.left) / q.width, v: (e.clientY - q.top) / q.height, x: e.clientX, y: e.clientY, type: e.pointerType, id: e.pointerId }; };
+  return buildStage({
+    still: matchMedia("(prefers-reduced-motion: reduce)").matches, coarse: matchMedia("(pointer: coarse)").matches, dpr: devicePixelRatio || 1, styled: true,
+    size: () => ({ w: el.clientWidth, h: el.clientHeight }), place(c) { cvs = c; el.append(c); },
+    watch(size, seen) { const ro = new ResizeObserver(size), io = new IntersectionObserver(([e]) => seen(e.isIntersecting)); ro.observe(el); io.observe(el); return () => { ro.disconnect(); io.disconnect(); }; },
+    hands(h) { cvs.addEventListener("pointerdown", (e) => h.down(at(e))); cvs.addEventListener("pointermove", (e) => h.move(at(e))); cvs.addEventListener("pointerup", h.up); cvs.addEventListener("pointercancel", h.up); cvs.addEventListener("touchmove", (e) => { if (held && held !== "table") e.preventDefault(); }, { passive: false }); },
+    hold(z, id) { held = z; if (z && id !== undefined) cvs.setPointerCapture(id); }, cursor(c) { cvs.style.cursor = c; },
+    touched: () => new Promise((ok) => { addEventListener("pointerdown", () => ok(), { once: true, passive: true }); }),
+  }, first, ev);
+}
+
+/** Sets the scene in short steps, so whatever it runs on keeps answering while it is built. */
+export async function buildStage(host: Host, first: Name, ev: StageEvents = {}): Promise<Stage> {
+  const still = host.still;
+  const r = new THREE.WebGLRenderer({ canvas: host.canvas, antialias: true, alpha: false, powerPreference: "high-performance" }), cvs = r.domElement; r.debug.checkShaderErrors = process.env.NODE_ENV !== "production"; /* asking for the log makes the page wait for every shader */ r.setClearColor(0x000000, 1);
   r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
-  r.shadowMap.autoUpdate = false; const top = Math.min(devicePixelRatio || 1, 1.5); let dpr = top; r.setPixelRatio(dpr);
+  r.shadowMap.autoUpdate = false; const top = Math.min(host.dpr, 1.5); let dpr = top; r.setPixelRatio(dpr);
   await breathe();
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 1, 60); const env = await studioInSteps(r); await breathe(); scene.environment = env.texture; scene.environmentIntensity = .75;
   const key = new THREE.DirectionalLight("#f6f8ff", 3.3); key.position.set(-4.5, 8.5, 3.2); key.castShadow = true; key.shadow.mapSize.set(1536, 1536); key.shadow.radius = 4; key.shadow.bias = -.0004; key.shadow.normalBias = .025; Object.assign(key.shadow.camera, { left: -5.4, right: 3.2, top: 4, bottom: -3.6, near: 2, far: 18 }); scene.add(key);
   const rim = new THREE.DirectionalLight("#5aaaf5", 3.6); rim.position.set(5, 3.5, -6); scene.add(rim);
 
   // Table: a pool of light that runs out before the page does. It is solid, because it is also what hides a machine waiting underneath.
-  const fade = document.createElement("canvas"); fade.width = fade.height = 256; { const c = fade.getContext("2d")!, g = c.createRadialGradient(128, 128, 8, 128, 128, 128); g.addColorStop(0, "#1b202b"); g.addColorStop(.35, "#11151d"); g.addColorStop(.7, "#05070a"); g.addColorStop(1, "#000"); c.fillStyle = "#000"; c.fillRect(0, 0, 256, 256); c.fillStyle = g; c.fillRect(0, 0, 256, 256); } const pool = new THREE.CanvasTexture(fade); pool.colorSpace = THREE.SRGBColorSpace;
+  const fade = sheet(256, 256); { const c = fade.getContext("2d")!, g = c.createRadialGradient(128, 128, 8, 128, 128, 128); g.addColorStop(0, "#1b202b"); g.addColorStop(.35, "#11151d"); g.addColorStop(.7, "#05070a"); g.addColorStop(1, "#000"); c.fillStyle = "#000"; c.fillRect(0, 0, 256, 256); c.fillStyle = g; c.fillRect(0, 0, 256, 256); } const pool = new THREE.CanvasTexture(fade); pool.colorSpace = THREE.SRGBColorSpace;
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(13, 8.6), new THREE.MeshLambertMaterial({ map: pool })); const under = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshBasicMaterial({ color: "#000" })); under.rotation.x = -Math.PI / 2; under.position.y = -.004; scene.add(under); floor.rotation.x = -Math.PI / 2; floor.position.set(-1.2, 0, 0); floor.receiveShadow = true; scene.add(floor);
 
   const fixed = new Paint(), TOP = .2, table = group(scene), spinner = group(table), b = new Build();
@@ -54,7 +82,7 @@ export async function mountStage(el: HTMLElement, first: Name, ev: StageEvents =
   const cable = new THREE.Mesh(new THREE.TubeGeometry(curve, 160, .042, 12), wireMat); cable.castShadow = cable.receiveShadow = true; rig.add(cable);
   new Build().add(rod(.09, .2, 24), fixed.get("graphite"), { p: [-1.75, .08, -.86], r: [Math.PI / 2, 0, -.9] }).into(rig);
 
-  const soft = document.createElement("canvas"); soft.width = soft.height = 128; { const c = soft.getContext("2d")!, g = c.createRadialGradient(64, 64, 10, 64, 64, 64); g.addColorStop(0, "rgba(0,0,0,.85)"); g.addColorStop(.55, "rgba(0,0,0,.5)"); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(0, 0, 128, 128); } const softMap = new THREE.CanvasTexture(soft);
+  const soft = sheet(128, 128); { const c = soft.getContext("2d")!, g = c.createRadialGradient(64, 64, 10, 64, 64, 64); g.addColorStop(0, "rgba(0,0,0,.85)"); g.addColorStop(.55, "rgba(0,0,0,.5)"); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(0, 0, 128, 128); } const softMap = new THREE.CanvasTexture(soft);
   type Slot = { m: Machine; shade: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; up: number; to: number; hush: Record<Job, number>; open: Record<Job, number> };
   const slots: Partial<Record<Name, Slot>> = {}; let current = first, waiting: Name | null = null, closed = false;
   const MAKE: Record<Name, (p: Paint) => Machine | Promise<Machine>> = { "e-bhapa": eBhapa, arati, arm, durbin, gimbal, rupsha };
@@ -90,9 +118,9 @@ export async function mountStage(el: HTMLElement, first: Name, ev: StageEvents =
   };
   const SK = ["x", "y", "size", "az", "el", "remote"] as const;
   const ease = (dt: number, now = false) => { const k = now ? 1 : 1 - Math.exp(-7 * dt); for (const p of SK) shot[p] += (goal[p] - shot[p]) * k; for (const j of JOBS) { shot.open[j] += (goal.open[j] - shot.open[j]) * k; shot.hush[j] += (goal.hush[j] - shot.hush[j]) * k; } };
-  const draw = () => {  if (!lit) return; frame(); rig.visible = shot.remote > .02; rig.position.x = -(1 - shot.remote) * 7; r.render(scene, cam); };
+  const draw = () => {  if (!lit) return; frame(); rig.visible = shot.remote > .02; rig.position.x = -(1 - shot.remote) * 7; r.render(scene, cam); if (host.zones) tell(); };
 
-  const handheld = matchMedia("(pointer: coarse)").matches; let stirred = 0; let lit = false; let raf = 0, last = 0, seen = false, count = 0, late = 0, drops = 0, raises = 0, stuck = 0, spent = 0, odd = false, skip = 1, turn = 0, soft60 = 1 / 60;
+  const handheld = host.coarse; let stirred = 0; let lit = false; let raf = 0, last = 0, seen = false, count = 0, late = 0, drops = 0, raises = 0, stuck = 0, spent = 0, odd = false, skip = 1, turn = 0, soft60 = 1 / 60;
   /** How long one picture takes at best, in ms. It asks the graphics chip whether it has finished between other work, so the page never stands still for it; the best of a few ignores whatever else is going on. */
   const cost = async (n = 4) => {
     const gl = r.getContext() as WebGL2RenderingContext, ch = new MessageChannel(), turn = () => new Promise<void>((ok) => { ch.port1.onmessage = () => ok(); ch.port2.postMessage(0); }); let best = 1e3;
@@ -111,8 +139,8 @@ export async function mountStage(el: HTMLElement, first: Name, ev: StageEvents =
   /** Loads the other machines while nobody is waiting, and draws each once into a single pixel so its first entrance doesn't stutter. */
   const warm = async () => {
     if (ev.dial) return; // a project page has one machine, and its dial pulls it apart
-    if (matchMedia("(pointer: coarse)").matches) await new Promise<void>((ok) => { addEventListener("pointerdown", () => ok(), { once: true, passive: true }); }); // on a phone the other five wait until somebody is playing
-    for (const n of LINEUP) { await inView(); if (closed) return; if (n in slots) continue; await new Promise<void>((ok) => { const f = () => ok(); if ("requestIdleCallback" in window) setTimeout(() => requestIdleCallback(f, { timeout: 2500 }), 700); else setTimeout(f, 1100); }); await load(n).catch(() => {}); const q = slots[n]; if (closed || !q || n === current) continue; const was = q.m.root.visible; q.m.root.visible = true; r.setScissor(0, 0, 1, 1); r.setScissorTest(true); r.render(scene, cam); r.setScissorTest(false); q.m.root.visible = was; draw(); } };
+    if (handheld) await host.touched(); // on a phone the other five wait until somebody is playing
+    for (const n of LINEUP) { await inView(); if (closed) return; if (n in slots) continue; await new Promise<void>((ok) => { const f = () => ok(); if (typeof requestIdleCallback === "function") setTimeout(() => requestIdleCallback(f, { timeout: 2500 }), 700); else setTimeout(f, 1100); }); await load(n).catch(() => {}); const q = slots[n]; if (closed || !q || n === current) continue; const was = q.m.root.visible; q.m.root.visible = true; r.setScissor(0, 0, 1, 1); r.setScissorTest(true); r.render(scene, cam); r.setScissorTest(false); q.m.root.visible = was; draw(); } };
   /** Never more than two pictures waiting on the graphics chip. Without this a busy chip collects a queue of them, then the page freezes for half a second while it clears. */
   const gl2 = r.getContext() as WebGL2RenderingContext, queue: WebGLSync[] = [];
   const busy = () => { while (queue.length && gl2.getSyncParameter(queue[0], gl2.SYNC_STATUS) === gl2.SIGNALED) gl2.deleteSync(queue.shift()!); return queue.length > 1 && !gl2.isContextLost(); };
@@ -131,40 +159,44 @@ export async function mountStage(el: HTMLElement, first: Name, ev: StageEvents =
     if (clock > 2 && gap < 1000) { count++; spent += calm ? gap / 2 : gap; if (gap > (calm ? 52 : 34)) late++; if (gap > 110) stuck++; if (count >= 120) { if (stuck > 60 && dpr <= .8) { ev.slow?.(); return; } if (late < 6 && dpr < top - .05 && raises < 3 && !held) { raises++; void sharpen(); } if ((late > 70 || spent > 3400) && drops < 2 && dpr > .75) { drops++; raises = 3; dpr = Math.max(.75, dpr * .84); r.setPixelRatio(dpr); size(); } count = late = stuck = spent = 0; } }
   };
   const settle = () => { if (!still) return; r.shadowMap.needsUpdate = true; for (let i = 0; i < 90; i++) step(1 / 60); ease(1, true); draw(); };
-  const size = () => { W.w = Math.max(1, el.clientWidth); W.h = Math.max(1, el.clientHeight); r.setSize(W.w, W.h); r.shadowMap.needsUpdate = true; draw(); };
+  const size = () => { const q = host.size(); W.w = Math.max(1, q.w); W.h = Math.max(1, q.h); r.setSize(W.w, W.h, host.styled); r.shadowMap.needsUpdate = true; draw(); };
   const start = () => { if (!raf && seen && !still) { last = performance.now(); raf = requestAnimationFrame(loop); } };
-  const ro = new ResizeObserver(size), io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; start(); });
 
   // Hands. Only the controls and the turntable can be grabbed; everywhere else the page scrolls as usual.
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), sph = new THREE.Sphere(), hit = new THREE.Vector3(); let px = 0, py = 0, ax = 0, ay = 0, moved = 0;
-  const pick = (e: PointerEvent): "stick" | "dial" | "button" | "table" | null => {
-    const q = cvs.getBoundingClientRect(); ndc.set((e.clientX - q.left) / q.width * 2 - 1, 1 - (e.clientY - q.top) / q.height * 2); ray.setFromCamera(ndc, cam);
-    if (rig.visible) for (const z of ["button", "stick", "dial"] as const) { const [c, rad] = remote.zones[z]; sph.center.copy(c); remote.root.localToWorld(sph.center); sph.radius = rad * (e.pointerType === "touch" ? 1.45 : 1); if (ray.ray.intersectSphere(sph, hit)) return z; }
+  const pick = (e: Hand): Zone | null => {
+    ndc.set(e.u * 2 - 1, 1 - e.v * 2); ray.setFromCamera(ndc, cam);
+    if (rig.visible) for (const z of ["button", "stick", "dial"] as const) { const [c, rad] = remote.zones[z]; sph.center.copy(c); remote.root.localToWorld(sph.center); sph.radius = rad * (e.type === "touch" ? 1.45 : 1); if (ray.ray.intersectSphere(sph, hit)) return z; }
     sph.center.set(0, 1.05, 0); sph.radius = 1.5; return ray.ray.intersectSphere(sph, hit) ? "table" : null;
   };
   const show = (n: Name) => { if (n === current && !waiting) return; if (n === waiting) return; waiting = n; slot += hop(slot, LINEUP.indexOf(n)); ev.change?.(n); void load(n).then(settle).catch(() => { waiting = null; ev.change?.(current); }); settle(); start(); };
   const turnDial = (d: number) => { if (ev.dial) { slot += d; ev.dial(d); settle(); start(); } else show(LINEUP[(LINEUP.indexOf(waiting ?? current) + d + LINEUP.length) % LINEUP.length]); };
-  const down = (e: PointerEvent) => { const z = pick(e); if (!z) return; ev.touched?.(); px = e.clientX; py = e.clientY; ax = sx * 90; ay = -sy * 90; moved = 0; if (z === "button") { remote.push(); ev.pressed?.(); slots[current]?.m.press?.(); settle(); return; } held = z; cvs.setPointerCapture(e.pointerId); cvs.style.cursor = "grabbing"; };
-  const move = (e: PointerEvent) => {
-    if (!held) { if (e.pointerType === "mouse") { const z = pick(e); cvs.style.cursor = z === "button" ? "pointer" : z ? "grab" : ""; } return; }
-    const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+  const down = (e: Hand) => { const z = pick(e); if (!z) return; ev.touched?.(); px = e.x; py = e.y; ax = sx * 90; ay = -sy * 90; moved = 0; if (z === "button") { remote.push(); ev.pressed?.(); slots[current]?.m.press?.(); settle(); return; } held = z; host.hold(z, e.id); host.cursor("grabbing"); };
+  const move = (e: Hand) => {
+    if (!held) { if (e.type === "mouse") { const z = pick(e); host.cursor(z === "button" ? "pointer" : z ? "grab" : ""); } return; }
+    const dx = e.x - px, dy = e.y - py; px = e.x; py = e.y; moved += Math.abs(dx) + Math.abs(dy);
     if (held === "stick") { ax += dx; ay += dy; const m = Math.max(1, Math.hypot(ax, ay) / 72); sx = Math.max(-1, Math.min(1, ax / m / 72)); sy = Math.max(-1, Math.min(1, -ay / m / 72)); }
     else if (held === "dial") { nudge += (dx + dy * .3) * .9; if (Math.abs(nudge) > STEP * .55) { const s = Math.sign(nudge); nudge -= s * STEP; turnDial(s); } }
     else { spin += dx * .009; vs = Math.max(-6, Math.min(6, dx * .5)); }
     if (still) settle();
   };
-  const up = () => { if (held === "dial" && moved < 5) turnDial(1); held = null; nudge = 0; cvs.style.cursor = ""; settle(); };
-  const touch = (e: TouchEvent) => { if (held && held !== "table") e.preventDefault(); };
-  cvs.addEventListener("pointerdown", down); cvs.addEventListener("pointermove", move); cvs.addEventListener("pointerup", up); cvs.addEventListener("pointercancel", up); cvs.addEventListener("touchmove", touch, { passive: false });
-
-  el.append(cvs); ro.observe(el); size(); io.observe(el);
+  const up = () => { if (held === "dial" && moved < 5) turnDial(1); held = null; nudge = 0; host.hold(null); host.cursor(""); settle(); };
+  /** Tells a far-away page where things can be grabbed. */
+  const rad3 = new THREE.Vector3(), mid3 = new THREE.Vector3(); let told = "";
+  const tell = () => {
+    if (!host.zones || !lit) return; const z: Partial<Record<Zone, [number, number, number]>> = {};
+    const put = (n: Zone, c: THREE.Vector3, rad: number) => { rad3.set(rad, 0, 0).applyQuaternion(cam.quaternion).add(c).project(cam); const m = c.project(cam); z[n] = [(m.x + 1) / 2, (1 - m.y) / 2, Math.abs(rad3.x - m.x) / 2 * W.w / W.h]; };
+    if (shot.remote >= .9) for (const n of ["button", "stick", "dial"] as const) put(n, remote.root.localToWorld(mid3.copy(remote.zones[n][0])), remote.zones[n][1] * 1.45);
+    put("table", mid3.set(0, 1.05, 0), 1.5); const s = Object.values(z).flat().map((v) => v.toFixed(2)).join(); if (s !== told) { told = s; host.zones(z); }
+  };
+  host.place?.(cvs); size(); const unwatch = host.watch(size, (yes) => { seen = yes; start(); }); host.hands({ down, move, up });
   // Nothing is drawn until the shaders are ready, so they can be built in the background instead of freezing the page.
   void load(first).then(() => r.compileAsync(scene, cam)).then(prime).then(inView).then(() => { if (closed) return; lit = true; slots[first]!.m.root.visible = true; draw(); return settled(); }).then(async () => { await inView(); if (closed) return; if (!still) await tune(); if (closed) return; ev.ready?.(); settle(); start(); void warm(); });
   return {
-    spot() { const v = remote.root.localToWorld(remote.zones.stick[0].clone()).project(cam); return [(v.x + 1) / 2 * W.w, (1 - v.y) / 2 * W.h]; },
+    spot() { if (!lit || shot.remote < .9) return null; const v = remote.root.localToWorld(remote.zones.stick[0].clone()).project(cam); return [(v.x + 1) / 2 * W.w, (1 - v.y) / 2 * W.h]; },
     show, aim(s, now) { goal = s; stirred = performance.now(); if (now || still) { ease(1, true); draw(); } },
     stick(x, y) { keyed = true; sx = x; sy = y; ev.touched?.(); settle(); }, release() { keyed = false; settle(); },
     press() { remote.push(); ev.pressed?.(); slots[current]?.m.press?.(); settle(); }, key(k) { slots[current]?.m.key?.(k); },
-    dispose() { closed = true; seen = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); scene.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); fixed.dispose(); for (const q of Object.values(slots)) q?.m.paint.dispose(); env.dispose(); r.dispose(); cvs.remove(); },
+    dispose() { closed = true; seen = false; cancelAnimationFrame(raf); unwatch(); scene.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); fixed.dispose(); for (const q of Object.values(slots)) q?.m.paint.dispose(); env.dispose(); r.dispose(); if (host.styled) cvs.remove(); },
   };
 }

@@ -275,3 +275,20 @@ test("one dropped download doesn't cost anybody the 3D", async ({ page }) => {
   const dropped = new Set<string>(); for (const file of [engine, "arati.bin"]) await page.route(`**/${file}`, (route) => { if (dropped.has(file)) return route.continue(); dropped.add(file); return route.abort(); });
   await page.goto("/work/arati/"); await page.waitForSelector(".solo[data-state=ready]", { timeout: 100_000 }); expect([...dropped].sort()).toEqual([engine, "arati.bin"].sort());
 });
+
+test.describe("on a touch phone the bench is drawn on its own thread", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  test("the stick steers without scrolling the page, and shows that it can", async ({ page, context }) => {
+    await page.goto("/"); await page.waitForSelector(".bench[data-state=ready]", { timeout: 100_000 }); expect(page.workers().length).toBe(1);
+    const cue = page.locator(".cue"); await expect(cue).toBeAttached(); await expect.poll(() => cue.evaluate((e) => parseFloat(e.style.translate) > 10)).toBe(true);
+    expect(await cue.evaluate((e) => +getComputedStyle(e).zIndex), "the arrows are in front of the canvas").toBeGreaterThan(0);
+    const at = await cue.boundingBox(), cdp = await context.newCDPSession(page), touch = (type: string, x = 0, y = 0) => cdp.send("Input.dispatchTouchEvent", { type: type as "touchStart", touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+    await touch("touchStart", at!.x, at!.y); for (let i = 1; i <= 8; i++) await touch("touchMove", at!.x + 6 * i, at!.y - 12 * i);
+    await expect.poll(() => page.locator("h1 i").first().evaluate((e) => e.style.transform), { timeout: 30_000 }).toMatch(/skewX\(-/); expect(await page.evaluate(() => scrollY)).toBe(0); await touch("touchEnd"); await expect(cue).toHaveAttribute("data-gone", /.*/);
+    await page.locator("[data-id=gimbal]").tap(); await expect(page.locator(".deck-id b")).toHaveText(/gimbal/i);
+  });
+  test("if the thread can't start, the page draws it itself", async ({ page }) => {
+    await page.route("**/turbopack-worker*", (r) => r.abort()); await page.goto("/work/durbin/"); await page.waitForSelector(".solo[data-state=ready]", { timeout: 100_000 });
+    expect(page.workers().length).toBe(0); await expect(page.locator(".stage-view canvas")).toHaveCount(1);
+  });
+});
