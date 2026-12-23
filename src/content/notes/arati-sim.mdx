@@ -14,6 +14,7 @@ sources:
   - { label: "sauvc26-world (MIT): the props", href: "https://github.com/auv-amarine/sauvc26-world" }
   - { label: "ArduSub SITL", href: "https://ardupilot.org/dev/docs/sitl-simulator-software-in-the-loop.html" }
 ---
+import Explore from "@/components/note/Explore";
 import Fig from "@/components/note/Fig";
 import Gallery from "@/components/note/Gallery";
 import Pull from "@/components/note/Pull";
@@ -36,6 +37,8 @@ It’s Gazebo for the water, a pretend flight controller, and a web page to driv
 The simulator and the robot’s software are kept apart, so neither can lean on the other. One test reads both and fails as soon as they stop agreeing about what to call things.
 
 It’s there because ROS, which most robots run on, has bad manners. If you pass it a setting it’s never heard of, it doesn’t complain. It doesn’t mention it at all. You change a name on one side, everything starts up nicely, and the robot runs on yesterday’s settings.
+
+<Explore bench="t-referee" title="What’s it called again?" hint="Rename it. Start it. Then ask the referee." fallback="If a setting is renamed on one side only, the robot starts without complaint and uses its old value. A test that reads both sides refuses to start instead." caption="A made-up setting with made-up numbers. The silence is real." />
 
 | What it pretends to be | |
 |---|---|

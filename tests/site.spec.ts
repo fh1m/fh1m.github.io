@@ -440,8 +440,8 @@ test("written, tested, and never run, until it's plugged in", async ({ page }) =
   await page.goto("/notes/a-capability-is-only-real/"); const x = page.locator(".x").first(), say = x.locator(".readout"), b = (name: string) => x.getByRole("button", { name, exact: true }).click(); await x.scrollIntoViewIfNeeded();
   await b("Is it written?"); await expect(say).toContainText("good code"); await b("Do its tests pass?"); await expect(say).toContainText("All green"); await b("Press go"); await expect(say).toContainText("nothing told you", { timeout: 15_000 }); await b("Plug it in"); await b("Press go"); await expect(say).toContainText("it runs", { timeout: 15_000 });
 });
-test("ten more notes have something to play with", async ({ page }) => {
-  for (const u of ["dristy", "nobody-asked-what-the-camera-decided", "the-engine-room", "arati-water-tests", "pareidolia", "passless", "secure-p2p-chat", "trust-issues", "half-a-second", "interview-bottle"]) { await page.goto(`/notes/${u}/`); const x = page.locator(".x").first(); await x.scrollIntoViewIfNeeded(); await expect(x.locator("canvas, button, pre, svg").first(), u).toBeVisible({ timeout: 15_000 }); }
+test("a dozen more notes have something to play with", async ({ page }) => {
+  for (const u of ["dristy", "nobody-asked-what-the-camera-decided", "the-engine-room", "arati-water-tests", "pareidolia", "passless", "secure-p2p-chat", "trust-issues", "half-a-second", "interview-bottle", "arati-sim", "compasless-photon-to-thrust"]) { await page.goto(`/notes/${u}/`); const x = page.locator(".x").first(); await x.scrollIntoViewIfNeeded(); await expect(x.locator("canvas, button, pre, svg").first(), u).toBeVisible({ timeout: 15_000 }); }
 });
 test("smear is speed times time", async ({ page }) => {
   await page.goto("/notes/nobody-asked-what-the-camera-decided/"); const x = page.locator(".x").first(), say = x.locator(".readout"), b = (name: string) => x.getByRole("button", { name }).click(); await x.scrollIntoViewIfNeeded();
@@ -459,3 +459,17 @@ test("a phone photo doesn't fit in the camera", async ({ page }) => {
   await page.goto("/notes/dristy/"); const x = page.locator(".x").first(), say = x.locator(".readout"); await x.scrollIntoViewIfNeeded(); await expect(say).toContainText("None of them fit"); await x.getByRole("slider").fill("1"); await expect(say).toContainText("54 fit");
 });
 test("no line runs through the encrypted text", async ({ page }) => { await page.goto("/work/secure-p2p-chat/"); const p = page.locator("pre.bytes").first(); await p.scrollIntoViewIfNeeded(); await expect(p).toBeVisible(); expect(await p.evaluate((e) => getComputedStyle(e, "::before").content)).toBe("none"); });
+test("a renamed setting starts without a word, unless the referee's asked", async ({ page }) => {
+  await page.goto("/notes/arati-sim/"); const x = page.locator(".x").first(), say = x.locator(".readout"), b = (name: string) => x.getByRole("button", { name, exact: true }).click(); await x.scrollIntoViewIfNeeded();
+  await b("Rename it on one side"); await b("Start it"); await expect(say).toContainText("what it was yesterday"); await b("Ask the referee first"); await b("Start it"); await expect(say).toContainText("won’t start"); await b("Put the name back"); await b("Start it"); await expect(say).toContainText("1.2 metres. Lovely");
+});
+test("nobody's fault on the robot you bought", async ({ page }) => {
+  await page.goto("/notes/compasless-photon-to-thrust/"); const x = page.locator(".x").first(), say = x.locator(".readout"), b = (name: string) => x.getByRole("button", { name, exact: true }).click(); await x.scrollIntoViewIfNeeded();
+  for (let i = 0; i < 4; i++) await b("Ask the next one"); await expect(say).toContainText("closed the ticket"); await b("The one you built"); for (let i = 0; i < 4; i++) await b("Open the next one"); await expect(say).toContainText("places to hide");
+});
+test.describe("no note needs a sideways scroll", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true });
+  test("tables and drawings fit a phone", async ({ page }) => {
+    for (const u of ["trust-issues", "four-leds", "interview-bottle", "passless", "dhrubotara", "the-2025-workbench"]) { await page.goto(`/notes/${u}/`); expect(await page.locator(".data-region, .diagram-region, .table-scroll").evaluateAll((a) => a.filter((e) => e.scrollWidth > e.clientWidth + 1).length), u).toBe(0); }
+  });
+});
