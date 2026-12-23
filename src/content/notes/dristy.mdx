@@ -13,6 +13,7 @@ sources:
   - { label: "Dristy: firmware, host API, mode audit", href: "https://github.com/fh1m/Dristy" }
   - { label: "Kendryte K210 datasheet", href: "https://github.com/kendryte/kendryte-doc-datasheet" }
 ---
+import Explore from "@/components/note/Explore";
 import Fig from "@/components/note/Fig";
 import Gallery from "@/components/note/Gallery";
 import Pull from "@/components/note/Pull";
@@ -53,6 +54,8 @@ There weren’t any faces or tags. I didn’t show it one. A zero can mean “no
 ## The budget is the architecture
 
 It has 8 megabytes of memory. No operating system, nobody to tidy up after you. A single phone photo wouldn’t fit. So where each thing goes *is* the design.
+
+<Explore bench="t-pixels" title="What fits in 8 megabytes?" hint="Start with one phone photo. Come down." fallback="At two bytes a pixel a 4000 by 3000 photo is 22.9 megabytes and doesn’t fit. At 320 by 240, 54 pictures fit if the chip does nothing else." caption="Two bytes a pixel, unsquashed, the way the camera hands them over." />
 
 <Fig src="/media/dristy/k210-budget.webp" alt="K210 SRAM budget: SRAM0 4 MiB for code and classical vision, SRAM1 2 MiB for trackers and overlays, AI SRAM 2 MiB for KPU feature maps" caption="All 8 megabytes, and who lives where. Pictures go straight from the lens into the memory the network reads, and the processor never touches them." wide />
 

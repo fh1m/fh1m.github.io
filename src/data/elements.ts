@@ -127,7 +127,7 @@ const benches: Record<string, [string, string, string]> = {
   "mongol-tori": ["ik-arm", "Send the arm somewhere", "Compare where the maths puts it with where whole degrees do."],
   "e-bhapa": ["ebhapa", "Three versions of one bad night", "The original, the original with its wiring fixed, and one that thinks."],
   "four-leds": ["delay", "Be a quarter of a second late", "Drag the delay and watch the aim."],
-  "trust-issues": ["liars", "Add some liars", "Four methods, the same readings."],
+  "trust-issues": ["liars", "Add some liars", "Two methods, the same readings."],
   pareidolia: ["haar", "The nine features a 2001 face detector checks first", "Point at one."],
   "green-at-depth": ["colour-depth", "Sink a colour card", "Drag the depth. Red goes first."],
   duburi: ["robosub", "Where the RoboSub points came from", "Pick a year, point at a task."],

@@ -16,6 +16,7 @@ sources:
   - { label: "Goyal et al. (2017): linear learning-rate scaling and warm-up", href: "https://arxiv.org/abs/1706.02677" }
 ---
 
+import Explore from "@/components/note/Explore";
 import Fig from "@/components/note/Fig";
 import Pull from "@/components/note/Pull";
 
@@ -43,6 +44,8 @@ There were ten pictures it had never seen. On those it got **0.405**.
 |---|---:|
 | The “test” file, which was the training file | 1.000 |
 | Ten pictures it hadn’t seen | 0.405 |
+
+<Explore bench="leak" title="Grade it twice" hint="Same model. Different exam." fallback="On the file called test, which was a copy of the training file, the model scored 1.000. On ten pictures it had never seen it scored 0.405." />
 
 A log from the time says 0.506 for those ten. It’s worked out a different way, so I can’t tell you it got worse. I can tell you nobody read it.
 

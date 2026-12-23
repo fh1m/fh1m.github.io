@@ -12,6 +12,7 @@ heroPlot: true
 sources:
   - { label: "trust-issues: the study and the calibration tool", href: "https://github.com/fh1m/trust-issues" }
 ---
+import Explore from "@/components/note/Explore";
 import Fig from "@/components/note/Fig";
 import Pull from "@/components/note/Pull";
 import Stats from "@/components/note/Stats";
@@ -84,4 +85,6 @@ RANSAC decides who’s honest. Then the honest ones go to least squares. Because
   { v: "46 / 60", l: "readings it believed in the example" },
 ]} src="The same every time: python -m trustissues.run does the whole table in about 50 s." />
 
-[Have a go at lying to it](/work/trust-issues/). There’s a slider. Watch the dashed line. It’ll believe anything.
+Have a go at lying to it. Watch least squares. It’ll believe anything.
+
+<Explore bench="liars" title="Add some liars" hint="Two methods, the same readings." fallback="With no liars the two lines agree. As more readings lie, least squares follows them and RANSAC stays put." />

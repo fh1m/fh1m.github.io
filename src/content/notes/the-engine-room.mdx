@@ -13,6 +13,7 @@ sources:
   - { label: "Measured ledger: later contention experiments and corrections", href: "https://github.com/Compasless/arati_ws/blob/c957ba915e6f0574eff244c3e27eca42fa5fae9a/.claude/context/measured-bars.md" }
 ---
 
+import Explore from "@/components/note/Explore";
 import Fig from "@/components/note/Fig";
 import Bars from "@/components/note/Bars";
 import Stats from "@/components/note/Stats";
@@ -58,6 +59,8 @@ I made a list of the slow jobs, and how much of each second they’d take up.
 ]} src="From the archived report. It assumes how often each job runs, so it’s for ranking them, not for adding up." />
 
 78 % looks terrifying. It isn’t, because that job works with the stick on the table.
+
+<Explore bench="t-stick" title="One second, thirty pictures" hint="Run it holding on. Then run it letting go." fallback="Looking takes 78.3 % of a second and opening takes 32 %. If looking holds the stick, only 20 of 30 pictures get opened. If it puts the stick down, all 30 do." caption="Worked out from the two biggest bars above, at thirty pictures a second. It’s a sum, not a recording." />
 
 How do I know who’s holding it? I wrote a little program to watch. The first one watched by asking “now? now? now?”, all the time, which meant it was mostly holding the stick itself. It told me nobody else was.
 

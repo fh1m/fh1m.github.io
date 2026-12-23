@@ -17,6 +17,7 @@ sources:
   - { label: "PyCryptodome: OAEP limits and authentication", href: "https://www.pycryptodome.org/src/cipher/oaep" }
 ---
 
+import Explore from "@/components/note/Explore";
 import Fig from "@/components/note/Fig";
 import Pull from "@/components/note/Pull";
 
@@ -81,7 +82,9 @@ Why not use the big lock for everything? Because it’s tiny. RSA with this padd
 <figcaption>What’s in the envelope, in order.</figcaption>
 </figure>
 
-Twelve random bytes, a sixteen-byte seal, and then your words. If you change one bit anywhere, the seal doesn’t match, and it won’t open at all. You don’t get a slightly wrong message. You get nothing. [Have a go at that](/work/secure-p2p-chat/).
+Twelve random bytes, a sixteen-byte seal, and then your words. If you change one bit anywhere, the seal doesn’t match, and it won’t open at all. You don’t get a slightly wrong message. You get nothing. Have a go at that.
+
+<Explore bench="cipher" title="Read someone else’s chat" hint="Type something. Then change one bit." fallback="An unlocked message can be read straight off the wire. A locked one can’t, and if one bit of it changes it won’t open at all." />
 
 I tried it with one byte changed, and it said no. I tried a perfectly good message in the wrong *kind* of envelope, and it said no to that too.
 

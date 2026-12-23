@@ -17,6 +17,7 @@ sources:
   - { label: "The project’s pool report and original player", href: "https://compasless.github.io/arati_ws/sauvc-2027.html" }
 ---
 
+import Explore from "@/components/note/Explore";
 import ArchiveFilm from "@/components/ArchiveFilm";
 import { aratiWater } from "@/data/facts";
 
@@ -45,6 +46,8 @@ It was **18 December 2026**. It armed itself, dived, held its depth, went out, t
 **14 December. Can we drive it at all?** By hand, from a laptop, with ropes on. The depth control worked on the new hull. Then again, a robot on a rope is a robot with help. [The commit from that night](https://github.com/Compasless/arati_ws/commit/478b7b3606f3f10db1248dfbcf1fbef914f849c6) says so.
 
 **15 December. Can it do two things in a row?** It could do one. We’d ask for 20 centimetres, and five moves later it was at 39. Every new move made it forget how deep it was meant to be, and start again from wherever it happened to be sinking. [The fix](https://github.com/Compasless/srot-control-board/pull/192) lets it remember. That night it ran [its own missions with no cable](https://github.com/Compasless/arati_ws/commit/be3cde103503d168d386feccfe782dc2d2ef0bc3) for the first time. It also turned 184 degrees when we asked for 180, and looked pleased about it.
+
+<Explore bench="t-moves" title="Five moves, please" hint="Press it five times. Then let it remember." fallback="Asked to stay at 20 centimetres, the robot that forgets its depth at every new move ends the fifth at 39. The one that remembers stays where it was asked." caption="20 and 39 are from that night. I’ve spread the ones in between evenly." />
 
 **18 December. Can it do it again?** One rehearsal, four takes, five finishes. We lost one of the takes. The robot did its bit and the camera didn’t, which made a change. [The numbers from the night](https://github.com/Compasless/arati_ws/commit/6a3aa38fe52025629c34da69a1d904fa0c57f7d0) are all in.
 

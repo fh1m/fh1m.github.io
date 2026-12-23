@@ -13,6 +13,7 @@ sources:
   - { label: "half-a-second: simulation, replay and the fixed live loop", href: "https://github.com/fh1m/half-a-second" }
   - { label: "Issue #2: detections as measurements, not resets", href: "https://github.com/fh1m/half-a-second/issues/2" }
 ---
+import Explore from "@/components/note/Explore";
 import Fig from "@/components/note/Fig";
 import Pull from "@/components/note/Pull";
 import Stats from "@/components/note/Stats";
@@ -46,6 +47,8 @@ Then three of them guess where it’s going to be.
 | 1 s | 378.0 px | 375.4 px | **351.2 px** |
 
 One picture ahead, the filter’s about 40 % better than mine, for a few multiplications. Lovely. Have it.
+
+<Explore bench="ahead" title="Be the bottle" hint="Move your pointer or finger in here. Then change direction." fallback="A straight-line guess keeps up while you move steadily and flies off every time you turn." caption="This is the simple kind of guess. It carries on the way you were going." />
 
 Now look at the bottom row. A second ahead, they’re *all* out by more than half the width of the picture. The clever one’s out by slightly less of more than half the picture.
 

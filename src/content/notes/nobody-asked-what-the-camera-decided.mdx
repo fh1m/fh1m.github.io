@@ -14,6 +14,7 @@ sources:
   - { label: "Linux V4L2 camera controls", href: "https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/ext-ctrls-camera.html" }
 ---
 
+import Explore from "@/components/note/Explore";
 import Fig from "@/components/note/Fig";
 import Pull from "@/components/note/Pull";
 
@@ -55,6 +56,8 @@ A camera wants to make a picture that looks nice to a person. That’s its job, 
 If it’s dark, it keeps the shutter open longer. The picture’s lovely and bright, and if anything’s moving it’s a smear. I’d rather have it dark and sharp. I’m not hanging it up.
 
 You can work out how long you can afford. If things are sliding past at 200 pixels a second and you can live with two pixels of smear, that’s a hundredth of a second. If that’s too dark, turn on a light, or accept some grain.
+
+<Explore bench="t-shutter" title="How long do you look?" hint="Let the camera choose. Then you choose." fallback="Smear is speed times time: at 200 pixels a second a shutter open for 33 milliseconds smears an edge over 6.6 pixels, and one open for 10 milliseconds smears it over two, but the picture is half as bright." caption="A drawing, 64 pixels across. The smear is the real sum, speed times time. How dark and grainy it gets is only roughly right." />
 
 And if it slows the video down to get more light, then [everything that counts on fresh pictures](/notes/tracking-without-detection/) gets fewer of them. Nobody downstream’s changed a setting. It’s just got later.
 

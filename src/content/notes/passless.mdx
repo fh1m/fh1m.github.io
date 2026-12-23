@@ -17,6 +17,7 @@ sources:
   - { label: "FIDO Alliance: device-bound and synced passkeys", href: "https://fidoalliance.org/passkeys/" }
 ---
 
+import Explore from "@/components/note/Explore";
 import Gallery from "@/components/note/Gallery";
 import Pull from "@/components/note/Pull";
 
@@ -78,6 +79,8 @@ Then the website goes through the list. Is it the question I just asked? Is it m
 They look like the same question asked six ways. They aren’t. Every one of them is there because of something somebody once got away with.
 
 And it never sees your thumb. All it gets is “yes, I checked”.
+
+<Explore bench="passkey" title="Sign in without a password" hint="Sign in. Then try to cheat." fallback="The site asks a fresh question, the device signs it, and the site checks the signature. An old answer or an answer meant for another address is refused." caption="The keys are real, and they’re made in this tab. Nothing’s sent anywhere." />
 
 ## The counter
 

@@ -3,7 +3,7 @@ import { buttons, readout } from "./ui";
 export async function mount(el: HTMLElement) {
   const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]), enc = new TextEncoder(); let sealed = true, bent = false, turn = 0;
   const label = document.createElement("label"); label.className = "say-it"; label.innerHTML = `Say something<input type="text" maxlength="60" value="Meet me at the pool at nine" autocomplete="off" spellcheck="false">`; el.append(label); const input = label.querySelector("input")!;
-  const wire = document.createElement("pre"); wire.className = "wire"; wire.setAttribute("aria-label", "The bytes on the wire"); el.append(wire); const say = readout(el);
+  const wire = document.createElement("pre"); wire.className = "bytes"; wire.setAttribute("aria-label", "The bytes on the wire"); el.append(wire); const say = readout(el);
   const draw = async () => {
     const my = ++turn, plain = enc.encode(input.value || " "); let bytes = plain, got = input.value;
     if (sealed) { const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plain)); bytes = new Uint8Array(12 + c.length); bytes.set(iv); bytes.set(c, 12); if (bent) bytes[14] ^= 1; try { got = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, bytes.slice(12))); } catch { got = ""; } }

@@ -13,6 +13,7 @@ sources:
   - { label: "pareidolia: the three studies and the fixed webcam loop", href: "https://github.com/fh1m/pareidolia" }
   - { label: "Viola & Jones (2001), rapid object detection", href: "https://doi.org/10.1109/CVPR.2001.990517" }
 ---
+import Explore from "@/components/note/Explore";
 import Fig from "@/components/note/Fig";
 import Pull from "@/components/note/Pull";
 import Stats from "@/components/note/Stats";
@@ -33,7 +34,9 @@ It goes over the picture in little squares, and each square gets asked nine thin
 
 If it doesn’t like the answers, that’s the end of that square, and it’s on to the next. Nearly everything in the world fails in nine questions. That’s why it could keep up with a video in 2001. It isn’t quick at faces. It’s very, very quick at *not* faces.
 
-If you get through, there are 24 more rounds. [You can go through the first one yourself](/work/pareidolia/), on my actual face.
+If you get through, there are 24 more rounds. You can go through the first one yourself, on my actual face.
+
+<Explore bench="haar" title="The first nine questions" hint="One at a time. Each one only asks which bit is darker." fallback="The first round is nine small rectangles, each asking whether one part of the picture is darker than the part next to it." />
 
 ## How far can you tilt your head?
 
