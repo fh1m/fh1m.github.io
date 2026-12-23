@@ -76,9 +76,9 @@ export const roles: Role[] = [
     points: [
       "Led engineering for the 2026 RoboSub campaign: 8th of 58 teams, best round 6,234 points.",
       "Rebuilt the AUV vision stack on modern CNN detectors with a custom dataset pipeline, domain-specific pretraining and source-free domain adaptation.",
-      "Deployed detection on edge hardware for on-vehicle inference; built the team's dev and deployment tooling.",
+      "Deployed detection on edge hardware for on-vehicle inference; built the team’s dev and deployment tooling.",
       "The 2026 two-vehicle design pairs Duburi 4.5 and Dubomini 2.0 with a shared ROS 2 stack and an in-house inter-vehicle link; YOLO26 replaced YOLOv11 for NMS-free inference on a Jetson Orin Nano.",
-      "Co-author of the team's Technical Design Reports for RoboSub 2025 and 2026.",
+      "Co-author of the team’s Technical Design Reports for RoboSub 2025 and 2026.",
     ],
     source: "cv26, arati, user",
   },

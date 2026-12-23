@@ -26,7 +26,7 @@
   .how ol { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; } .how ol::before, .how ol::after { left: .32rem; right: auto; top: 0; bottom: 0; width: .3rem; height: auto; transform-origin: 50% 0; animation-name: down-page; } .how li { padding: 0 0 0 2.1rem; }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow-wrap: anywhere; margin-top: 1.5rem; } .figures { grid-template-columns: 1fr 1fr; } .turns svg { grid-column: 1; grid-row: auto; } .tell-edge { margin-top: 1rem; } .next { grid-template-columns: minmax(0, 1fr); } .next > .next-window { grid-column: 1; grid-row: auto; margin-top: 1rem; }
   .x-body:has(.x-pan) { overflow-x: auto; } .x-pan { min-width: 38rem; }
-  .note h1 { font-size: clamp(2.1rem, 9.6vw, 4.2rem); line-height: 1; } .note .prose { margin-inline: auto; } .note .prose .wide { width: min(var(--w, 62rem), 100%); } .wrongs a { gap: .6rem; } .split { grid-template-columns: 4.5rem 1fr; }
+  .note h1 { font-size: clamp(2.1rem, 9.6vw, 4.2rem); line-height: 1; } .note .prose { margin-inline: auto; } .note .prose > :is(.wide, .x, .diagram-region, figure:has(> .diagram-region)) { width: auto; max-width: none; margin-inline: calc(50% - 50vw + var(--gut)); } /* pictures and demos use the whole page; words keep their column */ .wrongs a { gap: .6rem; } .split { grid-template-columns: 4.5rem 1fr; }
 }
 @keyframes down-page { from { transform: scaleY(0); } }
 @keyframes cue { 50% { transform: translateY(-2.15rem); } }

@@ -45,7 +45,7 @@ function run(mode: Mode, alpha: number) {
 export function mount(root: HTMLElement) {
   let mode: Mode = "flashed", alpha = 0.96;
   const W = 640, H = 300, L = 52, R = 624, T = 16, B = 262;
-  const el = svg(root, W, H, "True tilt of the rocket and the estimator's guess over six seconds");
+  const el = svg(root, W, H, "True tilt of the rocket and the estimator’s guess over six seconds");
   const x = scale(0, (N - 1) * DT, L, R), y = scale(-15, 30, B, T);
   const g = s("g", {}, el);
   axis(g, { dir: "x", x0: L, x1: R, y0: B, y1: B, ticks: [0, 1, 2, 3, 4, 5, 6], at: x, fmt: (v) => `${v} s`, label: "time" });
@@ -82,7 +82,7 @@ export function mount(root: HTMLElement) {
       ? `Starting from zero every call, the filter reports about <b>${Math.round(share * 100)} %</b> of the real tilt. The controller is correcting a number with no history.`
       : mode === "ms"
         ? `The gyro term is a thousand times too strong: the estimate runs off the chart within a few samples.`
-        : `Gyro for the fast motion, accelerometer to pull the bias back. The gyro's 3 °/s bias costs a small, steady offset.`;
+        : `Gyro for the fast motion, accelerometer to pull the bias back. The gyro’s 3 °/s bias costs a small, steady offset.`;
     say(`RMS error <b style="color:${C.me}">${rms > 999 ? "off the chart" : rms.toFixed(1) + "°"}</b>, worst <b>${worst > 999 ? "∞" : worst.toFixed(1) + "°"}</b>. ${why}`);
   }
   draw();

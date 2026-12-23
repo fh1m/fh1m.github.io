@@ -1,5 +1,5 @@
 /**
- * Lessons learned, in the shape NASA's Lessons Learned Information System uses:
+ * Lessons learned, in the shape NASA’s Lessons Learned Information System uses:
  * the driving event, what we believed, what was true, the lesson, the recommendation.
  * Every entry is grounded in real commits (linked) or real public code; wording about what
  * happened is paraphrased from the commit bodies, numbers are copied.

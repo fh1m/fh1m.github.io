@@ -40,7 +40,7 @@ export function mount(root: HTMLElement) {
       { name: "FLAGS", from: 2, len: 2, tone: C.faint, what: "no flags: the frame is unsigned" },
       { name: "SEQ", from: 4, len: 1, tone: C.faint, what: "counts frames, so the board can see a loss" },
       { name: "SYS", from: 5, len: 1, tone: C.me, what: "who is speaking: 255, the Pi" },
-      { name: "COMP", from: 6, len: 1, tone: C.me, what: "191 = ONBOARD_COMPUTER, the id the board's link failsafe listens for" },
+      { name: "COMP", from: 6, len: 1, tone: C.me, what: "191 = ONBOARD_COMPUTER, the id the board’s link failsafe listens for" },
       { name: "MSG", from: 7, len: 3, tone: C.faint, what: "76 = COMMAND_LONG, little-endian" },
       { name: "type", from: 10, len: 4, tone: C.medium, what: "param 1: verb type 0, MOVE_FORWARD" },
       { name: "seconds", from: 14, len: 4, tone: C.measured, what: `param 2: ${secs} as a 32-bit float` },

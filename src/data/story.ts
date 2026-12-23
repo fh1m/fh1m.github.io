@@ -24,7 +24,7 @@ export interface Chapter {
   benches?: { key: string; title: string }[];
   notes: { href: string; label: string }[];
   lesson: string;      // one line: what the water taught here
-  heritage?: { bn: string; who: string; more: string; line: string; href: string };  // Bangladesh's engineering heritage, one poetic link
+  heritage?: { bn: string; who: string; more: string; line: string; href: string };  // Bangladesh’s engineering heritage, one poetic link
 }
 
 export const chapters: Chapter[] = [
@@ -71,7 +71,7 @@ export const chapters: Chapter[] = [
     ],
     benches: [{ key: "gimbal", title: "Keep it upright in the wind" }],
     notes: [{ href: "/notes/rockets", label: "Before the water, a rocket" }],
-    lesson: "A controller isn't clever. It's patient.",
+    lesson: "A controller isn’t clever. It’s patient.",
   },
   {
     id: "water", n: 2, when: "Since Sep 2023", bn: "জল", bnGloss: "water", domain: "water",
@@ -196,7 +196,7 @@ export const chapters: Chapter[] = [
       { href: "/notes/the-71-transposes", label: "The 71 transposes" },
     ],
     lesson: "A capability is only real if the path to it is.",
-    heritage: { bn: "ফজলুর রহমান খান", who: "Fazlur Rahman Khan", more: "More about Khan and his towers", line: "Born in Dhaka in 1929, he made skyscrapers tall by making structure the decision rather than the decoration: the tube. Arati's board and computer split is the same kind of choice, at a smaller scale.", href: "https://en.wikipedia.org/wiki/Fazlur_Rahman_Khan" },
+    heritage: { bn: "ফজলুর রহমান খান", who: "Fazlur Rahman Khan", more: "More about Khan and his towers", line: "Born in Dhaka in 1929, he made skyscrapers tall by making structure the decision rather than the decoration: the tube. Arati’s board and computer split is the same kind of choice, at a smaller scale.", href: "https://en.wikipedia.org/wiki/Fazlur_Rahman_Khan" },
   },
   {
     id: "dristy", n: 7, when: "Sep 2026", bn: "দৃষ্টি", bnGloss: "sight", domain: "sight",
@@ -208,7 +208,7 @@ export const chapters: Chapter[] = [
       "Every detector I’ve trained is descended from one made in 2001. These are the first nine questions it asks, put to my own face from 2023.",
     ],
     media: [
-      { src: "/media/dristy/object.webp", alt: "The K210 camera's own LCD: a laptop boxed and labelled tvmonitor 61 percent", caption: "It’s a laptop. The camera was 61 % sure it was a TV.", tier: "Bench" },
+      { src: "/media/dristy/object.webp", alt: "The K210 camera’s own LCD: a laptop boxed and labelled tvmonitor 61 percent", caption: "It’s a laptop. The camera was 61 % sure it was a TV.", tier: "Bench" },
       { src: "/media/dristy/colour.webp", alt: "The same camera outlining patches of colour", caption: "Ask it where the colour is.", tier: "Bench" },
       { src: "/media/dristy/motion.webp", alt: "The same camera marking what moved", caption: "Ask it what moved.", tier: "Bench" },
     ],
@@ -251,7 +251,7 @@ export const chapters: Chapter[] = [
       { href: "/notes/passless", label: "Passless" },
       { href: "/notes/secure-p2p-chat", label: "What Wireshark sees" },
     ],
-    lesson: "A setup you can't rebuild is a setup you're afraid to change.",
+    lesson: "A setup you can’t rebuild is a setup you’re afraid to change.",
   },
   {
     id: "mohona", n: 10, when: "Now", bn: "মোহনা", bnGloss: "the river mouth", domain: "time",

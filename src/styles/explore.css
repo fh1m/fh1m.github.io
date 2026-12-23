@@ -16,7 +16,7 @@
 .x :is(.btns, .x-btns) { gap: .6rem; }
 .x label { font: 400 var(--t-1) var(--sans); color: var(--dim); }
 .bench-canvas { display:block; inline-size:min(100%, calc(var(--evidence-height) * var(--canvas-ratio, 1.6))); margin-inline:auto; border-radius:var(--r-1); background:var(--page); touch-action:none; }
-.bench-split { display:grid; grid-template-columns:minmax(0,36rem) minmax(12rem,1fr); gap:1.25rem; align-items:start; }
+.bench-split { display:grid; grid-template-columns:minmax(0,36rem) minmax(15.5rem,1fr); gap:1.25rem; align-items:start; }
 .bench-view { min-width:0; }
 .bench-controls > p:first-child { margin:0 0 1rem; }
 .bench-controls .btns { display:grid; gap:.5rem; }

@@ -16,7 +16,7 @@ export function mount(el: HTMLElement, bus: EventTarget) {
   holder.style.cssText = "position:relative;aspect-ratio:16/9;overflow:hidden;background:#0a121b;border-radius:.5rem;cursor:grab;touch-action:pan-y"; el.prepend(holder);
   let r: THREE.WebGLRenderer;
   try { r = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" }); } catch {
-    holder.innerHTML = `<img src="/media/bench/arati.webp" alt="Arati's final hull, drawn from its CAD" style="width:100%;height:100%;object-fit:contain" />`; say("This browser can't draw in 3D, so here is the same CAD as a picture."); return;
+    holder.innerHTML = `<img src="/media/bench/arati.webp" alt="Arati's final hull, drawn from its CAD" style="width:100%;height:100%;object-fit:contain" />`; say("This browser can’t draw in 3D, so here is the same CAD as a picture."); return;
   }
   r.toneMapping = THREE.NeutralToneMapping; r.setPixelRatio(Math.min(devicePixelRatio, 1.25)); r.domElement.setAttribute("role", "img"); r.domElement.setAttribute("aria-label", "Arati's hull, drawn from its CAD, coming apart as the fader moves"); holder.append(r.domElement);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 16 / 9, .1, 40), still = matchMedia("(prefers-reduced-motion: reduce)").matches;

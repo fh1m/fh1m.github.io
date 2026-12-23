@@ -1,5 +1,5 @@
 /**
- * Where the points came from: BRAC U's RoboSub rounds, task by task, from RoboNation's published
+ * Where the points came from: BRAC U's RoboSub rounds, task by task, from RoboNation’s published
  * score sheets (snapshotted in src/data/arati.json from arati_ws docs/data/robosub.json).
  * Pick a year; hover or focus a segment to read it.
  */

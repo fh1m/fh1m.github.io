@@ -16,7 +16,7 @@ import Fig from "@/components/note/Fig";
 import Explore from "@/components/note/Explore";
 import Pull from "@/components/note/Pull";
 
-Start with the thing you lose. On land, a robot that doesn't know where it is asks the sky: four satellites, a few nanoseconds of timing, and it knows its position to a few metres. If it gets confused, someone on a laptop can see its telemetry and take the controls.
+Start with the thing you lose. On land, a robot that doesn’t know where it is asks the sky: four satellites, a few nanoseconds of timing, and it knows its position to a few metres. If it gets confused, someone on a laptop can see its telemetry and take the controls.
 
 Put it under water and all of that goes. No satellites, no Wi-Fi, nobody on a laptop. The radio’s fine. There’s nothing wrong with it. It’s shouting into a pillow.
 
@@ -39,8 +39,8 @@ A pool’s better than the sea, but not enough. In December our own power board 
 So nobody’s coming to help, and everything else follows from that.
 
 - **Position has to come from the inside.** An IMU integrates acceleration into velocity and velocity into position, and it drifts, because integrating noise accumulates it. So everything local that can be measured gets fused in to pull it back: depth from pressure, [velocity from a camera pointed at the floor](/notes/turning-a-camera-into-a-sensor), heading from the attitude estimator, and occasional fixes from recognising something.
-- **The vehicle has to be right on its own.** There's no one to notice it's confused, so it must notice itself, and say so in its logs.
-- **The reflexes can't depend on the thinking.** If the computer that runs the neural network stalls, the loop that holds depth must not. That's why [Arati](/notes/arati) keeps its 500 Hz control loop on a separate board.
+- **The vehicle has to be right on its own.** There’s no one to notice it’s confused, so it must notice itself, and say so in its logs.
+- **The reflexes can’t depend on the thinking.** If the computer that runs the neural network stalls, the loop that holds depth must not. That’s why [Arati](/notes/arati) keeps its 500 Hz control loop on a separate board.
 
 <Fig src="/media/arati-docs/pool-top.webp" alt="An underwater vehicle in a pool seen from above, with a tether trailing to the deck" caption="That black line isn’t radio. That’s a wire. That’s cheating, and I’d do it again." />
 

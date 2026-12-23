@@ -48,7 +48,7 @@ export function mount(root: HTMLElement) {
       ? `Every liveness check stays green for all ${T_END} s. <b style="color:${C.failure}">No alarm, ever.</b> The vehicle would run its whole mission blind.`
       : policy === "output"
         ? `Frames arriving while detections stay at zero for ${WINDOW} s: <b style="color:${C.me}">alarm at ${FAIL + WINDOW} s</b>, ${WINDOW} s after the failure.`
-        : `The node exits the moment the model can't load: <b style="color:${C.me}">the supervisor knows at ${FAIL} s</b>, and the log says why.`);
+        : `The node exits the moment the model can’t load: <b style="color:${C.me}">the supervisor knows at ${FAIL} s</b>, and the log says why.`);
   }
   draw();
 }

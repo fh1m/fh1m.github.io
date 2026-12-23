@@ -24,7 +24,7 @@ export function mount(root: HTMLElement) {
   const tmin = 0.04, tmax = 6;
   const x = (t: number) => L + (Math.log(t / tmin) / Math.log(tmax / tmin)) * (R - L);
   const y = (p: number) => B - p * (B - T);
-  const el = svg(root, W, H, "Fraction of real detection gaps shorter than a given time, with the lock ladder's rungs");
+  const el = svg(root, W, H, "Fraction of real detection gaps shorter than a given time, with the lock ladder’s rungs");
   const g = s("g", {}, el);
   axis(g, { dir: "x", x0: L, x1: R, y0: B, y1: B, ticks: [0.05, 0.1, 0.2, 0.5, 1, 2, 5], at: x, fmt: (v) => `${v} s`, label: "gap length (log)" });
   axis(g, { dir: "y", x0: L, x1: R, y0: B, y1: T, ticks: [0, 0.5, 0.9, 1], at: y, fmt: (v) => `${Math.round(v * 100)}%`, label: "gaps shorter than this" });
@@ -66,7 +66,7 @@ export function mount(root: HTMLElement) {
     set(thrL, { x1: cx(t), x2: cx(t) }); set(thrT, { x: cx(t) }); thrT.textContent = `threshold ${t.toFixed(2)}`;
     s2.thr.innerHTML = `<b class="k-failure">${t.toFixed(2)}</b>`;
     s2.pres.innerHTML = `<span class="${p > 20 ? "k-measured" : "k-failure"}">${p.toFixed(1)}%</span>`;
-    say2(i === 0 ? `0.6% of real detections reach 0.60, so no track ever starts. Every node still looks healthy: an empty array is a valid message. Clamped to the detector's own floor, the same footage gave <b class="k-measured">${c.arms[2][1]}%</b> presence, mission-aborting losses fell from <b>${c.arms[0][2]}</b> to <b>${c.arms[2][2]}</b>, and /tracks went from silence to <b>${c.tracksHzAfter} Hz</b>.` : `measured presence at this threshold: ${p}%.`);
+    say2(i === 0 ? `0.6% of real detections reach 0.60, so no track ever starts. Every node still looks healthy: an empty array is a valid message. Clamped to the detector’s own floor, the same footage gave <b class="k-measured">${c.arms[2][1]}%</b> presence, mission-aborting losses fell from <b>${c.arms[0][2]}</b> to <b>${c.arms[2][2]}</b>, and /tracks went from silence to <b>${c.tracksHzAfter} Hz</b>.` : `measured presence at this threshold: ${p}%.`);
   };
   choice(box, "Track-creation threshold", rows.map(([t]) => ({ label: `threshold ${t.toFixed(2)}`, on: () => setThr(rows.findIndex((r) => r[0] === t)) })), 0);
   setThr(0);
