@@ -478,3 +478,12 @@ test("say how long you've got and it fills the time", async ({ page }) => {
   expect(await sum()).toBeGreaterThan(7); expect(await sum()).toBeLessThanOrEqual(10); await t.fill("30"); await expect(rows).not.toHaveCount(3); expect(await sum()).toBeGreaterThan(26); expect(await sum()).toBeLessThanOrEqual(30);
   const was = await rows.allTextContents(); await x.getByRole("button", { name: "Something else" }).click(); await expect.poll(() => rows.allTextContents()).not.toEqual(was); await t.fill("1"); await expect(rows).toHaveText(["One thing I was wrong about"]); await expect(rows).toHaveAttribute("href", "/lessons/");
 });
+test("the mouse gets lost on the sleeping computer, and Ctrl brings it home", async ({ page }) => {
+  await page.goto("/work/den/"); const x = page.locator(".x").first(), say = x.locator(".readout"), cv = x.locator("canvas"), b = (name: string) => x.getByRole("button", { name, exact: true }).click(); await x.scrollIntoViewIfNeeded();
+  await cv.focus(); for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowUp"); await expect(say).toContainText("can’t click “help”"); await page.keyboard.press("ArrowDown"); for (let i = 0; i < 2; i++) await page.keyboard.press("Control"); await expect(say).toContainText("can’t leave"); await page.waitForTimeout(600); for (let i = 0; i < 3; i++) await page.keyboard.press("Control"); await expect(say).toContainText("It’s home");
+  await b("Homie’s awake"); await b("Go to Homie"); await expect(say).toContainText("Same mouse, same keyboard");
+});
+test("a minute without looking lands next door", async ({ page }) => {
+  await page.goto("/work/meghdhut/"); const x = page.locator(".x").first(), say = x.locator(".readout"); await x.scrollIntoViewIfNeeded(); await x.getByRole("button", { name: "Fly for a minute" }).click(); await expect(say).toContainText("17.7 metres", { timeout: 40_000 });
+  await x.getByRole("slider").fill("0"); await x.getByRole("button", { name: "Fly for a minute" }).click(); await expect(say).toContainText("29 centimetres", { timeout: 40_000 });
+});

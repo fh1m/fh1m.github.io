@@ -62,7 +62,7 @@ export const work: Record<string, Work> = {
     fixes: [["The original sketch", "Two servos, one motion sensor, one PID output driving both.", "https://gist.github.com/e3a64a4dc321eee82a6d761142e63ba2"], ["Version two", "Separate loops, with time in milliseconds. That makes the I gain a thousand times too big and the D gain a thousand times too small.", "https://gist.github.com/139d52f53c70b3b8b7f45b944ee0ea1c"]],
   },
   meghdhut: {
-    kind: ["robots"], win: ["/media/lab/meghdut-tui-1.webp", "50% 0%"],
+    kind: ["robots"], play: [["t-drift", "Home, without GPS", "A sum, not a flight. Send it up blind, then let it look down."]], win: ["/media/lab/meghdut-tui-1.webp", "50% 0%"],
     how: [["Know roughly where you are", "From the motion sensor, for a second or two at a time."], ["Check against the ground", "A camera looking down says how the ground is sliding past."], ["Say how sure you are", "If the two disagree, the estimate has to admit it."], ["Be able to come home", "Decided before take-off, not during."]],
     tabs: { title: "The part I can show", items: [{ name: "Terminal", src: "/media/lab/meghdut-tui-1.webp", alt: "A terminal interface with a simulated drone status", says: "The desk side of it, talking to a simulated flight controller. There’s no drone on the other end yet." }, { name: "The gossip lane", src: "/media/lab/meghdut-tui-2.webp", alt: "The same terminal, listing every message in both directions", says: "Every message in both directions. I called this bit the gossip lane." }] },
   },
@@ -86,7 +86,7 @@ export const work: Record<string, Work> = {
     fixes: [["It says no before it writes anything", "If a mission’s running, or the motors are armed, or it can’t tell, it won’t update the robot.", "https://github.com/Compasless/arati_ws/blob/main/kutum/armed_probe.py"]],
   },
   dristy: {
-    kind: ["vision", "boards"], win: ["/media/dristy/object.webp"], win2: ["/media/dristy/colour.webp"],
+    kind: ["vision", "boards"], play: [["t-pixels", "What fits in 8 megabytes?", "Start with one phone photo. Come down."]], win: ["/media/dristy/object.webp"], win2: ["/media/dristy/colour.webp"],
     how: [["Take a picture", "Straight into memory, placed by hand, because there are 8 MiB and no more."], ["Run one question", "A small neural net, or something older and cheaper."], ["Throw the picture away", "Nobody downstream asked for it."], ["Send the number", "A few bytes down a wire, to a robot that’s busy."]],
     turn: { thought: "Keep every frame in a queue so none gets lost.", found: "A robot doesn’t want every frame. It wants the newest one. So there’s no queue. There’s a mailbox with room for one letter.", href: "/notes/dristy/", link: "Fitting a camera into 8 MiB" },
     tabs: { title: "Ask it something", items: [
@@ -164,7 +164,7 @@ export const work: Record<string, Work> = {
     fixes: [["Leaving the flasher could strand a motor", "If the web page skipped its goodbye, the speed controllers sat in their bootloader and never came back. Now leaving always restarts them. Tested on both pin layouts, not yet on hardware.", PR("srot-esc-flasher", 17)], ["The configurator", "Opens in Chrome or Edge and talks to the flasher.", "https://compasless.github.io/srot-esc-configurator/"], ["The speed controller firmware", "GPL, built from source. Never qualified underwater, and it says so.", "https://github.com/Compasless/srot-esc-firmware"]],
   },
   "arati-sim": {
-    kind: ["software", "robots"], win: ["/media/arati/sim-gate-course.webp"], win2: ["/media/arati/sim-slalom.webp"],
+    kind: ["software", "robots"], play: [["t-referee", "What’s it called again?", "Rename it. Start it. Then ask the referee."]], win: ["/media/arati/sim-gate-course.webp"], win2: ["/media/arati/sim-slalom.webp"],
     wipe: { title: "Same gate, dirtier water", a: ["/media/arati-docs/water-clear.webp", "The simulated gate in clear water", "Clear"], b: ["/media/arati-docs/water-murky.webp", "The same gate in murky water", "The pool at four in the afternoon"], w: 640, h: 480 },
     how: [["Build the pool", "Thirteen competition courses."], ["Run the real thing", "The board’s own control code, compiled for a laptop, flying a simulated hull."], ["Let the autonomy loose", "It doesn’t know it isn’t wet."], ["Referee", "A contract test checks both sides still mean the same thing by the same message."]],
     turn: { thought: "If it works in the simulator, it’s nearly done.", found: "It means the code runs. The mission that steers by camera hasn’t passed here yet, let alone in water.", href: "/notes/arati-sim/", link: "The pool we built" },
@@ -194,7 +194,7 @@ export const work: Record<string, Work> = {
     how: [["Open the config", "An editor is a text file that edits text files. Mine was mostly for editing itself."], ["Change one thing", "A colour, a status line, where a new file opens."], ["Take a screenshot", "There are seven, July to October. I must have thought each one was finished. The first two are a day apart."]],
   },
   den: {
-    kind: ["software"], win: ["/media/den/arete-main.webp"], win2: ["/media/own/den-duo.webp"],
+    kind: ["software"], play: [["t-mouse", "Lose the mouse", "Walk it on to Homie. Then get it back."]], win: ["/media/den/arete-main.webp"], win2: ["/media/own/den-duo.webp"],
     how: [["One keyboard, two machines", "Push the pointer off the edge of one screen and it lands on the other computer."], ["Lost the pointer?", "Tap Ctrl twice and it shows itself. Three times and it comes home."], ["Copy here, paste there", "Text and pictures only. Files take the proper road."], ["All of it in git", "If the laptop goes in the river, the setup doesn’t."]],
     tabs: { title: "Round the room", items: [{ name: "Main", src: "/media/den/arete-main.webp", alt: "The laptop’s main screen", says: "Arete, the laptop." }, { name: "The map", src: "/media/den/den-layout.webp", alt: "A drawing of two machines and five panels", says: "Two machines, five panels, and which edge leads where." }, { name: "Radio", src: "/media/den/radio-lab.webp", alt: "A radio waterfall display", says: "A cheap TV stick, listening to whatever’s in the air." }, { name: "Zondo", src: "/media/own/zondo-play.webp", alt: "Zondo, a small desktop pet", says: "Zondo lives on the desktop. It isn’t for anything." }] },
     turn: { thought: "I’ll spend an hour on the desktop and then get to work.", found: "Reader, it’s in its own repository.", href: "/notes/workshop/", link: "The workshop" },
