@@ -18,6 +18,8 @@ import Explore from "@/components/note/Explore";
 import Turns from "@/components/Turns";
 import Freeze from "@/components/Freeze";
 import Picto from "@/components/Picto";
+import NoteCard from "@/components/NoteCard";
+import { noteBySlug } from "@/lib/notes";
 import { SoloBench } from "@/components/Bench";
 import { bench } from "@/data/bench";
 import { bangla } from "@/data/bangla";
@@ -37,6 +39,7 @@ export default async function Project({ params }: { params: Promise<{ slug: stri
   const p = projects.find((x) => x.slug === slug), w = work[slug];
   if (!p || !w) notFound();
   const ctx = projectContext[slug], i = cards.findIndex((c) => c.slug === slug), next = cards[(i + 1) % cards.length], solo = bench.find((b) => b.slug === slug), bn = bangla[slug], top = !solo && w.win?.[0];
+  const noteOf = (h: string) => noteBySlug(h.match(/^\/notes\/([^/#]+)/)?.[1] ?? ""), notes = p.notes.map((n) => noteOf(n.href)).filter((n) => !!n), others = p.notes.filter((n) => !noteOf(n.href));
   const title = <div className="project-title"><h1 data-long={p.title.length > 12 || undefined}>{p.title}</h1>{bn && <p className="project-bn"><span lang="bn">{bn[0]}</span> {bn[1]}</p>}<p className="project-line">{p.line ?? p.summary}</p></div>;
   const play: [string, string, string?][] = [...(p.bench && slug !== "arati" ? [p.bench] : []), ...(w.play ?? [])];
   const seen = new Set<unknown>([top, ...(w.tabs?.items.map((t) => t.src) ?? []), w.wipe?.a[0], w.wipe?.b[0]]), shots: Pic[] = [...(p.hero ? [[p.hero, p.heroAlt ?? ""] as [string, string]] : []), ...(p.gallery ?? []), ...(w.shots ?? [])].filter(([src]) => !seen.has(src) && seen.add(src)).map(([src, caption]) => ({ src, alt: caption, caption, plot: PLOT.test(src) }));
@@ -59,13 +62,13 @@ export default async function Project({ params }: { params: Promise<{ slug: stri
       {w.tabs && <Tabs {...w.tabs} size={w.tabs.items.map((t) => mediaSize(t.src)!)} />}
       {p.figures && p.figures.length > 0 && <dl className="figures">{p.figures.map(([n, l]) => <div key={l}><dt><Roll>{n}</Roll></dt><dd>{l.replace(" · ", ", ")}</dd></div>)}</dl>}
       {shots.length > 0 && <section className="project-shots" aria-label="Pictures"><Shots items={shots} tall={shots.length < 3 ? 26 : 17} /></section>}
-      {p.notes.length > 0 && <section className="more"><h2>Read on</h2><ul>{p.notes.map((n) => <li key={n.href}><a href={href(n.href)}>{cap(n.label)}</a></li>)}</ul></section>}
+      {p.notes.length > 0 && <section className="more"><h2>Read on</h2>{notes.length > 0 && <ul className="more-notes folio-row" data-n={notes.length}>{notes.map((n) => <li key={n.slug}><NoteCard n={n} /></li>)}</ul>}{others.length > 0 && <p className="go">{others.map((n) => <a key={n.href} href={href(n.href)}>{cap(n.label)}</a>)}</p>}</section>}
       <a className="next" href={next.href} data-carry><span>Next on the shelf</span><b>{next.title}</b><span className="next-line">{next.line}</span><span className="card next-window" aria-hidden="true"><Window c={{ ...next, img2: undefined }} /></span></a>
     </article>
   );
 }
 /** Charts drawn on white paper. They are shown dark so they belong to the page. */
-const PLOT = /(four-leds|trust-issues|e-bhapa-three|error_vs|replay_2024|three_seconds|happy-little|iou_vs|ap_vs|training_2023|breakdown|calibrate)/;
+const PLOT = /(four-leds|trust-issues|e-bhapa-three|error_vs|replay_2024|three_seconds|happy-little|iou_vs|ap_vs|training_2023|breakdown|calibrate|pareidolia-rotation)/;
 
 function Film() {
   return <figure className="film-plate"><span className="plate"><span className="glass"><video controls preload="none" playsInline poster="/media/arati/sauvc-pool.webp" width={1280} height={720} aria-label="Arati’s pre-qualification run in a pool"><source src="/media/arati/sauvc-pool.mp4" type="video/mp4" /></video></span></span><figcaption><b>No cable, nobody steering.</b> Our entry film for SAUVC 2027, 18 December 2026. It finds its way by depth, heading and a clock, not by camera. Five attempts, five finished. The entry is in and we’re waiting to hear.</figcaption></figure>;

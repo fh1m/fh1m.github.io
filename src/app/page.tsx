@@ -4,6 +4,7 @@ import { Media } from "@/components/Media";
 import Shelf from "@/components/Shelf";
 import { cards } from "@/lib/cards";
 import { kinds } from "@/data/work";
+import NoteCard from "@/components/NoteCard";
 import Picto from "@/components/Picto";
 import Cable from "@/components/Cable";
 import Chair from "@/components/Chair";
@@ -12,7 +13,7 @@ import { proof } from "@/data/home";
 import { person } from "@/data/facts";
 import { noteBySlug } from "@/lib/notes";
 
-const PICKS = ["the-frame-age-problem", "e-bhapa", "179-identity-switches", "happy-little-trees"];
+const PICKS = ["green-at-depth", "e-bhapa", "179-identity-switches", "happy-little-trees"];
 
 export default function Home() {
   return (
@@ -59,9 +60,9 @@ export default function Home() {
       <Heartbeat />
 
       <Cable run="back" />
-      <section className="reads" aria-labelledby="reads-h">
+      <section className="reads folio-row" aria-labelledby="reads-h">
         <h2 id="reads-h">I write down what broke</h2>
-        <ul>{PICKS.map((s) => { const n = noteBySlug(s)!; return <li key={s}><a href={`/notes/${s}/`}><b>{n.title}</b><span>{n.dek}</span></a></li>; })}</ul>
+        <ul>{PICKS.map((s) => <li key={s}><NoteCard n={noteBySlug(s)!} /></li>)}</ul>
         <p className="go"><a href="/notes/">All the notes</a></p>
       </section>
     </>

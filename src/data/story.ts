@@ -185,7 +185,7 @@ export const chapters: Chapter[] = [
     media: [
       { src: aratiWater.image, alt: aratiWater.imageAlt, caption: "18 December 2026. No cable, and nobody steering.", tier: "Water", wide: true },
       { src: "/media/arati/perception-preview.webp", alt: "Recorded Mirpur pool footage with a later detector overlay around a gate", caption: "Old footage from Mirpur. I ran Arati’s detector over it later.", tier: "Replay" },
-      { src: "/media/arati-docs/arati-iso.webp", alt: "Arati’s final hull in CAD: a long red body with two swept white wings", caption: "The final hull, in CAD. It hasn’t swum yet.", tier: "CAD" },
+      { src: "/media/arati-docs/arati-iso.webp", alt: "Arati’s final hull in CAD: a long red body with two swept black wings", caption: "The final hull, in CAD. It hasn’t swum yet.", tier: "CAD" },
     ],
     benches: [{ key: "hull", title: "Take the hull apart" }],
     notes: [
@@ -209,8 +209,8 @@ export const chapters: Chapter[] = [
     ],
     media: [
       { src: "/media/dristy/object.webp", alt: "The K210 camera's own LCD: a laptop boxed and labelled tvmonitor 61 percent", caption: "It’s a laptop. The camera was 61 % sure it was a TV.", tier: "Bench" },
-      { src: "/media/dristy/pipeline.webp", alt: "Five stages from light to a few bytes for the robot", caption: "Light to a number.", tier: "Own" },
-      { src: "/media/dristy/k210-budget.webp", alt: "K210 SRAM budget diagram", caption: "The budget is the architecture.", tier: "Own" },
+      { src: "/media/dristy/colour.webp", alt: "The same camera outlining patches of colour", caption: "Ask it where the colour is.", tier: "Bench" },
+      { src: "/media/dristy/motion.webp", alt: "The same camera marking what moved", caption: "Ask it what moved.", tier: "Bench" },
     ],
     benches: [{ key: "haar", title: "The first nine questions" }],
     notes: [{ href: "/notes/dristy", label: "Dristy" }, { href: "/notes/nobody-asked-what-the-camera-decided", label: "What the camera decided" }],
@@ -225,6 +225,7 @@ export const chapters: Chapter[] = [
       "It has only driven in a simulator. There, it sees a marker every time from 4.5 metres, sometimes from 6 and never from 8, and it stops 1.69 metres short. The chassis is being built. Then it gets to meet some actual ground.",
     ],
     media: [
+      { src: "/media/bench/rupsha-card.webp", alt: "Rupsha drawn in 3D: a small rover with a camera mast, on a turntable", caption: "Rupsha, as drawn. The real chassis is on its way.", tier: "CAD" },
       { src: "/media/rupsha/range.svg", alt: "How far a 20 cm tag is seen: never at 8 m, flickering at 6 m, every frame at 4.5 and 3 m", caption: "Tag range, in simulation.", tier: "Sim", wide: true },
       { src: "/media/rupsha/rupsha-split.svg", alt: "The split between the Pi and the board in the rover stack", caption: "An earlier version of the same split: one computer thinks, the other drives.", tier: "Own" },
     ],
@@ -233,7 +234,7 @@ export const chapters: Chapter[] = [
     heritage: { bn: "মহানগর", who: "Satyajit Ray, from Narendranath Mitra", line: "In Mahanagar (1963), Arati sells door to door, finds she is good at it, and resigns for a colleague her boss has wronged. Thousands queued in Dhaka to see it in 1964. The underwater project took her name when two engineers began again.", href: "https://compasless.github.io/arati_ws/why-arati.html" },
   },
   {
-    id: "den", n: 9, when: "always", bn: "ঘর", bnGloss: "home", domain: "workshop",
+    id: "den", n: 9, when: "Always", bn: "ঘর", bnGloss: "home", domain: "workshop",
     title: "The Den",
     kicker: "read. derive. build. break. repeat.",
     body: [
@@ -253,7 +254,7 @@ export const chapters: Chapter[] = [
     lesson: "A setup you can't rebuild is a setup you're afraid to change.",
   },
   {
-    id: "mohona", n: 10, when: "now", bn: "মোহনা", bnGloss: "the river mouth", domain: "time",
+    id: "mohona", n: 10, when: "Now", bn: "মোহনা", bnGloss: "the river mouth", domain: "time",
     title: "Open water",
     kicker: "Hope is the decision to keep working on the better version while the current one is still broken.",
     body: [

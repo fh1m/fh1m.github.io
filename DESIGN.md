@@ -43,3 +43,13 @@ A workbench in a dark room. A remote control, a cable, a turntable, and the mach
 - Story chapters now show everything in `src/data/story.ts`: Bangla name, one thing to play with (`benches[0]`), who was here before (`heritage`), and films (`film` on a media row). It ends with Ma.
 - `public/fonts/anek-bangla.woff2` carries every Bangla letter. Don't subset it to the words in use: new words then fall back to another face, letter by letter.
 - The render loop never lets more than two pictures queue on the graphics chip (`busy` in `stage.ts`). Without that, a busy chip froze the page for 300 to 700 ms at a time.
+
+**The wire (getting around).** `Bar.tsx`, `wire.css`. The header is one length of the site's cable: it fills with the scroll position, its joints are the page's own `h2`s (found at run time, so a new section needs no wiring), and it ends in a socket. The socket opens a native popover, the patch panel, where the plug follows the pointer, a finger, Tab or the arrow keys. Every socket is an ordinary link. To add a destination, add a line to `JACKS`.
+
+**How I think.** `/thinking/`, data in `src/data/thinking.ts`. A case needs a drawing under the same id in `Chair.tsx`, a commit, and checks whose findings come from that commit. `lib/held.ts` is a port of a real function and is tested against the inputs in its original tests. `rungs` must list every project once; a test checks.
+
+**Black shell.** Arati's shell is black. Black needs something to reflect, so every place that draws a machine uses `studio()` from `bench/kit.ts`.
+
+**Stand-ins.** A picture shows its own twelve-pixel version until it arrives. After adding pictures run `node scripts/blur.mjs`.
+
+**Colours in diagrams** come from `data/palette.ts`: ice for the truth, blue for the medium and the author's input, coral for failure. No yellow, no violet.

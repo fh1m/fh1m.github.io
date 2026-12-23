@@ -22,7 +22,7 @@ const SPEC: Record<Finish, THREE.MeshStandardMaterialParameters> = {
   board: { color: "#103a63", roughness: .5, metalness: .15 },
   // Arati's own livery.
   red: { color: "#cf2413", roughness: .34, metalness: 0 },
-  shell: { color: "#0f1115", roughness: .3, metalness: .15 },
+  shell: { color: "#191e26", roughness: .26, metalness: .2 },
   tint: { color: "#8cc0ea", roughness: .08, metalness: 0, transparent: true, opacity: .3, depthWrite: false },
 };
 const QUIET = new THREE.Color("#12151b");
@@ -99,3 +99,11 @@ export interface Machine {
   move(d: Drive): void; press?(): void; key?(k: string): void; said?: string;
 }
 export const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt));
+
+/** What the paint reflects. Black and steel are nothing without it, so every place that draws a machine uses the same room. */
+export function studio(r: THREE.WebGLRenderer) {
+  // A black room with three softboxes: a neutral one overhead, a tall cold strip behind, a low card in front.
+  const s = new THREE.Scene(), card = (w: number, h: number, p: [number, number, number], c: string, k: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(...p); m.lookAt(0, 0, 0); s.add(m); };
+  s.background = new THREE.Color("#04060b"); card(9, 5, [-2, 8, 1], "#f4f7ff", 6.5); card(1.6, 9, [-8, 3, -5], "#b4c9ff", 9); card(2.2, 7, [8, 3, -3], "#6f93ff", 4); card(10, 1.2, [0, 1.2, 9], "#dfe8ff", 1);
+  const g = new THREE.PMREMGenerator(r), t = g.fromScene(s, .035); g.dispose(); return t;
+}

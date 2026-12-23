@@ -35,7 +35,7 @@ export function mount(el: HTMLElement, bus: EventTarget) {
   langs.setAttribute("role", "img");
   const top = stats.languages.slice(0, 6);
   langs.setAttribute("aria-label", "Languages by bytes across public repositories: " + top.map((l) => `${l.name} ${(l.share * 100).toFixed(1)}%`).join(", "));
-  top.forEach((l) => { const s = document.createElement("span"); s.style.cssText = `flex:${l.share};background:${l.color ?? "#555"}`; s.title = `${l.name} ${(l.share * 100).toFixed(1)}%`; langs.append(s); });
+  top.forEach((l) => { const s = document.createElement("span"); s.style.cssText = `flex:${l.share};background:${["#0a68ff", "#6cb0ff", "#a9d0ff", "#d7ebff", "#47617a", "#22384c"][langs.childElementCount] ?? "#16222e"}`; s.title = `${l.name} ${(l.share * 100).toFixed(1)}%`; langs.append(s); });
   el.append(langs);
   const legend = document.createElement("p");
   legend.className = "bench-note";

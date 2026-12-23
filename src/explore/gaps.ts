@@ -40,7 +40,7 @@ export function mount(root: HTMLElement) {
     set(cur, { x1: x(timeout), x2: x(timeout) });
     const cv = cover(timeout);
     slots.cov.textContent = `${Math.round(cv * 100)}%`;
-    say(`dots are measured percentiles; the dashed line between them is interpolated. Amber lines are the shipped rungs with the coverage measured for each. A coast much longer than the gaps isn't safer: it's the vehicle steering confidently at where something used to be.`);
+    say(`dots are measured percentiles; the dashed line between them is interpolated. The upright lines are the shipped rungs with the coverage measured for each. A coast much longer than the gaps isn't safer: it's the vehicle steering confidently at where something used to be.`);
   };
   scrub(slots.t, { value: timeout, min: tmin, max: tmax, log: true, fmt: (v) => `${v < 1 ? (v * 1000).toFixed(0) + " ms" : v.toFixed(2) + " s"}`, label: "Coast time", tone: "me" }, (v) => { timeout = v; draw(); poke(); });
   draw();

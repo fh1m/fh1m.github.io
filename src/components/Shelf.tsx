@@ -5,7 +5,7 @@ import Picto from "./Picto";
 import Window from "./Window";
 /** Every project as a key, and one window. Point at a key to look, press it to go. */
 export default function Shelf({ cards }: { cards: Card[] }) {
-  const [at, set] = useState(0), c = cards[at];
+  const [at, set] = useState(1), c = cards[at];
   return (
     <div className="shelf-in">
       <ul>{cards.map((q, i) => <li key={q.slug}><a href={q.href} data-on={i === at || undefined} onPointerEnter={(e) => e.pointerType === "mouse" && set(i)} onFocus={() => set(i)}><Picto name={q.slug} live={i === at} /><b>{q.title}</b></a></li>)}<li className="shelf-all"><a href="/work/"><b>See them<br />all</b></a></li></ul>

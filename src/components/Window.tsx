@@ -4,7 +4,7 @@ import Picto from "./Picto";
 export default function Window({ c, eager }: { c: Card; eager?: boolean }) {
   return (
     <span className={`glass${c.plot ? " glass-plot" : ""}`}>
-      {c.img ? <img src={c.img} alt="" loading={eager ? "eager" : "lazy"} decoding="async" style={{ objectPosition: c.at }} /> : <Picto name={c.slug} live />}
+      {c.img ? <img src={c.img} alt="" loading={eager ? "eager" : "lazy"} decoding="async" style={{ ...c.bg, objectPosition: c.at }} /> : <Picto name={c.slug} live />}
       {c.img2 && <img src={c.img2} alt="" loading="lazy" decoding="async" style={{ objectPosition: c.at2 }} />}
     </span>
   );

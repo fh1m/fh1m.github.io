@@ -84,7 +84,7 @@ export const work: Record<string, Work> = {
     turn: { thought: "Keep every frame in a queue so none gets lost.", found: "A robot doesn’t want every frame. It wants the newest one. So there’s no queue. There’s a mailbox with room for one letter.", href: "/notes/dristy/", link: "Fitting a camera into 8 MiB" },
     tabs: { title: "Ask it something", items: [
       { name: "What’s that?", src: "/media/dristy/object.webp", alt: "The camera’s own screen with a box round a monitor, 61 percent", says: "A monitor, 61% sure. About seven answers a second." }, { name: "Where’s the colour?", src: "/media/dristy/colour.webp", alt: "The camera’s own screen with colour blobs marked", says: "Up to 16 patches of a colour, about 19 times a second. No neural net. It’s arithmetic." }, { name: "Did it move?", src: "/media/dristy/motion.webp", alt: "The camera’s own screen showing a motion score of 99", says: "Motion, 99. Something did." }] },
-    shots: [["/media/dristy/k210-budget.webp", "Where the 8 MiB go."], ["/media/dristy/pipeline.webp", "Light in, a number out."]],
+    shots: [["/media/dristy/k210-budget.webp", "Where the 8 MiB go."]],
   },
   "green-at-depth": {
     kind: ["vision", "again"], win: ["/media/notes/green-at-depth-desk-2023-arrow.webp"], win2: ["/media/notes/green-at-depth-detect_2m.webp"],
@@ -164,10 +164,10 @@ export const work: Record<string, Work> = {
     shots: [["/media/arati/sim-pool-overview.webp", "A whole course from above."], ["/media/lab/sim-targets.webp", "Target boards."], ["/media/lab/sim-gate-a.webp", "An earlier course, with what each camera sees on the right."]],
   },
   passless: {
-    kind: ["software"], win: ["/media/notes/passless-ceremony.webp", "0% 50%"], win2: ["/media/notes/passless-3-signed-in.webp"], play: [["passkey", "Sign in without a password", "The keys are real and they’re made in this tab. Nothing is sent anywhere."]],
+    kind: ["software"], win: ["/media/notes/passless-ceremony.webp", "0% 50%"], win2: ["/media/notes/passless-signed-in-detail.webp"], play: [["passkey", "Sign in without a password", "The keys are real and they’re made in this tab. Nothing is sent anywhere."]],
     how: [["Make a pair", "Your device makes two keys. It gives away one."], ["Get asked", "The server sends a random question it’s never used before."], ["Sign it", "Your device signs the question, plus the address it thinks it’s on."], ["Check", "Right question, right address, right key. In that order, or any order, but all of them."]],
     turn: { thought: "The clever part is the cryptography, so that’s where the bugs are.", found: "The signatures were fine. The hole is that it’ll add a new passkey to an account without checking you own the account.", href: "/notes/passless/", link: "Passless, and what it forgot to ask" },
-    shots: [["/media/notes/passless-1-register.webp", "Registering."], ["/media/notes/passless-3-signed-in.webp", "In. The server has a public key and no password."]],
+    shots: [["/media/notes/passless-register-detail.webp", "Registering."], ["/media/notes/passless-signed-in-detail.webp", "In. The server has a public key and no password."]],
   },
   "secure-p2p-chat": {
     kind: ["software"], name: "Two terminals", win: ["/media/securechat/terminal-preview.webp"], win2: ["/media/securechat/wireshark-clear.webp"], play: [["cipher", "Read someone else’s chat", "Type. Then look at what the wire carries."]],

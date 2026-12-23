@@ -75,7 +75,7 @@ const extra: Record<string, Pick<Project, "place" | "figures" | "gallery">> = {
     gallery: [["/media/rupsha/range.svg", "A 20 cm tag, a 70° lens: seen every frame at 4.5 m, never at 8."], ["/media/rupsha/rupsha-failsafe.svg", "An earlier six-wheeled version: the Pi goes quiet and the board stops 3.6 s later."], ["/media/rupsha/rupsha-split.svg", "The earlier version again, with a Pixhawk where the small board goes now."], ["/media/rupsha/rupsha-states.svg", "One marker leg, four states."]] },
   dristy: { place: "dhaka",
     figures: [["22 bytes", "for a whole tracking message"], ["8 MiB", "of memory, arranged by hand"], ["Sep 2026", "paused"]],
-    gallery: [["/media/dristy/pipeline.webp", "Light to a number to a robot."], ["/media/dristy/k210-budget.webp", "8 MiB, every byte accounted for."], ["/media/dristy/motion.webp", "Motion, at 99."], ["/media/dristy/colour.webp", "Colour blobs."]] },
+    gallery: [["/media/dristy/k210-budget.webp", "8 MiB, every byte accounted for."], ["/media/dristy/motion.webp", "Motion, at 99."], ["/media/dristy/colour.webp", "Colour blobs."]] },
   den: { place: "dhaka",
     figures: [[commitCount("den"), "commits"], ["2", "machines"], ["5", "panels"]],
     gallery: [["/media/den/den-layout.webp", "The layout: two machines, five panels."], ["/media/den/radio-lab.webp", "The radio lab panel."], ["/media/notes/nvim-2022-07-05.webp", "The editor in July 2022."], ["/media/notes/nvim-2022-10-12.webp", "Three months later."]] },

@@ -242,7 +242,7 @@ test("every project is on exactly one rung", async () => {
   expect(rungs.flatMap((r) => r.slugs).sort()).toEqual(Object.keys(work).sort());
 });
 test("the work filter is a link, and Back keeps it", async ({ page }) => {
-  await page.goto("/work/?show=boards"); const cards = page.locator("a[data-carry]:visible"); const n = await cards.count(); expect(n).toBeGreaterThan(1); expect(n).toBeLessThan(15);
+  await page.goto("/work/?show=boards"); const cards = page.locator("a[data-carry]:visible"); await expect.poll(() => cards.count()).toBeLessThan(15); const n = await cards.count(); expect(n).toBeGreaterThan(1);
   await cards.first().click(); await expect(page).toHaveURL(/\/work\/[a-z-]+\/$/); await page.goBack(); await expect(page).toHaveURL(/show=boards/); await expect(cards).toHaveCount(n);
 });
 test("a picture opens full size and Escape puts it back", async ({ page }) => {

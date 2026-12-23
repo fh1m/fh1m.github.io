@@ -12,7 +12,7 @@
 .plate::before, .card::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; padding: 1px; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(18rem circle at var(--gx, 50%) var(--gy, 0), #cfe4ff, #5ea8ff66 35%, #0000 70%); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); } .plate[data-lit]::before, .card[data-lit]::before { opacity: 1; }
 
 /* Rows of one height. The spacer keeps a short last row from being stretched. */
-.shots { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; } .shots::after { content: ""; flex: 1e4 0 0; } .shots .plate { flex: var(--r) 1 calc(var(--r) * var(--tall)); width: auto; min-width: min(100%, 11rem); max-width: min(var(--w), calc(var(--r) * var(--tall) * 1.35)); }
+.shots { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; } .shots::after { content: ""; flex: 1e4 0 0; } .shots.few::after { content: none; } .shots .plate { flex: var(--r) 1 calc(var(--r) * var(--tall)); width: auto; min-width: min(100%, 11rem); max-width: min(var(--w), calc(var(--r) * var(--tall) * 1.35)); } .shots.few .plate { flex: var(--r) 1 0; min-width: min(100%, 14rem); max-width: min(var(--w), calc(var(--r) * var(--tall) * 1.9)); }
 
 /* Two pictures and a handle between them. */
 .wipe .glass { touch-action: pan-y; } .wipe img + img { position: absolute; inset: 0; height: 100%; clip-path: inset(0 0 0 calc(var(--at) * 1%)); } .wipe i { position: absolute; inset: 0 auto 0 calc(var(--at) * 1%); width: 2px; translate: -1px 0; background: #fff; } .wipe i::after { content: ""; position: absolute; top: 50%; left: 50%; width: 1.5rem; height: 2.2rem; translate: -50% -50%; border-radius: .4rem; background: linear-gradient(90deg, #0000 45%, #6b7690 45% 55%, #0000 55%), linear-gradient(#f4f9fd, #aab4c7); box-shadow: 0 .2rem .45rem #000c; transition: scale .2s var(--click); } .wipe input:active ~ i::after, .wipe .glass:active i::after { scale: .9; }
@@ -53,7 +53,7 @@
   .roll-d i { animation: tick var(--slide) both; animation-timeline: view(); animation-range: entry 0% cover calc(12% + var(--i) * 1%); }
 } }
 @keyframes curtain { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } } @keyframes tick { from { translate: 0 0; } } @keyframes along-page { from { transform: scaleX(0); } }
-@media (max-width: 56rem) { .rack > li, .rack > li[data-big] { grid-column: span 6; } .rack > li[data-big] { grid-column: 1 / -1; } .sieve > div { display: flex; flex-wrap: wrap; gap: .6rem; } .sieve p { margin-left: 0; width: 100%; } .shots .plate { max-width: 100%; } }
+@media (max-width: 56rem) { .rack > li, .rack > li[data-big] { grid-column: span 6; } .rack > li[data-big] { grid-column: 1 / -1; } .sieve > div { display: flex; flex-wrap: wrap; gap: .6rem; } .sieve p { margin-left: 0; width: 100%; } .shots .plate, .shots.few .plate { flex: var(--r) 1 0; min-width: min(100%, 14rem); max-width: 100%; } }
 @media (max-width: 56rem) { .shelf-in { grid-template-columns: minmax(0, 1fr); } .shelf-window { display: none; } .also a { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .shelf-pane, .tab-in { animation: none !important; } }
 @media (max-width: 36rem) { .rack { gap: 1rem; } .rack > li { grid-column: 1 / -1; } .rack > li[data-big] .glass { aspect-ratio: 3 / 2; } }

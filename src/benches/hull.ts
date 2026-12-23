@@ -1,7 +1,7 @@
 /** Arati's final hull, the same CAD and the same parts as on the bench (src/bench/arati.ts), on its own. Drag the fader to take it apart, drag the picture to turn it. */
 import * as THREE from "three";
 import { arati } from "@/bench/arati";
-import { Paint } from "@/bench/kit";
+import { Paint, studio } from "@/bench/kit";
 import { slider, readout, emit } from "./ui";
 
 const STOPS = [
@@ -13,14 +13,14 @@ const STOPS = [
 
 export function mount(el: HTMLElement, bus: EventTarget) {
   const say = readout(el), holder = document.createElement("div");
-  holder.style.cssText = "position:relative;aspect-ratio:16/9;overflow:hidden;background:#000;cursor:grab;touch-action:pan-y"; el.prepend(holder);
+  holder.style.cssText = "position:relative;aspect-ratio:16/9;overflow:hidden;background:#0a121b;border-radius:.5rem;cursor:grab;touch-action:pan-y"; el.prepend(holder);
   let r: THREE.WebGLRenderer;
   try { r = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" }); } catch {
     holder.innerHTML = `<img src="/media/bench/arati.webp" alt="Arati's final hull, drawn from its CAD" style="width:100%;height:100%;object-fit:contain" />`; say("This browser can't draw in 3D, so here is the same CAD as a picture."); return;
   }
   r.toneMapping = THREE.NeutralToneMapping; r.setPixelRatio(Math.min(devicePixelRatio, 1.25)); r.domElement.setAttribute("role", "img"); r.domElement.setAttribute("aria-label", "Arati's hull, drawn from its CAD, coming apart as the fader moves"); holder.append(r.domElement);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 16 / 9, .1, 40), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  scene.add(new THREE.HemisphereLight(0xdcecfa, 0x061828, 1.6)); const key = new THREE.DirectionalLight(0xffffff, 3); key.position.set(-3, 6, 4); const rim = new THREE.DirectionalLight(0x4a9dff, 4); rim.position.set(4, 2, -6); scene.add(key, rim);
+  scene.environment = studio(r).texture; scene.environmentIntensity = 1.15; scene.background = new THREE.Color("#0a121b"); const key = new THREE.DirectionalLight(0xffffff, 3); key.position.set(-3, 6, 4); const rim = new THREE.DirectionalLight(0x5aaaf5, 5); rim.position.set(4, 2, -6); scene.add(key, rim);
   const paint = new Paint(), pivot = new THREE.Group(); scene.add(pivot); let hull: Awaited<ReturnType<typeof arati>> | null = null, open = 0, yaw = .5, t = 0, last = 0, raf = 0, seen = false, held = false, px = 0;
   const draw = () => {
     if (!hull) return; for (const p of hull.parts) p.g.position.set(p.to[0] * open, p.to[1] * open, p.to[2] * open);

@@ -1,4 +1,5 @@
 import { mediaSize } from "@/lib/media-size";
+import { standIn } from "@/lib/blur";
 /**
  * One picture in its frame. Every picture on the site goes through here, so they all have the same bezel, corners and caption.
  * The picture is whole and never larger than it was taken. Pressing it opens it full size (components/Fx.tsx); without JavaScript the link opens the file.
@@ -10,12 +11,12 @@ export function Media({ src, alt, caption, credit, wide, plot, max, tall = 640, 
   const w = s ? Math.min(max ?? (vector ? 900 : 1100), own!, Math.round(tall * s.width / s.height)) : max;
   return (
     <figure className={["plate media", wide && "wide", plot && "plot"].filter(Boolean).join(" ")} style={{ "--w": `${w}px`, "--r": s ? (s.width / s.height).toFixed(3) : 1.5 } as React.CSSProperties} data-shared={shared || undefined}>
-      <a className="glass" href={src} data-zoom={own} aria-label={`Enlarge: ${alt || caption || "picture"}`}><img src={src} alt={alt} width={s?.width} height={s?.height} loading={shared ? "eager" : "lazy"} decoding="async" /></a>
+      <a className="glass" href={src} data-zoom={own} aria-label={`Enlarge: ${alt || caption || "picture"}`}><img src={src} alt={alt} width={s?.width} height={s?.height} loading={shared ? "eager" : "lazy"} decoding="async" style={standIn(src)} /></a>
       {(caption || credit) && <figcaption>{caption && <span dangerouslySetInnerHTML={{ __html: caption }} />}{credit && <span className="credit"> {credit}</span>}</figcaption>}
     </figure>
   );
 }
 /** Pictures in rows of equal height, edges lined up. Each is as wide as its own shape asks for, so nothing is cropped to fit. */
 export function Shots({ items, tall = 17 }: { items: Pic[]; tall?: number }) {
-  return <div className="shots" style={{ "--tall": `${tall}rem` } as React.CSSProperties}>{items.map((p) => <Media key={p.src} {...p} max={1100} />)}</div>;
+  return <div className={items.length < 4 ? "shots few" : "shots"} style={{ "--tall": `${tall}rem` } as React.CSSProperties}>{items.map((p) => <Media key={p.src} {...p} max={1100} />)}</div>;
 }

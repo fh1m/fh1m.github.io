@@ -53,7 +53,7 @@ export function HomeBench({ children, all }: { children: ReactNode; all: number 
     const vh = innerHeight, wide = innerWidth / vh, r = root.current; if (!r) return { x: .66, y: .74, size: .7, az: .5, el: .33, open: zero, hush: zero, remote: 1 };
     const top = (s: string) => r.querySelector(s)!.getBoundingClientRect().top / vh, tall = stacked(), a = ramp(tall ? (.52 - top(".ask")) / .3 : (1 - top(".ask")) / .8), [e, b, m] = ["eye", "brain", "muscle"].map((j) => ramp(tall ? (.86 - top(`.job[data-job="${j}"]`)) / .3 : (.8 - top(`.job[data-job="${j}"]`)) / .6));
     const end = ramp((1 - (r.getBoundingClientRect().bottom / vh - 1)) / .7), talk = e * (1 - end), lerp = (p: number, q: number, k: number) => p + (q - p) * k, narrow = wide < 1.45 ? wide / 1.45 : 1;
-    return { ...(tall ? fit(box.current, 1 - a, now.current === "arati" ? .84 : 1) : { x: lerp(.67, .725, a), y: lerp(.79, .74, a), size: lerp(.74, .72, a) * narrow }), az: lerp(.46, .62, a) + (now.current === "arati" ? -.55 * a : b * .25 - m * .5 * (1 - end)), el: lerp(.3, .26, a), remote: 1 - a,
+    return { ...(tall ? fit(box.current, 1 - a, now.current === "arati" ? .84 : 1) : { x: lerp(.67, .725, a), y: lerp(.79, .74, a), size: lerp(.74, .72, a) * narrow }), az: lerp(.46, .62, a) + (now.current === "arati" ? -.55 * a : b * .25 - m * .5 * (1 - end)), el: lerp(.3, .26, a), remote: tall ? 1 - a : 1 - ramp(a * 1.75),
       open: { body: 0, eye: e * (1 - end), brain: b * (1 - end), muscle: m * (1 - end) }, hush: { body: talk, eye: b * (1 - end), brain: talk * (1 - b) + m * (1 - end), muscle: talk * (1 - m) } };
   }, []);
   const { el, stage, at, setAt, said, state, mine } = useStage("e-bhapa", frame, {

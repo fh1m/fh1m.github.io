@@ -220,3 +220,17 @@ On 20 November 2026, `arati-docs/frame-budget.svg` was removed from the publishe
 
 | `media/duburi/team-pool.webp` | `team.png` from the supplied folder, resized to 1500 px with metadata removed. Photo credit: BRACU Duburi |
 |---|---|
+
+## Added 23 December 2026
+
+| Files | Where they came from |
+|---|---|
+| `media/tools/batighor-cockpit.webp`, `kutum-stack.webp`, `lock-ladder.webp`, `safety-chain.webp` | Public documentation of [Compasless/arati_ws](https://github.com/Compasless/arati_ws) (`docs/imgs/readme/`) |
+| `media/tools/bondor-*.webp` | Screens of Bondor, the Compasless ground station led by Rakibul Islam |
+| `media/dubomini/*.webp` | Renders by BRACU Duburi. The mechanical design is the team's |
+| `media/press/robosub-cheque.webp` | The photograph from a BRACU Express post. Photo: BRACU Express |
+| `media/archive/torpedo-2025.webp`, `two-cameras.webp` | Fahim's own archive from the Duburi vision work, metadata removed |
+| `media/aerd/engine-sequence.webp` | Frames of the AERD engine-test film already on this site, in order. The engine is the team's |
+| `media/calib/challenge.webp` | A frame from comma.ai's public [calibration challenge](https://github.com/commaai/calib_challenge). Picture: comma.ai |
+| `media/bench/gimbal*.webp`, `rupsha*.webp`, `*-card.webp` | Rendered from the site's own models by `scripts/bench-stills.mjs`. Illustrations, not photographs |
+| `src/data/blur.json` | Twelve-pixel stand-ins made from the pictures above by `scripts/blur.mjs` |

@@ -36,9 +36,10 @@ export default function Story() {
         );
       })}
       <section id="ma" className="ma" aria-labelledby="ma-h">
-        <h2 id="ma-h" lang="bn">মা, যন্ত্রটা কী করে চলে, তার একটা নকশা আছে। আমি কী করে এত দূর এলাম, সে গল্পটা তোমার।</h2>
+        <div><h2 id="ma-h" lang="bn">মা, যন্ত্রটা কী করে চলে, তার একটা নকশা আছে। আমি কী করে এত দূর এলাম, সে গল্পটা তোমার।</h2>
         <p className="ma-en">Ma, there’s a drawing that explains how the machine works. The story of how I came this far is yours.</p>
-        <p className="soft">The last lines of a letter I wrote for her, and for Rakibul, about leaving work I loved and beginning again. <a href="https://compasless.github.io/arati_ws/why-arati.html">Read the whole letter</a></p>
+        <p className="soft">The last lines of a letter I wrote for her, and for Rakibul, about leaving work I loved and beginning again. <a href="https://compasless.github.io/arati_ws/why-arati.html">Read the whole letter</a></p></div>
+        <Media src="/media/arati-docs/arati-plan.webp" alt="Arati’s hull from above, in CAD" caption="The drawing that explains how the machine works." max={820} />
       </section>
     </div>
   );

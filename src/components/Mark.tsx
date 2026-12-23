@@ -11,7 +11,7 @@ export default function Mark({ shut, className }: { shut?: boolean; className?: 
   return (
     <svg ref={ref} className={`mark ${className ?? ""}`} viewBox="0 0 100 56" aria-hidden="true" data-shut={shut || undefined}>
       <rect width="100" height="56" rx="9" fill="currentColor" />
-      {[27, 73].map((x) => <g key={x}><circle cx={x} cy="28" r="20" className="mark-well" /><circle cx={x} cy="28" r="8.5" className="mark-eye" /><rect x={x - 21} y="7" width="42" height="42" className="mark-lid" /></g>)}
+      {[27, 73].map((x) => <g key={x}><circle cx={x} cy="28" r="20" className="mark-well" /><circle cx={x} cy="28" r="8.5" className="mark-eye" /><g className="mark-lid"><rect x={x - 21} y="7" width="42" height="42" /><path d={`M${x - 14} 40q14 7 28 0`} className="mark-lash" /></g></g>)}
     </svg>
   );
 }

@@ -5,6 +5,7 @@ import { formatDate } from "@/lib/format";
 import { cases } from "@/data/thinking";
 import Chair from "@/components/Chair";
 import Picto from "@/components/Picto";
+import { FACE } from "@/lib/lesson-face";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -28,14 +29,14 @@ export default async function Lesson({ params }: { params: Promise<{ slug: strin
         <p className="meta"><a href="/lessons/">Things I got wrong</a>, {formatDate(l.date)}</p>
       </header>
       {c && <section className="lesson-try" aria-label="Try it first"><p className="think-lead">Have a go before you read it. The answer’s below.</p><Chair only={c.id} /></section>}
-      <div className="lesson-body" data-bare={!c || undefined}>{!c && <div className="lesson-face"><Picto name={l.project} live /></div>}
+      <div className="lesson-body" data-bare={!c || undefined}>{!c && <div className="lesson-face"><Picto name={FACE[l.slug] ?? l.project} live /></div>}
       <div className="prose">
         <h2>What happened</h2><p dangerouslySetInnerHTML={{ __html: l.driving }} />
-        <h2>What we believed</h2><p className="was"><s><span dangerouslySetInnerHTML={{ __html: l.believed }} /></s></p>
-        <h2>What was true</h2><p dangerouslySetInnerHTML={{ __html: l.truth }} />
-        <h2>The lesson</h2><p dangerouslySetInnerHTML={{ __html: l.lesson }} />
+        <h2>What I was sure of</h2><p className="was"><s><span dangerouslySetInnerHTML={{ __html: l.believed }} /></s></p>
+        <h2>What was going on</h2><p dangerouslySetInnerHTML={{ __html: l.truth }} />
+        <h2>So</h2><p className="so" dangerouslySetInnerHTML={{ __html: l.lesson }} />
         <h2>What I do now</h2><p dangerouslySetInnerHTML={{ __html: l.recommendation }} />
-        {l.refs.length > 0 && <><h2>Evidence</h2><ul>{l.refs.map((r) => <li key={r.href}><a href={r.href}>{r.label}</a></li>)}</ul></>}
+        {l.refs.length > 0 && <><h2>Proof</h2><ul>{l.refs.map((r) => <li key={r.href}><a href={r.href}>{r.label}</a></li>)}</ul></>}
       </div></div>
       <a className="next" href={`/lessons/${next.slug}/`}><span>The next thing I was sure about</span><b>{next.title}</b></a>
     </article>

@@ -3,7 +3,7 @@
  * No page knowledge lives here. Pages tell it which machine, how open, and where on screen to stand (see Shot).
  */
 import * as THREE from "three";
-import { Paint, Build, PAINT, SIGNAL, JOBS, box, damp, group, rod, turned, type Job, type Machine } from "./kit";
+import { Paint, Build, PAINT, SIGNAL, JOBS, box, damp, group, rod, turned, type Job, type Machine, studio } from "./kit";
 import { makeRemote } from "./remote";
 import { eBhapa } from "./ebhapa";
 import { arm } from "./arm";
@@ -23,13 +23,6 @@ export interface Shot { x: number; y: number; size: number; az: number; el: numb
 export const calm: Record<Job, number> = { body: 0, eye: 0, brain: 0, muscle: 0 };
 export interface StageEvents { drive?(x: number, y: number): void; change?(n: Name): void; said?(s: string): void; ready?(): void; /** The button went down. */ pressed?(): void; touched?(): void; /** If given, the dial calls this instead of changing machine. */ dial?(dir: number): void; /** This computer cannot draw it at a watchable rate, even at the lowest resolution. */ slow?(): void }
 export interface Stage { /** Where the stick is on screen, in px from the stage's corner. */ spot(): [number, number]; show(n: Name): void; aim(s: Shot, now?: boolean): void; stick(x: number, y: number): void; release(): void; press(): void; key(k: string): void; dispose(): void }
-
-function studio(r: THREE.WebGLRenderer) {
-  // A black room with three softboxes: a neutral one overhead, a tall cold strip behind, a low card in front.
-  const s = new THREE.Scene(), card = (w: number, h: number, p: [number, number, number], c: string, k: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(...p); m.lookAt(0, 0, 0); s.add(m); };
-  s.background = new THREE.Color("#04060b"); card(9, 5, [-2, 8, 1], "#f4f7ff", 6.5); card(1.6, 9, [-8, 3, -5], "#b4c9ff", 9); card(2.2, 7, [8, 3, -3], "#6f93ff", 4); card(10, 1.2, [0, 1.2, 9], "#dfe8ff", 1);
-  const g = new THREE.PMREMGenerator(r), t = g.fromScene(s, .035); g.dispose(); return t;
-}
 
 export function mountStage(el: HTMLElement, first: Name, ev: StageEvents = {}): Stage {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;

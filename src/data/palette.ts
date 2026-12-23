@@ -15,15 +15,15 @@ export const siteTheme = {
   "--dim": "#a2b1c0",
   "--faint": "#778a9c",
   "--medium": "#6cb0ff",   // water, the medium
-  "--measured": "#a9c99a", // measured truth
-  "--estimate": "#d8b46a", // estimate, caution
+  "--measured": "#d7ebff", // measured truth
+  "--estimate": "#7fa6cc", // estimate, caution
   "--failure": "#ff7a6e",  // failure, disturbance
   "--accent": "#6cb0ff",   // the signal
   "--me": "#6cb0ff",       // the author's own input in a diagram
-  "--time": "#a99bd6",     // a second series where time is the subject
+  "--time": "#3f8cff",     // a second series where time is the subject
 } as const;
 
 /** Project groups keep a quiet tone each; used only where a group needs telling apart. */
 export const domainColours = {
-  air: "#b9cbd6", water: siteTheme["--medium"], earth: "#b7a98a", fire: siteTheme["--accent"],
+  air: "#b9cbd6", water: siteTheme["--medium"], earth: "#8fa9c2", fire: siteTheme["--accent"],
 } as const;
