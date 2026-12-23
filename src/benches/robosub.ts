@@ -51,7 +51,7 @@ export function mount(el: HTMLElement, bus: EventTarget) {
     rounds.forEach(([name, r], i) => {
       const yy = top + i * rowH;
       add("text", { x: 0, y: yy + 22, fill: "#eef0f4", "font-size": 13 }, name);
-      add("text", { x: 0, y: yy + 38, fill: "#94a0b1", "font-size": 12 }, r.rank ? `${nth(r.rank)} that round` : "");
+      add("text", { x: 0, y: yy + 38, fill: "#94a0b1", "font-size": 12 }, `${r.score.toLocaleString("en-US")} points${r.rank ? `, ${nth(r.rank)}` : ""}`);
       let acc = 0;
       for (const t of r.tasks) {
         if (t.points <= 0) continue;
@@ -62,7 +62,6 @@ export function mount(el: HTMLElement, bus: EventTarget) {
         rect.addEventListener("pointerenter", show); rect.addEventListener("focus", show);
         acc += t.points;
       }
-      add("text", { x: X(acc) + 6, y: yy + 28, fill: "#eef0f4", "font-size": 13, "font-weight": 700, stroke: "#02040a", "stroke-width": 6, "paint-order": "stroke" }, String(r.score));
     });
     const best = Math.max(...rounds.map(([, r]) => r.score));
     say(`${year}: ${y.overall.rank}th of ${y.teams}. Best round, <b>${best.toLocaleString("en-US")} points</b>. The wild-card line was ${y.wildcard.toLocaleString("en-US")}.`);

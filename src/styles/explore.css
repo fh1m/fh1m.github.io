@@ -92,3 +92,9 @@ pre.wire { margin-top: 1rem; padding: 1rem 1.1rem; min-height: 9.5rem; border-ra
 .leak p[data-t] b { color: #fff; }
 .x-sink { display: grid; gap: 1.4rem; align-items: center; } .x-sink canvas { width: 100%; height: auto; }
 @media (min-width: 72rem) { .x-sink { grid-template-columns: minmax(35rem, 1.6fr) minmax(0, 1fr); } }
+
+/* Big monitors: a demo is one thing you work with your hands, so its picture grows and its controls stay beside it instead of running to the far wall. */
+@media (min-width: 96rem) {
+  .x-body { max-width: 82rem; margin-inline: auto; --evidence-height: 36rem; }
+  .x-body.bench-split { grid-template-columns: minmax(0, 1fr) minmax(15.5rem, 27rem); gap: 3rem; }
+}
