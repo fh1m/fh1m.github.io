@@ -73,7 +73,7 @@ export function mount(el: HTMLElement, bus: EventTarget) {
   ], "Year");
   const note = document.createElement("p");
   note.className = "bench-note";
-  note.innerHTML = 'RoboNation\'s published score sheets, read by <a href="https://github.com/Compasless/arati_ws/blob/main/docs/data/robosub.json">a script</a>, never typed in. In 2025 the third-chance run cleared the wild-card line and still wasn\'t enough: seven teams made the finals.';
+  note.innerHTML = 'RoboNation’s published score sheets, read by <a href="https://github.com/Compasless/arati_ws/blob/main/docs/data/robosub.json">a script</a>, never typed in. In 2025 the third-chance run cleared the wild-card line and still wasn’t enough: seven teams made the finals.';
   el.append(note);
   draw();
 }
