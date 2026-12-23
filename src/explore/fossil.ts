@@ -13,7 +13,7 @@ export function mount(root: HTMLElement) {
   const N = 4;
   const { slots } = sentence(root, `The robot takes picture 31, then gets busy for {stall}. The camera carries on at {fps}. When it comes back it uses plan {policy}.`);
   const W = 860, H = 250, L = 30, R = 840;
-  h("p", { class: "x-out" }, root, "Upper row: retained host buffers during the stall. Lower row: not retained there. Pale marks show later model arrivals; the dashed line is when the consumer resumes.");
+  h("p", { class: "x-out" }, root, "Top row: the four it kept. Bottom row: everything it threw away. The dashed line is when the robot comes back.");
   const el = svg(root, W, H, "Ideal host-buffer timeline: retained frames above, unavailable frames below, and a marker for the frame selected by the read policy");
   const g = s("g", {}, el);
   const say = readout(root);

@@ -15,53 +15,70 @@ sources:
   - { label: "OC-SORT (Cao et al., 2023)", href: "https://arxiv.org/abs/2203.14360" }
   - { label: "EMAP: ego-motion-aware prediction (2024)", href: "https://arxiv.org/abs/2404.03110" }
 ---
-import Fig from "@/components/note/Fig";
-import Explore from "@/components/note/Explore";
-import Pull from "@/components/note/Pull";
+
 import Bars from "@/components/note/Bars";
+import Explore from "@/components/note/Explore";
+import Fig from "@/components/note/Fig";
+import Pull from "@/components/note/Pull";
 
-A detector doesn't fire every frame. Underwater, against murk, motion blur and sunlight dancing on the floor, it drops out for stretches, then finds the target again. If the controller only acts when the detector fires, the vehicle stutters, and on a bad stretch it gives up on a target that never left.
+It saw the gate. Then it didn’t. Then it did.
 
-So you build a *lock ladder*: a few rungs that keep the target alive through a gap, each less certain than the last, ending in an honest LOST. The question is how long each rung should hold. Six constants guarded Arati's lock, and every one had been sized from the detection *rate* and from each other. None had been sized from how long a real gap lasts, because nobody had ever measured one.
+The gate hadn’t gone anywhere. Detectors blink. There’s murk, and smear, and sunlight dancing on the floor, and for half a second there’s nothing. If the robot only moves when it can see, it’ll stutter all the way across the pool, and on a bad stretch it’ll give up on something that’s right in front of it.
+
+So it needs to be able to carry on for a bit with its eyes shut. You do it every time you blink. The question’s how long is “a bit”.
+
+I had six numbers for that, in six places. I went to see where they’d come from. They’d come from each other.
 
 ## Measuring a blink
 
-The ruler is small: pure functions over observations, no ROS, no camera, no model, so a live topic, a recording and an offline replay are all scored the same way. Run over the team's real RoboSub 2025 footage, it found **71 gaps**. One detail decides whether the numbers can be trusted: a gap is measured from the *last sighting*, not the first missing frame, because that's what the control loop compares against. Measuring from the first miss under-reports every gap by a frame, in the direction that flatters you.
+So I took our own footage from RoboSub 2025 and timed every gap. There were **71**.
 
-<Explore id="gaps" n="fig 1" title="How long the detector goes blind, and how long the ladder holds" hint="drag the coast time" caption="The 71 real gaps: p50 0.155 s, p90 0.651 s, p99 2.418 s, max 4.00 s. Between the measured percentiles the curve is interpolated in log-time, and the diagram says so." />
+There’s one way to get this wrong and it’s tempting. When does a gap start? With the first picture where you *can’t* see it? No. It starts at the last one where you *could*. That’s how long the robot’s been going on memory. The other way makes every gap a little shorter, and you look a little better, seventy-one times.
 
-<Bars title="share of the 71 real gaps each rung covers" unit=" %" rows={[
-  { label: "fresh-zero ramp · 0.20 s", v: 56.3, tone: "estimate" },
-  { label: "coast · 0.80 s", v: 91.5, tone: "measured" },
-  { label: "lost grace · 1.00 s", v: 91.5, tone: "measured" },
-  { label: "Kalman predict · 1.50 s", v: 94.4, tone: "measured" },
-  { label: "track buffer · 5.00 s", v: 100, tone: "medium" },
-]} src="The coast rung sits just above the p90, which is what it's for: routine flicker." />
+<Explore id="gaps" n="fig 1" title="How long it’s blind, and how long it keeps believing" hint="Drag the time" caption="All 71. Half of them are over in 0.155 seconds. Nine in ten are under 0.651. The worst was four seconds, which is a very long time to have your eyes shut." />
 
-## The tracker that emitted nothing
+And then you can build a ladder. It eases off. It keeps going. It gives it one last chance. It guesses. And at the bottom it says LOST.
 
-Sizing the ladder surfaced something worse than a wrong constant. The tracker only *starts* a track for detections above a confidence threshold, and the shipped value was 0.6, inherited from pedestrian benchmarks where scores run high. Real underwater scores on the gate approach:
+<Bars title="how many of the 71 each step gets you through" unit=" %" rows={[
+  { label: "ease off, 0.2 s", v: 56.3, tone: "estimate" },
+  { label: "keep going, 0.8 s", v: 91.5, tone: "measured" },
+  { label: "last chance, 1 s", v: 91.5, tone: "measured" },
+  { label: "guess, 1.5 s", v: 94.4, tone: "measured" },
+  { label: "remember who it was, 5 s", v: 100, tone: "medium" },
+]} src="“Keep going” sits just past nine blinks in ten. That’s what it’s for." />
 
-<Bars title="detector confidence on the real gate approach (319 detections)" rows={[
-  { label: "p10", v: 0.167, tone: "dim" },
-  { label: "p50", v: 0.258, tone: "estimate" },
-  { label: "p90", v: 0.439, tone: "estimate" },
-  { label: "max", v: 0.640, tone: "measured" },
-  { label: "tracker's threshold", v: 0.6, tone: "failure" },
-]} src="0.6 % of real detections reached 0.6. So no track was ever started, and every node still looked healthy, publishing an empty list." />
+You could just make it five seconds and get them all. Then one day the gate really *is* behind you, and you swim on for five seconds, sure of yourself, towards a wall.
 
-No track, so the coast, the smoother and the lock all had nothing to work with. Nothing raised anything, because a tracker with no tracks still publishes an empty array on time. The fix was structural: the gate is now clamped to the detector's own live threshold, so a detection the detector chose to publish is always allowed to start a track. End to end on the same cached detections, mission-aborting losses longer than a second went from **six to one**, and `/tracks` went from silent to 51.95 Hz.
+## The one who never started
 
-<Pull>A missed re-acquisition costs a second. A false one costs the run.</Pull>
+While I was measuring that I found out the ladder had never been used.
 
-## The dead zone
+Before it’ll follow something, the tracker has to be impressed. It had to be **0.6** sure. That number came with the tracker, from people who follow pedestrians in broad daylight, and pedestrians are very easy to be sure about.
 
-The ladder's own code had a quieter defect. An expired Kalman filter could only be revived inside the smoothing call, and the loop skipped that call for expired filters. So once a filter expired while the tracker still held the id, a returning target was suppressed forever. At the shipped settings that was a 70-frame dead zone, on an approach with 53 gaps in 57 seconds.
+<Bars title="how sure it was about our gate, 319 times" rows={[
+  { label: "on a bad day", v: 0.167, tone: "dim" },
+  { label: "usually", v: 0.258, tone: "estimate" },
+  { label: "on a good day", v: 0.439, tone: "estimate" },
+  { label: "the best it ever managed", v: 0.640, tone: "measured" },
+  { label: "what it had to beat", v: 0.6, tone: "failure" },
+]} src="Six in every thousand got through." />
 
-The test suite couldn't see it, because the one test that could had *reimplemented* the node's loop. It tested a copy, and the copy didn't have the bug. Now the loop is a single function imported by both.
+So it never started following anything. And nobody noticed, because it didn’t *stop*. Right on time, over and over, it sent out a list of everything it was tracking, and the list was empty. That’s a perfectly good message. It just hasn’t got anything in it.
 
-That asymmetry is why the ladder ends in LOST rather than an unsupported guess. It also makes the scoring rule important: a published box can persist after the physical target has left. The later [identity and target-selection audit](/notes/179-identity-switches/) evaluated boxes against labelled presence, corrected a counter that kept choosing the largest box, and rejected an unwired re-identification path that did not help the examined consumer.
+Now the tracker isn’t allowed to be fussier than the detector. If one of them thinks it’s worth mentioning, the other has to at least look. On the same footage, it used to lose the gate for more than a second six times. It’s once now.
 
-<Fig src="/media/lab/detect-flare.webp" alt="A flare boxed in hazy water" caption="A flare, found. The frame either side of it may have nothing in it at all." />
+<Pull>Finding it again late costs you a second. Finding the wrong thing costs you the run.</Pull>
 
-Next: [late measurements](/notes/low-cost-vio-and-the-dvl-question), for when the detection arrives, but describes a moment that's already gone.
+## Seventy pictures of nothing
+
+There was one more, and I like this one because of how it hid.
+
+If the “guess” ran out while the tracker still remembered the target, and then the target came *back*, it was ignored. It’d be right there. There was one place that could wake the guesser up, and the loop skipped that place for anybody who was asleep. So for about seventy pictures it’d be looking straight at the gate, and saying nothing.
+
+We had a test for exactly that. It passed. Whoever wrote it had copied the loop into the test, to make it easier, and they’d copied it *correctly*. So the test was checking a loop that worked, and the robot was running one that didn’t. There’s one loop now. They both use it.
+
+<Fig src="/media/lab/detect-flare.webp" alt="A thin flare in hazy green water, boxed at 0.90" caption="Got it. In the next picture there might be nothing here at all." />
+
+I still like that the ladder has a bottom. It’d be so easy to have it say “probably still there”. LOST is the most useful thing it knows how to say, and it took the most work to let it.
+
+What happened when I tried [a tracker that never lets go](/notes/179-identity-switches/) is a separate story. So is what to do when the answer finally arrives and [it’s about a moment ago](/notes/low-cost-vio-and-the-dvl-question).

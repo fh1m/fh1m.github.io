@@ -40,7 +40,7 @@
 .gallery { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; } .gallery .plate { flex: 1 1 18rem; max-width: var(--w); }
 .pull { margin-block: 3.2rem; } .pull p { font-size: var(--t-xl); line-height: 1.05; letter-spacing: -.026em; font-weight: 600; text-wrap: balance; } .pull footer { margin-top: 1rem; color: var(--ink-2); font-size: var(--t-s); }
 .stats dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 2rem; } .stats dt { font-size: var(--t-xl); font-weight: 640; line-height: 1; letter-spacing: -.030em; } .stats dd { color: var(--ink-2); font-size: var(--t-s); margin-top: .4rem; }
-.table-scroll, .data-region, .diagram-region { overflow-x: auto; } .prose table { width: 100%; border-collapse: collapse; font-size: var(--t-s); } .prose caption { text-align: left; padding-bottom: .8rem; color: var(--ink-2); } .data-region--wide table { min-width: calc(var(--table-columns) * 9rem); } .prose th, .prose td { text-align: left; vertical-align: top; padding: .8rem 1.2rem .8rem 0; border-top: 1px solid var(--edge); font-weight: 450; } .prose thead th { color: var(--ink-2); border-top: 0; }
+.table-scroll, .data-region, .diagram-region { overflow-x: auto; } .prose table { width: 100%; border-collapse: collapse; font-size: var(--t-s); } .prose caption { text-align: left; padding-bottom: .8rem; color: var(--ink-2); } .data-region--wide table { min-width: calc(var(--table-columns) * 4.6rem); } .prose th, .prose td { text-align: left; vertical-align: top; padding: .8rem 1.2rem .8rem 0; border-top: 1px solid var(--edge); font-weight: 450; } .prose thead th { color: var(--ink-2); border-top: 0; }
 .bars .track { display: block; height: 8px; margin-top: .5rem; background: #ffffff14; } .bars .track span { display: block; height: 100%; } .term pre { white-space: pre; } .diagram-region > svg { width: 100%; min-width: min(var(--diagram-width, 40rem), 44rem); height: auto; }
 .links { display: flex; flex-wrap: wrap; gap: .4rem 1.8rem; font-size: var(--t-s); font-weight: 580; }
 
@@ -88,4 +88,5 @@
 
 .page .next { margin-inline: 0; }
 /* Drawings inside notes speak in the site's own voice, whatever font they were drawn with. */
-.note .prose figure > svg text { font-family: var(--sans) !important; }
+.note .prose figure:not(.x) svg text { font-family: var(--sans) !important; }
+.prose td[style*="right"] { white-space: nowrap; }

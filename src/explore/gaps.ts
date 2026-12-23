@@ -8,6 +8,7 @@
  */
 import data from "../data/arati.json";
 import { C, s, svg, set, h, scrub, sentence, readout, choice, axis, poke } from "./kit";
+const RUNG: Record<string, string> = { VISION_FRESH_ZERO_S: "ease off", "vision.coast_s": "keep going", "vision.lost_grace_s": "last chance", "kalman max_predict_s": "guess", track_buffer: "remember" };
 
 export function mount(root: HTMLElement) {
   const c = data.prose.continuity;
@@ -29,10 +30,10 @@ export function mount(root: HTMLElement) {
   axis(g, { dir: "y", x0: L, x1: R, y0: B, y1: T, ticks: [0, 0.5, 0.9, 1], at: y, fmt: (v) => `${Math.round(v * 100)}%`, label: "gaps shorter than this" });
   const d = Array.from({ length: 121 }, (_, i) => { const t = tmin * Math.pow(tmax / tmin, i / 120); return `${i ? "L" : "M"}${x(t).toFixed(1)} ${y(cover(t)).toFixed(1)}`; }).join("");
   s("path", { d, fill: "none", stroke: C.medium, "stroke-width": 2, "stroke-dasharray": "5 5", opacity: 0.7 }, g);
-  P.slice(1).forEach(([t, p], i) => { s("circle", { cx: x(t), cy: y(p), r: 6, fill: C.medium }, g); s("text", { x: x(t) + 8, y: y(p) + (i === 3 ? 16 : -8), class: "x-lbl", fill: C.medium }, g).textContent = `${["p50", "p90", "p99", "worst"][i]} ${t} s`; });
+  P.slice(1).forEach(([t, p], i) => { s("circle", { cx: x(t), cy: y(p), r: 6, fill: C.medium }, g); s("text", { x: x(t) + [-10, 8, 0, 12][i], y: y(p) + [-6, 20, 22, 40][i], class: "x-lbl", fill: C.medium, "text-anchor": ["end", "start", "middle", "middle"][i] }, g).textContent = `${["half under", "most under", "nearly all", "the worst:"][i]} ${t} s`; });
   (c.ladder as [string, number, number][]).forEach(([name, t, pct], i) => {
     s("line", { x1: x(t), x2: x(t), y1: T, y2: B, stroke: C.estimate, opacity: 0.35 }, g);
-    s("text", { x: x(t) + 3, y: T + 14 + (i % 2) * 14, class: "x-tick", fill: C.estimate }, g).textContent = `${name.replace("vision.", "").replace("VISION_", "").toLowerCase()} ${pct}%`;
+    const last = i === c.ladder.length - 1; s("text", { x: x(t) + (last ? -5 : 5), y: B - 10 - (c.ladder.length - 1 - i) * 17, class: "x-tick", fill: C.estimate, "text-anchor": last ? "end" : "start" }, g).textContent = `${RUNG[name] ?? name} ${pct}%`;
   });
   const cur = s("line", { y1: T, y2: B, stroke: C.me, "stroke-width": 3 }, el);
   const say = readout(root);
@@ -47,7 +48,7 @@ export function mount(root: HTMLElement) {
 
   // Part 2: the tracker that emitted nothing
   const box = h("div", { style: "margin-top:2rem" }, root);
-  const { slots: s2 } = sentence(box, `Before any of that, the tracker only starts a track above a confidence threshold. The one shipped, inherited from pedestrian benchmarks, was {thr}. On real underwater footage, the tracker then follows the target <b>{pres}</b> of the time.`);
+  const { slots: s2 } = sentence(box, `But first the tracker has to be impressed enough to start. It came set to {thr}. On our footage, that means it follows the gate <b>{pres}</b> of the time.`);
   const el2 = svg(box, W, 150, "Real detection confidences: 10th, 50th and 90th percentile and maximum, against the track-creation threshold");
   const cx = (v: number) => L + v * (R - L) / 0.7;
   s("line", { x1: cx(0), x2: cx(0.7), y1: 70, y2: 70, stroke: C.line }, el2);
