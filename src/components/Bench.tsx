@@ -24,7 +24,7 @@ function useStage(first: Name, frame: () => Shot, on: { drive?(x: number, y: num
     const ev: StageEvents = { drive: (x, y) => cb.current.drive?.(x, y), change: setAt, said: setSaid, pressed: () => cb.current.pressed?.(), ready: () => setState("ready"), touched: () => setMine(true), slow: () => queueMicrotask(() => { stage.current?.dispose(); stage.current = null; setState("none"); }), dial: cb.current.dial ? (d) => cb.current.dial?.(d) : undefined };
     const take = (made: Stage) => { if (dead) { made.dispose(); return; } stage.current = made; made.aim(fr.current(), true); };
     const here = async () => { if (dead || !el.current) return; const m = await again(() => import("@/bench/stage")); if (dead || !el.current) return; take(await m.mountStage(el.current, first, ev)); };
-    void seen(el.current).then(async () => { if (dead || !el.current) return; if (canGoFar()) try { await farStage(el.current, first, ev, take); return; } catch { stage.current = null; } await here(); }).catch(() => { if (!dead) setState("none"); });
+    void seen(el.current).then(async () => { if (dead || !el.current) return; const far = await canGoFar(); if (dead || !el.current) return; if (far) try { await farStage(el.current, first, ev, take); return; } catch { stage.current = null; } await here(); }).catch(() => { if (!dead) setState("none"); });
     return () => { dead = true; stage.current?.dispose(); stage.current = null; };
   }, [first]);
   useEffect(() => {

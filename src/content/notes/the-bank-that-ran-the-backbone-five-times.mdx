@@ -12,6 +12,7 @@ sources:
   - { label: "Pinned bank profiling and feature-sharing comparison: section 33", href: "https://github.com/Compasless/arati_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md" }
 ---
 
+import Explore from "@/components/note/Explore";
 import Bars from "@/components/note/Bars";
 import Fig from "@/components/note/Fig";
 import Pull from "@/components/note/Pull";
@@ -64,10 +65,7 @@ The code’s perfectly clear, if you look at either half. One says “for each p
 
 Find the points once. Hand them round.
 
-<Bars title="one lookup" unit=" ms" rows={[
-  { label: "five times", v: 169.1, tone: "failure" },
-  { label: "once", v: 94.4, tone: "measured" },
-]} />
+<Explore bench="t-reading" title="Out loud, five times" hint="Four photos, one picture." fallback="Reading the picture five times: 169.1 ms. Reading it once: 94.4 ms." caption="The two totals are measured. I worked out the sizes of the pieces from the difference." />
 
 The answers didn’t change at all. I checked, because if they had, I’d have fixed something else by accident.
 

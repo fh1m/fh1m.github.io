@@ -16,6 +16,7 @@ sources:
   - { label: "arati_ws", href: "https://github.com/Compasless/arati_ws" }
 ---
 
+import Explore from "@/components/note/Explore";
 import Fig from "@/components/note/Fig";
 import Pull from "@/components/note/Pull";
 import Stats from "@/components/note/Stats";
@@ -84,6 +85,8 @@ I’d never had a number like that before. I’d had “the tests pass”.
 Then there’s the last bit. *Starting from exactly the right place.* I’d told it where it was.
 
 So I told it a lie. I started it a metre to one side. Thirty seconds later it was **0.993 metres** out. It had fixed seven millimetres.
+
+<Explore bench="t-lie" title="Lie to a robot" hint="It won’t notice." fallback="Told the truth, it ends up 1.3 cm out. Started a metre to one side, it’s still 0.993 m out half a minute later." caption="The two distances are the real results. The figure of eight’s for you to look at." />
 
 And it isn’t broken! It knows how it’s moving. Nobody’s ever told it where it *is*. It can’t find that out by thinking. It’s only that I’d been giving it the answer at the start and then marking it on whether it could hold on to it.
 

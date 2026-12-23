@@ -1,20 +1,20 @@
 /** Ten mistakes you can make yourself, one for each lesson that had only words. Every number comes from the commit or file the lesson links to; anything drawn bigger or made up says so in the words under it. */
 import { canvas, slider, readout, buttons } from "./ui";
-const BLUE = "#0a68ff", INK = "#edf3f8", DIM = "#8fa3b5", EDGE = "#22364a", id = () => `w-${Math.random().toString(36).slice(2, 8)}`, still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-type Pen = CanvasRenderingContext2D;
-interface Board { c: Pen; w: number; h: number; tall: boolean; t: number; dt: number }
+export const BLUE = "#0a68ff", INK = "#edf3f8", DIM = "#8fa3b5", EDGE = "#22364a", id = () => `w-${Math.random().toString(36).slice(2, 8)}`, still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+export type Pen = CanvasRenderingContext2D;
+export interface Board { c: Pen; w: number; h: number; tall: boolean; t: number; dt: number }
 /** A canvas that draws every frame while it's on screen, or once per change when motion is off. */
-function board(el: HTMLElement, label: string, draw: (b: Board) => void, wide = .4, narrow = .86) {
+export function board(el: HTMLElement, label: string, draw: (b: Board) => void, wide = .4, narrow = .86) {
   const tall = el.clientWidth < 560, cv = canvas(el, tall ? narrow : wide, label), c = cv.ctx, calm = still(); let raf = 0, last = 0, t = 0, seen = false;
   const one = (dt: number) => { c.clearRect(0, 0, cv.w, cv.h); c.lineCap = "round"; c.lineJoin = "round"; c.textBaseline = "middle"; draw({ c, w: cv.w, h: cv.h, tall, t, dt }); };
   const loop = (n: number) => { raf = 0; if (!seen) return; const dt = last ? Math.min(.05, (n - last) / 1000) : .016; last = n; t += dt; one(dt); raf = requestAnimationFrame(loop); };
   if (!calm) new IntersectionObserver(([e]) => { seen = e.isIntersecting; last = 0; if (seen && !raf) raf = requestAnimationFrame(loop); }).observe(cv.el);
   cv.onResize(() => one(0)); const again = () => { if (calm) for (let i = 0; i < 90; i++) { t += .03; one(.03); } else one(0); }; return again;
 }
-const say = (c: Pen, s: string, x: number, y: number, o: { size?: number; fill?: string; at?: CanvasTextAlign; bold?: boolean } = {}) => { c.font = `${o.bold === false ? 400 : 600} ${o.size ?? 14}px Archivo, sans-serif`; c.fillStyle = o.fill ?? INK; c.textAlign = o.at ?? "left"; c.fillText(s, x, y); };
-const box = (c: Pen, x: number, y: number, w: number, h: number, r: number, fill?: string, line?: string, lw = 2) => { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } if (line) { c.strokeStyle = line; c.lineWidth = lw; c.stroke(); } };
-const ease = (a: number, b: number, dt: number, k = 7) => dt ? a + (b - a) * (1 - Math.exp(-k * dt)) : a, n1 = (v: number) => v.toFixed(1).replace("-", "−");
-const pick = (el: HTMLElement, group: string, labels: string[], on: (i: number) => void, start = 0) => buttons(el, labels.map((label, i) => ({ label, pressed: i === start, on: () => on(i) })), group);
+export const say = (c: Pen, s: string, x: number, y: number, o: { size?: number; fill?: string; at?: CanvasTextAlign; bold?: boolean } = {}) => { c.font = `${o.bold === false ? 400 : 600} ${o.size ?? 14}px Archivo, sans-serif`; c.fillStyle = o.fill ?? INK; c.textAlign = o.at ?? "left"; c.fillText(s, x, y); };
+export const box = (c: Pen, x: number, y: number, w: number, h: number, r: number, fill?: string, line?: string, lw = 2) => { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } if (line) { c.strokeStyle = line; c.lineWidth = lw; c.stroke(); } };
+export const ease = (a: number, b: number, dt: number, k = 7) => dt ? a + (b - a) * (1 - Math.exp(-k * dt)) : a, n1 = (v: number) => v.toFixed(1).replace("-", "−");
+export const pick = (el: HTMLElement, group: string, labels: string[], on: (i: number) => void, start = 0) => buttons(el, labels.map((label, i) => ({ label, pressed: i === start, on: () => on(i) })), group);
 
 /** a9dc790: asked for 10, 50 and 100 a second; counted 10.17, 50.17 and 50.00. */
 export function ack(el: HTMLElement) {
