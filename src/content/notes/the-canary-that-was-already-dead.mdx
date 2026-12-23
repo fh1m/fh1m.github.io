@@ -13,7 +13,7 @@ sources:
   - { label: "MAGSAC++ (Barath et al., 2020)", href: "https://arxiv.org/abs/1912.05909" }
 ---
 
-import Bars from "@/components/note/Bars";
+import Explore from "@/components/note/Explore";
 import Fig from "@/components/note/Fig";
 import Pull from "@/components/note/Pull";
 import Stats from "@/components/note/Stats";
@@ -32,11 +32,7 @@ So that’s that. It’s below 15. There was a rule. By the rule, this doesn’t
 
 Now look at what the canary had said *before*.
 
-<Bars title="torpedo_1, which needs 15" rows={[
-  { label: "what it needs", v: 15, tone: "dim" },
-  { label: "before squashing", v: 13, tone: "failure" },
-  { label: "after squashing", v: 12, tone: "failure" },
-]} src="It failed the first one too." />
+<Explore bench="canary" title="Twenty tests, twenty birds" hint="Fifteen keeps a bird on its perch." fallback="torpedo_1 needed 15 matches. It had 13 before squashing and 12 after. The other nineteen tests passed both times." caption="Five clips of video, four moments in each. The number under each bird is how many matches it really got." />
 
 Thirteen.
 
@@ -55,7 +51,7 @@ There were twenty tests. Five clips of video, four moments in each. Same picture
   { v: "5", l: "that got slightly better, somehow" },
 ]} />
 
-“The same nineteen” matters more than the nineteen. If it had lost one and gained a different one, the total would look just as good, and I’d have swapped a thing that works for a thing that works *elsewhere*.
+“The same nineteen” matters more than the nineteen. If it had lost one and gained a different one, the total would look just as good, and I’d have swapped a thing that works for a thing that works *elsewhere*. You can make that happen: slide it to 26, and watch the total not move.
 
 And the five that got better? Rounding doesn’t make you cleverer. There’s some luck in how the matches get counted, and I think that’s what it is. I haven’t proved it. I’m only mentioning it because if they’d all been a bit worse I’d have looked less closely.
 
@@ -63,7 +59,7 @@ And the five that got better? Rounding doesn’t make you cleverer. There’s so
 
 I do keep the numbers now, as well as pass and fail. If something needs 15 and gets 60, you can lose a few. If it gets 16, it’s had a pass, and I wouldn’t lean on it.
 
-It’s fifteen because I said fifteen. That isn’t a law. It’s where I drew the line. And you can have fifteen lovely matches on the wrong thing.
+It’s fifteen because I said fifteen. That isn’t a law. It’s where I drew the line. If I’d said 25, one good test would have died, and I’d have had a very different afternoon. And you can have fifteen lovely matches on the wrong thing.
 
 <Fig src="/media/arati-docs/robosub-torpedo.webp" alt="The torpedo board from RoboSub, with a shark on it and its openings boxed" caption="The canary, more or less." />
 

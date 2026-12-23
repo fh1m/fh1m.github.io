@@ -343,3 +343,7 @@ test.describe("mistakes you can make yourself", () => {
 test("the same trust gives four millimetres or half a kilometre", async ({ page }) => {
   await page.goto("/notes/a-tighter-measurement/"); const x = page.locator(".x").first(); await x.scrollIntoViewIfNeeded(); await x.getByRole("button", { name: "Trust it completely" }).click(); await expect(x.locator(".readout")).toContainText("4 millimetres"); await x.getByRole("button", { name: "It doesn’t" }).click(); await expect(x.locator(".readout")).toContainText("564 metres");
 });
+test("the canary was dead before anything was squashed", async ({ page }) => {
+  await page.goto("/notes/the-canary-that-was-already-dead/"); const x = page.locator(".x").first(), say = x.locator(".readout"); await x.scrollIntoViewIfNeeded(); await expect(say).toContainText("19 of 20"); await x.getByRole("button", { name: "After squashing" }).click(); await expect(say).toContainText("same nineteen");
+  await x.getByRole("slider").fill("25"); await expect(say).toContainText("cost me 1"); await x.getByRole("slider").fill("26"); await expect(say).toContainText("18 before, 18 after"); await expect(say).toContainText("1 fell off and 1 got up");
+});
