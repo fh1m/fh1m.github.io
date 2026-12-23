@@ -7,21 +7,23 @@ export type Job = "body" | "eye" | "brain" | "muscle";
 export const JOBS: Job[] = ["body", "eye", "brain", "muscle"];
 export type Finish = "ivory" | "graphite" | "rubber" | "steel" | "signal" | "clear" | "lens" | "glass" | "board" | "red" | "shell" | "tint";
 /** The blue of everything that moves, or makes something move. Same value as --signal in system.css. */
-export const SIGNAL = "#2453ff";
+export const SIGNAL = "#0a68ff";
+/** The same blue as paint under the lamps. Tone mapping adds red to a bright blue and turns it violet, so the paint starts greener; on screen it lands on hue 210. */
+export const PAINT = "#0077d8";
 const SPEC: Record<Finish, THREE.MeshStandardMaterialParameters> = {
   ivory: { color: "#dfe3ea", roughness: .42, metalness: 0 },
   graphite: { color: "#23272f", roughness: .38, metalness: .35 },
   rubber: { color: "#0d0f13", roughness: .82, metalness: 0 },
   steel: { color: "#b9c0cc", roughness: .26, metalness: .95 },
-  signal: { color: SIGNAL, roughness: .36, metalness: 0 },
+  signal: { color: PAINT, roughness: .36, metalness: 0 },
   clear: { color: "#dfe9ff", roughness: .08, metalness: 0, transparent: true, opacity: .26, depthWrite: false },
   lens: { color: "#05070d", roughness: .06, metalness: .4 },
   glass: { color: "#121826", roughness: .05, metalness: .5 },
-  board: { color: "#17325e", roughness: .5, metalness: .15 },
+  board: { color: "#103a63", roughness: .5, metalness: .15 },
   // Arati's own livery.
   red: { color: "#cf2413", roughness: .34, metalness: 0 },
   shell: { color: "#dcdfe4", roughness: .46, metalness: 0 },
-  tint: { color: "#8fb4e6", roughness: .08, metalness: 0, transparent: true, opacity: .3, depthWrite: false },
+  tint: { color: "#8cc0ea", roughness: .08, metalness: 0, transparent: true, opacity: .3, depthWrite: false },
 };
 const QUIET = new THREE.Color("#12151b");
 const BOTH = new Set<Finish>(["ivory", "graphite", "red", "shell", "steel"]);

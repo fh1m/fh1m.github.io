@@ -1,4 +1,4 @@
-/** Arati: the team's shell hull, straight from the CAD of 22 December 2026 (scripts/pack-arati.mjs). Nothing here is modelled by hand. */
+/** Arati: the team's final hull, straight from the CAD of 22 December 2026 (scripts/pack-arati.mjs). Nothing here is modelled by hand; the colours are ours. */
 import * as THREE from "three";
 import { Dashes, Paint, damp, group, type Finish, type Job, type Machine } from "./kit";
 
@@ -17,27 +17,26 @@ export async function loadHull(paint: Paint, jobOf: (name: string) => Job) {
   return out;
 }
 /** Hub positions in the CAD, millimetres, and which way each one pushes water when it is asked for more. */
-const HUBS = { axial: [0, 0, 323.3], vs: [0, 7.4, 258.6], vb: [0, 7.4, -260.4], ls: [7.9, 0, 174], lb: [7.9, 0, -175.9], rl: [-120.1, 11.9, 2], rr: [120.2, 11.9, 2] } as const;
-const jobOf = (n: string): Job => n === "window" ? "eye" : /^(lid|inside|ends)$/.test(n) ? "brain" : /^[tp]-/.test(n) ? "muscle" : "body";
+const HUBS = { axial: [0, 0, 326.5], vs: [0, 4.2, 258.2], vb: [0, 4.2, -260.8], ls: [4.6, -1.1, 177.1], lb: [4.6, -1.1, -176], rl: [-116.4, 2.2, 1.1], rr: [118.8, 2.2, 1.1] } as const;
+const jobOf = (n: string): Job => n === "nose" ? "eye" : /^(box|inside)$/.test(n) ? "brain" : /^[tp]-/.test(n) ? "muscle" : "body";
 
 export async function arati(paint: Paint): Promise<Machine> {
   const bin = await loadHull(paint, jobOf), root = group(), sway = group(root, [0, 1.22, 0]);
   const at = ([x, y, z]: readonly number[]): [number, number, number] => [-z * K, y * K, x * K];
   const parts: Machine["parts"] = [], put = (name: string, job: Job, to: [number, number, number], when?: Job[]) => { const g = group(sway); g.add(bin[name]); parts.push({ g, job, to, when }); return g; };
-  put("bow", "body", [.8, 0, 0], ["muscle"]); put("stern", "body", [-.8, 0, 0], ["muscle"]);
-  for (const [k, y, z] of [["ru", .1, 1.15], ["rd", -.22, .75], ["lu", .1, -1.15], ["ld", -.22, -.75]] as const) put("shell-" + k, "body", [0, y, z], ["brain", "muscle"]);
-  put("skids", "body", [0, -.25, 0], ["muscle"]); put("window", "eye", [.4, 0, 0]);
-  put("lid", "brain", [0, 1.35, 0]); put("inside", "brain", [0, .72, 0]); put("ends", "brain", [0, 0, 0]);
+  put("hull", "body", [0, 0, 0]); put("frames", "body", [0, 0, 0]); put("belly", "body", [0, -.3, 0], ["muscle"]); put("nose", "eye", [.7, 0, 0]);
+  put("wing-l", "body", [0, 0, -.95], ["brain", "muscle"]); put("wing-r", "body", [0, 0, .95], ["brain", "muscle"]);
+  put("box", "brain", [0, 1.4, 0]); put("inside", "brain", [0, .72, 0]);
   // Each propeller hangs on its own hub so it can turn; the duct and motor it belongs to travel with it.
   const spin: Record<string, { g: THREE.Group; axis: THREE.Vector3; v: number }> = {}, dashes = new Dashes(paint.get("signal", "muscle"), 7 * 9);
-  const TO: Record<string, [number, number, number]> = { axial: [-.25, 0, 0], vs: [0, .5, 0], vb: [0, .5, 0], ls: [0, 0, 0], lb: [0, 0, 0], rl: [0, .1, -.3], rr: [0, .1, .3] };
+  const TO: Record<string, [number, number, number]> = { axial: [-.55, 0, 0], vs: [0, .8, 0], vb: [0, .8, 0], ls: [0, 0, .8], lb: [0, 0, -.8], rl: [0, .45, -.95], rr: [0, .45, .95] };
   const home: Record<string, THREE.Group> = {};
   for (const [k, h] of Object.entries(HUBS)) { const g = home[k] = put("t-" + k, "muscle", TO[k]), hub = group(g, at(h)), blades = bin["p-" + k]; blades.position.set(...at(h)).negate(); hub.add(blades); spin[k] = { g: hub, axis: new THREE.Vector3(...(k === "axial" ? [1, 0, 0] : k[0] === "l" ? [0, 0, 1] : [0, 1, 0]) as [number, number, number]), v: 0 }; }
   sway.add(dashes.mesh);
 
   let shove = 0, vs = 0, dive = 0, demo = "", left = 0; const from = new THREE.Vector3(), dir = new THREE.Vector3();
   return {
-    root, paint, tall: 1.9, foot: [3.9, 2.2], parts,
+    root, paint, tall: 1.9, foot: [3.9, 2.4], parts,
     move({ x, y, t, dt, still }) {
       vs += (-shove * 34 - vs * 3.2) * dt; shove += vs * dt; dive = damp(dive, 0, 1.6, dt);
       // One pushes, two steer, two hold depth, two keep it level. Positive is the direction the water leaves.

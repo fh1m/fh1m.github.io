@@ -115,7 +115,7 @@ const benches: Record<string, [string, string, string]> = {
   pareidolia: ["haar", "The nine features a 2001 face detector checks first", "hover a feature"],
   "green-at-depth": ["colour-depth", "Sink a colour card through water", "drag the depth"],
   duburi: ["robosub", "Where the RoboSub points came from", "pick a year, hover a task"],
-  arati: ["hull", "Arati’s shell hull, from our CAD of 22 December 2026", "Pull it apart. Drag to turn it."],
+  arati: ["hull", "Arati’s final hull, from our CAD of 22 December 2026", "Pull it apart. Drag to turn it."],
   tools: ["query", "The start page's query grammar", "type a query"],
 };
 /** One line per track, in the voice, and the one number that matters. Every claim is sourced above or in the notes. */

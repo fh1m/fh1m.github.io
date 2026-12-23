@@ -4,22 +4,22 @@
  * Each signal keeps one meaning across prose, diagrams and data.
  */
 export const siteTheme = {
-  "--page": "#06080d",
-  "--surface": "#0a0d14",
-  "--raised": "#141924",
-  "--line": "#222a3a",
-  "--line-2": "#38435a",
-  "--ink-hi": "#eef1f7",
-  "--ink": "#d5dae4",
-  "--chalk": "#eef1f7",
-  "--dim": "#a7afbd",
-  "--faint": "#7d8696",
+  "--page": "#04080d",
+  "--surface": "#070d14",
+  "--raised": "#101a25",
+  "--line": "#1c2b3b",
+  "--line-2": "#31475c",
+  "--ink-hi": "#edf3f8",
+  "--ink": "#d3dde6",
+  "--chalk": "#edf3f8",
+  "--dim": "#a2b1c0",
+  "--faint": "#778a9c",
   "--medium": "#7fc4d6",   // water, the medium
   "--measured": "#a9c99a", // measured truth
   "--estimate": "#d8b46a", // estimate, caution
   "--failure": "#ff7a6e",  // failure, disturbance
-  "--accent": "#7d9dff",   // the signal
-  "--me": "#7d9dff",       // the author's own input in a diagram
+  "--accent": "#6cb0ff",   // the signal
+  "--me": "#6cb0ff",       // the author's own input in a diagram
   "--time": "#a99bd6",     // a second series where time is the subject
 } as const;
 

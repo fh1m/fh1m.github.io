@@ -3,6 +3,7 @@ import ProofList from "@/components/ProofList";
 import { Media } from "@/components/Media";
 import Picto from "@/components/Picto";
 import Cable from "@/components/Cable";
+import Heartbeat from "@/components/Heartbeat";
 import { proof } from "@/data/home";
 import { person } from "@/data/facts";
 import { noteBySlug } from "@/lib/notes";
@@ -40,12 +41,14 @@ export default function Home() {
         <Media src="/media/archive/fahim-portrait.webp" alt="Fahim on a cliff path by the sea, squinting and grinning into the wind" caption="Me, losing to the wind." max={440} />
         <div className="person-words">
           <p>I like robots because they won’t take my word for it. Either it holds depth or it’s at the bottom of the pool.</p>
-          <p>Rakibul Islam and I started <a href="https://github.com/Compasless">Compasless</a> to build ours in public. Rakibul leads the board and its firmware. I write what the robot sees and what it decides.</p>
+          <p>Rakibul Islam and I started <a href="https://github.com/Compasless">Compasless</a> to build ours in public. Rakibul leads the board and its firmware. I write what the robot sees and what it decides. Between us, <a href="/work/arati/#chain-h">every layer from the camera to the propeller</a>.</p>
           <p>Along the way I found Rick Rubin, Anthony Bourdain and George Hotz online. They have no idea. I still work like someone who watched too much of all three.</p>
-          <p className="go"><a href="/story/">The long version</a></p>
+          <p className="go"><a href="/story/">The long version</a><a href="/story/#ma">Who it’s for</a></p>
         </div>
         <Media src="/media/e-bhapa/bhapa.webp" alt="Bhapa, a ginger and white cat, wearing her university ID card" caption="Bhapa, campus cat. She has her own university ID. E-Bhapa is named after her and has fewer skills." max={300} />
       </section>
+
+      <Heartbeat />
 
       <Cable run="back" />
       <section className="reads" aria-labelledby="reads-h">

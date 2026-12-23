@@ -14,6 +14,7 @@ A workbench in a dark room. A remote control, a cable, a turntable, and the mach
 ## Tokens (`src/styles/system.css`)
 
 - **Room:** `--room` is `#000`, so an OLED screen turns those pixels off. `--panel` and `--key` are blue-black, for things with a surface. `--ink-1/2/3`, `--edge`.
+- **Signal blue:** `--signal` `#0a68ff` fills, `--signal-ink` `#6cb0ff` is for words. Under the 3D lamps the paint is `PAINT` `#0077d8` (`src/bench/kit.ts`): tone mapping adds red to a bright blue and makes it violet. Judge it by the rendered pixels (hue 205 to 220), not the hex.
 - **Type:** Archivo, one variable file. `--t-s` to `--t-3xl`. Large is heavy and tight, small is medium and open. Width is a material too: names stretch when selected. The big name on the home page only ever moves by transform, because stretching letters that size every frame costs more than the 3D does. Anek Bangla for Bangla (a subset: a new word may need new glyphs). Obel Mono for code only.
 - **Space:** `--gut` at the edges, `--gap` between columns, `--air` between sections.
 - **Motion:** `--click` for things with detents, `--lift` for things that rise into place, `--slide` for the rest.
@@ -36,3 +37,9 @@ A workbench in a dark room. A remote control, a cable, a turntable, and the mach
 **Add a picture.** `<Media src alt caption max />`. It reads the file's real size and will not exceed it. Credit it in `public/media/CREDITS.md`.
 
 **Add a project.** `src/data/elements.ts` and `project-context.ts`. If its slug is on the bench it opens with the machine, otherwise with its pictogram. Work, the shelf order and the next link follow from the data.
+
+## Pieces added on 23 December 2026
+- `Heartbeat` (home): his line about heartbeats as something to try. `Chain` + `src/data/chain.ts` (Arati page): camera to propeller; each step names who did it and links to proof. Add a layer by adding a row.
+- Story chapters now show everything in `src/data/story.ts`: Bangla name, one thing to play with (`benches[0]`), who was here before (`heritage`), and films (`film` on a media row). It ends with Ma.
+- `public/fonts/anek-bangla.woff2` carries every Bangla letter. Don't subset it to the words in use: new words then fall back to another face, letter by letter.
+- The render loop never lets more than two pictures queue on the graphics chip (`busy` in `stage.ts`). Without that, a busy chip froze the page for 300 to 700 ms at a time.

@@ -4,7 +4,7 @@ export interface BenchItem { id: Name; slug: string; picto: string; name: string
 export const bench: BenchItem[] = [
   { id: "e-bhapa", slug: "e-bhapa", picto: "e-bhapa", name: "E-Bhapa", bn: "ই-ভাপা", what: "My one-night robot, 2024", note: "On the real one the head doesn’t turn. The last servo had burnt out.",
     see: "One ultrasonic sensor. It knows how far away the wall is and nothing else about the world.", decide: "An Arduino. I asked it for −255 and the motor library heard 1.", move: "Four cheap hobby motors. Superb at going forwards." },
-  { id: "arati", slug: "arati", picto: "arati", name: "Arati", bn: "আরতি", what: "Underwater robot, with Rakibul Islam", note: "Our real CAD from 22 December, part for part. The one that swam had no white shell yet.",
+  { id: "arati", slug: "arati", picto: "arati", name: "Arati", bn: "আরতি", what: "Underwater robot, with Rakibul Islam", note: "Our final CAD, part for part. The one that swam is the hull before it.",
     see: "There’s a camera, but it didn’t steer December’s runs. Depth, heading and a clock did.", decide: "A Raspberry Pi says where to go. A separate board keeps it level, 500 times a second.", move: "Seven thrusters. One pushes, two steer, two hold depth and two keep it level." },
   { id: "arm", slug: "mongol-tori", picto: "mongol-tori", name: "Typing arm", what: "For a Mars rover contest, 2025", note: "Real link lengths, real geometry. Try typing.",
     see: "A camera finds each key and reads its label. Finding a key and pressing it are two different jobs.", decide: "Two links, 15.5 and 14 inches, and the trigonometry to put the end of them on a letter.", move: "A threaded rod for a fingertip. Not elegant. Keys don’t mind." },

@@ -175,3 +175,38 @@ test("each GitHub number states its window and links to its own source", async (
   await expect(rows.nth(1)).toContainText(n(g.commitsLastYear)); await expect(rows.nth(1).locator("a")).toHaveAttribute("href", /github-stats\.mjs$/);
   await expect(rows.nth(2)).toContainText(n(g.trail.commits)); await expect(rows.nth(2)).toContainText(`${g.trail.days} days to`); await expect(rows.nth(2).locator("a")).toHaveAttribute("href", /evidence\.md$/);
 });
+
+test("camera to propeller: every layer names its person and its proof", async ({ page }) => {
+  await page.goto("/work/arati/");
+  const tabs = page.locator(".chain [role=tab]"), panel = page.locator("#chain-panel");
+  await tabs.first().scrollIntoViewIfNeeded(); await tabs.first().click();
+  await expect(tabs).toHaveCount(7);
+  const seen = new Set<string>();
+  for (let i = 0; i < 7; i++) {
+    await expect(tabs.nth(i)).toHaveAttribute("aria-selected", "true");
+    await expect(panel).toContainText(/Rakibul|Me|contribute/);
+    await expect(panel.locator("a")).toHaveAttribute("href", /^(\/notes\/|https:\/\/github\.com\/Compasless\/)/);
+    seen.add(await panel.innerText()); await page.keyboard.press("ArrowRight");
+  }
+  expect(seen.size).toBe(7);
+  await expect(tabs.first()).toBeFocused();
+});
+
+test("the propeller comes off and the heartbeat doesn't notice", async ({ page }) => {
+  await page.goto("/");
+  const beat = page.locator(".beat"), b = beat.getByRole("button");
+  await b.scrollIntoViewIfNeeded(); await b.click();
+  await expect(beat).toContainText("Still fine."); await expect(b).toHaveText("Put the propeller back");
+  await b.click(); await expect(beat).not.toContainText("Still fine.");
+});
+
+test("the story ends with Ma, in one typeface", async ({ page }) => {
+  await page.goto("/story/#ma");
+  const h = page.locator("#ma-h"); await expect(h).toHaveAttribute("lang", "bn"); await expect(h).toContainText("সে গল্পটা তোমার।");
+  await page.evaluate(() => document.fonts.ready);
+  // Ask the browser what it really drew with: one missing letter shows up as a second font.
+  const cdp = await page.context().newCDPSession(page); await cdp.send("DOM.enable"); await cdp.send("CSS.enable");
+  const { root } = await cdp.send("DOM.getDocument"), { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector: "#ma-h" });
+  const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
+  expect(fonts.filter((f) => !f.isCustomFont).map((f) => f.familyName)).toEqual([]);
+});

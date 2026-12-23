@@ -1,23 +1,23 @@
 /*
  * The system.
  * Room:   #000, so an OLED screen switches those pixels off and the machines stand in real dark. Panels are blue-black.
- * Signal: a deep blue (--signal), with a lighter step (--signal-ink) wherever it has to be read as text. It marks what moves or what makes something move. Never decoration.
+ * Signal: a clear blue, hue 217 with no violet in it (--signal), with a lighter step (--signal-ink) wherever it has to be read as text. It marks what moves or what makes something move. Never decoration.
  * Type:   Archivo, one variable file. Big is tight and heavy, small is open and medium. Bangla is Anek Bangla. Code is Obel Mono.
  * Motion: --click for things with detents, --lift for things that rise into place, --slide for everything else.
  * Images: plates only (components/Media.tsx): whole, captioned, never above their own pixels, never under type.
  */
 @font-face { font-family: "Archivo"; src: url("/fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
-@font-face { font-family: "Anek Bangla"; src: url("/fonts/anek-bangla.woff2") format("woff2"); font-display: swap; unicode-range: U+0980-09FF, U+200C-200D, U+25CC; }
+@font-face { font-family: "Anek Bangla"; src: url("/fonts/anek-bangla.woff2") format("woff2"); font-display: swap; unicode-range: U+0964-0965, U+0980-09FF, U+200C-200D, U+25CC; }
 @font-face { font-family: "Obel Mono"; src: url("/fonts/obelmono.woff2") format("woff2"); font-display: swap; }
 :root {
   color-scheme: dark;
-  --room: #000; --ink-1: #eef1f7; --ink-2: #a7afbd; --ink-3: #7d8696; --edge: #c9d6ff26; --signal: #2453ff; --signal-ink: #7d9dff; --on-signal: #fff; --panel: #0a0d14; --key: #161b26;
-  --t-s: .9375rem; --t-m: 1.0625rem; --t-l: clamp(1.25rem, 1rem + .6vw, 1.625rem); --t-xl: clamp(1.625rem, 1.1rem + 1.35vw, 2.5rem); --t-2xl: clamp(2.25rem, 1rem + 3vw, 4.25rem); --t-3xl: clamp(3.5rem, 8vw, 8.5rem);
+  --room: #000; --ink-1: #edf3f8; --ink-2: #a2b1c0; --ink-3: #778a9c; --edge: #c4dcf526; --signal: #0a68ff; --signal-ink: #6cb0ff; --on-signal: #fff; --panel: #070d14; --key: #121e2a;
+  --t-s: .9rem; --t-m: 1rem; --t-l: clamp(1.125rem, 1rem + .35vw, 1.375rem); --t-xl: clamp(1.5rem, 1.1rem + .95vw, 2.05rem); --t-2xl: clamp(2rem, 1.1rem + 2vw, 3.2rem); --t-3xl: clamp(3rem, 5.8vw, 6.25rem);
   --gut: clamp(1.25rem, 2.8vw, 3.5rem); --gap: clamp(1rem, 1.7vw, 2rem); --air: clamp(4.5rem, 7.5vw, 8.5rem);
   --click: cubic-bezier(.3, 1.9, .45, 1); --lift: cubic-bezier(.16, 1.12, .3, 1); --slide: cubic-bezier(.65, 0, .15, 1);
   --sans: "Archivo", "Anek Bangla", "Helvetica Neue", Arial, sans-serif; --mono: "Obel Mono", ui-monospace, monospace;
   /* Names the diagrams in src/explore and src/benches draw with. */
-  --ground: var(--room); --paper: var(--ink-1); --soft: var(--ink-2); --quiet: var(--ink-3); --rule: var(--edge); --rule-2: #c9d6ff45; --red: var(--signal); --red-ink: #ff8a70; --bg: #06080d; --page: #06080d; --surface: #0a0d14; --raised: #141924; --line: #222a3a; --line-2: #38435a; --ink: #d5dae4; --ink-hi: var(--ink-1); --dim: var(--ink-2); --faint: var(--ink-3);
+  --ground: var(--room); --paper: var(--ink-1); --soft: var(--ink-2); --quiet: var(--ink-3); --rule: var(--edge); --rule-2: #c4dcf545; --red: var(--signal); --red-ink: #ff8a70; --bg: #04080d; --page: #04080d; --surface: #070d14; --raised: #101a25; --line: #1c2b3b; --line-2: #31475c; --ink: #d3dde6; --ink-hi: var(--ink-1); --dim: var(--ink-2); --faint: var(--ink-3);
   --medium: #7fc4d6; --measured: #a9cfa0; --estimate: var(--signal-ink); --failure: #ff8a70; --accent: var(--signal-ink); --action: var(--ink-1); --black: #000; --display: var(--sans); --instrument: var(--medium); --s-1: 1rem; --s0: var(--t-m); --f-xs: 1rem; --f-s: var(--t-s); --f-m: var(--t-m); --f-l: var(--t-l); --f-xl: var(--t-xl);
 }
 @view-transition { navigation: auto; }
@@ -51,13 +51,13 @@ a { color: inherit; text-decoration-color: var(--ink-3); text-decoration-thickne
 .bar-me { margin-right: auto; display: flex; align-items: center; gap: .8rem; } .bar-me .mark { width: 2.7rem; } .bar-me span { opacity: 0; translate: -.5rem 0; transition: .3s var(--slide); }
 .bar[data-lifted] { background: #000; } .bar[data-lifted] .bar-me span, .bar-me:focus-visible span, body:not(:has(.bench)) .bar-me span { opacity: 1; translate: 0 0; }
 .bar[data-away] { translate: 0 -105%; } .bar:focus-within { translate: 0 0; }
-.mark { --lx: 0px; --ly: 0px; overflow: hidden; border-radius: 9%; } .mark-well { fill: #000; } .mark-eye { fill: #3d6bff; translate: var(--lx) var(--ly); transition: translate .18s ease-out; } .mark-lid { fill: currentColor; transform: translateY(-46px); animation: lid 6.5s infinite; } .mark[data-shut] .mark-lid { animation: none; transform: none; transition: transform .5s var(--slide); }
+.mark { --lx: 0px; --ly: 0px; overflow: hidden; border-radius: 9%; } .mark-well { fill: #000; } .mark-eye { fill: #2f86ff; translate: var(--lx) var(--ly); transition: translate .18s ease-out; } .mark-lid { fill: currentColor; transform: translateY(-46px); animation: lid 6.5s infinite; } .mark[data-shut] .mark-lid { animation: none; transform: none; transition: transform .5s var(--slide); }
 @keyframes lid { 0%, 93%, 100% { transform: translateY(-46px); } 95.5%, 96.5% { transform: none; } }
 
 /* Things you press. They have travel. */
 .push, .lever { appearance: none; border: 0; background: none; color: inherit; font: 620 var(--t-m)/1.1 var(--sans); display: inline-flex; align-items: center; gap: 1rem; padding: 0; min-height: 3.25rem; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; text-align: left; }
-.push i { flex: none; width: 3.1rem; height: 3.1rem; border-radius: 50%; background: radial-gradient(circle at 50% 38%, #5b80ff, #2453ff 55%, #1a40d0); box-shadow: 0 .36rem 0 #0f2580, 0 .42rem 0 .26rem #1b2130; translate: 0 -.2rem; transition: translate .25s var(--click), box-shadow .25s var(--click); } .push:active i, [data-frozen] .push i { translate: 0 .14rem; box-shadow: 0 .06rem 0 #0f2580, 0 .12rem 0 .26rem #1b2130; transition-duration: .06s; }
-.lever i, .switch i { flex: none; position: relative; width: 3.7rem; height: 2rem; border-radius: 1rem; background: #0f131c; box-shadow: inset 0 0 0 1px #c9d6ff2e, inset 0 .25rem .5rem #000; } .lever i::after, .switch i::after { content: ""; position: absolute; left: .22rem; top: .22rem; width: 1.56rem; height: 1.56rem; border-radius: 50%; background: linear-gradient(#f7f9ff, #b6bfd0); box-shadow: 0 .2rem .35rem #000a; transition: translate .4s var(--click), background .2s; } .lever[aria-pressed="true"] i::after, .switch[aria-checked="true"] i::after { translate: 1.7rem 0; background: linear-gradient(#5b80ff, #2453ff); }
+.push i { flex: none; width: 3.1rem; height: 3.1rem; border-radius: 50%; background: radial-gradient(circle at 50% 38%, #4a97ff, #0a68ff 55%, #0850c8); box-shadow: 0 .36rem 0 #063a94, 0 .42rem 0 .26rem #14202c; translate: 0 -.2rem; transition: translate .25s var(--click), box-shadow .25s var(--click); } .push:active i, [data-frozen] .push i { translate: 0 .14rem; box-shadow: 0 .06rem 0 #063a94, 0 .12rem 0 .26rem #14202c; transition-duration: .06s; }
+.lever i, .switch i { flex: none; position: relative; width: 3.7rem; height: 2rem; border-radius: 1rem; background: #0f131c; box-shadow: inset 0 0 0 1px #c4dcf52e, inset 0 .25rem .5rem #000; } .lever i::after, .switch i::after { content: ""; position: absolute; left: .22rem; top: .22rem; width: 1.56rem; height: 1.56rem; border-radius: 50%; background: linear-gradient(#f4f9fd, #b6bfd0); box-shadow: 0 .2rem .35rem #000a; transition: translate .4s var(--click), background .2s; } .lever[aria-pressed="true"] i::after, .switch[aria-checked="true"] i::after { translate: 1.7rem 0; background: linear-gradient(#4a97ff, #0a68ff); }
 .switch { appearance: none; border: 0; background: none; color: inherit; font: 620 var(--t-m)/1.1 var(--sans); display: inline-flex; align-items: center; gap: 1rem; padding: .5rem 0; cursor: pointer; }
 
 /* Plates */
@@ -66,12 +66,12 @@ a { color: inherit; text-decoration-color: var(--ink-3); text-decoration-thickne
 .rise { animation: rise .46s var(--lift) both; } @keyframes rise { from { clip-path: inset(0 0 100%); translate: 0 45%; } to { clip-path: inset(0 0 -20%); translate: 0 0; } }
 
 /* Footer */
-.foot { padding: var(--air) var(--gut) 2.5rem; display: grid; gap: 2rem; } .foot h2 { max-width: 9em; } .foot-mail { font-size: clamp(1.4rem, 3.6vw, 4rem); font-weight: 560; letter-spacing: -.033em; line-height: 1.1; text-decoration-thickness: .05em; justify-self: start; overflow-wrap: anywhere; }
+.foot { padding: var(--air) var(--gut) 2.5rem; display: grid; gap: 2rem; } .foot h2 { max-width: 9em; } .foot-mail { font-size: clamp(1.3rem, 2.5vw, 2.6rem); font-weight: 560; letter-spacing: -.033em; line-height: 1.1; text-decoration-thickness: .05em; justify-self: start; overflow-wrap: anywhere; }
 .off { display: flex; align-items: center; gap: 2rem; margin-top: 4rem; } .off-face { width: clamp(7rem, 11vw, 11rem); } .foot-base { color: var(--ink-2); font-size: var(--t-s); }
 html[data-off] body > *:not(.foot) { opacity: .06; } body > * { transition: opacity .6s; } html[data-off] .foot > *:not(.off, .foot-mail) { opacity: .12; } .foot > * { transition: opacity .6s; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; transition-duration: .01ms !important; } }
 @media print {
-  :root { --room: #fff; --signal-ink: #1a40d0; --ink-1: #111; --ink-2: #444; --edge: #0003; color-scheme: light; --sans: "Liberation Sans", Arial, sans-serif; }
+  :root { --room: #fff; --signal-ink: #0850c8; --ink-1: #111; --ink-2: #444; --edge: #0003; color-scheme: light; --sans: "Liberation Sans", Arial, sans-serif; }
   body { font-size: 10pt; line-height: 1.38; } .bar, .foot, .skip, .noprint { display: none !important; }
 }

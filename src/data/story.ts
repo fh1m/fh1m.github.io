@@ -7,7 +7,7 @@ import { hailoSharing, aratiWater } from "./facts";
 
 export type Domain = "water" | "air" | "ground" | "sight" | "time" | "workshop";
 
-export interface Media { src: string; alt: string; caption: string; tier: "Own" | "Bench" | "Sim" | "Team" | "Doc" | "Water" | "CAD" | "Replay"; wide?: boolean }
+export interface Media { src: string; alt: string; caption: string; tier: "Own" | "Bench" | "Sim" | "Team" | "Doc" | "Water" | "CAD" | "Replay"; wide?: boolean; film?: string }
 export interface Split { me: string; team?: string; others?: string }
 export interface Chapter {
   id: string;
@@ -69,6 +69,7 @@ export const chapters: Chapter[] = [
       others: "AIUB's research centre hosted the work.",
     },
     media: [
+      { film: "engine-test", src: "/media/archive/engine-test.webp", alt: "A hybrid rocket engine firing on a test stand at night", caption: "AERD’s hybrid engine on the test stand. The team’s engine, not mine; I worked on where the rocket goes after this part.", tier: "Team" },
       { src: "/media/aerd/cover.webp", alt: "The AERD team outdoors in front of a white weather balloon and a launch banner", caption: "AERD on balloon-launch day.", tier: "Team" },
       { src: "/media/aerd/mou-03.webp", alt: "Eight people shaking hands over a signed AIUB and AERD agreement", caption: "The AIUB × AERD agreement: a student team turning into a programme.", tier: "Team" },
     ],
@@ -157,6 +158,9 @@ export const chapters: Chapter[] = [
       team: "The vehicles, mechanics, electronics and the control and mission code that flew them; the 2025 Entrepreneurship award.",
     },
     media: [
+      { src: "/media/archive/duburi-dry-land.webp", alt: "A Duburi vehicle on a beach: a black octagonal hull with a round camera port, red latches and six visible thrusters", caption: "Duburi 4.2, nearer the sea than it was designed for. Built by the team.", tier: "Team" },
+      { film: "heading-lock", src: "/media/archive/heading-lock.webp", alt: "A Duburi vehicle holding its heading in a pool", caption: "The first time it held a heading. Undated, but I kept the file name.", tier: "Water" },
+      { src: "/media/duburi/team-pool.webp", alt: "About forty people in matching navy shirts beside a diving pool, with two underwater robots in front", caption: "This many people, two robots. Photo: BRACU Duburi.", tier: "Team" },
       { src: "/media/duburi26/tent-laptops.webp", alt: "The Duburi team working at laptops under the competition tent", caption: "Between runs. The result table doesn't show this part. Photo: BRACU Duburi.", tier: "Team", wide: true },
       { src: "/media/archive/dubomini-cutaway.webp", alt: "Dubomini CAD render with internal electronics visible through its lid", caption: "Dubomini, from the team's design archive. A render, not a photograph. Mechanical design credit: BRACU Duburi.", tier: "Team" },
       { src: "/media/archive/duburi-pool-03.webp", alt: "The Duburi vehicle in a swimming pool during a test", caption: "Pool work from the supplied campaign archive.", tier: "Water" },
@@ -186,13 +190,13 @@ export const chapters: Chapter[] = [
       "Arati is named for Arati of Satyajit Ray's <i>Mahanagar</i>, who carries the same resignation letter to work twice; the second time, the decision is hers (<a href=\"https://compasless.github.io/arati_ws/why-arati.html\">why Arati</a>). It's a Compasless ROS 2 autonomy stack for underwater vehicles: perception on a Hailo-8, a right-invariant EKF, and a mission language with explicit vision refusals, over MAVLink to a control board configured for a 500 Hz loop on a dedicated core. Rakibul Islam leads the board and its firmware (<a href=\"https://github.com/Compasless/srot-control-board\">SROT, Hengla</a>); my commits there are depth, turn and position-hold control and the board's telemetry.",
       `In December we went from Bondor on ropes to untethered missions. On the video night, five runs of the route completed. The <a href="${aratiWater.href}">pool story and submitted SAUVC film</a> show what the control path earned, without counting the earlier Hailo-8 bench as water evidence.`,
       `A ${hailoSharing.durationS} s repeated-frame bench (${hailoSharing.date}) held two ${hailoSharing.requestedDetectorHz} Hz detector workers alongside ${hailoSharing.requestedXfeatHz} Hz XFeat on one Hailo-8. This measures inference-call sharing, not live ROS throughput or water performance.`,
-      "The hull below is our CAD from 22 December 2026, with a white shell the hull in the pool video didn’t have yet. Both have seven thrusters.",
+      "The hull below is our final CAD, from 22 December 2026. The one in the pool video came before it. Both have seven thrusters.",
     ],
     split: { me: "Autonomy, Hengla depth and movement work, power telemetry, and operator tooling.", others: "Rakibul Islam led the vehicle hardware and the SROT platform, including Hengla and Bondor." },
     media: [
       { src: aratiWater.image, alt: aratiWater.imageAlt, caption: "In the water on 18 December 2026. The pre-qualification route used depth, heading and time, not visual guidance.", tier: "Water", wide: true },
       { src: "/media/arati/perception-preview.webp", alt: "Recorded Mirpur pool footage with a later detector overlay around a gate", caption: "Recorded in Mirpur in 2025, replayed through the detector. The displayed score is not an accuracy evaluation or an in-water Arati trial.", tier: "Replay" },
-      { src: "/media/arati-docs/arati-iso.webp", alt: "Arati’s shell hull in CAD: red nose and tail, a wide shell between them", caption: "The shell hull, from the team’s CAD of 22 December 2026. A drawing, not a tested vehicle.", tier: "CAD" },
+      { src: "/media/arati-docs/arati-iso.webp", alt: "Arati’s final hull in CAD: a long red body with two swept white wings", caption: "The final hull, from the team’s CAD of 22 December 2026. A drawing, not a tested vehicle.", tier: "CAD" },
       { src: "/media/lab/latency-verdict.webp", alt: "Archived camera latency report with a sensor-limit verdict", caption: "An earlier bench report. Later source entries change capture-rate advice and timestamp boundaries; its printed verdict is not a permanent system limit.", tier: "Doc" },
     ],
     benches: [{ key: "hull", title: "Take the hull apart" }],

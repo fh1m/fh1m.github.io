@@ -3,7 +3,7 @@
  * No page knowledge lives here. Pages tell it which machine, how open, and where on screen to stand (see Shot).
  */
 import * as THREE from "three";
-import { Paint, Build, SIGNAL, JOBS, box, damp, group, rod, turned, type Job, type Machine } from "./kit";
+import { Paint, Build, PAINT, SIGNAL, JOBS, box, damp, group, rod, turned, type Job, type Machine } from "./kit";
 import { makeRemote } from "./remote";
 import { eBhapa } from "./ebhapa";
 import { arm } from "./arm";
@@ -32,7 +32,7 @@ export function mountStage(el: HTMLElement, first: Name, ev: StageEvents = {}): 
   r.shadowMap.autoUpdate = false; let dpr = Math.min(devicePixelRatio || 1, 1.5); r.setPixelRatio(dpr);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 1, 60); const env = studio(r); scene.environment = env.texture; scene.environmentIntensity = .75;
   const key = new THREE.DirectionalLight("#f6f8ff", 3.3); key.position.set(-4.5, 8.5, 3.2); key.castShadow = true; key.shadow.mapSize.set(1536, 1536); key.shadow.radius = 4; key.shadow.bias = -.0004; key.shadow.normalBias = .025; Object.assign(key.shadow.camera, { left: -5.4, right: 3.2, top: 4, bottom: -3.6, near: 2, far: 18 }); scene.add(key);
-  const rim = new THREE.DirectionalLight("#6d92ff", 3.6); rim.position.set(5, 3.5, -6); scene.add(rim);
+  const rim = new THREE.DirectionalLight("#5aaaf5", 3.6); rim.position.set(5, 3.5, -6); scene.add(rim);
 
   // Table: a pool of light that runs out before the page does. It is solid, because it is also what hides a machine waiting underneath.
   const fade = document.createElement("canvas"); fade.width = fade.height = 256; { const c = fade.getContext("2d")!, g = c.createRadialGradient(128, 128, 8, 128, 128, 128); g.addColorStop(0, "#1b202b"); g.addColorStop(.35, "#11151d"); g.addColorStop(.7, "#05070a"); g.addColorStop(1, "#000"); c.fillStyle = "#000"; c.fillRect(0, 0, 256, 256); c.fillStyle = g; c.fillRect(0, 0, 256, 256); } const pool = new THREE.CanvasTexture(fade); pool.colorSpace = THREE.SRGBColorSpace;
@@ -45,7 +45,7 @@ export function mountStage(el: HTMLElement, first: Name, ev: StageEvents = {}): 
   const rig = group(scene), remote = makeRemote(fixed); remote.root.position.set(-3.05, 0, 1.15); remote.root.rotation.set(.0, .3, 0); rig.add(remote.root);
   const curve = new THREE.CatmullRomCurve3([[-2.35, .3, .28], [-2.2, .22, -.15], [-2.3, .05, -.75], [-3.0, .045, -1.35], [-2.75, .045, -1.95], [-2.0, .05, -1.7], [-1.75, .06, -1.1], [-1.72, .07, -.85]].map((p) => new THREE.Vector3(...p as [number, number, number])), false, "centripetal");
   // The cable carries what your hand does: light runs down it as fast as the stick is pushed, and stops when you let go.
-  const wireMat = new THREE.MeshStandardMaterial({ color: SIGNAL, roughness: .36 }), pulse = { at: { value: 0 }, on: { value: 0 } };
+  const wireMat = new THREE.MeshStandardMaterial({ color: PAINT, roughness: .36 }), pulse = { at: { value: 0 }, on: { value: 0 } };
   wireMat.onBeforeCompile = (sh) => { sh.uniforms.uAt = pulse.at; sh.uniforms.uOn = pulse.on; sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vRun;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvRun = uv.x;"); sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vRun; uniform float uAt; uniform float uOn;").replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\nfloat run = fract(vRun * 3. - uAt); totalEmissiveRadiance += vec3(.62, .76, 1.) * smoothstep(.72, .9, run) * smoothstep(1., .96, run) * uOn;"); };
   wireMat.defines = { USE_UV: "" };
   const cable = new THREE.Mesh(new THREE.TubeGeometry(curve, 160, .042, 12), wireMat); cable.castShadow = cable.receiveShadow = true; rig.add(cable);
@@ -87,21 +87,25 @@ export function mountStage(el: HTMLElement, first: Name, ev: StageEvents = {}): 
   const ease = (dt: number, now = false) => { const k = now ? 1 : 1 - Math.exp(-7 * dt); for (const p of SK) shot[p] += (goal[p] - shot[p]) * k; for (const j of JOBS) { shot.open[j] += (goal.open[j] - shot.open[j]) * k; shot.hush[j] += (goal.hush[j] - shot.hush[j]) * k; } };
   const draw = () => { frame(); rig.visible = shot.remote > .02; rig.position.x = -(1 - shot.remote) * 7; r.render(scene, cam); };
 
-  let raf = 0, last = 0, seen = false, count = 0, late = 0, drops = 0, stuck = 0, odd = false, skip = 1, turn = 0, soft60 = 1 / 60;
+  let raf = 0, last = 0, seen = false, count = 0, late = 0, drops = 0, stuck = 0, spent = 0, odd = false, skip = 1, turn = 0, soft60 = 1 / 60;
   /** How long one picture takes at best, in ms. Reading a pixel back makes the graphics chip finish first; the best of a few ignores whatever else the page is busy with. */
   const cost = (n = 6) => { const gl = r.getContext(), px4 = new Uint8Array(4); let best = 1e3; for (let i = 0; i < n; i++) { const t = performance.now(); r.shadowMap.needsUpdate = i % 2 === 0; draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px4); best = Math.min(best, performance.now() - t); } return best; };
   /** Picks the sharpness once, before anything is shown, so it never has to change under someone's hand. */
   const tune = () => { cost(1); let c = cost(1); if (c > 80) { dpr = Math.min(dpr, .75); r.setPixelRatio(dpr); size(); skip = 2; return; } /* no point measuring a crawl more carefully */ c = cost(); while (c > 13 && dpr > .9) { dpr = Math.max(.9, dpr * Math.max(.75, Math.sqrt(12 / c))); r.setPixelRatio(dpr); size(); c = cost(4); } skip = c > 7.5 ? 2 : 1; };
   /** Loads the other machines while nobody is waiting, and draws each once into a single pixel so its first entrance doesn't stutter. */
   const warm = async () => { for (const n of LINEUP) { if (closed) return; if (n in slots) continue; await new Promise<void>((ok) => { const f = () => ok(); if ("requestIdleCallback" in window) setTimeout(() => requestIdleCallback(f, { timeout: 2500 }), 700); else setTimeout(f, 1100); }); await load(n).catch(() => {}); const q = slots[n]; if (closed || !q || n === current) continue; const was = q.m.root.visible; q.m.root.visible = true; r.setScissor(0, 0, 1, 1); r.setScissorTest(true); r.render(scene, cam); r.setScissorTest(false); q.m.root.visible = was; draw(); } };
+  /** Never more than two pictures waiting on the graphics chip. Without this a busy chip collects a queue of them, then the page freezes for half a second while it clears. */
+  const gl2 = r.getContext() as WebGL2RenderingContext, queue: WebGLSync[] = [];
+  const busy = () => { while (queue.length && gl2.getSyncParameter(queue[0], gl2.SYNC_STATUS) === gl2.SIGNALED) gl2.deleteSync(queue.shift()!); return queue.length > 1 && !gl2.isContextLost(); };
   const loop = (n: number) => {
     raf = seen ? requestAnimationFrame(loop) : 0; const gap = n - last;
     // Fast screens on slow chips: an even half rate looks smoother than an uneven full one.
     if (skip === 2 && gap < 14 && (turn ^= 1)) return;
+    if (busy()) return;
     last = n; const dt = Math.min(.05, gap / 1000); soft60 += (dt - soft60) * .25; const d = Math.abs(dt - soft60) < .006 ? soft60 : dt;
-    const sub = d > .02 ? 2 : 1; for (let i = 0; i < sub; i++) step(d / sub); ease(d); if ((odd = !odd)) r.shadowMap.needsUpdate = true; draw();
+    const sub = d > .02 ? 2 : 1; for (let i = 0; i < sub; i++) step(d / sub); ease(d); if ((odd = !odd)) r.shadowMap.needsUpdate = true; draw(); { const f = gl2.fenceSync(gl2.SYNC_GPU_COMMANDS_COMPLETE, 0); if (f) queue.push(f); gl2.flush(); }
     // The last resort, twice at most: a chip that was quick while loading and isn't now.
-    if (clock > 2 && gap < 1000) { count++; if (gap > 34) late++; if (gap > 110) stuck++; if (count >= 120) { if (stuck > 60 && dpr <= .8) { ev.slow?.(); return; } if (late > 70 && drops < 2 && dpr > .75) { drops++; dpr = Math.max(.75, dpr * .84); r.setPixelRatio(dpr); size(); } count = late = stuck = 0; } }
+    if (clock > 2 && gap < 1000) { count++; spent += gap; if (gap > 34) late++; if (gap > 110) stuck++; if (count >= 120) { if (stuck > 60 && dpr <= .8) { ev.slow?.(); return; } if ((late > 70 || spent > 3400) && drops < 2 && dpr > .75) { drops++; dpr = Math.max(.75, dpr * .84); r.setPixelRatio(dpr); size(); } count = late = stuck = spent = 0; } }
   };
   const settle = () => { if (!still) return; r.shadowMap.needsUpdate = true; for (let i = 0; i < 90; i++) step(1 / 60); ease(1, true); draw(); };
   const size = () => { W.w = Math.max(1, el.clientWidth); W.h = Math.max(1, el.clientHeight); r.setSize(W.w, W.h); r.shadowMap.needsUpdate = true; draw(); };

@@ -214,4 +214,9 @@ On 20 November 2026, `arati-docs/frame-budget.svg` was removed from the publishe
 
 ## Drawn for the site (V2)
 
-`bench/arati.bin` is packed by `scripts/pack-arati.mjs` from the Compasless team's CAD of 22 December 2026 (Compasless/arati_ws `docs/assets/cad/hull.arti`, commit ccde0557, 95 parts), thinned to within 0.16 mm on the outside. Colours follow the team's site; the propellers are blue here because blue marks what moves. `arati-docs/arati-{bow,iso,plan}.webp` are renders from the same repository and commit. `bench/*.webp` are stills of the live bench (`scripts/bench-stills.mjs`). E-Bhapa, the typing arm, Durbin and the remote are modelled in code in `src/bench/`; Durbin is an illustration. Archivo and Anek Bangla are under the SIL Open Font License (`public/fonts/*-OFL.txt`).
+`bench/arati.bin` is packed by `scripts/pack-arati.mjs` from the Compasless team's CAD of 22 December 2026 (`Arati_final.step`, exported from Onshape, 74 solids, sha256 `d3365e0f…`; the STEP itself isn't in this repository), thinned to within 0.16 mm on the outside. Colours are ours; the propellers are blue here because blue marks what moves. `arati-docs/arati-{bow,iso,plan}.webp` are renders of the same file. `bench/*.webp` are stills of the live bench (`scripts/bench-stills.mjs`). E-Bhapa, the typing arm, Durbin and the remote are modelled in code in `src/bench/`; Durbin is an illustration. Archivo and Anek Bangla are under the SIL Open Font License (`public/fonts/*-OFL.txt`).
+
+`media/arati-docs/arati-{bow,iso,plan}.webp`, `media/bench/*.webp` and `og.jpg` were rendered on 23 December 2026 from the site's own models; Arati is the packed CAD above, coloured by us.
+
+| `media/duburi/team-pool.webp` | `team.png` from the supplied folder, resized to 1500 px with metadata removed. Photo credit: BRACU Duburi |
+|---|---|
