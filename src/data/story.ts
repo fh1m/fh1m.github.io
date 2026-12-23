@@ -138,7 +138,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: "current", n: 5, when: "2024 to 2026", bn: "স্রোত", bnGloss: "current", domain: "water",
-    title: "Three RoboSubs",
+    title: "Two RoboSubs and a certificate",
     kicker: "It’s hard to argue with a pool.",
     body: [
       "In 2024 the country was in an emergency and we never got on the plane. In 2025 I led the vision group and we came eighth of 58. In 2026 I led engineering, our best round was 53 % higher, and we came eighth. I left that August.",
