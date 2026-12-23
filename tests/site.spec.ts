@@ -300,6 +300,13 @@ test.describe("robots on the turntable", () => {
     await page.getByRole("button", { name: "The tail" }).click(); await expect(apart(page)).toHaveValue("100"); await expect.poll(() => angle(page), { timeout: 60_000 }).toBeGreaterThan(20);
     await apart(page).focus(); for (let i = 0; i < 70; i++) await page.keyboard.press("ArrowLeft"); await expect(apart(page)).toHaveValue("30"); await page.locator(".pair-stage").focus(); await page.keyboard.press("PageUp"); await expect(apart(page)).toHaveValue("0"); await expect.poll(() => angle(page), { timeout: 60_000 }).toBe(45);
   });
+  for (const [when, ready] of [["while it's still swinging round", true], ["before it has even started", false]] as const) test(`a turn asked for ${when} isn't lost`, async ({ page }) => {
+    await page.goto("/work/arati/"); await page.locator(".pair").scrollIntoViewIfNeeded(); await page.waitForSelector(".pair[data-state=ready]", { timeout: 60_000 }); if (ready) await expect.poll(() => angle(page), { timeout: 60_000 }).toBe(0);
+    await page.getByRole("button", { name: "The tail" }).click(); if (ready) await expect.poll(() => angle(page), { timeout: 60_000 }).toBe(115);
+    await apart(page).fill("30"); await page.locator(".pair-stage").focus(); await page.keyboard.press("PageUp"); await expect(apart(page)).toHaveValue("0"); 
+    if (ready) return void await expect.poll(() => angle(page), { timeout: 60_000 }).toBe(45);
+    let was = -1; await expect.poll(async () => { const now = await angle(page), same = now === was; was = now; return same; }, { timeout: 60_000, intervals: [900] }).toBe(true); expect(was <= 45 || was > 290, `it stopped at ${was}°, and the tail is at 100°`).toBe(true); // It turns from wherever it had got to.
+  });
   for (const [path, part] of [["/work/duburi/", "The claw"], ["/work/arati/", "The tunnels"]]) test(`${path} turns, comes apart and shows a part`, async ({ page }) => {
     await page.goto(path); await page.locator(".pair").scrollIntoViewIfNeeded(); await page.waitForSelector(".pair[data-state=ready]", { timeout: 60_000 }); await expect.poll(() => angle(page), { timeout: 30_000 }).toBe(0);
     await page.locator(".pair-stage").focus(); await page.keyboard.press("PageUp"); await expect.poll(() => angle(page), { timeout: 30_000 }).toBe(45);
