@@ -50,7 +50,7 @@ export function mount(root: HTMLElement) {
       }
     });
     const best = Math.max(...rounds.map(([, r]) => r.score));
-    say(`RoboSub ${yk}: <b>${y.overall.rank}th of ${y.teams}</b>, best round <b>${best.toLocaleString("en-US")}</b>, ${best >= y.wildcard ? `<b class="k-estimate">over</b> the wild-card line, on a third-chance run, and still not one of the seven finalists.` : `<b class="k-failure">${(y.wildcard - best).toLocaleString("en-US")} short of</b> the wild-card line.`} Hover a block for its tasks.`);
+    say(`RoboSub ${yk}: <b>${y.overall.rank}th of ${y.teams}</b>, best round <b>${best.toLocaleString("en-US")}</b>, ${best >= y.wildcard ? `<b class="k-estimate">over</b> the wild-card line, on a third-chance run, and still not one of the seven finalists.` : `<b class="k-failure">${(y.wildcard - best).toLocaleString("en-US")} short of</b> the wild-card line.`} Point at a block, or press it, for its tasks.`);
   };
   choice(root, "Year", keys.map((k) => ({ label: `RoboSub ${k}`, on: () => { yk = k; draw(); } })), keys.length - 1);
   const legend = h("p", { class: "bench-note" }, root);

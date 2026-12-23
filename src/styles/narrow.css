@@ -32,3 +32,10 @@
 @keyframes cue { 50% { transform: translateY(-2.15rem); } }
 /* Lying on its side: no room to keep the machine on screen, so it scrolls away like anything else. */
 @media screen and (max-width: 56rem) and (max-height: 32rem) { .bench-stick, .deck { position: relative; top: auto; margin-top: 0; } .bench-stick, .solo .stage-view { height: 92svh; } .name { font-size: 13.6vw; display: flex; } .name span:last-child { font-stretch: 104%; } }
+/* Lettering in a drawing shrinks with the drawing. On a phone the drawing is made wider instead, inside the strip that slides sideways, so its smallest words come out at about 12 px. */
+@media (max-width: 40rem) {
+  .diagram-region > svg { min-width: min(var(--diagram-width, 50rem), 50rem); } .x-pan { min-width: 50rem; } .x-pan text { font-size: 15px !important; }
+  .chair-draw svg text { font-size: 19px; } .chair-draw svg text[font-size="13"], .chair-draw svg text[font-size="12"] { font-size: 17px; } .fix-run svg text { font-size: 21px; }
+  .gauge ol { gap: 0; } .gauge a { padding: .55rem 0; } .spot pre { line-height: 2.5; } .spot pre button { padding: .42em .22em; }
+}
+@media (max-width: 56rem) { .solo + .facts { border-top: 0; } }

@@ -39,12 +39,10 @@
 .proof-inline { display: none; }
 .cue { display: none; }
 /* The page cable (components/Cable.tsx): dark until the scroll reaches it, then live. */
-.run { width: 100%; height: auto; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; } .run-off { stroke: #10151f; stroke-width: 9; } .run-on { stroke: var(--signal); stroke-width: 9; stroke-dasharray: 1 1.1; }
+.run { position: relative; width: 100%; overflow-x: clip; } .run svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: #10151f; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; } .run canvas { position: absolute; max-width: none; color: var(--signal); pointer-events: none; }
 @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
-  .run-on { animation: pull-through linear both; animation-timeline: --run; } .run { view-timeline: --run; } .run-on { animation-range: entry 45% exit 5%; }
   .person h2 span { display: inline-block; animation: write linear both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
 } }
-@keyframes pull-through { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes write { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -2% -20% 0); } }
 
 /* His own line about heartbeats, with a propeller to take off (components/Heartbeat.tsx). */
