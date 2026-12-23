@@ -87,10 +87,17 @@ export function mountStage(el: HTMLElement, first: Name, ev: StageEvents = {}): 
   const draw = () => {  if (!lit) return; frame(); rig.visible = shot.remote > .02; rig.position.x = -(1 - shot.remote) * 7; r.render(scene, cam); };
 
   let lit = false; let raf = 0, last = 0, seen = false, count = 0, late = 0, drops = 0, stuck = 0, spent = 0, odd = false, skip = 1, turn = 0, soft60 = 1 / 60;
-  /** How long one picture takes at best, in ms. Reading a pixel back makes the graphics chip finish first; the best of a few ignores whatever else the page is busy with. */
-  const cost = (n = 6) => { const gl = r.getContext(), px4 = new Uint8Array(4); let best = 1e3; for (let i = 0; i < n; i++) { const t = performance.now(); r.shadowMap.needsUpdate = i % 2 === 0; draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px4); best = Math.min(best, performance.now() - t); } return best; };
+  /** How long one picture takes at best, in ms. It asks the graphics chip whether it has finished between other work, so the page never stands still for it; the best of a few ignores whatever else is going on. */
+  const cost = async (n = 4) => {
+    const gl = r.getContext() as WebGL2RenderingContext, ch = new MessageChannel(), turn = () => new Promise<void>((ok) => { ch.port1.onmessage = () => ok(); ch.port2.postMessage(0); }); let best = 1e3;
+    for (let i = 0; i < n && !closed; i++) {
+      const t = performance.now(); r.shadowMap.needsUpdate = i % 2 === 0; draw(); const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); if (!f) return 10;
+      while (!closed && !gl.isContextLost() && gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() - t < 400) await turn();
+      gl.deleteSync(f); best = Math.min(best, performance.now() - t); await new Promise((ok) => setTimeout(ok));
+    } ch.port1.close(); return best;
+  };
   /** Picks the sharpness once, before anything is shown, so it never has to change under someone's hand. */
-  const tune = () => { cost(1); let c = cost(1); if (c > 80) { dpr = Math.min(dpr, .75); r.setPixelRatio(dpr); size(); skip = 2; return; } /* no point measuring a crawl more carefully */ c = cost(); while (c > 13 && dpr > .9) { dpr = Math.max(.9, dpr * Math.max(.75, Math.sqrt(12 / c))); r.setPixelRatio(dpr); size(); c = cost(4); } skip = c > 7.5 ? 2 : 1; };
+  const tune = async () => { await cost(1); let c = await cost(1); if (c > 80) { dpr = Math.min(dpr, .75); r.setPixelRatio(dpr); size(); skip = 2; return; } /* no point measuring a crawl more carefully */ c = await cost(); while (c > 13 && dpr > .9 && !closed) { dpr = Math.max(.9, dpr * Math.max(.75, Math.sqrt(12 / c))); r.setPixelRatio(dpr); size(); c = await cost(3); } skip = c > 7.5 ? 2 : 1; };
   /** Loads the other machines while nobody is waiting, and draws each once into a single pixel so its first entrance doesn't stutter. */
   const warm = async () => { for (const n of LINEUP) { if (closed) return; if (n in slots) continue; await new Promise<void>((ok) => { const f = () => ok(); if ("requestIdleCallback" in window) setTimeout(() => requestIdleCallback(f, { timeout: 2500 }), 700); else setTimeout(f, 1100); }); await load(n).catch(() => {}); const q = slots[n]; if (closed || !q || n === current) continue; const was = q.m.root.visible; q.m.root.visible = true; r.setScissor(0, 0, 1, 1); r.setScissorTest(true); r.render(scene, cam); r.setScissorTest(false); q.m.root.visible = was; draw(); } };
   /** Never more than two pictures waiting on the graphics chip. Without this a busy chip collects a queue of them, then the page freezes for half a second while it clears. */
@@ -137,7 +144,7 @@ export function mountStage(el: HTMLElement, first: Name, ev: StageEvents = {}): 
 
   el.append(cvs); ro.observe(el); size(); io.observe(el);
   // Nothing is drawn until the shaders are ready, so they can be built in the background instead of freezing the page.
-  void load(first).then(() => r.compileAsync(scene, cam)).then(() => { if (closed) return; lit = true; slots[first]!.m.root.visible = true; draw(); return settled(); }).then(() => { if (closed) return; if (!still) tune(); ev.ready?.(); settle(); start(); void warm(); });
+  void load(first).then(() => r.compileAsync(scene, cam)).then(() => { if (closed) return; lit = true; slots[first]!.m.root.visible = true; draw(); return settled(); }).then(async () => { if (closed) return; if (!still) await tune(); if (closed) return; ev.ready?.(); settle(); start(); void warm(); });
   return {
     spot() { const v = remote.root.localToWorld(remote.zones.stick[0].clone()).project(cam); return [(v.x + 1) / 2 * W.w, (1 - v.y) / 2 * W.h]; },
     show, aim(s, now) { goal = s; if (now || still) { ease(1, true); draw(); } },
