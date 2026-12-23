@@ -3,7 +3,7 @@
  * No page knowledge lives here. Pages tell it which machine, how open, and where on screen to stand (see Shot).
  */
 import * as THREE from "three";
-import { Paint, Build, PAINT, SIGNAL, JOBS, box, damp, group, rod, turned, type Job, type Machine, studio, breathe } from "./kit";
+import { Paint, Build, PAINT, SIGNAL, JOBS, box, damp, group, rod, turned, type Job, type Machine, studioInSteps, breathe } from "./kit";
 import { makeRemote } from "./remote";
 import { eBhapa } from "./ebhapa";
 import { arm } from "./arm";
@@ -29,9 +29,9 @@ export async function mountStage(el: HTMLElement, first: Name, ev: StageEvents =
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" }), cvs = r.domElement; r.debug.checkShaderErrors = process.env.NODE_ENV !== "production"; /* asking for the log makes the page wait for every shader */ r.setClearColor(0x000000, 1);
   r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
-  r.shadowMap.autoUpdate = false; let dpr = Math.min(devicePixelRatio || 1, 1.5); r.setPixelRatio(dpr);
+  r.shadowMap.autoUpdate = false; const top = Math.min(devicePixelRatio || 1, 1.5); let dpr = top; r.setPixelRatio(dpr);
   await breathe();
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 1, 60); const env = studio(r); await breathe(); scene.environment = env.texture; scene.environmentIntensity = .75;
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 1, 60); const env = await studioInSteps(r); await breathe(); scene.environment = env.texture; scene.environmentIntensity = .75;
   const key = new THREE.DirectionalLight("#f6f8ff", 3.3); key.position.set(-4.5, 8.5, 3.2); key.castShadow = true; key.shadow.mapSize.set(1536, 1536); key.shadow.radius = 4; key.shadow.bias = -.0004; key.shadow.normalBias = .025; Object.assign(key.shadow.camera, { left: -5.4, right: 3.2, top: 4, bottom: -3.6, near: 2, far: 18 }); scene.add(key);
   const rim = new THREE.DirectionalLight("#5aaaf5", 3.6); rim.position.set(5, 3.5, -6); scene.add(rim);
 
@@ -92,7 +92,7 @@ export async function mountStage(el: HTMLElement, first: Name, ev: StageEvents =
   const ease = (dt: number, now = false) => { const k = now ? 1 : 1 - Math.exp(-7 * dt); for (const p of SK) shot[p] += (goal[p] - shot[p]) * k; for (const j of JOBS) { shot.open[j] += (goal.open[j] - shot.open[j]) * k; shot.hush[j] += (goal.hush[j] - shot.hush[j]) * k; } };
   const draw = () => {  if (!lit) return; frame(); rig.visible = shot.remote > .02; rig.position.x = -(1 - shot.remote) * 7; r.render(scene, cam); };
 
-  let lit = false; let raf = 0, last = 0, seen = false, count = 0, late = 0, drops = 0, stuck = 0, spent = 0, odd = false, skip = 1, turn = 0, soft60 = 1 / 60;
+  let lit = false; let raf = 0, last = 0, seen = false, count = 0, late = 0, drops = 0, raises = 0, stuck = 0, spent = 0, odd = false, skip = 1, turn = 0, soft60 = 1 / 60;
   /** How long one picture takes at best, in ms. It asks the graphics chip whether it has finished between other work, so the page never stands still for it; the best of a few ignores whatever else is going on. */
   const cost = async (n = 4) => {
     const gl = r.getContext() as WebGL2RenderingContext, ch = new MessageChannel(), turn = () => new Promise<void>((ok) => { ch.port1.onmessage = () => ok(); ch.port2.postMessage(0); }); let best = 1e3;
@@ -103,11 +103,16 @@ export async function mountStage(el: HTMLElement, first: Name, ev: StageEvents =
     } ch.port1.close(); return best;
   };
   /** Picks the sharpness once, before anything is shown, so it never has to change under someone's hand. */
-  const tune = async () => { await cost(1); let c = await cost(1); if (c > 80) { dpr = Math.min(dpr, .75); r.setPixelRatio(dpr); size(); skip = 2; return; } /* no point measuring a crawl more carefully */ c = await cost(); while (c > 13 && dpr > .9 && !closed) { dpr = Math.max(.9, dpr * Math.max(.75, Math.sqrt(12 / c))); r.setPixelRatio(dpr); size(); c = await cost(3); } skip = c > 7.5 ? 2 : 1; };
+  const tune = async () => { await cost(1); let c = await cost(1); if (c > 80) c = Math.min(c, await cost(2)); /* one slow answer may only mean the page is still loading */ if (c > 80) { dpr = Math.min(dpr, .75); r.setPixelRatio(dpr); size(); skip = 2; return; } /* no point measuring a crawl more carefully */ c = await cost(); while (c > 13 && dpr > .9 && !closed) { dpr = Math.max(.9, dpr * Math.max(.75, Math.sqrt(12 / c))); r.setPixelRatio(dpr); size(); c = await cost(3); } skip = c > 7.5 ? 2 : 1; };
+  /** The first guess is made while the page is still loading, so it can come out blurry. Once things have run smoothly for two seconds, see if there is room for a sharper picture. */
+  const sharpen = async () => { const c = await cost(3), next = Math.min(top, dpr * Math.sqrt(11 / c)); if (closed || held || next < dpr * 1.12) return; dpr = next; r.setPixelRatio(dpr); size(); };
   /** Whoever has scrolled on is reading something else. Leave the computer to them. */
   const inView = async () => { while (!seen && !closed) await new Promise((ok) => { setTimeout(ok, 200); }); };
   /** Loads the other machines while nobody is waiting, and draws each once into a single pixel so its first entrance doesn't stutter. */
-  const warm = async () => { for (const n of LINEUP) { await inView(); if (closed) return; if (n in slots) continue; await new Promise<void>((ok) => { const f = () => ok(); if ("requestIdleCallback" in window) setTimeout(() => requestIdleCallback(f, { timeout: 2500 }), 700); else setTimeout(f, 1100); }); await load(n).catch(() => {}); const q = slots[n]; if (closed || !q || n === current) continue; const was = q.m.root.visible; q.m.root.visible = true; r.setScissor(0, 0, 1, 1); r.setScissorTest(true); r.render(scene, cam); r.setScissorTest(false); q.m.root.visible = was; draw(); } };
+  const warm = async () => {
+    if (ev.dial) return; // a project page has one machine, and its dial pulls it apart
+    if (matchMedia("(pointer: coarse)").matches) await new Promise<void>((ok) => { addEventListener("pointerdown", () => ok(), { once: true, passive: true }); }); // on a phone the other five wait until somebody is playing
+    for (const n of LINEUP) { await inView(); if (closed) return; if (n in slots) continue; await new Promise<void>((ok) => { const f = () => ok(); if ("requestIdleCallback" in window) setTimeout(() => requestIdleCallback(f, { timeout: 2500 }), 700); else setTimeout(f, 1100); }); await load(n).catch(() => {}); const q = slots[n]; if (closed || !q || n === current) continue; const was = q.m.root.visible; q.m.root.visible = true; r.setScissor(0, 0, 1, 1); r.setScissorTest(true); r.render(scene, cam); r.setScissorTest(false); q.m.root.visible = was; draw(); } };
   /** Never more than two pictures waiting on the graphics chip. Without this a busy chip collects a queue of them, then the page freezes for half a second while it clears. */
   const gl2 = r.getContext() as WebGL2RenderingContext, queue: WebGLSync[] = [];
   const busy = () => { while (queue.length && gl2.getSyncParameter(queue[0], gl2.SYNC_STATUS) === gl2.SIGNALED) gl2.deleteSync(queue.shift()!); return queue.length > 1 && !gl2.isContextLost(); };
@@ -121,7 +126,7 @@ export async function mountStage(el: HTMLElement, first: Name, ev: StageEvents =
     last = n; const dt = Math.min(.05, gap / 1000); soft60 += (dt - soft60) * .25; const d = Math.abs(dt - soft60) < .006 ? soft60 : dt;
     const sub = d > .02 ? 2 : 1; for (let i = 0; i < sub; i++) step(d / sub); ease(d); if ((odd = !odd)) r.shadowMap.needsUpdate = true; draw(); { const f = gl2.fenceSync(gl2.SYNC_GPU_COMMANDS_COMPLETE, 0); if (f) queue.push(f); gl2.flush(); }
     // The last resort, twice at most: a chip that was quick while loading and isn't now.
-    if (clock > 2 && gap < 1000) { count++; spent += gap; if (gap > 34) late++; if (gap > 110) stuck++; if (count >= 120) { if (stuck > 60 && dpr <= .8) { ev.slow?.(); return; } if ((late > 70 || spent > 3400) && drops < 2 && dpr > .75) { drops++; dpr = Math.max(.75, dpr * .84); r.setPixelRatio(dpr); size(); } count = late = stuck = spent = 0; } }
+    if (clock > 2 && gap < 1000) { count++; spent += gap; if (gap > 34) late++; if (gap > 110) stuck++; if (count >= 120) { if (stuck > 60 && dpr <= .8) { ev.slow?.(); return; } if (late < 6 && dpr < top - .05 && raises < 3 && !held) { raises++; void sharpen(); } if ((late > 70 || spent > 3400) && drops < 2 && dpr > .75) { drops++; raises = 3; dpr = Math.max(.75, dpr * .84); r.setPixelRatio(dpr); size(); } count = late = stuck = spent = 0; } }
   };
   const settle = () => { if (!still) return; r.shadowMap.needsUpdate = true; for (let i = 0; i < 90; i++) step(1 / 60); ease(1, true); draw(); };
   const size = () => { W.w = Math.max(1, el.clientWidth); W.h = Math.max(1, el.clientHeight); r.setSize(W.w, W.h); r.shadowMap.needsUpdate = true; draw(); };

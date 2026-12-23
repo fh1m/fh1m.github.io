@@ -6,7 +6,7 @@ export const K = .0053; // bench units per millimetre
 interface Head { v: number; i: number; mm: number; groups: { name: string; mat: Finish; start: number; count: number }[] }
 /** Reads the packed CAD into one group per thing that comes off. CAD axes: x across, y up, z towards the stern. Here the bow is +x. */
 export async function loadHull(paint: Paint, jobOf: (name: string) => Job) {
-  const res = await fetch("/media/bench/arati.bin"); if (!res.ok || !res.body) throw new Error("hull missing");
+  const get = () => fetch("/media/bench/arati.bin").catch(() => null); let res = await get(); if (!res?.ok) { await new Promise((ok) => { setTimeout(ok, 1500); }); res = await get(); } if (!res?.ok || !res.body) throw new Error("hull missing");
   const buf = await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(), n = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))) as Head;
   let o = 4 + n; const idx = new Uint32Array(buf, o, head.i); o += head.i * 4;
   const p = new THREE.BufferAttribute(new Int16Array(buf, o, head.v * 3), 3), nr = new THREE.BufferAttribute(new Int8Array(buf, o + head.v * 6, head.v * 3), 3, true), out: Record<string, THREE.Group> = {};

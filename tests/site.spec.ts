@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { readdirSync, statSync, readFileSync, existsSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const OUT = join(process.cwd(), "out");
@@ -269,4 +269,9 @@ test("nothing on a wide screen has to be scrolled sideways to be read", async ({
     await page.goto(path); await page.locator(".x, .term").first().scrollIntoViewIfNeeded(); await page.waitForTimeout(600);
     expect(await page.locator("main *").evaluateAll((l) => l.filter((e) => /auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 2 && e.clientWidth > 40).map((e) => e.className)), path).toEqual([]);
   }
+});
+test("one dropped download doesn't cost anybody the 3D", async ({ page }) => {
+  const dir = "out/_next/static/chunks", engine = readdirSync(dir).filter((f) => f.endsWith(".js")).sort((a, b) => statSync(`${dir}/${b}`).size - statSync(`${dir}/${a}`).size)[0];
+  const dropped = new Set<string>(); for (const file of [engine, "arati.bin"]) await page.route(`**/${file}`, (route) => { if (dropped.has(file)) return route.continue(); dropped.add(file); return route.abort(); });
+  await page.goto("/work/arati/"); await page.waitForSelector(".solo[data-state=ready]", { timeout: 100_000 }); expect([...dropped].sort()).toEqual([engine, "arati.bin"].sort());
 });

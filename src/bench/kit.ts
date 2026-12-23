@@ -120,9 +120,16 @@ export const damp = (a: number, b: number, k: number, dt: number) => a + (b - a)
 export const breathe = () => new Promise<void>((ok) => { setTimeout(ok); });
 
 /** What the paint reflects. Black and steel are nothing without it, so every place that draws a machine uses the same room. */
-export function studio(r: THREE.WebGLRenderer) {
+function room() {
   // A black room with three softboxes: a neutral one overhead, a tall cold strip behind, a low card in front.
   const s = new THREE.Scene(), card = (w: number, h: number, p: [number, number, number], c: string, k: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(...p); m.lookAt(0, 0, 0); s.add(m); };
   s.background = new THREE.Color("#04060b"); card(9, 5, [-2, 8, 1], "#f4f7ff", 6.5); card(1.6, 9, [-8, 3, -5], "#b4c9ff", 9); card(2.2, 7, [8, 3, -3], "#6f93ff", 4); card(10, 1.2, [0, 1.2, 9], "#dfe8ff", 1);
-  const g = new THREE.PMREMGenerator(r), t = g.fromScene(s, .035); g.dispose(); return t;
+  return s;
+}
+export function studio(r: THREE.WebGLRenderer) { const g = new THREE.PMREMGenerator(r), t = g.fromScene(room(), .035); g.dispose(); return t; }
+/** The same reflections in two sittings: photograph the room, let the page answer, then blur it for the rougher paints.
+ *  It holds back one of three's own steps. If a new version of three renames that step, this quietly does it all at once again. */
+export async function studioInSteps(r: THREE.WebGLRenderer) {
+  const g = new THREE.PMREMGenerator(r), inner = g as unknown as { _applyPMREM?: (t: unknown) => void }, finish = inner._applyPMREM; if (!finish) { g.dispose(); return studio(r); }
+  inner._applyPMREM = () => {}; const t = g.fromScene(room(), .035); await breathe(); finish.call(g, t); r.setRenderTarget(null); g.dispose(); return t;
 }

@@ -8,6 +8,7 @@ export async function makeRemote(paint: Paint, stops: number) {
   const root = group(), I = paint.get("ivory"), G = paint.get("graphite"), S = paint.get("steel"), Y = paint.get("signal"), R = paint.get("rubber"), b = new Build();
   const shell = plate(rounded(2.5, 1.5, .3), .34, .05), base = plate(rounded(2.42, 1.42, .28), .16, .03);
   b.add(base, G, { p: [0, .02, 0] }).add(shell, I, { p: [0, .16, 0] });
+  await breathe();
   b.add(turned([[.5, .49], [.5, .535], [.43, .535], [.36, .47], [0, .47]], 72), G, { p: [-.62, 0, .08] });                       // stick well
   b.add(turned([[.47, .49], [.47, .52], [.42, .52], [.42, .5], [0, .5]], 72), G, { p: [.66, 0, .1] });                          // dial seat
   for (let i = 0; i < stops; i++) { const a = (HOME + i * STEP) * Math.PI / 180; b.add(box(.13, .012, .035, .005, 1), G, { p: [.66 + Math.cos(a) * .56, .502, .1 + Math.sin(a) * .56], r: [0, -a, 0] }); }

@@ -12,13 +12,15 @@ const stacked = () => matchMedia("(max-width: 56rem)").matches;
 const fit = (el: HTMLElement | null, pair: number, trim = 1) => { const w = el?.clientWidth || innerWidth, h = el?.clientHeight || innerHeight, size = Math.min(.8, w * .565 / h) * pair + Math.min(.86, w * .92 / h) * trim * (1 - pair); return { size, x: .5 + .325 * size * h / w * pair, y: .8 - .03 * (1 - pair) }; };
 /** Resolves once the still picture is on screen, or after a second: a phone shouldn't wait for the picture behind half a megabyte of 3D code. */
 const seen = (el: HTMLElement | null) => { const img = el?.querySelector<HTMLImageElement>(".bench-still"), painted = new Promise<void>((ok) => { requestAnimationFrame(() => requestAnimationFrame(() => ok())); }); return Promise.race([Promise.resolve(img?.decode()).catch(() => {}).then(() => painted), new Promise<void>((ok) => { setTimeout(ok, 1000); })]); };
+/** One dropped download shouldn’t cost somebody the robot. Tries once more, a little later. */
+const again = <T,>(get: () => Promise<T>) => get().catch(() => new Promise<void>((ok) => { setTimeout(ok, 1500); }).then(get));
 /** Mounts the stage once the browser is idle enough, and keeps one live handle to it. */
 function useStage(first: Name, frame: () => Shot, on: { drive?(x: number, y: number): void; dial?(d: number): void; pressed?(): void }) {
   const el = useRef<HTMLDivElement>(null), stage = useRef<Stage | null>(null), cb = useRef(on), fr = useRef(frame); cb.current = on; fr.current = frame;
   const [at, setAt] = useState<Name>(first), [said, setSaid] = useState(""), [state, setState] = useState<"wait" | "ready" | "none">("wait"), [mine, setMine] = useState(false);
   useEffect(() => {
     let dead = false;
-    seen(el.current).then(() => { if (dead) throw 0; return import("@/bench/stage"); }).then(async (m) => { if (dead || !el.current) return; try {
+    seen(el.current).then(() => { if (dead) throw 0; return again(() => import("@/bench/stage")); }).then(async (m) => { if (dead || !el.current) return; try {
       const made = await m.mountStage(el.current, first, { drive: (x, y) => cb.current.drive?.(x, y), change: setAt, said: setSaid, pressed: () => cb.current.pressed?.(), ready: () => setState("ready"), touched: () => setMine(true), slow: () => queueMicrotask(() => { stage.current?.dispose(); stage.current = null; setState("none"); }), dial: cb.current.dial ? (d) => cb.current.dial?.(d) : undefined });
       if (dead) { made.dispose(); return; }
       stage.current = made; made.aim(fr.current(), true);
