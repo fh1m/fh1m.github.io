@@ -17,8 +17,8 @@
   --click: cubic-bezier(.3, 1.9, .45, 1); --lift: cubic-bezier(.16, 1.12, .3, 1); --slide: cubic-bezier(.65, 0, .15, 1);
   --sans: "Archivo", "Anek Bangla", "Helvetica Neue", Arial, sans-serif; --mono: "Obel Mono", ui-monospace, monospace;
   /* Names the diagrams in src/explore and src/benches draw with. */
-  --ground: var(--room); --paper: var(--ink-1); --soft: var(--ink-2); --quiet: var(--ink-3); --rule: var(--edge); --rule-2: #c4dcf545; --red: var(--signal); --red-ink: #ff8a70; --bg: #04080d; --page: #04080d; --surface: #070d14; --raised: #101a25; --line: #1c2b3b; --line-2: #31475c; --ink: #d3dde6; --chalk: #edf3f8; --ink-hi: var(--ink-1); --dim: var(--ink-2); --faint: var(--ink-3);
-  --medium: #6cb0ff; --measured: #d7ebff; --estimate: var(--signal-ink); --failure: #ff8a70; --accent: var(--signal-ink); --action: var(--ink-1); --black: #000; --display: var(--sans); --instrument: var(--medium); --s-1: 1rem; --s0: var(--t-m); --f-xs: 1rem; --f-s: var(--t-s); --f-m: var(--t-m); --f-l: var(--t-l); --f-xl: var(--t-xl);
+  --ground: var(--room); --paper: var(--ink-1); --soft: var(--ink-2); --quiet: var(--ink-3); --rule: var(--edge); --rule-2: #c4dcf545; --red: var(--signal); --red-ink: #ff5747; --bg: #04080d; --page: #04080d; --surface: #070d14; --raised: #101a25; --line: #1c2b3b; --line-2: #31475c; --ink: #d3dde6; --chalk: #edf3f8; --ink-hi: var(--ink-1); --dim: var(--ink-2); --faint: var(--ink-3);
+  --medium: #6cb0ff; --measured: #d7ebff; --estimate: var(--signal-ink); --failure: #ff5747; --accent: var(--signal-ink); --action: var(--ink-1); --black: #000; --display: var(--sans); --instrument: var(--medium); --s-1: 1rem; --s0: var(--t-m); --f-xs: 1rem; --f-s: var(--t-s); --f-m: var(--t-m); --f-l: var(--t-l); --f-xl: var(--t-xl);
 }
 @view-transition { navigation: auto; }
 ::view-transition-group(*) { animation-duration: .5s; animation-timing-function: var(--slide); }

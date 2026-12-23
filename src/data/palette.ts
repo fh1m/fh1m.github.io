@@ -17,7 +17,7 @@ export const siteTheme = {
   "--medium": "#6cb0ff",   // water, the medium
   "--measured": "#d7ebff", // measured truth
   "--estimate": "#7fa6cc", // estimate, caution
-  "--failure": "#ff7a6e",  // failure, disturbance
+  "--failure": "#ff5747",  // failure, disturbance
   "--accent": "#6cb0ff",   // the signal
   "--me": "#6cb0ff",       // the author's own input in a diagram
   "--time": "#3f8cff",     // a second series where time is the subject
