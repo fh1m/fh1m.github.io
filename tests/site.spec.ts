@@ -313,3 +313,7 @@ test("the sonar's edge is 300 metres or 30 centimetres, depending who you ask", 
   await page.goto("/notes/reading-the-ping360/"); const box = page.locator(".x").first(); await box.scrollIntoViewIfNeeded(); const turn = box.getByRole("slider", { name: "Direction" }); await turn.waitFor(); await turn.focus(); await page.keyboard.press("Home");
   await expect(box.locator(".readout")).toContainText("300 metres"); await box.getByRole("button", { name: "What was true" }).click(); await expect(box.locator(".readout")).toContainText("30 centimetres");
 });
+test("one Saturday night grows from 160 lines to 2,204", async ({ page }) => {
+  await page.goto("/notes/the-2025-workbench/"); const box = page.locator(".x").first(); await box.scrollIntoViewIfNeeded(); const at = box.getByRole("slider", { name: "Version" }); await at.waitFor(); await at.focus();
+  await page.keyboard.press("Home"); await expect(box.locator(".readout")).toContainText("160 lines"); await page.keyboard.press("End"); await expect(box.locator(".readout")).toContainText("2,204 lines");
+});
