@@ -6,6 +6,8 @@ import { cases } from "@/data/thinking";
 import Chair from "@/components/Chair";
 import Picto from "@/components/Picto";
 import { FACE } from "@/lib/lesson-face";
+import { TRY } from "@/data/wrong";
+import Explore from "@/components/note/Explore";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -21,7 +23,7 @@ export default async function Lesson({ params }: { params: Promise<{ slug: strin
   const { slug } = await params;
   const l = lessons.find((x) => x.slug === slug);
   if (!l) notFound();
-  const c = cases.find((x) => x.lesson === slug), next = lessons[(lessons.indexOf(l) + 1) % lessons.length];
+  const c = cases.find((x) => x.lesson === slug), play = TRY[slug], next = lessons[(lessons.indexOf(l) + 1) % lessons.length];
   return (
     <article className="page lesson">
       <header className="page-head">
@@ -29,6 +31,7 @@ export default async function Lesson({ params }: { params: Promise<{ slug: strin
         <p className="meta"><a href="/lessons/">Things I got wrong</a>, {formatDate(l.date)}</p>
       </header>
       {c && <section className="lesson-try" aria-label="Try it first"><p className="think-lead">Have a go before you read it. The answer’s below.</p><Chair only={c.id} top /></section>}
+      {!c && play && <section className="lesson-try" aria-label="Try it first"><p className="think-lead">Have a go before you read it. The answer’s below.</p><Explore {...play} /></section>}
       <div className="lesson-body" data-bare={!c || undefined}>{!c && <div className="lesson-face"><Picto name={FACE[l.slug] ?? l.project} live /></div>}
       <div className="prose">
         <h2>What happened</h2><p dangerouslySetInnerHTML={{ __html: l.driving }} />

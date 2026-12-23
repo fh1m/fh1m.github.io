@@ -15,6 +15,7 @@ sources:
 ---
 
 import Fig from "@/components/note/Fig";
+import Explore from "@/components/note/Explore";
 import Pull from "@/components/note/Pull";
 
 I wrote some advice. It said: if your robot’s going to spot a landmark, make sure it’s an *early* one. Early’s worth far more than often.
@@ -58,10 +59,7 @@ If the sightings help, I thought, then better sightings must help more. So I tol
 
 And I tried it twice: once with the floor camera working, so it knows its speed, and once without.
 
-| How much it trusts a sighting | Knows its speed | Doesn’t |
-|---|---:|---:|
-| A bit | 0.10 m | 183 m |
-| Completely | **0.004 m** | **564 m** |
+<Explore bench="trust" title="One change, two robots" hint="Press all four. The map will cope." fallback="Trusting a sighting a bit: out by 0.10 m if the robot knows its speed, 183 m if it doesn’t. Trusting it completely: 0.004 m, or 564 m." caption="The distances are the real results. I didn’t write down which way it was wrong, so I’ve picked a direction." />
 
 Four millimetres. Or half a kilometre. It’s the same change.
 
