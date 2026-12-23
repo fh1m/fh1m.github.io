@@ -37,6 +37,7 @@ export const chapters: Chapter[] = [
       "I still do it. The parts now include software, sensors and other people’s firmware, and I still don’t like adding to a thing until I can explain it.",
     ],
     media:[],
+    benches: [{ key: "t-toy", title: "Which bit’s listening?" }],
     notes:[{href:"/notes/workshop",label:"The tools that came later"}],
     lesson:"Open it up. Find out what actually makes it move.",
   },

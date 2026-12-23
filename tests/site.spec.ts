@@ -487,3 +487,7 @@ test("a minute without looking lands next door", async ({ page }) => {
   await page.goto("/work/meghdhut/"); const x = page.locator(".x").first(), say = x.locator(".readout"); await x.scrollIntoViewIfNeeded(); await x.getByRole("button", { name: "Fly for a minute" }).click(); await expect(say).toContainText("17.7 metres", { timeout: 40_000 });
   await x.getByRole("slider").fill("0"); await x.getByRole("button", { name: "Fly for a minute" }).click(); await expect(say).toContainText("29 centimetres", { timeout: 40_000 });
 });
+test("the bit that was listening is the green board", async ({ page }) => {
+  await page.goto("/story/"); const x = page.locator(".x").first(), say = x.locator(".readout"), b = (name: string) => x.getByRole("button", { name, exact: true }).click(); await x.scrollIntoViewIfNeeded(); await expect(x).toContainText("Which bit’s listening?");
+  await b("Press the remote"); await expect(say).toContainText("It goes!"); await b("The shell"); await b("The motor"); await b("Press the remote"); await expect(say).toContainText("Something heard you"); await b("The motor"); await b("The green board"); await b("Press the remote"); await expect(say).toContainText("the bit that was listening");
+});
