@@ -1,0 +1,41 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## There’s a keyboard in the desert
+
+The University Rover Challenge has a task where the rover has to type. On a real keyboard. A person’s allowed to line the arm up with the letter Q, and then they have to take their hands away.
+
+I came to BRACU Mongol-Tori in December 2024 from underwater robots, where the question’s always “can I *see* it?” I could see it. It was right there. How hard could it be?
+
+The rover’s a big team thing: wheels, drive, science, a lot of people. I did the typing.
+
+<Flow title="Pressing F" note="Finding the letter is step two of six." stops={[
+  { name: "Look", rate: "one camera", does: "A picture of a keyboard, at an angle, outdoors." },
+  { name: "Find the keys", mine: true, rate: "a detector", does: "A box round every key. It learned from pictures I collected, and drew the boxes on." },
+  { name: "Read them", mine: true, rate: "OCR", does: "Which box is F? It says F, 0.42. That’s how much it looks like an F. It isn’t how close the finger’s going to get." },
+  { name: "Leave the picture", mine: true, rate: "calibration", does: "The far keys look smaller and closer together. The arm doesn’t live in the picture. It wants inches. So there’s a map from one to the other, and if anybody nudges the camera it’s wrong, and it doesn’t mention it." },
+  { name: "Bend", mine: true, rate: "15.5 in and 14 in", does: "Two sticks and a point make a triangle. School geometry gives you the two angles." },
+  { name: "Press", does: "Down, up, and check that an F came out. If the word’s got two Ls, you have to let go in between." },
+]} />
+
+## The hole round your own foot
+
+Two sticks, 15.5 inches and 14. Stretched out, 29.5. And they can’t reach *closer* than 1.5, because one’s longer than the other. There’s a hole in the middle, right by its own foot.
+
+Then you put real motors on, and the elbow only bends so far, and the hole grows to nearly fourteen inches. I drew it out and it’s a crescent. That crescent’s the whole world, as far as the arm’s concerned.
+
+<Measured head={["Ask it for, in inches", "It misses by", "What happened"]} src="The original function, run again in 2026 with perfect motors. A real arm bends and wobbles on top of this." rows={[
+  ["21.4 across, 13.8 up", "0.4 in", "Nothing went wrong! It’s in reach. The servos only take whole degrees, and rounding costs you half a key", 0.4], ["10 across, 10 up", "2.7 in", "The elbow can’t bend that far. It works out the right answer, then quietly trims it", 2.7], ["40 across", "10.5 in", "Too far. It points hopefully", 10.5], ["Its own foot", "no answer", "It divides by zero"],
+]} />
+
+It’s the first row that I’d put on a wall. Everything’s working. The detector’s right, the letter’s right, the maths is right. And you’re off by half a key, because of the word “degrees”.
+
+<Choices items={[
+  { ask: "The target’s out of reach. What should the arm do?", options: ["Get as near as it can", "Refuse, and say so"], took: 0, why: "I took the first one, in 2025, and I wouldn’t now. It goes somewhere else, with total confidence, and then <i>presses</i>. Being near isn’t a kind of right when there’s a letter underneath." },
+  { ask: "You can’t take a rover to the desert to practise. So?", options: ["Practise on the day", "Build a pretend one"], took: 1, why: "I wrote a simulator first, so I could get it wrong indoors. Most of the mistakes don’t need sand.", cost: "It had perfect motors. So it never showed me the half-key problem. That took until 2026." },
+]} />
+
+<Broke items={[
+  { title: "Two different meanings of F", saw: "Everything passes its own test. The finger lands between keys.", was: "One part says “F” and means <i>a box in a picture</i>. The next hears “F” and means <i>a place in inches</i>. They’re both right. Nobody’s job was to notice they weren’t talking about the same thing.", now: "So the question isn’t whether a part works. They all work. It’s whether this one means what that one thinks it means." },
+]} />
+
+The team came in the global top ten at URC 2025, as reported by BRAC University, and won at the Bangladesh ICT and Innovation Awards that October. I haven’t got a number for how often it hit the right key on the day, so I’m not going to make one up.

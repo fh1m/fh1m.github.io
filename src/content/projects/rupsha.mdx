@@ -1,0 +1,39 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## Two ways to embarrass yourself
+
+You’re a small rover, and there’s a post with a marker on it, and you’ve got to drive up to it. You can go wrong in two ways. You can lose the marker. Or you can lose your *mind*, and keep driving.
+
+The first is a vision problem, and everybody works on that. The second one’s the one that ends up in a ditch.
+
+রূপসা is a river. It runs past Khulna and carries on south, towards Mongla. My underwater code was called that once. So this is the same water, further upstream, on dry land.
+
+<Flow title="Who’s allowed to touch the wheels" note="The Pi can crash, hang, or go to lunch. The board can’t." stops={[
+  { name: "Look", mine: true, rate: "one camera, tilted up 17°", does: "For a printed tag, 20 cm across, on a post." },
+  { name: "Decide", mine: true, rate: "Raspberry Pi", does: "Which way’s it, how far, what next. Allowed to take 40 ms this time and 80 the next." },
+  { name: "Ask", mine: true, does: "“This fast, this much of a curve.” It never says what a wheel should do. It hasn’t earned that." },
+  { name: "Do", mine: true, rate: "a small board", does: "Turns the curve into two <i>different</i> front wheel angles, because the inside wheel has a tighter corner to go round. Car people have known that since 1818." },
+  { name: "Notice", mine: true, does: "If the Pi stops asking, stop. Nobody has to tell it. Silence is the instruction." },
+]} />
+
+## How far can it see?
+
+<Measured head={["Distance to a 20 cm tag", "Sees it", ""]} src="In the simulator, checked against where the tag really was. Not outdoors, not on this chassis." rows={[["3 m", "every picture", "About 3 % too long"], ["4.5 m", "every picture", "This is where I’d trust it"], ["6 m", "sometimes", "Flickers"], ["8 m", "never", ""]]} />
+
+Then I asked it to go all the way: find the post, drive up, stop about a metre and a half away, and check that it’s really looking at it. At first it got there and couldn’t pass its own check.
+
+The camera pointed 8 degrees *down*, because that’s where the ground is. The tag’s nearly a metre up. The closer it got, the higher the tag climbed, until it slid off the top of the picture. It had driven right up to the thing and was staring, very carefully, at the pole.
+
+Now the camera looks 17 degrees *up*. It took thirty seconds, one run, in the simulator: found it, drove up, parked **1.69 metres** away, and looked it in the eye.
+
+<Broke items={[
+  { title: "The compass that needed a person", saw: "The flight board refused to start its motors. Every time.", was: "Its compass hadn’t been set, and to do that somebody has to pick it up and turn it round, slowly, in every direction. No amount of code will do it. It wants to be held.", now: "It’s down as blocked, waiting for “a person”. It isn’t down as “nearly”." },
+  { title: "A tool that left its ghost behind", saw: "Quit a little test program, and the rover stops and flashes yellow, for ever.", was: "The program had introduced itself as the driver. When it left, the board did exactly the right thing: the driver’s gone, stop. It waited for that driver to come back.", now: "Test tools use a different name. You don’t sit in the driver’s seat to check the radio." },
+]} />
+
+<Choices items={[
+  { ask: "Which goes first, the clever navigation or the stop?", options: ["Navigation, it’s the hard part", "The stop"], took: 1, why: "The stop’s about ten lines. Everything else is allowed to be bad as long as that isn’t." },
+  { ask: "The old rover had six wheels and lots of good results. Keep quoting them?", options: ["Yes, it’s the same code", "No, different body"], took: 1, why: "They’re still in the repository, under “previous body”. A number belongs to the thing it was measured on. This one’s got four wheels and steers like a car.", cost: "The new one’s column is nearly empty. That’s what it looks like when it’s true." },
+]} />
+
+The list at the top of the repository has four words in it: outdoors, bench, built, blocked. **Nothing’s outdoors.** [You can try sorting it yourself.](/lessons/nothing-is-field/) The chassis is being built, and then I’ll have to go and find some grass.

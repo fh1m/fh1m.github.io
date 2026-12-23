@@ -1,0 +1,34 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## “It mostly stayed on the path”
+
+I use coding agents, and they’re very confident. “The robot tracked its path within limits.” Did it? Which limits? Where does it say so?
+
+So I took two small tools out of my own setup and made them public. One asks a recording whether it behaved. The other asks a sentence where it came from. Neither of them’s clever, and that’s the reason to trust them.
+
+## The average is a very nice person
+
+Three points on a path. The first two are perfect. On the third, the robot’s **50 cm** off.
+
+<Measured head={["The same three points", "", "The limit"]} src="The example in the repository. It’s made up, to show this one thing." rows={[["Typical error (RMS)", "28.9 cm", "30. It passes", 28.9], ["Worst error", "50 cm", "40. It fails", 50]]} />
+
+Half a metre is the difference between next to the wall and in the wall. And the average says “well done”. It isn’t lying. You’ve asked it how things went *in general*, and in general things went fine.
+
+So it checks both, separately, and either one can say no.
+
+<Flow title="What it does with a recording" note="Most of the work’s in the second step, before there’s a score at all." stops={[
+  { name: "A path", rate: "a CSV", does: "Where the robot was, and where it believed it was, with times." },
+  { name: "Refuse", mine: true, does: "Wrong frame? Time going backwards? A hole in the middle? A number that isn’t one? Then there’s no score. A bad recording doesn’t get a bad mark. It gets <i>no</i> mark." },
+  { name: "Measure", mine: true, does: "The distance between the two, in all three directions, at every point." },
+  { name: "Two limits", mine: true, does: "You choose them. It won’t suggest any, because it doesn’t know what’s next to your robot." },
+  { name: "Yes or no", mine: true, rate: "0 or 1", does: "And a fingerprint of the file, so nobody can swap in a nicer one afterwards." },
+]} />
+
+<Choices items={[
+  { ask: "The recording’s got a gap in the middle. Fill it in?", options: ["Draw a straight line across", "Refuse the file"], took: 1, why: "The gap’s where it happened. It’s always where it happened. If you draw a line across it, you’ve invented the calmest possible version of the only bit you needed." },
+  { ask: "An agent says “drift was observed”. How do you find where?", options: ["Search by meaning", "Search for the exact words"], took: 1, why: "Most of what’s written down is <i>plans</i>. “We’ll check for drift.” That means nearly the same as “we saw drift”, and it’s the opposite. So both words have to be on the same line, and you get the line number. The test hides three real sightings among eighteen plans.", cost: "If somebody wrote “it wandered off”, it won’t find it. You’d need a different tool, and to believe that one." },
+]} />
+
+<Unknown items={["Whether the “true” path you gave it was true. It takes your word for that.", "Whether the robot’s safe. It says the numbers were inside your limits. They’re your limits.", "Whether the line it found is <i>right</i>. It only knows it’s there."]} />
+
+<Aside>I don’t ask it whether my robot’s good. I ask it whether I’m allowed to say so.</Aside>

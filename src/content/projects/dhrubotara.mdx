@@ -1,0 +1,58 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## Go back to where you were
+
+You’re underwater. There’s no GPS, no phone signal, no compass you’d trust near four motors. I say: hold still. Then a current pushes you. Where do you go back *to*?
+
+A picture will do. Take one now. When things have moved, compare what you see with the picture, and shift until they match. It’s how you’d do it with a doorway.
+
+ধ্রুবতারা is the pole star. It doesn’t tell you where you are. It only stays put. I picked the name for that. The program was less modest.
+
+## What was on the screen, and what was true
+
+It had matches, arrows, a confidence, a depth. It looked like a spaceship. In 2026 I took the two bits of maths out of the middle and asked each number on that screen the same question: are you a measurement, or are you a feeling?
+
+<Flow title="What happens to each picture" note="The matcher, XFeat, is other people’s research. The replay uses ORB, an older one, because it runs on anything." stops={[
+  { name: "A reference", mine: true, rate: "press S", does: "One picture, frozen. Everything’s compared with this until you press S again." },
+  { name: "Match", rate: "XFeat, then ORB", does: "Find the same corner in both. Then do that a few hundred times." },
+  { name: "Agree", rate: "RANSAC, 5 pixels", does: "Some matches are wrong. Try lots of explanations and keep the one the most points vote for. It needs at least eight." },
+  { name: "How far?", mine: true, rate: "in pixels", does: "What comes out is a shift and a stretch, in <i>pixels</i>. Not centimetres. Turning one into the other needs to know how far away the floor is, and it doesn’t." },
+  { name: "The backup", mine: true, rate: "optical flow", does: "When there aren’t enough matches, follow 200 corners from the last picture instead. It always has an answer. That isn’t a compliment." },
+]} />
+
+## The number that said “closer”
+
+The backup gives three things: left-right, up-down, and scale. Scale’s meant to say whether you’re getting nearer.
+
+So I slid a picture sideways. Only sideways. Nothing got nearer.
+
+<Measured head={["Slid sideways by", "The backup’s “scale”", "The real scale, and how sure it said it was"]} src="Exact image shifts, from results/controlled.json." rows={[
+  ["0 pixels", "1.000", "1.000, and 100 % sure", 1.0], ["5 pixels", "1.060", "1.000, and 99.7 % sure", 1.06], ["10 pixels", "1.160", "1.000, and 99.4 % sure", 1.16], ["20 pixels", "1.360", "1.000, and 95.8 % sure", 1.36],
+]} />
+
+It thought sideways was forwards. And it was *certain*.
+
+I found the line. If things move more than two pixels, scale goes up. That’s it. That’s all it’s based on. If you test it by walking towards something, everything moves, and it works, and you’d call it depth. So I had.
+
+And “99 % sure” means “I found lots of corners and they agree with each other”. They did agree. They were all going sideways.
+
+<Choices items={[
+  { ask: "You’ve found the bad line in your old code. Fix it?", options: ["Fix it in place", "Leave it, and write down what it does"], took: 1, why: "If I fix it, the experiment disappears, and so does the reason for it. The old one stays wrong, with a test that proves it’s wrong in exactly this way.", cost: "There’s a repository with my name on it that contains a line I know is nonsense." },
+  { ask: "How do you test this without a robot?", options: ["Record a real pool", "Slide a picture by an exact amount"], took: 1, why: "With the pool I’d have lovely footage and no idea what the right answer was. With the slide, I know it to the pixel. I did run the pool as well, afterwards, and I trust it less." },
+]} />
+
+## Then the real pool
+
+Thirty seconds of a camera looking at a pool floor, with the light wobbling all over it. I sampled every fifth picture, 179 of them.
+
+The reference method said “valid” on 144. The backup said “valid” on all 179.
+
+It would be so easy to write “100 % tracking”. It means the function returned `True`. Nobody was holding a ruler, so I don’t know how many were *right*, and I’ve put that sentence next to the number everywhere it appears.
+
+<Aside>There were nine versions of the program this came from. You can <a href="/notes/the-2025-workbench/">watch it grow</a>. Seven of them happened between eleven at night and quarter past one.</Aside>
+
+## Where it stands
+
+<Unknown items={["It’s never steered anything. It’s a replay, on a desk.", "How badly the moving light fools it. I can see it in the video. I can’t put a number on it without knowing where the camera really was.", "Whether the motion sensor helps. My old code mixed it in with a “× 100” that I can’t explain, so I left it out."]} />
+
+What survived is on [Arati](/work/arati/): a hold that remembers a picture, measured in pixels, that says “I’ve lost it” when it has. It isn’t more clever. It’s just stopped calling things by the wrong name.

@@ -1,0 +1,37 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## A very good lock on somebody else’s door
+
+The coursework said: build a login. I built one with no password in it. You press a button, your device vouches for you, and you’re in.
+
+The clever part works. The hole was in the boring part, and I found it later, by trying to break in.
+
+<Flow title="Signing in" note="The website never learns a secret, because nobody sends it one." stops={[
+  { name: "“It’s me”", does: "You type a name. Anybody can type a name." },
+  { name: "A question", mine: true, rate: "used once", does: "The website makes up a random question it’s never asked before. An answer to yesterday’s is no use." },
+  { name: "The address", rate: "the browser", does: "The browser writes down which site it’s <i>really</i> on. It isn’t looking at the logo. This is what stops a fake." },
+  { name: "Signed", rate: "your device", does: "Your thumb, or a PIN, unlocks a key, and the key signs the question and the address together. The thumb goes nowhere." },
+  { name: "Six checks", mine: true, does: "My question? My address? Was a person there? This account’s key? Does the signature fit? Is the counter behaving?" },
+  { name: "In", mine: true, does: "A session. That’s an ordinary cookie, and it needs looking after like any other." },
+]} />
+
+<Measured head={["What’s in the database", "", "If somebody steals it"]} src="One account after one sign-in, with Chrome pretending to be the device." rows={[["A name", "fh1m", "They know I exist"], ["A public key", "77 bytes", "It can check a signature. It can’t make one"], ["A counter", "2", "They know I’ve used it"], ["A password", "none", "There isn’t one"]]} />
+
+## The hole
+
+You’re allowed more than one key. A phone, a laptop. So there’s a way to add another one to an account.
+
+I checked everything about the new key. Is it real, is it fresh, is it signed properly? Yes, yes, yes. I never properly checked whether the person holding it **owned the account**.
+
+<Broke items={[
+  { title: "“Hello, could you add my key to that door?”", saw: "On my own machine, with made-up people, I added a second person’s key to the first person’s account. All 25 tests still passed.", was: "The tests asked about the lock. Wrong address, missing question, unknown key, wrong user: all refused. Not one of them asked who was allowed to <i>fit</i> a lock.", now: "It’s still there. It’s coursework, so I’ve left the code alone and written the hole on the front page. Please don’t put it in front of real people.", href: "https://github.com/fh1m/passless/tree/f29f73d5a56045c839d26abff66a5ecdb4dc52c8", link: "The version I’m talking about" },
+]} />
+
+<Choices items={[
+  { ask: "How would you close it?", options: ["Check the new key harder", "Ask for an old key first"], took: 1, why: "The new key was never the problem. To add one, you should have to sign in with one you’ve already got. It’s a rule about people, and no amount of mathematics will notice it’s missing." },
+  { ask: "The counter went down. Is it a stolen copy?", options: ["Lock the account", "Raise an eyebrow"], took: 1, why: "It might be a copy. It might also be a device that always says zero, and some do. I’d written it up as an alarm. The standard’s much calmer about it than I was." },
+]} />
+
+<Aside>A signature can be valid while the decision’s wrong. Robots do it too.</Aside>
+
+<Unknown items={["How it behaves with lots of real devices. The demonstration used a pretend one.", "How it’d do under attack by somebody better at this than me."]} />

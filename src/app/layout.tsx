@@ -8,9 +8,12 @@ import "@/styles/pages.css";
 import "@/styles/think.css";
 import "@/styles/narrow.css";
 import "@/styles/fit.css";
+import "@/styles/deep.css";
+import "@/styles/play.css";
 import "@/styles/wire.css";
 import Bar from "@/components/Bar";
 import Fx from "@/components/Fx";
+import Patrol from "@/components/Patrol";
 import Off from "@/components/Off";
 import { person } from "@/data/facts";
 import { toneCss } from "@/data/tone";
@@ -40,6 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <a className="foot-mail" href={`mailto:${person.email}`}>{person.email}</a>
           <p className="go"><a href="/cv/fahim-faisal-cv.pdf">Résumé</a><a href={person.github}>GitHub</a>{person.linkedin && <a href={person.linkedin}>LinkedIn</a>}<a href="/lessons/">Things I got wrong</a><a href="/now/">What I’m on now</a></p>
           <Off />
+          <Patrol />
           <p className="foot-base">{person.fullName}, {person.place}. I love Uncle Shifu.</p>
         </footer>
         <Fx />

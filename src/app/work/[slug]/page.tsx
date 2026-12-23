@@ -25,6 +25,8 @@ import { noteBySlug } from "@/lib/notes";
 import { SoloBench } from "@/components/Bench";
 import { bench } from "@/data/bench";
 import { bangla } from "@/data/bangla";
+import { deep } from "@/lib/deep";
+import Gauge from "@/components/deep/Gauge";
 
 export const dynamicParams = false;
 /** Pages that used to exist under another name. */
@@ -42,6 +44,7 @@ export default async function Project({ params }: { params: Promise<{ slug: stri
   if (!p || !w) notFound();
   const ctx = projectContext[slug], i = cards.findIndex((c) => c.slug === slug), next = cards[(i + 1) % cards.length], solo = bench.find((b) => b.slug === slug), bn = bangla[slug], top = !solo && w.win?.[0];
   const noteOf = (h: string) => noteBySlug(h.match(/^\/notes\/([^/#]+)/)?.[1] ?? ""), notes = p.notes.map((n) => noteOf(n.href)).filter((n) => !!n), others = p.notes.filter((n) => !noteOf(n.href));
+  const long = deep(slug), Long = long && (await import(`@/content/projects/${slug}.mdx`)).default as React.ComponentType;
   const title = <div className="project-title"><h1 data-long={p.title.length > 12 || undefined} style={{ "--letters": Math.max(...p.title.split(/[\s-]/).map((t) => t.length)) } as React.CSSProperties}>{p.title}</h1>{bn && <p className="project-bn"><span lang="bn">{bn[0]}</span> {bn[1]}</p>}<p className="project-line">{p.line ?? p.summary}</p></div>;
   const play: [string, string, string?][] = [...(p.bench && slug !== "arati" ? [p.bench] : []), ...(w.play ?? [])];
   const seen = new Set<unknown>([top, ...(w.tabs?.items.map((t) => t.src) ?? []), w.wipe?.a[0], w.wipe?.b[0]]), shots: Pic[] = [...(p.hero ? [[p.hero, p.heroAlt ?? ""] as [string, string]] : []), ...(p.gallery ?? []), ...(w.shots ?? [])].filter(([src]) => !seen.has(src) && seen.add(src)).map(([src, caption]) => ({ src, alt: caption, caption, plot: PLOT.test(src) }));
@@ -65,6 +68,7 @@ export default async function Project({ params }: { params: Promise<{ slug: stri
       {w.tabs && <Tabs {...w.tabs} size={w.tabs.items.map((t) => mediaSize(t.src)!)} />}
       {p.figures && p.figures.length > 0 && <dl className="figures">{p.figures.map(([n, l]) => <div key={l}><dt><Roll>{n}</Roll></dt><dd>{l.replace(" · ", ", ")}</dd></div>)}</dl>}
       {shots.length > 0 && <section className="project-shots" aria-label="Pictures"><Shots items={shots} tall={shots.length < 3 ? 26 : 17} /></section>}
+      {Long && <section className="deep" aria-labelledby="long-h"><header><h2 id="long-h">The long version</h2><p>How it works, what I’d argue for, what was measured, and what went wrong.</p></header><Gauge minutes={long.minutes} /><div className="deep-words"><Long /></div></section>}
       {p.notes.length > 0 && <section className="more"><h2>Read on</h2>{notes.length > 0 && <ul className="more-notes folio-row" data-n={notes.length}>{notes.map((n) => <li key={n.slug}><NoteCard n={n} /></li>)}</ul>}{others.length > 0 && <p className="go">{others.map((n) => <a key={n.href} href={href(n.href)}>{cap(n.label)}</a>)}</p>}</section>}
       <a className="next" href={next.href} data-carry><span>Next on the shelf</span><b>{next.title}</b><span className="next-line">{next.line}</span><span className="card next-window" aria-hidden="true"><Window c={{ ...next, img2: undefined }} /></span></a>
     </article>

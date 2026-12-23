@@ -1,0 +1,34 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## Start by being readable
+
+Everybody says their chat’s encrypted. I wanted to *watch*. So this one starts in plain text, on purpose. Two terminals, one connection, and Wireshark sitting in the middle, reading along. Then somebody types `/share`, and the words turn to noise.
+
+It was coursework, and it’s the best way I know to find out what a padlock does and doesn’t promise.
+
+<Flow title="Agreeing on a secret while somebody listens" note="Four messages. You can’t just send the key: that’s the thing they’re waiting for." stops={[
+  { name: "Swap locks", mine: true, rate: "RSA, 2048 bits", does: "I give you a padlock only I can open. You give me yours. Everybody can see the padlocks. That’s fine." },
+  { name: "“Is that you?”", mine: true, rate: "a random number", does: "I send a number nobody’s used before. You send it back with one of your own. A recording from yesterday can’t do that." },
+  { name: "The key", mine: true, rate: "32 bytes", does: "I make up a key, shut it in <i>your</i> padlock, and sign the outside." },
+  { name: "“Got it”", mine: true, does: "You answer using the new key. Until then, one of us thinks we’re private and the other’s only hoping." },
+  { name: "Talk", mine: true, rate: "AES-256-GCM", does: "Each message gets a number and a seal. Change one bit and it doesn’t open at all." },
+]} />
+
+<Choices items={[
+  { ask: "The padlock’s strong. Why not use it for every message?", options: ["Use it for everything", "Use it once"], took: 1, why: "It holds 190 bytes. A key fits. A long sentence doesn’t. So the slow clever lock is only for passing over the quick one." },
+  { ask: "We’re private, and a plain, unlocked message turns up. Show it?", options: ["Show it, with a warning", "Refuse it"], took: 0, why: "A friend who’s got the key has no reason to shout. Either something’s broken, or it isn’t your friend. By default I warn and show. There’s a <code>/strict</code> that refuses, and today I’d have it on from the start.", cost: "Strict only bites once you’re private. Before that, a plain message still gets through to your screen." },
+]} />
+
+## Going back over it with a torch
+
+It worked, I handed it in, and then I read it again, looking for places where the word “secure” had got ahead of the code.
+
+<Broke items={[
+  { title: "“Verified”", saw: "Type <code>/verify</code> with nothing after it, and it says: verified.", was: "It compares your friend’s fingerprint with the one you give it. If you didn’t give it one, it had nothing to disagree with. I wrote that.", now: "Read the fingerprint out over the phone, like a couple of spies. If it travels with the key, whoever swapped the key swapped that as well." },
+  { title: "An old message, played late", saw: "Hold on to message 7 for an hour, then deliver it. It’s accepted.", was: "The clock’s only checked during the handshake. After that it only asks if 7 comes after 6. It does.", now: "A second 7 is refused. A late first one isn’t." },
+  { title: "Tomorrow’s thief", saw: "Record everything today. Steal a private key next year. Read it all.", was: "The session key was sent locked in a padlock that never changes. Open the padlock and you’ve got every conversation it ever carried.", now: "Real messengers throw their keys away as they go. Mine doesn’t. Use the real one." },
+]} />
+
+<Measured head={["What a stranger on the wire can still see", "", ""]} src="From the packet captures at the top of the page, before and after." rows={[["What you said", "no", "After <code>/share</code>, anyway"], ["Who’s talking to whom", "yes", "It’s on the outside of every packet"], ["When, and how often", "yes", ""], ["How long each message is", "yes", "Near enough. “ok” and an apology don’t look the same"]]} />
+
+<Aside>Encrypted means nobody else can read it. It doesn’t tell you who you’re talking to.</Aside>

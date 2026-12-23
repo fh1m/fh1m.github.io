@@ -1,0 +1,44 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## A broom, on fire
+
+Balance a broom on your hand. You’re always a bit late, so you’re always chasing it. Now set fire to the top end, and point the fire downwards. That’s a rocket.
+
+If you tilt the motor a little, the rocket turns. Tilt it the right way, at the right moment, and it stays up. In September 2024, at BRAC University’s LASSET lab, I built the controller for that, two directions of it, and a screen to watch it on. The demo went in for the university’s research awards.
+
+<Flow title="Round and round, very fast" stops={[
+  { name: "Feel the lean", mine: true, rate: "one small sensor", does: "Half of it’s quick, and drifts. The other half’s honest, and jumpy. You mix them." },
+  { name: "How far off?", mine: true, does: "Zero’s up. Everything else is a problem." },
+  { name: "Push", mine: true, rate: "P", does: "Lean left, push right. On its own it always pushes too far, and then too far the other way, for ever." },
+  { name: "Brake", mine: true, rate: "D", does: "Push against <i>moving</i>. This is what makes it calm." },
+  { name: "Grudge", mine: true, rate: "I", does: "If it’s been leaning slightly for a while, get slowly more annoyed. That’s for wind." },
+  { name: "Two servos", does: "Tilt the motor. They can only go so far, and they don’t mention when they’ve got there." },
+]} />
+
+## I read it again
+
+It worked, on a table. In 2026 I opened the file again.
+
+```cpp
+float angleX = 0.96 * (angleX + gyroXrate * dt)
+             + 0.04 * accAngleX;
+```
+
+It’s the mixing. *Last* angle, nudged by the quick sensor, corrected slowly by the honest one. All of it depends on remembering the last angle.
+
+Look at the word `float`. That makes a **new** one. So the `angleX` on the right isn’t the last answer. It’s this one, before it’s been worked out: whatever happened to be lying about in that bit of memory.
+
+It had no memory. It was balancing a broom with its eyes shut, and every time round the loop it got a new broom.
+
+<Broke items={[
+  { title: "No memory", saw: "It ran. It went in for the award. Then I read it.", was: "One word. 96 % of its opinion was rubbish and 4 % was the sensor.", now: "The next day’s version hasn’t got a memory either. It threw the quick sensor away and listens only to the jumpy one. So it can’t drift, and it can’t tell leaning from being bumped.", href: "/lessons/a-filter-with-no-memory/", link: "Tilt it and see" },
+  { title: "Balancing in one direction, twice", saw: "Two servos, both moving. Looks great.", was: "They were both getting the same number. It was very well balanced forwards and backwards. Sideways, it was on its own.", now: "The second version, the next day, has a loop for each." },
+  { title: "A thousand times too weak", saw: "Copy the settings into other code, and it goes mad.", was: "I’d counted time in milliseconds. The knobs are set <i>for</i> milliseconds. In code that counts seconds, the grudge is a thousand times too small and the brake’s a thousand times too strong.", now: "I write the unit next to the number. A setting without one is half a setting." },
+]} />
+
+<Choices items={[
+  { ask: "The servo’s already as far over as it goes, and it’s still leaning. The grudge keeps growing. Let it?", options: ["Yes, it needs the push", "Freeze it"], took: 0, why: "My 2024 code lets it. What happens is it saves up all that anger, and when things finally come right, it wildly overreacts to something that’s over. Now I’d freeze it." },
+  { ask: "You’ve found all this. Tidy up the old code?", options: ["Yes, it’s embarrassing", "Leave both versions up"], took: 1, why: "They’re two public files, a day apart. You can watch somebody getting less wrong, overnight. I’d have liked to find that when I was starting." },
+]} />
+
+<Unknown items={["How well it really balanced. I didn’t record it, so I can’t tell you.", "How it’d do on something that shakes. It lived on a table.", "The model at the top’s an illustration. Ours looked more like a science project, because it was one."]} />

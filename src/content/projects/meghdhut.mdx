@@ -1,0 +1,32 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## The voice stops
+
+GPS is a voice that tells you where you are. You get used to it. Then you go indoors, or under trees, or somebody nearby doesn’t want you to have it, and it stops. You’re in the air.
+
+মেঘদূত is Kalidasa’s cloud: somebody a long way from home asks a cloud to carry a message, and spends most of the poem giving it *directions*. It’s a poem about navigation. I don’t think enough is made of that.
+
+**Nothing has flown.** The code’s private for now. This is what I’m working out, and in what order.
+
+<Flow title="What a drone can know by itself" note="None of this has been off the ground. The terminal has talked to a simulated flight controller, and that’s the state of it." stops={[
+  { name: "Feel", rate: "motion sensor", does: "It knows it’s been pushed. Add up the pushes and you’ve got a speed. Add up the speeds and you’ve got a place. Every little mistake gets added up as well, twice." },
+  { name: "Look down", rate: "a camera", does: "The ground slides past. That’s speed, if you know how high you are. If you don’t, a slow low drone and a fast high one see the same thing." },
+  { name: "Argue", does: "Feeling’s quick and drifts. Looking’s slow and doesn’t. Each of them’s there to catch the other one out." },
+  { name: "Say how sure", does: "“I’m here, give or take two metres.” When the <i>give or take</i> gets too big, that’s an answer too." },
+  { name: "Come home", does: "Decided on the ground. In the air’s no time to be having ideas." },
+]} />
+
+## How fast it goes wrong
+
+Say the motion sensor’s out by a tiny amount: a thousandth of gravity. You’d never feel it. Leave the drone to work out its position from that and nothing else.
+
+<Measured head={["Time without help", "It’s wrong by", ""]} src="Arithmetic, not a flight: half × 0.0098 m/s² × time². A real sensor has other ways to be wrong." rows={[["1 second", "½ cm", "Lovely", 0.005], ["10 seconds", "49 cm", "Hm", 0.49], ["1 minute", "17.7 m", "That’s next door", 17.7], ["2 minutes", "71 m", "That’s somebody else’s problem", 70.6]]} />
+
+Twice as long is *four* times as wrong. That’s the whole reason there’s a camera. It needn’t be very good. It has to interrupt often enough.
+
+<Choices items={[
+  { ask: "What do you build first, the clever estimator or the screen?", options: ["The estimator", "The screen"], took: 1, why: "The terminal shows every message in both directions. I call it the gossip lane. If I can’t see what the two computers are saying to each other, I’ll blame the mathematics for a wire." },
+  { ask: "It doesn’t know where it is any more. What should it do?", options: ["Its best guess", "Something boring, slowly"], took: 1, why: "A best guess with nothing behind it is just momentum. It should slow down, hold still by what it can see, or land. It should have been told which, before it took off." },
+]} />
+
+<Unknown items={["Whether any of it flies.", "What vibration does to all this. Everybody who’s flown one says: a lot.", "What happens over water, which hasn’t got anything on it to look at. I do know some people who’ve thought about water."]} />

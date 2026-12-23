@@ -1,0 +1,48 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## Three years in one pool
+
+I joined BRACU Duburi in September 2023, with a program that could find green. I ended up leading vision for 2025, and engineering for 2026, when there were two robots. I left in August 2026.
+
+It’s a **team**, and it’s a big one. The hulls, the electronics, the control and the results are theirs, or ours together. What I can tell you about is the part I had my hands in: making a robot see underwater, on time, and do something sensible about it.
+
+<Flow legend="The parts I worked on" title="What has to go right, in order" stops={[
+  { name: "A picture", rate: "two cameras", does: "Of a gate, a board, a bin. Greenish, and usually moving." },
+  { name: "What is it?", mine: true, rate: "YOLO", does: "Trained on pictures of our own props, in our own pools, and on whatever we could get from California." },
+  { name: "Is it still that one?", mine: true, rate: "a tracker", does: "So that the pipe on the left stays the pipe on the left." },
+  { name: "Line up", mine: true, rate: "visual servoing", does: "Turn until it’s in the middle. Not past the middle. This is harder than all the rest." },
+  { name: "What’s next?", mine: true, rate: "a mission file", does: "And what to do if the thing you wanted isn’t there. That’s most of the file." },
+  { name: "Push", rate: "a Pixhawk, bought", does: "An off-the-shelf autopilot turned headings and depths into thrust. It’s a good one. It’s also a box we couldn’t open." },
+]} />
+
+## 0.995
+
+Before RoboSub 2025 we trained twenty-five detectors. Every one of them scored **0.995**, out of one.
+
+Then I ran the gate one on real video from the competition, and it found the gate in **1.5 %** of the pictures.
+
+Nothing was broken. The octagon one did well: 92 %. The bin one never missed. So it wasn’t “models trained on photos don’t work on video”, which is the obvious theory, and a very satisfying one. The gate video was just **3.7 times blurrier** than anything it had seen, because that was the part where the robot was moving.
+
+<Measured head={["The same models, on competition video", "Found it in", ""]} src="2025 models, scored afterwards on 2025 footage." rows={[["Bin", "100 % of pictures", "", 100], ["Octagon", "92.4 %", "", 92.4], ["Gate", "1.5 %", "Same recipe, same score on paper. Moving, though", 1.5]]} />
+
+A score’s a sentence about the pictures you tested it on. It isn’t about the pool. Everybody knows that, in the way you know things.
+
+<Choices items={[
+  { ask: "The water’s murky. Clean the picture up before the detector sees it?", options: ["Yes, sharpen it", "Leave it ugly"], took: 1, why: "It looks <i>wonderful</i> cleaned up. To you. The detector learned from ugly ones. I once “proved” that sharpening found five times as much, and it turned out I’d changed two other things at once. On its own it lost nearly everything." },
+  { ask: "2026: one robot that does everything, or two that share?", options: ["One, and make it good", "Two"], took: 1, why: "In 2025 we ran out of <i>time</i>, not ability. So Duburi took the jobs that need a steady hand, and Dubomini did the running about, and one tells the other when it’s finished. That was a team decision.", cost: "Two of everything to charge. And a new kind of silence, where each of them’s waiting for the other." },
+  { ask: "The best round of the week, or the average one?", options: ["Quote the best", "Quote both"], took: 1, why: "Our best round went from 4,083 points to 6,234 between the two years. Our <i>place</i> was eighth of 58, both times. Everybody else had got better as well." },
+]} />
+
+## What the team changed between the two years
+
+The 2026 report’s a list of things that annoyed us in 2025, crossed off.
+
+<Broke items={[
+  { title: "Dubomini nodded all the way down", saw: "It had seven thrusters, and it rocked on every dive.", was: "The one that pushed it down was off to one side. Push off-centre and you turn, a bit, as well.", now: "An eighth, on the other side. The two twists cancel. It’s the simplest sum in the report. Mechanical team." },
+  { title: "The wires were quietly dissolving", saw: "Corrosion on the lines to the torpedo and the dropper.", was: "They had voltage on them the whole time, in water, waiting to fire.", now: "A new board that keeps them dead until the moment they’re needed. Electrical team." },
+  { title: "It kept losing north", saw: "The heading wandered in some places and not in others.", was: "A compass believes any big lump of metal, and swimming pools are full of it.", now: "It isn’t allowed to believe the compass on its own any more." },
+]} />
+
+<Aside>Most of RoboSub is sitting under a tent asking whether it’s charged.</Aside>
+
+In 2026 I left the university, on principle. The robots, the team and the name stayed where they belong. I took what the water had told me, and [started again](/work/arati/) with Rakibul, from the board up.

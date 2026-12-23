@@ -1,0 +1,47 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## How do you turn 412 into three metres?
+
+A pressure sensor doesn’t say “you’re three metres down”. It says 412. To make 412 mean something, you put it at some depths you already know, write down what it says, and draw a line through the dots. After that you just read off the line.
+
+An underwater robot trusts that line with its life. It’s how it knows where the bottom is.
+
+And the dots come from a real afternoon, by a pool. There’s a bubble on the sensor. Somebody trod on the cable. One reading’s come down the wire with a bit missing. So some of your dots are lying, and they don’t look guilty.
+
+In November 2023 my first machine learning script drew a line through 100 dots. They were made up, and very polite. The method was least squares, which everybody learns first. It’s a lovely method. It listens to everyone equally.
+
+## The interrogation
+
+So: how many liars can you have at the table before the answer’s rubbish? I made 120 readings, turned some of them into liars, and let four methods have a go. Then more liars. Then more.
+
+<Flow title="Four ways to listen to a room" note="Same readings, same lies, forty times each. The lies are two to six metres high, and I put them in, so I know who they are." stops={[
+  { name: "Least squares", rate: "listens to everyone", does: "Finds the line that upsets people least overall. If one person’s shouting from six metres away, it leans that way to be nice." },
+  { name: "Huber", rate: "stops caring", does: "Listens properly up to a point, and after that it’s stopped writing things down. Cheap enough to run on a tiny chip." },
+  { name: "Theil–Sen", rate: "takes the middle", does: "Draws a line through every <i>pair</i> of dots, thousands of them, and takes the middle slope. It’s very hard to bully a middle." },
+  { name: "RANSAC", rate: "holds elections", does: "Picks two dots at random, draws a line, and counts who agrees. Does it again. The biggest group that agrees wins, and everybody else is escorted out." },
+]} />
+
+<Measured head={["How many are lying", "Least squares is out by", "Huber, Theil–Sen, RANSAC"]} src="Average depth error, the middle of 40 goes. Made-up readings and made-up lies." rows={[
+  ["None", "0.3 cm", "0.3, 0.5, 0.3 cm. Everyone’s lovely when everyone’s honest", 0.3], ["5 in 100", "22.7 cm", "0.4, 0.6, 0.4 cm", 22.7], ["20 in 100", "84.7 cm", "1.2, 0.7, 0.3 cm", 84.7], ["35 in 100", "138 cm", "8.6, 1.2, 0.3 cm. Huber’s starting to go", 138], ["50 in 100", "200 cm", "186, 8.2, 0.4 cm. Huber’s gone", 200], ["60 in 100", "244 cm", "239, 292, 0.5 cm. More liars than not, and one of them still gets it right", 244],
+]} />
+
+It’s the second row for me. Five in a hundred. You wouldn’t even see them on the graph. And you’re 23 centimetres out, in a pool with a floor.
+
+## Why the winner wins, and how you’d beat it
+
+RANSAC looks unbeatable there. With 60 % of the room lying it’s out by half a centimetre. How?
+
+Because my liars all lie *differently*. One says four metres, one says two and a half. So when it holds an election, the liars never form a party. The truth’s the only thing people agree on.
+
+So I know how to beat it. You’d get them to agree. A sensor that’s slowly drifting is exactly that: every reading wrong, by the same amount, in the same direction, all backing each other up. RANSAC would elect it by a landslide.
+
+No clever line-drawing can survive an organised lie. That’s what the second sensor’s for, and it’s better if it doesn’t know the first one.
+
+<Choices items={[
+  { ask: "You want it on a chip with hardly any memory. Which one?", options: ["RANSAC, it won", "Huber, it’s cheap"], took: 1, why: "If you’ve had a decent afternoon and there’s one bad reading in ten, Huber’s out by under a centimetre and costs almost nothing. The one that wins the graph isn’t always the one that fits.", cost: "It doesn’t fail gently. It’s fine at 30 % and hopeless at 40. You’d better know which side of that you’re on." },
+  { ask: "RANSAC’s thrown out the liars. Keep its line?", options: ["Yes, it earned it", "Draw a new one with whoever’s left"], took: 1, why: "Its line only goes through two dots. Once the liars have gone, I hand the rest back to plain old least squares. It’s still the best judge of honest people. It was only ever the company it kept." },
+]} />
+
+There’s a small tool now. You give it your readings and it gives you the line, and *the names*: “refused row 13, refused row 17”. I like that part best. Sometimes you go and look at row 13, and it’s the bubble.
+
+<Unknown items={["How real sensors lie. I made these ones up, and I know exactly how many there are. Yours won’t tell you.", "What it does with a sensor that drifts. I’ve told you what I think. I haven’t measured it."]} />

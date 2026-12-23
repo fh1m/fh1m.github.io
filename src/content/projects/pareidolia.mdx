@@ -1,0 +1,47 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## The last one I could read
+
+November 2023, my first computer vision program. It opened the webcam and drew a green box on my face. I waved at it.
+
+It’s magic, and there’s hardly any code. So who’s doing the work? There’s a file, called a cascade. It isn’t a neural network. It’s from 2001, and it’s just a very long list of questions, and you can open it in a text editor.
+
+So I did. Every detector I’ve trained since has been bigger than this one, and I couldn’t tell you what any of them are looking at. This is the last time I could print out the whole thing and put my finger on the rectangle that made the mistake.
+
+<Flow title="What happens to every little square of the picture" note="Twenty-five stages, 2,913 questions. Nearly everything’s thrown out in the first nine, which is how it kept up with a camera in 2001." stops={[
+  { name: "A window", rate: "24 × 24 pixels", does: "It looks at one small square. Then the next one along. Then all of them again, bigger." },
+  { name: "Nine questions", rate: "stage 0", does: "Is this strip darker than the strip below it? Is the middle brighter than the two sides? It’s looking for eyes over cheeks, and the bridge of a nose. It doesn’t know it is." },
+  { name: "2,904 more", rate: "stages 1 to 24", does: "Only if you got through the first nine. Each stage is harder to please." },
+  { name: "The vote", mine: true, rate: "5 neighbours", does: "A real face gets found several times, in squares that nearly overlap. If only one of them says yes, it’s probably a curtain." },
+]} />
+
+It’s got no idea what a face is. It’s got no eyes, and no skin, and nobody in it. As far as it knows, a face is a place where the shadows are in the right order.
+
+## How far can you lean?
+
+I took one photo and turned it, two degrees at a time, and asked whether I was still there.
+
+I was there from **16 degrees one way to 22 the other**. Then I wasn’t. It says “frontal face” on the tin, and it means it. Tilt your head like a dog that’s heard a biscuit and you stop existing.
+
+It isn’t even, because my head was already leaning in the photo. And there are two frames, right over near 55 degrees, where I come back for a moment. I can’t explain that. I’ve left it in the graph.
+
+## Things that aren’t faces
+
+Then I turned the vote down from five to three, and showed it twelve pictures with nobody in them. Coffee. Gravel. The Moon.
+
+<Measured head={["What it found", "How many", "Was it right?"]} src="Twelve pictures that come with scikit-image. The neighbour vote was turned down to 3 on purpose." rows={[
+  ["A tray of old Greek coins", "7", "Yes! They’ve got heads on. I’d put them in the “no faces” pile without looking. It corrected me.", 7], ["A blurry clock", "1", "No. But I can see what it means.", 1], ["Some gravel", "1", "No. I’ve looked at it for a long time, though.", 1],
+]} />
+
+Seven out of the nine mistakes were mine.
+
+## Back in my room
+
+Last of all I gave it the photo from 2023 again. It found three faces. One’s me. One’s a fold in the curtain. And one is **two backpacks hanging on the door**, one above the other. A dark lump over a dark lump. It’s all stage nought ever wanted.
+
+<Choices items={[
+  { ask: "It thinks your bags are a person. What do you change?", options: ["Turn the vote back up", "Go and look at which question they passed"], took: 1, why: "Turning it up hides the bags. It doesn’t tell you why they were there. They pass the very first question, eyes over cheeks, better than some people do.", cost: "It’s fair to say I’d also evened out the brightness this time, which I hadn’t in 2023, and that brings shadows out. Some of this was me." },
+  { ask: "What do you fill the corners with when you rotate the photo?", options: ["Mirror the edges, it looks nicer", "Flat grey"], took: 1, why: "If you mirror the edges, there’s a second, upside-down me in the corner. It’d find him, and I’d think it was brilliant." },
+]} />
+
+<Aside>Pareidolia’s the word for seeing faces in clouds. We do it too. We’ve just got better excuses.</Aside>

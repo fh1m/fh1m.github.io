@@ -1,0 +1,35 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## Which way is forwards?
+
+Stick a phone to a windscreen. It’s crooked. You can’t see that it’s crooked, but it is, by a degree or so, and the car’s about to be steered by it.
+
+One degree’s nothing. At fifty metres it’s 87 centimetres, and that’s the difference between your lane and somebody else’s.
+
+comma.ai set a puzzle about this: ten one-minute videos from behind a windscreen. For every single frame, say which way the car’s *really* going, as two angles. There was a prize. It had gone before I arrived.
+
+**I didn’t finish it.** I forked it in 2023, and the fork has no code of mine in it. I’ve kept it here because I like the question more than most things I did finish.
+
+## The still point
+
+Look out of the front window of a moving car. Everything’s flying outwards: signs, trees, other people’s opinions. But there’s one spot that isn’t moving at all. Everything comes *out* of it.
+
+That spot’s where you’re going. It doesn’t matter how the camera’s stuck on. Find the still point, see how far it is from the middle of the picture, and that’s how crooked you are.
+
+<Flow title="How I’d go about it" note="A plan. I haven’t built it, so nothing here’s marked as mine." stops={[
+  { name: "Two pictures", rate: "1/20 s apart", does: "Nearly the same. The difference is all there is." },
+  { name: "Little arrows", does: "Find things you can recognise in both. Draw an arrow from where each one was to where it went." },
+  { name: "Run them backwards", does: "Most of them meet at one point. Not all of them: the lorry’s got its own plans." },
+  { name: "Take a vote", does: "Throw out the arrows that disagree with nearly everybody. That’s the lorry." },
+  { name: "Pixels to angle", rate: "910 pixels", does: "That’s how far away the picture is, as the lens sees it. Sixteen pixels off-centre is one degree." },
+  { name: "Be boring", does: "The phone’s glued on. It isn’t wriggling. If the answer jumps about, that’s me, not the phone." },
+]} />
+
+<Choices items={[
+  { ask: "Five labelled videos. Train a neural network?", options: ["Obviously", "Try geometry first"], took: 1, why: "It’s five minutes of film. The puzzle itself warns you about that. A network would learn those five roads by heart, and I’ve had <a href=\"/work/duburi/\">0.995 on paper</a> before." },
+  { ask: "The car’s stopped at a light. Which way’s it going?", options: ["Guess", "Don’t answer"], took: 1, why: "Nothing’s flying outwards, so there’s no still point. It’s <i>all</i> still. The scoring skips anything under four metres a second, which is very decent of it." },
+]} />
+
+<Unknown items={["My score. There isn’t one.", "What a hill does. The road tips, the car tips, and I’d have to work out which was which."]} />
+
+<Aside>I like that you can find out exactly how crooked you are by looking for the one thing that isn’t moving.</Aside>

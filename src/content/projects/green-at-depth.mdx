@@ -1,0 +1,56 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## Forty lines, one question
+
+In November 2023 I wrote a program that asked every pixel one thing: *is your hue between 50 and 70?* If yes, you’re an arrow.
+
+It worked on my desk. It drew a lovely box round a green arrow, and some smaller, equally confident boxes round reflections of it. I called it “arrow detection”. It detected green.
+
+It was meant for an underwater robot, and I’d tested it on a dry table with a lamp. In 2026 I took it swimming.
+
+## What water does to a colour
+
+Water’s a filter that gets thicker the further you look. Red goes about twenty times faster than blue. And it isn’t only taking light away. It’s glowing back at you, blue-green, from everywhere in between.
+
+```
+what you see  =  the thing × what survives   +   the haze × what's been added
+     I        =     J · e^(−k·d)              +      B · (1 − e^(−k·d))
+```
+
+That’s two things happening at once, and people usually only think about the first. The thing fades *and* the haze moves in. By five metres you’re mostly photographing water.
+
+<Flow title="Taking a program for a swim" note="The absorption numbers are for pure water, from Pope and Fry, multiplied by four to stand in for a pool. The four’s a knob I turned. It isn’t a measurement." stops={[
+  { name: "A test card", mine: true, does: "A green arrow, an orange gate post and a sandy floor. I drew it, so I know which pixels are arrow." },
+  { name: "Sink it", mine: true, rate: "0.5 m at a time", does: "Run it through the equation, a bit deeper each time, with some camera noise on top." },
+  { name: "Ask the old program", rate: "2023, untouched", does: "The same forty lines. The same 50 to 70." },
+  { name: "Mark it", mine: true, rate: "overlap, 0 to 1", does: "How much of what it found is arrow, and how much of the arrow it found. One’s perfect. Under a half and I wouldn’t steer by it." },
+]} />
+
+## It didn’t go blind. It started seeing things
+
+I expected it to slowly stop finding the arrow. What happened at two metres is that it found **two**.
+
+Orange, with the red taken out of it, is green. The gate post had walked into the green range on its own. So the first thing depth does to this program isn’t blindness, it’s a hallucination, and that’s worse. If a robot sees nothing it knows it’s in trouble. If it sees a post and thinks “arrow”, it follows the post.
+
+<Measured head={["Metres of water", "The 2023 program", "White-balanced first, then with the water divided out"]} src="A drawn card in modelled water. Overlap with the true arrow, where 1 is perfect." rows={[
+  ["0", "1.000", "1.000, 1.000", 1], ["2", "0.777", "0.995, 1.000", 0.777], ["3", "0.532", "0.605, 0.987", 0.532], ["5", "0.000", "0.015, 0.621", 0], ["10", "0.000", "0.000, 0.421", 0],
+]} />
+
+White balance fixes the hallucination and buys no depth at all. It drowns at three and a half metres, same as before. If you know how far away things are, you can divide the water back out, and that gets you to six. Then red’s so faint that you’re mostly multiplying up the camera’s own noise, and the post comes back, as glitter.
+
+<Aside>You can’t fix it. You can only choose how deep it breaks.</Aside>
+
+## Finishing the job
+
+Then I wrote the program I’d *said* I’d written. One that finds an arrow.
+
+<Choices items={[
+  { ask: "How do you tell an arrow from a post, when both are green?", options: ["A cleverer colour range", "Look at the shape"], took: 1, why: "Wrap a rubber band round each one. A post fills it completely. An arrow’s got notches, so it only fills 55 to 92 %. The post can turn any colour it likes, it’s still a post." },
+  { ask: "Which end’s the front?", options: ["The point furthest from the middle", "The wide end"], took: 1, why: "I did the first one, and it got <b>every single arrow backwards</b>. The head’s heavy, so the middle’s near the head, so the furthest point is the tail.", cost: "One evening, and the feeling of watching a robot be sure." },
+]} />
+
+I like the backwards arrows. If it’d got half of them wrong I’d have looked for something subtle. When it gets *all* of them wrong, it understands perfectly. It’s just holding the map upside down.
+
+The best moment was running the new one on the old 2023 photo from my desk. It found one arrow, pointing left, and ignored all the reflections. Two and a half years late.
+
+<Unknown items={["A real pool. Mine’s an equation and a drawing.", "Any other camera, or a cloudy day. The depths would move. The post would still turn green.", "Whether six metres is any use. You need to know the distance to get it, and if you know the distance you’ve got other options."]} />

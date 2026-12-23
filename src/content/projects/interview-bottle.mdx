@@ -1,0 +1,52 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## The task
+
+To join BRACU Duburi’s vision team you had to train something to find something. I chose bottles. I got a set of pictures, drew boxes on them, trained an SSD MobileNet, and sent in screenshots. One says **Bottle: 0.88**.
+
+I got in. Nobody asked me the next question, so here it is. *How good was it?*
+
+I still had the folder. So in 2026 I marked it.
+
+## 1.000
+
+I ran it on its test set and it scored one. Not 0.99. One.
+
+Nothing scores one. So instead of being pleased, I looked at the files. There’s `train.tfrecord`, which it learned from, and `test.tfrecord`, which it’s marked on. I asked the computer whether they were the same.
+
+They’re the same. Byte for byte. Same fifteen photographs. I’d given it the exam paper to study from, and then the exam.
+
+<Measured head={["Marked on", "Score", "So it’s really a measure of"]} src="Average precision at half overlap. Re-scored in 2026 from the model exactly as it was in 2023." rows={[
+  ["The “test” file", "1.000", "whether it remembers 15 photos it’s already seen", 1], ["10 photos it hadn’t seen", "0.405", "whether it can find a bottle", 0.405], ["The 2023 log, at step 4,000", "0.506", "the same ten photos, marked by a different tool. I can’t say which is right without matching the two", 0.506],
+]} />
+
+0.405. That’s what I walked in with.
+
+## How it was made
+
+<Flow title="From a folder of bottles to a job" stops={[
+  { name: "25 photographs", rate: "Kaggle", does: "Fifteen to learn from, ten to check with. Product photos, mostly upright, mostly on white. They’re somebody else’s bottles." },
+  { name: "Boxes", mine: true, rate: "LabelImg", does: "I drew every one by hand. It’s a good way to find out how vague “the edge of a bottle” is when it’s see-through." },
+  { name: "The recipe", rate: "TensorFlow’s", does: "It’s called “320 × 320”. The config inside says 300 × 300. I’d written 320 in my README, because I’d read the name and not the file." },
+  { name: "Training", mine: true, rate: "4,200 of 50,000 steps", does: "The recipe expects eight machines and 512 pictures at a time. I had one, and eight. I kept its speed setting anyway." },
+  { name: "A screenshot", mine: true, rate: "0.88", does: "It is a bottle. The box is much wider than the bottle. 0.88 is how sure it is that there’s a bottle, and it’s nothing to do with the box." },
+]} />
+
+That speed setting’s worth a moment. The recipe learns at 0.8, which is fine when you average over 512 pictures. The usual rule of thumb says that for eight, you’d want about 0.0125. I was driving a small car with the instructions for a train. I can’t prove that’s what hurt it, because I haven’t retrained it, but I know where I’d start.
+
+## Big boxes
+
+Its favourite box covers **72 %** of the picture. The real bottles, in photos it hadn’t seen, cover 31 %.
+
+You can see how it got there. In the photos it learned from, bottles fill half the frame. So “a bottle is most of the picture” is a perfectly good rule. It’s just a rule about photographers.
+
+<Choices items={[
+  { ask: "You find out your old result was fake. What do you do?", options: ["Retrain it and publish the new one", "Mark the old one properly and stop"], took: 1, why: "If I retrain it, I’ve got a 2026 model with a 2023 story. I wanted to know what I’d really handed in. The fixed settings are in the repository, and they say, at the top, that nobody’s run them.", cost: "The honest number is 0.405 and it’s got my name on it." },
+  { ask: "One metre of fake water makes the score go up. Report it?", options: ["Leave it out, it’s a fluke", "Leave it in, and say it’s a fluke"], took: 1, why: "It goes 0.405, 0.538, 0.372. Water doesn’t help you see. Ten photos is a tiny exam, and one bottle changing its mind moves the whole mark. That jump is the best picture I’ve got of how little ten photos can tell you." },
+]} />
+
+<Measured head={["Metres of modelled water", "Score", ""]} src="The same ten photographs, put through the water equation from Green, at depth." rows={[["0", "0.405", "", 0.405], ["1", "0.538", "A fluke, left in on purpose", 0.538], ["2", "0.372", "", 0.372], ["3", "0.224", "", 0.224], ["5", "0.160", "", 0.16], ["8", "0.109", "One in ten, in a pool it was hired for", 0.109]]} />
+
+<Aside>If somebody’s detector scores one, ask to see the two files. I’m not being clever. I’ve just been both people.</Aside>
+
+<Unknown items={["What it would score if I trained it properly. I’ve written down what I’d change, and I haven’t changed it.", "Whether the ten check photos are really independent. They aren’t copies. They might be cousins.", "Whether anybody noticed at the time."]} />

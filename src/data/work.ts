@@ -46,7 +46,7 @@ export const work: Record<string, Work> = {
   rupsha: {
     kind: ["robots"], win: ["/media/bench/rupsha-card.webp"], win2: ["/media/lab/sim-rover-terrain.webp"],
     how: [["See a marker", "One camera, pitched up 17 degrees, looks for a printed tag on a post."], ["Aim", "The Pi asks for a speed and a curve, not for wheel angles."], ["Steer", "The board turns the curve into two different front-wheel angles, because the inside wheel turns tighter."], ["Stop", "If the Pi goes quiet, the board stops the rover by itself."]],
-    turn: { thought: "If it can see the marker, it can drive up to it.", found: "In the simulator it stops 1.69 m short. Up close the tag climbs out of the top of the picture." },
+    turn: { thought: "If it can see the marker, it can drive up to it.", found: "Up close, the marker climbed out of the top of the picture. I tilted the camera up 17°, and now it parks 1.69 m away, in the simulator." },
     shots: [["/media/lab/sim-rover-terrain.webp", "Its world so far: a simulated one."]],
   },
   aerd: {

@@ -57,3 +57,17 @@ A workbench in a dark room. A remote control, a cable, a turntable, and the mach
 ### The turntable (`Pair.tsx`)
 
 For a robot we have CAD of but can't publish, or that a phone shouldn't draw. Pictures from every side, melted into the black of the page, so no frame. One dot, one sentence, and the robot turns to show the part you asked for. See `scripts/turntable/README.md`.
+
+## Colour and material, one per project (24 December 2026)
+The ground is always `#000`. Each project owns one accent in `src/data/tone.ts` (`TONES`); `data-tone` on an article, card or bench swaps `--signal` and its family. Text on an accent uses `var(--on-signal)`, never plain white. Machines wear theirs through `src/bench/livery.ts` (colour) and `Grain` in `kit.ts` (printed, brushed, hide). After a livery change, re-render stills with `scripts/bench-stills.mjs`.
+Sharpness: `stage.ts` gives up frame rate before pixels and never draws below the screen's own resolution. `Pair.tsx` picks 720, 1200 or 1920 pictures from the pixels it really covers.
+
+## Everything fits the window
+`src/styles/fit.css` caps pictures, cards and demos by `--fit`, so one thing never needs scrolling to be seen whole. Do not set a fixed height on media elsewhere.
+
+## The long versions
+`src/content/projects/<slug>.mdx`, one for every project; the page picks it up by name. Pieces come from `src/components/deep`: `Flow` (boxes on a wire; `mine` marks Fahim's parts, `legend` says "changed" where someone else leads), `Choices` (visitor picks, then hears the real choice), `Measured` (a number always with its conditions; a bar only when the numbers share a scale), `Broke` (what happened, why, since then), `Aside`, `Unknown`. Vary the order between projects. Run `python3 scripts/curly.py src/content/projects/*.mdx` after writing.
+Every fact needs a source: a repository, a commit, a report or a note. Jokes may have opinions. They may not invent a habit, a feeling, a duration or an event.
+
+## Two toys (`src/styles/play.css`)
+`Spot`: add a line only if it is quoted from a public repository and really was wrong. `Patrol`: E-Bhapa's constants are the firmware's own; if the firmware changes, change both. It runs only while it can be seen, and parks when less motion is asked for.

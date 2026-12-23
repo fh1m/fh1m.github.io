@@ -1,0 +1,33 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## An editor is a text file that edits text files
+
+Before robots I had a hobby that never ships anything. I arranged my editor.
+
+Neovim comes with almost nothing. You build it yourself, out of other people’s bits. There are seven screenshots of mine, from July to October 2022. The first two are a day apart. I must have thought every one of them was finished.
+
+<Flow title="What “an editor” turns out to be" note="From the outside it’s one window. That’s the trick." stops={[
+  { name: "The text", rate: "Neovim", does: "Letters in rows, and a cursor. That’s all it is until you start." },
+  { name: "Colours", rate: "a parser", does: "It has to understand the code to colour it. It’s reading along with you, and it’s broken every time you’re halfway through a word." },
+  { name: "“That’s wrong”", rate: "a language server", does: "A completely separate program, in the background, that knows the language. They send each other letters." },
+  { name: "Find", does: "Every file, by a few letters of its name, faster than you can remember where you put it." },
+  { name: "The bar", does: "The strip along the bottom. It tells you what mode you’re in. It’s got nothing to do with the code, and it’s where the evenings go." },
+]} />
+
+I thought I was choosing colours. What I was finding out was that it’s a *lot of small programs* that have agreed to look like one, and that they can stop agreeing. One’s updated. Two of them want the same key. One’s still waiting for a letter from another one that’s died.
+
+That’s also a robot. It’s got cameras in it, and it’s wetter.
+
+<Choices items={[
+  { ask: "Something’s broken, and you’ve changed nine things since it worked.", options: ["Look at all nine", "Turn off half"], took: 1, why: "Turn off half. Still broken? It’s in the other half. Nine things takes about four goes. It works on a status line, and it works on a control board." },
+  { ask: "Somebody’s shared their whole beautiful setup. Copy it?", options: ["All of it, tonight", "One line at a time"], took: 1, why: "If you copy all of it, you’ve got a lovely editor and no idea why it does anything. The first time it breaks you’re a guest in it.", cost: "One line at a time takes years. That’s rather the hobby." },
+  { ask: "It works. Leave it alone?", options: ["Yes", "Just the colours"], took: 1, why: "I’m only human. See the screenshots." },
+]} />
+
+<Broke items={[
+  { title: "July, and October", saw: "Two pictures of the same editor, three months apart.", was: "Different panels, different colours, different bar. I look at them now and I can’t see what was wrong with the first one.", now: "It’s part of <a href=\"/work/den/\">the Den</a>, where it’s got a job." },
+]} />
+
+<Unknown items={["How many hours. I haven’t added it up, and I’m not going to.", "Whether the code was any better in October. The screenshots are of the editor."]} />
+
+<Aside>None of it’s ever won anything. I still think you should make your own tools at least once, badly. You find out where the edges are.</Aside>

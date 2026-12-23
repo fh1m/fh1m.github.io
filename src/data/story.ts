@@ -222,7 +222,7 @@ export const chapters: Chapter[] = [
     kicker: "The same idea with wheels on.",
     body: [
       "Rupsha is the river that runs past Khulna. It’s also a small rover: a Raspberry Pi that thinks, and a board that owns the wheels and stops them if the Pi goes quiet.",
-      "It has only driven in a simulator. There, it sees a marker every time from 4.5 metres, sometimes from 6 and never from 8, and it stops 1.69 metres short. The chassis is being built. Then it gets to meet some actual ground.",
+      "It has only driven in a simulator. There, it sees a marker every time from 4.5 metres, sometimes from 6 and never from 8, and it parks 1.69 metres away from it. The chassis is being built. Then it gets to meet some actual ground.",
     ],
     media: [
       { src: "/media/bench/rupsha-card.webp", alt: "Rupsha drawn in 3D: a small rover with a camera mast, on a turntable", caption: "Rupsha, as drawn. The real chassis is on its way.", tier: "CAD" },

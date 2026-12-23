@@ -1,0 +1,56 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## The bug is one line, and it reads beautifully
+
+This was inside a big ambitious thing I’d built in 2025: features, depth, tracking, a map. Somewhere in the middle it kept the robot’s speed, and I’d written down what it was in. Most people don’t.
+
+```python
+# Velocity estimate (m/s)
+velocity: np.ndarray
+```
+
+And here’s where it got its value.
+
+```python
+self.state.velocity = self.state.position - prev_pos
+```
+
+Where it is, take away where it was. That’s a distance. Nobody divided by anything. The comment says metres per second, and the number’s metres per *whenever I last looked*.
+
+It’s a wonderful bug, because it’s nearly right. It goes up when you go faster. It points the right way. It’s zero when you stop. It’s only wrong by a factor that depends on how busy the computer is.
+
+## What I did about it
+
+I didn’t want to say “it’s obviously wrong” about my own code. I’ve been obviously wrong about what’s obviously wrong. So I took that line, exactly as it was, and drove it along at a speed I’d chosen, on a desk.
+
+<Flow title="The replay" note="No camera, no network, no robot. If the sum’s wrong here, it’s wrong everywhere." stops={[
+  { name: "A known motion", mine: true, rate: "0.5 m/s", does: "Half a metre a second, forwards, for ever. I made it up, so I know it’s true." },
+  { name: "Look now and then", mine: true, rate: "every 20 to 690 ms", does: "The pictures come at different rates, and some are missing. Real ones do that: the tracker gives up on a bad frame and waits for the next good one." },
+  { name: "My old line", rate: "untouched, 2025", does: "The original assignment, in a small wrapper. Its fingerprint’s kept next to it so I can’t tidy it by accident." },
+  { name: "One division", mine: true, rate: "velocity_between", does: "The new one takes two positions and the two times they were <i>seen</i>, and refuses anything that doesn’t make sense." },
+  { name: "A receipt", mine: true, rate: "controlled.json", does: "Every pair, every answer, including the ones that were refused. Nothing gets left out for being ugly." },
+]} />
+
+<Measured head={["Pictures arrive every", "My old code says", "The truth, 0.5 m/s, comes back when you divide by"]} src="From results/controlled.json. A constructed motion, not a recording." rows={[
+  ["20 ms", "0.010", "0.020 seconds", 0.010], ["40 ms", "0.020", "0.040 seconds", 0.020], ["100 ms", "0.050", "0.100 seconds", 0.050], ["200 ms", "0.100", "0.200 seconds", 0.100], ["690 ms", "0.345", "0.690 seconds, after a run of bad frames", 0.345],
+]} />
+
+Same robot, same speed. The slower my computer got, the faster it thought it was going.
+
+## “Just multiply by thirty”
+
+That’s the fix everybody reaches for. The camera’s thirty frames a second, so times thirty. It works on a good day. Then one frame’s rejected, and the gap’s two frames, and you’ve doubled the speed. I’d have shipped it, and it would have been right every time I checked.
+
+<Choices items={[
+  { ask: "Whose clock goes on the bottom of the fraction?", options: ["When the answer was ready", "When the picture was taken"], took: 1, why: "They’re both real times and both go forwards, so no check will complain. In my example the pictures are 100 ms apart, but the second takes longer to work out, so the answers are 270 ms apart. Divide by that and 0.5 becomes 0.185." },
+  { ask: "Two pictures turn up with the same time on them. Return zero?", options: ["Zero is safe", "Refuse, loudly"], took: 1, why: "Zero isn’t “I don’t know”. It’s “we’ve stopped”. A controller hears that and pushes harder.", cost: "Everybody who calls it now has to decide what to do when there’s no answer. That’s a nuisance, and it was always their problem." },
+  { ask: "The times are enormous whole numbers. Turn them into decimals first?", options: ["Convert, then subtract", "Subtract, then convert"], took: 1, why: "A clock that counts nanoseconds since 1970 is too big for a decimal to hold exactly. Convert first and a gap of 100 µs can get rounded into something else. There’s a test with exactly that." },
+]} />
+
+<Aside>The comment was the dangerous part. If I’d written nothing, somebody would have checked.</Aside>
+
+## What it doesn’t fix
+
+<Unknown items={["If the position’s wrong, the speed’s wrong. This only stops me adding a second mistake.", "It’s an average over the gap. If you braked in the middle, it won’t say.", "It can’t tell that two clocks are different clocks. If one’s a wall clock and the other’s since boot, it’ll divide by nonsense, politely.", "I don’t know whether that field ever steered anything. I looked, and I can’t prove it did or it didn’t."]} />
+
+[Matra](/work/matra/) is the other half of this. That one asks where the *metre* comes from. I’d got both of them wrong in the same file.

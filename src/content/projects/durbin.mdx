@@ -1,0 +1,62 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## One millisecond is a wall in the wrong place
+
+Two eyes tell you how far away something is because they see it from slightly different places. The nearer it is, the further apart the two pictures are. That’s all stereo is.
+
+It only works if both pictures are of the same moment. A robot turning at a gentle 30 degrees a second swings its view by 0.03 degrees every millisecond. On an ordinary lens that’s around half a pixel. And distance, in stereo, is *made* of pixels. So if the right shutter’s a millisecond late, everything moves a bit, and everything’s a different distance away, and nothing in the picture looks wrong.
+
+You can’t see this fault. You can only measure it. So I measured it first, before a single line about depth.
+
+<Aside>I wanted to do the fun bit. The fun bit would have been wrong, and I’d have spent a month blaming the maths.</Aside>
+
+## One pulse, two shutters, two witnesses
+
+<Flow title="From a pulse to a pair of pictures" note="Everything here is on one 80 MHz clock except the pictures, which have a clock of their own. Joining those two clocks is most of the project." stops={[
+  { name: "Pulse", mine: true, rate: "ESP32-S3", does: "A little controller raises one wire. Both cameras are on that wire, so neither can be told first." },
+  { name: "Shutters", rate: "2 × AR0234", does: "Both sensors are global shutters: the whole picture is exposed at once, not rolled down line by line. They open 1,276 millionths of a second after the pulse. The manual says 1,456." },
+  { name: "Strobe", mine: true, rate: "back to the ESP32", does: "Each camera has a pin that goes high while its shutter’s open. I wired both back to the controller, so it doesn’t have to trust that it asked. It sees when they really opened." },
+  { name: "Pictures", rate: "USB", does: "The pictures arrive on the computer, late and jittery, with no idea which pulse they came from." },
+  { name: "Names", mine: true, rate: "durbin/sync.py", does: "Every USB frame carries the camera’s own exposure time, buried in a header. I fit that clock to the strobes, and then picture number k belongs to strobe number k, to half a microsecond." },
+  { name: "Pairs", mine: true, rate: "durbin/stereo.py", does: "Left and right come out together, with the motion sensor’s readings from the same instant. If a picture’s missing, it says which one. It never quietly pairs it with the next." },
+]} />
+
+I like the strobe wires best. Everybody triggers their cameras. Hardly anybody asks the camera whether it did it.
+
+## The camera had its own ideas
+
+I sent it 120 pulses a second. I got 120 pictures a second. Finished!
+
+Then I watched the *delay*, from the pulse to the shutter, for twelve minutes. It should be a flat line. It crept up by 13.7 millionths of a second, every second. After about 110 seconds it had gone from 1,276 to 2,775. Then it snapped back, and one picture came out short, and it started creeping again.
+
+The cameras weren’t following my pulse at all. At that speed they can’t: they need the exposure plus 9,440 µs before they’ll listen again, and I was knocking every 8,328. So they’d been running on their own clock, which happened to be very nearly mine. We weren’t in step. We were two people walking at the same speed.
+
+<Measured src="Both cameras, 1280 × 720, on a Raspberry Pi 5. From docs/findings.md, 9 December 2026." rows={[
+  ["At 30 pictures a second", "152 of 152", "Every pulse gave one exposure on each camera. Right minus left: 0 µs."],
+  ["As fast as they’ll really obey", "99.6 Hz", "With a 600 µs exposure. Longer exposures are slower: 87 Hz at 2 ms, 57 Hz at 8 ms.", 99.6],
+  ["At 120, left alone", "6 slips", "In twelve minutes. Each cuts one exposure short."],
+  ["At 120, with the lock", "86,456 of 86,456", "Twelve minutes, no slips, right minus left within 1 µs. Only at 600 µs exposure, and only on a bench.", 120],
+]} />
+
+So I stopped giving orders and started following. The camera’s frame is really 8,328.10 µs. The controller stretches a few of every 64 pulses by one microsecond, and leans on it a little, so it stays inside a window 250 µs wide. There’s something funny about a master clock that spends its life keeping up with its servants.
+
+<Choices items={[
+  { ask: "The cameras drift against your pulse. What do you do?", options: ["Restart the pulse train when it slips", "Follow the camera’s own clock"], took: 1, why: "I tried the restart. It left a 36 ms hole and lost a picture, every time. Following costs nothing you can see.", cost: "At 120 the pulse no longer <i>causes</i> each exposure. I have to say so, in those words, whenever I quote the number." },
+  { ask: "How do you know which picture belongs to which pulse?", options: ["Count them from the start", "Read the camera’s own clock"], took: 1, why: "The first pictures after a start sometimes don’t arrive, and a stopped camera hands you its last old one first. Counting is wrong from the first second, and stays wrong." },
+  { ask: "The motion sensor only wakes up sometimes. Fast bus or slow bus?", options: ["Move it to the faster SPI bus", "Leave it on I²C and find out why"], took: 1, why: "I tested both 97 times each. It never once answered on SPI, because it’s strapped for I²C on the board, and no software can change that. The real fault was that my firmware never reset it. A 20 ms tug on one wire: 97 out of 97." },
+]} />
+
+## What went wrong
+
+<Broke items={[
+  { title: "The strobe that wasn’t a picture", saw: "At longer exposures the strobe fired on every pulse, 14,408 times out of 14,408. Lovely.", was: "Only half the pictures were coming out. Above about 1.8 ms of exposure the camera opens its shutter, waves its flag, and then throws the picture away.", now: "I count pictures. A strobe is a camera saying it tried.", href: "https://github.com/fh1m/durbin/blob/main/docs/findings.md", link: "Findings, under Trigger regimes" },
+  { title: "The motion sensor that slept through five reboots", saw: "Configured, connected, and silent. Rebooting the controller made it worse.", was: "Rebooting the controller doesn’t reboot the sensor. It was still stuck in whatever I’d last done to it.", now: "The firmware pulls its reset line at start-up. Ten restarts out of ten, first reading after 215 ms." },
+  { title: "My own check that starved the computer", saw: "A three-minute test, with the machine kept busy on purpose. It died without printing anything.", was: "The test was keeping every picture it checked, about 30 MB a second, until the memory ran out.", now: "It keeps the times and lets go of the pictures. You’d think I’d have learned about letting go by now." },
+  { title: "The bridge chip nobody documents", saw: "Two settings in the manual that gave no pictures at all.", was: "The camera has a small USB chip in front of the sensor, with its own firmware. I read all 512 KiB of it out of both cameras, only ever reading, and worked out what it runs on: an old Intel design called the MCS-251. The two copies differ in four bytes.", now: "It tells me how to read the sensor’s own frame counter, which is a third witness. I’ve never written to it. I only have two cameras." },
+]} />
+
+## What I don’t know yet
+
+<Unknown items={["Whether the two lenses are lined up well enough. An older prototype was 2 to 8 pixels out.", "Where the motion sensor is, exactly, compared with the cameras. It matters, and I haven’t measured it.", "How long an exposure a pool needs. If it’s more than 1.7 ms, then 90 pictures a second is off the table.", "Anything at all about water. It’s never been near any."]} />
+
+There’s no depth yet. It’s a pair of eyes that blink together, extremely well. But the next person who tells me the wall’s in the wrong place, I can tell them it isn’t the shutters.

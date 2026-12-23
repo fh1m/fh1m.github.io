@@ -1,0 +1,37 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## The only window in the room
+
+Once the robot’s under, you can’t see it properly, you can’t touch it, and it can’t shout. What you’ve got is a laptop. Bondor’s the thing on the laptop. বন্দর, a harbour.
+
+It’s **Rakibul’s app**. He built the screens, the tuning, the joystick. I worked on the one bit nobody looks at, which is what happens on the wire.
+
+Here’s the question. If I close the laptop, what does the robot *think* has happened?
+
+<Flow legend="The parts I’ve changed" title="From your thumb to the propeller, and back" stops={[
+  { name: "You", does: "Thumb on a stick." },
+  { name: "The window", rate: "React", does: "What you see. It can be closed, reloaded, or crash." },
+  { name: "The engine", mine: true, rate: "Electron", does: "The part of the app with no face. It owns the cable. It carries on when the window doesn’t, and that turned out to be the problem." },
+  { name: "Heartbeat", mine: true, rate: "“still here”", does: "A little message, over and over, that means <i>a person is present</i>. If it stops, the robot looks after itself." },
+  { name: "Radio", rate: "125 ms slots", does: "When there’s no cable, a slow long-range radio. Everything takes turns. “Stop” has a seat of its own and never queues." },
+  { name: "The board", does: "Does it, and says so. Or doesn’t, and says why." },
+]} />
+
+## A heartbeat with nobody attached
+
+The heartbeat was sent by the engine. The engine doesn’t know if there’s a window. So you could close the window, go and make tea, and the program would keep telling the robot, very steadily, that somebody was there.
+
+It wasn’t broken. That’s what I find interesting. Every part did its job. The message just didn’t mean what it said.
+
+<Broke items={[
+  { title: "Tea", saw: "Close the window. The robot carries on as if you’re holding the stick.", was: "The heartbeat belonged to the program. It should have belonged to the <i>window</i>. A heartbeat that can’t stop isn’t one.", now: "When the window goes, or reloads, or falls over, so does the heartbeat.", href: "https://github.com/Compasless/srot-ground-station/commit/5ea14c95c058", link: "The change" },
+  { title: "The ghost of the last connection", saw: "Unplug, plug back in, and now and then the new connection’s heartbeat would stop for no reason.", was: "The old connection hadn’t quite gone. It was still allowed to answer for the new one, and when it finally shut down, it took the new one’s heartbeat with it.", now: "There’s one live connection, and it owns every reply, every heartbeat and every save. The others are retired, and retired means retired.", href: "https://github.com/Compasless/srot-ground-station/commit/8a61ecf", link: "The change" },
+  { title: "“Stealing the post”", saw: "Open Bondor while the robot’s own computer is listening on the same port.", was: "Bondor would take the port, and the robot’s computer would go deaf. In the middle of whatever it was doing.", now: "It refuses, and tells you who’s there." },
+]} />
+
+<Choices items={[
+  { ask: "The page reloads. It takes a second. Keep the heartbeat going across the gap?", options: ["Yes, it’s only a second", "No, stop at once"], took: 1, why: "A reload and a crash look the same from outside. If I wait a second to be nice about reloads, I’ve waited a second about crashes too.", cost: "Reload at the wrong moment and the robot quite rightly stops." },
+  { ask: "How do you test closing a window, over and over?", options: ["Close it, over and over", "Pretend to be the window"], took: 1, why: "There’s a stand-in for the desktop framework, and the test closes, reloads and crashes that. And then I opened the real one as well, because a stand-in only knows what I told it.", cost: "A real crash on a Mac hasn’t been tried. It says so in the pull request." },
+]} />
+
+<Aside>The best thing a remote control can do is notice you’ve put it down.</Aside>

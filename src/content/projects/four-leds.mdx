@@ -1,0 +1,47 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## A robot with a person in the middle
+
+In April 2024 I made a thing for pointing a camera. A laptop finds a bottle and remembers where it was. If you move the camera away, one of four lights comes on: left, right, up, down. You follow the light. When you’re back, it beeps.
+
+It worked on my desk. People were a bit jerky with it, and I thought: people.
+
+Then later I was trying to make an underwater robot hold still in front of a gate, and it kept swinging past it, and coming back, and swinging past it. And I thought, hang on. I’ve *seen* that.
+
+<Flow title="It’s a control loop, and one of the parts is you" stops={[
+  { name: "Detector", rate: "YOLOv5, about 15 a second", does: "Finds the bottle. This is the sensor." },
+  { name: "Where was it?", mine: true, rate: "hold still for 3 s", does: "The place it’s supposed to be. In a robot you’d call this the setpoint." },
+  { name: "Four lights", mine: true, rate: "4 bits", does: "On or off. That’s all the controller’s allowed to say. It can shout “LEFT”. It can’t say “left a bit”." },
+  { name: "You", rate: "about a quarter of a second late", does: "You see the light, and you move. By the time you’ve moved, it’s old news. In a robot you’d call this the motor, and you’d complain about it." },
+  { name: "Camera", does: "Moves, usually too far, and round it goes." },
+]} />
+
+## The sum that fits on a sticky note
+
+You move a camera at around 600 pixels a second. You’re a quarter of a second late. So after the light goes *off*, you travel another **150 pixels**.
+
+The place you’re meant to stop is 100 pixels wide.
+
+That’s the whole thing. If you did exactly what the lights told you, you could never, ever stop there. You’d go straight through it, see the other light, come back, and go straight through it again. The only reason anybody managed is that they were quietly ignoring me and slowing down by themselves.
+
+<Measured head={["Size of the stopping place", "Never settled, lights on or off", "Never settled, when the lights can dim"]} src="200 tries each, by a simulated person. The quarter-second’s a typical figure I chose. I didn’t measure anybody." rows={[
+  ["± 100 px", "0.5 %", "0.5 %", 0.5], ["± 75 px", "81 %", "0 %, in half a second", 81], ["± 50 px, what I’d built", "95.5 %", "2 %, in about a second", 95.5], ["± 30 px", "97.5 %", "6.5 %, in 3.3 seconds", 97.5], ["± 20 px", "99.5 %", "99.5 %", 99.5],
+]} />
+
+Dim the light as you get close, and it can finally say “left a bit”. 95.5 % becomes 2 %.
+
+And look at the last row. Make the place small enough and dimming doesn’t help *either*. It isn’t about lights any more. The push is too strong for how late it arrives, and there’s a number for that: strength times delay has to stay under about 1.57. Mine was 1.9. You can’t fix that with a nicer light. You have to be gentler.
+
+## Then I had to build it
+
+<Choices items={[
+  { ask: "Two of the four lights won’t dim. Whose fault is it?", options: ["The LEDs", "The pins"], took: 1, why: "An Arduino can only dim six of its pins. I’d put white and blue on two of the others. It’ll let you ask. It just turns them on." },
+  { ask: "Now the green one flickers whenever it beeps. Move the green, or lose the beep?", options: ["Lose the beep", "Move the green"], took: 1, why: "The beeper borrows the same timer that dims pins 3 and 11. They can’t both have it. So green goes to 9, and the beeper goes to 3, where nobody minds.", cost: "Rewiring something that already worked, badly." },
+  { ask: "The laptop crashes. What should the lights do?", options: ["Keep showing the last direction", "Go dark"], took: 1, why: "A stale arrow looks exactly like a fresh one. After 400 ms of silence they go out. It’s the smallest thing in there, and every robot needs one." },
+]} />
+
+<Broke items={[
+  { title: "Two bugs that got married", saw: "The old program sends “leftdown” when it means “left, down”. There’s a missing comma.", was: "It should have broken everything. But the Arduino doesn’t read the message. It just checks whether the word “left” is in there somewhere, and whether “down” is. So it works.", now: "They’re both still in the archive, with a test that keeps them exactly as wrong as they were. Two bugs cancelling out is still two bugs." },
+]} />
+
+<Aside>I’d thought people were bad at following my lights. The lights were asking for something you can’t do.</Aside>

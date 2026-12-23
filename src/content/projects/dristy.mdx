@@ -1,0 +1,37 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## Don’t send me a film
+
+A robot wants to know where the red thing is. The usual way is to send a whole picture to the big computer, 153,600 bytes of it, twenty-five times a second, so that it can work out two numbers and throw the rest away.
+
+দৃষ্টি means sight. Dristy’s a camera that works out the two numbers itself and sends you those. One tracked thing is **22 bytes**. That’s a 7,000th of the picture, and it’s all you were going to use.
+
+<Flow title="Inside the camera" note="It’s a K210: two small processors, a neural net engine, and 8 MiB of memory. No Linux, no safety net." stops={[
+  { name: "Light", rate: "320 × 240", does: "An ordinary cheap sensor, 25 pictures a second." },
+  { name: "Mailbox", mine: true, rate: "holds one", does: "There’s room for one picture, and it’s the newest. If you’re busy, you miss some. You never get an old one." },
+  { name: "Two copies at once", mine: true, does: "The hardware can write the picture to the screen and to the neural net in the same go, if you make the width a multiple of 64. The processor never touches it." },
+  { name: "Look", mine: true, rate: "7 to 20 a second", does: "The neural net, or something simpler. Following a colour doesn’t need a network. It needs a histogram." },
+  { name: "Say it", mine: true, rate: "22 bytes", does: "What, where, how big. Down one wire, to anything that can read one." },
+]} />
+
+## The argument in the hallway
+
+Here’s the interesting problem. There’s one road from the lens. The screen wants it, because I want to see. The neural net wants it, because that’s the point. They can’t both have it.
+
+At first whoever got there first kept it. So you’d open the camera view, and then ask it to detect something, and it would just sit there. It wasn’t broken. It was waiting for a door that nobody was going to open.
+
+Now there’s a lease. You have the camera until somebody else needs it, and then you’re asked to leave, properly, and you do. [Arati has exactly the same argument](/lessons/one-device-one-turn/), with a much more expensive chip.
+
+<Measured head={["What it’s doing", "How often", "On a desk, 19 September 2026"]} src="One board, one messy desk. It shows the thing running. It isn’t an accuracy test." rows={[
+  ["Just showing you the view", "25.4 a second", "", 25.4], ["Following a line", "~20 a second", "It found one", 20], ["Following a colour", "~19 a second", "16 patches of it at once. My desk’s very colourful", 19], ["The neural net", "~7 a second", "Twenty kinds of thing. It called my laptop a <code>tvmonitor</code>, 61 %. In its world there aren’t any laptops", 7], ["Codes, tags and faces", "started", "There weren’t any in front of it. So I know it runs, and that’s all I know"],
+]} />
+
+<Choices items={[
+  { ask: "8 MiB of memory. The model wants more. What goes?", options: ["Shrink the model", "Buy a bigger chip"], took: 0, why: "The limit’s the fun of it. Everything in there has an address and a reason. On a big computer you can forget what you’re using. Here, forgetting is a crash." },
+  { ask: "How do you show people what’s on its screen?", options: ["Photograph it", "Ask it for its screen"], took: 1, why: "Every picture of Dristy here was sent up the wire by the camera itself. It’s what it was really showing, down to the pixel, including the parts that aren’t flattering." },
+  { ask: "It’s too slow. Where do you start?", options: ["Rewrite the inner loop", "Look at the clock"], took: 1, why: "The neural engine was running at 300 MHz and it’s happy at 400. One setting, about a third faster, and the clever loop could wait." },
+]} />
+
+<Aside>I put it on the shelf in September 2026, on purpose. It works, and nothing I’m building needs it yet. That’s a perfectly good reason to stop, and I’m still getting used to it.</Aside>
+
+<Unknown items={["How often it’s right. One correct monitor isn’t a score.", "How it behaves on something that shakes. It’s only been on a desk.", "Whether 61 % means 61 %. I doubt it."]} />

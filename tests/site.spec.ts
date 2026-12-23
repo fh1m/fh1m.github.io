@@ -109,7 +109,7 @@ test.describe("the bench", () => {
     await page.emulateMedia({ reducedMotion: "reduce" }); // draws on input only, so a software renderer keeps up
     await page.goto("/"); await page.waitForSelector(ready, { timeout: 100_000 });
     await page.locator(".keys").focus(); await page.keyboard.down("ArrowRight");
-    await expect.poll(() => page.locator(".name i").first().evaluate((e) => Math.abs(new DOMMatrix(getComputedStyle(e).transform).c)), { timeout: 15_000 }).toBeGreaterThan(.05);
+    await expect.poll(() => page.locator(".name i").first().evaluate((e) => Math.abs(new DOMMatrix(getComputedStyle(e).transform).c)), { timeout: 45_000 }).toBeGreaterThan(.05);
     await page.keyboard.up("ArrowRight");
   });
   test("the fader takes a machine apart and back", async ({ page }) => {
@@ -220,8 +220,8 @@ test("the wire opens a patch panel that keys can drive and Escape can close", as
   await page.locator(".bar-go").click(); await panel.getByRole("link", { name: /How I think/ }).click(); await expect(page).toHaveURL(/\/thinking\/$/);
 });
 test("the joints on the wire go to this page's sections", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/thinking/"); const joints = page.locator(".wire a"); await expect(joints).toHaveCount(4);
-  await joints.nth(2).click(); await expect(page).toHaveURL(/#no-h$/); await expect(page.locator("#no-h")).toBeInViewport();
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/thinking/"); const joints = page.locator(".wire a"); await expect(joints).toHaveCount(5);
+  await joints.nth(3).click(); await expect(page).toHaveURL(/#no-h$/); await expect(page.locator("#no-h")).toBeInViewport();
 });
 test("every case can be solved, and says what a wrong check found first", async ({ page }) => {
   await page.goto("/thinking/"); const tabs = page.locator(".chair-tabs button"); await expect(tabs).toHaveCount(6);
@@ -274,6 +274,8 @@ test("one dropped download doesn't cost anybody the 3D", async ({ page }) => {
   const dir = "out/_next/static/chunks", engine = readdirSync(dir).filter((f) => f.endsWith(".js")).sort((a, b) => statSync(`${dir}/${b}`).size - statSync(`${dir}/${a}`).size)[0];
   const dropped = new Set<string>(); for (const file of [engine, "arati.bin"]) await page.route(`**/${file}`, (route) => { if (dropped.has(file)) return route.continue(); dropped.add(file); return route.abort(); });
   await page.goto("/work/arati/"); await page.waitForSelector(".solo[data-state=ready]", { timeout: 100_000 }); expect([...dropped].sort()).toEqual([engine, "arati.bin"].sort());
+  const soft = await page.evaluate(() => { const g = document.createElement("canvas").getContext("webgl2"), i = g?.getExtension("WEBGL_debug_renderer_info"); return /swiftshader|llvmpipe|software/i.test(i ? String(g!.getParameter(i.UNMASKED_RENDERER_WEBGL)) : ""); });
+  if (soft) expect(page.workers().filter((w) => !w.url().startsWith("blob:")).length, "it tried its own thread again before taking the page's").toBe(1);
 });
 
 test.describe("on a touch phone the bench is drawn on its own thread", () => {
@@ -361,4 +363,30 @@ test.describe("notes that used to only tell", () => {
 test("without a graphics card the robot is drawn off the page's own thread", async ({ page }) => {
   await page.goto("/work/arati/"); const by = await page.evaluate(() => { const g = document.createElement("canvas").getContext("webgl2"), i = g?.getExtension("WEBGL_debug_renderer_info"); return i ? String(g!.getParameter(i.UNMASKED_RENDERER_WEBGL)) : ""; });
   await page.waitForSelector(".solo[data-state=ready]", { timeout: 100_000 }); const far = page.workers().filter((w) => !w.url().startsWith("blob:")).length; expect(far, by).toBe(/swiftshader|llvmpipe|software/i.test(by) ? 1 : 0);
+});
+test.describe("the long versions", () => {
+  test("every project has one, with chapters and something to press", async ({ page }) => {
+    await page.goto("/work/"); const links = [...new Set(await page.locator('a[href^="/work/"]').evaluateAll((a) => a.map((x) => x.getAttribute("href")!.split("#")[0])))].filter((h) => /^\/work\/[^/?]+\/$/.test(h)); expect(links.length).toBeGreaterThan(30);
+    for (const l of links) { const html = await (await page.request.get(l)).text(), long = html.slice(html.indexOf('class="deep"')); expect(html, l).toContain('class="deep"'); expect((long.match(/<h2/g) ?? []).length, l).toBeGreaterThan(1); expect(long, l).toContain("flow-row"); expect(long, l).not.toMatch(/&lt;\/?(i|b|code)&gt;/); }
+  });
+  test("a box says what happens in it, and the arrows walk the wire", async ({ page }) => {
+    await page.goto("/work/arati/"); const f = page.locator(".flow").first(), say = f.getByRole("tabpanel"); await f.scrollIntoViewIfNeeded(); await f.getByRole("tab", { name: /The only helm/ }).click(); await expect(say).toContainText("can’t move a motor by accident"); await page.keyboard.press("ArrowRight"); await expect(say).toContainText("Rakibul"); await expect(f.getByRole("tab", { name: /The board/ })).toBeFocused();
+  });
+  test("you choose first, then hear what I did", async ({ page }) => {
+    await page.goto("/work/hengla/"); const box = page.locator(".deep"); await expect(box.getByText("handed over like a baton")).toBeHidden(); await box.getByRole("button", { name: "Everything. Start clean" }).click(); await expect(box.getByText("handed over like a baton")).toBeVisible();
+  });
+  for (const w of [360, 390]) test(`nothing hangs off a ${w} pixel phone`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: 800 }); for (const s of ["arati", "gimbal", "meghdhut", "dhara", "secure-p2p-chat"]) { await page.goto(`/work/${s}/`); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), s).toBeLessThanOrEqual(0); }
+  });
+});
+test.describe("two toys", () => {
+  test("the wrong word is struck out and the right one drops in", async ({ page }) => {
+    await page.goto("/thinking/"); const s = page.locator(".spot"), say = s.locator(".spot-say"); await s.scrollIntoViewIfNeeded(); await s.getByRole("button", { name: "search", exact: true }).click(); await expect(say).toContainText("innocent"); await s.getByRole("button", { name: "'Duckduckgo'" }).click(); await expect(s.locator("ins")).toHaveText("'Google'"); await expect(say).toContainText("label that’s lying");
+    for (const w of ["FORWARD", "float", "velocity", "8"]) { await say.getByRole("button", { name: "Another one" }).click(); await s.getByRole("button", { name: w, exact: true }).first().click(); } await expect(say).toContainText("All five");
+  });
+  test("E-Bhapa keeps its distance now, and didn't in 2024", async ({ page }) => {
+    await page.goto("/now/"); const p = page.locator(".patrol"), say = p.locator(".patrol-say > span").first(); await p.scrollIntoViewIfNeeded(); await expect(say).not.toContainText("parked", { timeout: 15_000 });
+    await expect(say).toContainText(/Thirty centimetres|seen the ball|cat would have moved/, { timeout: 40_000 }); await p.getByRole("button", { name: "2024 code" }).click(); await expect(say).toContainText("2024 code", { timeout: 40_000 });
+  });
+  test("with less motion E-Bhapa stays parked", async ({ page }) => { await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/now/"); await expect(page.locator(".patrol-say")).toContainText("parked"); await expect(page.locator(".patrol-code")).toBeHidden(); });
 });

@@ -89,7 +89,7 @@ pre.wire { margin-top: 1rem; padding: 1rem 1.1rem; min-height: 9.5rem; border-ra
 @media (max-width: 40rem) { .duo { grid-template-columns: 1fr; } .duo > i { width: .4rem; height: 1.6rem; justify-self: center; } .leak { grid-template-columns: 1fr 1fr; } .leak strong { grid-column: 1 / -1; text-align: left; } }
 @media (prefers-reduced-motion: reduce) { .duo > i::after, .duo > i.send::after, .checks li, .leak p b { animation: none !important; } }
 .x input[type="range"] { appearance: none; width: 100%; height: 2.2rem; margin: 0; background: none; cursor: grab; } .x input[type="range"]:active { cursor: grabbing; } .x input[type="range"]::-webkit-slider-runnable-track { height: .4rem; border-radius: .2rem; background: #03060a; box-shadow: inset 0 0 0 1px #c4dcf51f; } .x input[type="range"]::-moz-range-track { height: .4rem; border-radius: .2rem; background: #03060a; } .x input[type="range"]::-webkit-slider-thumb { appearance: none; width: 1.3rem; height: 1.9rem; margin-top: -.75rem; border-radius: .35rem; background: linear-gradient(90deg, #0000 45%, #6b7690 45% 55%, #0000 55%), linear-gradient(#f4f9fd, #aab4c7); box-shadow: 0 .2rem .45rem #000c; } .x input[type="range"]::-moz-range-thumb { width: 1.3rem; height: 1.9rem; border: 0; border-radius: .35rem; background: linear-gradient(#f4f9fd, #aab4c7); }
-.leak p[data-t] b { color: #fff; }
+.leak p[data-t] b { color: var(--on-signal); }
 .x-sink { display: grid; gap: 1.4rem; align-items: center; } .x-sink canvas { width: 100%; height: auto; }
 @media (min-width: 72rem) { .x-sink { grid-template-columns: minmax(35rem, 1.6fr) minmax(0, 1fr); } }
 

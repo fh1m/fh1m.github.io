@@ -1,0 +1,48 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## 98.41
+
+In March 2024 I made a program that watched a water bottle and told you what it was about to do. *“Probably move to right with speed of 98.41 px/s.”*
+
+I love the “probably”. It’s followed by two decimal places.
+
+It felt like seeing the future. It was subtraction. Where the bottle is, take away where it was, divide by the time. And if the box round the bottle wobbles by three pixels, which it does, the future wobbles too.
+
+I’d never checked it. How would you? You’d have to wait half a second and look.
+
+## So wait half a second and look
+
+<Flow title="Marking a fortune-teller" stops={[
+  { name: "A moving bottle", mine: true, rate: "30 a second", does: "First a made-up one, a hand waving about, where I know exactly where it’s going. Then the real one, from the 2024 video." },
+  { name: "A wobbly box", rate: "± 3 pixels", does: "What a tracker gives you. It also loses the bottle completely about one time in twenty." },
+  { name: "Three guessers", mine: true, does: "The 2024 one, which uses the last two pictures. One that draws a line through the last eight. And a Kalman filter, which keeps a guess and corrects it a little each time." },
+  { name: "Wait", rate: "33 ms to 1 s", does: "The part I’d skipped." },
+  { name: "Measure the miss", mine: true, rate: "in pixels", does: "Pixels, not metres. It’s one camera and it doesn’t know how big a bottle is." },
+]} />
+
+<Measured head={["Guessing this far ahead", "The 2024 one is out by", "The Kalman filter’s out by"]} src="A simulated hand, in a picture 640 pixels wide. The filter was tuned on a different movement, so it hadn’t seen the exam." rows={[
+  ["A thirtieth of a second", "9.5 px", "5.5 px", 9.5], ["A sixth", "35.9 px", "22.1 px", 35.9], ["A third", "79.8 px", "61.4 px", 79.8], ["Half a second", "138.6 px", "118.9 px", 138.6], ["One second", "378 px", "351 px. Everybody’s lost", 378],
+]} />
+
+Close up, the filter’s about 40 % better for hardly any work. Good. Use it.
+
+But go down the column. At half a second the *best* one’s out by 119 pixels. That’s nearly a fifth of the way across the picture. It isn’t that the filter’s bad. It’s that all three of them think things carry on the way they’re going, and a hand doesn’t. A hand changes its mind. You can’t filter your way out of that. You’d have to know something about hands.
+
+## The bit that made me laugh
+
+I wanted to test it on the *real* bottle, from the real video, and I hadn’t kept the numbers. But the old program had drawn its box in pure blue. Nothing else in my room’s that blue. So I read the box back off the screen, pixel by pixel. 35 seconds of it.
+
+Then I counted how often it changed its mind about left and right.
+
+<Measured head={["", "Changes its mind", ""]} src="How often the verdict flips from one look to the next." rows={[
+  ["What my simulation predicted", "17 %", "Before I’d looked at the video", 17], ["What really happened in 2024", "19 %", "About one time in five it said the bottle had turned round", 19], ["With the filter, and allowed to say “still”", "11 %", "On the same recording", 11],
+]} />
+
+<Choices items={[
+  { ask: "The bottle’s hardly moving. Left or right?", options: ["Pick the likelier one", "Say “still”"], took: 1, why: "It’s what the old one never could. If you’ve only got two words, you have to use one of them, and it was tossing a coin thirty times a second and reading out the result." },
+  { ask: "The tracker’s slid off the bottle and it’s now following your wall. How would you know?", options: ["Watch its confidence", "Ask a detector every so often"], took: 1, why: "It’s completely confident. It’s a very good wall. So every fifth picture a detector that knows what a bottle is gets asked, and puts it back.", cost: "Each time it’s put back, it jumps a bit, and the filter thinks that’s movement. So the final one still flips 16 % of the time. It’s better. It isn’t finished, and it says so." },
+]} />
+
+<Aside>In the 2024 recording it loses the bottle and spends the rest of the video tracking my wall.</Aside>
+
+This is where I started being suspicious of late answers. [Every robot since](/notes/the-frame-age-problem/) has had to tell me how old its opinion is.

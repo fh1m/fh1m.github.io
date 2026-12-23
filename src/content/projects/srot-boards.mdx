@@ -1,0 +1,46 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## Four little computers between you and the water
+
+Between the battery and the propeller there’s a board that switches the power, a board that talks to the motors, and in every motor controller another tiny computer with its own opinions. When one of them’s confused you haven’t got a robot. You’ve got something heavy, on a string.
+
+They’re **Rakibul Islam’s**. He designed them and got them running. I’ve worked in three corners of them, and I’ll tell you about those, and about the bit I admire.
+
+<Flow legend="The parts I’ve changed" title="From the battery to a turning propeller" stops={[
+  { name: "Battery", rate: "4 cells, 14 V", does: "Enough to hurt. This is the thruster pack. The computers have their own, so the robot can still talk when its legs are off." },
+  { name: "Magnet", rate: "one sensor", does: "A magnet on the outside of the hull. There: thrusters have power. Gone: they don’t. No radio, no message, no program of mine is asked." },
+  { name: "Tell everyone", mine: true, rate: "4 times a second", does: "The same board says, over radio, how much battery’s left and whether it’s cut the power. Now it says how warm it is in there too." },
+  { name: "Motor controllers", rate: "Bluejay", does: "One for each thruster. They came with firmware that can’t say how fast they’re turning, so it had to be replaced." },
+  { name: "The flasher", mine: true, rate: "a spare ESP32", does: "The tool that does the replacing. Get this wrong and you’ve got a very small brick." },
+  { name: "Propeller", does: "Turns, and reports back." },
+]} />
+
+## The magnet doesn’t wait
+
+I like this board because of what it won’t do. Take the magnet away and the power’s gone on the very next look. Put it back, and it wants to see it, steadily, for 50 thousandths of a second first. Quick to stop, slow to start.
+
+And it starts up *off*. If anything restarts, for any reason, at the bottom of a pool, nothing spins.
+
+<Measured head={["", "", "How do I know"]} src="The board’s own validation record, on a bench. Ten tests on the computer, and one real reading of a real battery." rows={[
+  ["Its idea of the battery", "14.3476 V", "Against a meter that said 14.34. That’s one battery, once."], ["Magnet gone", "next look", "Every loop. There isn’t a number for it to be late by."], ["Magnet back", "50 ms", "So a wobbly magnet can’t stutter the motors."], ["A warm hull", "⅓ kPa per °C", "Physics, not a leak. That one’s mine."],
+]} />
+
+## The hull that seemed to be leaking
+
+There’s a pressure sensor inside. If water comes in, the pressure goes up. Good idea.
+
+But the computers get warm, so the air gets warm, so it pushes harder. The robot wakes up, has a think, and appears to be sinking.
+
+The sensor chip was *already* measuring the temperature. It needs it, to correct itself. It was then throwing it away. So I sent it along: four bytes. It doesn’t decide anything. It just stands next to the pressure and says “it’s a warm day”.
+
+<Broke items={[
+  { title: "The motor that was left asleep", saw: "Finish using the flasher, unplug, and one motor controller won’t spin.", was: "To talk to it, you have to put it into a special listening mode. If you left without saying goodbye, it stayed there, listening politely, for ever.", now: "The tool restarts them on the way out.", href: "https://github.com/Compasless/srot-esc-flasher/commit/b5ebf007f45c", link: "The change" },
+  { title: "“Power: unknown”, on a robot that’s swimming about", saw: "At 15 cm down the radio goes quiet. The screen says it doesn’t know if the motors have power.", was: "It’s telling the truth! Radio doesn’t go through water. But “unknown” and “off” had been sharing a drawer.", now: "Four different answers: it says on, it says off, it hasn’t said, and it hasn’t said but the propellers are <i>obviously</i> turning. You can’t start it on a maybe." },
+]} />
+
+<Choices items={[
+  { ask: "Send the temperature inside the old message, or as a new one?", options: ["Squeeze it into the old one", "A new, separate one"], took: 1, why: "An older board only knows the old message. If I change its shape, it’ll read my temperature as something else. A new one, they just don’t recognise, and ignore." },
+  { ask: "Should software be able to overrule the magnet?", options: ["In an emergency, yes", "Never"], took: 1, why: "It’s Rakibul’s design, and it’s the right one. The day you need it is the day the software’s the problem." },
+]} />
+
+<Unknown items={["The motor controller firmware we’d like to run has never been tested properly underwater.", "How warm it really gets in there on a long dive. We’re collecting it now, which was the point."]} />

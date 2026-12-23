@@ -1,0 +1,50 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## A doll’s house, photographed carefully
+
+Take two photos of a room. Now build that room again, twice as big, and take the two photos from twice as far apart. The pictures are the same. I don’t mean similar. I worked it out for 88 points, and the biggest difference was **zero pixels**.
+
+So if all you’ve got is one camera, there’s nothing in the pictures that says how big anything is. It isn’t hidden. It isn’t there. No cleverer network can find it, any more than you can hear what colour a voice is.
+
+My 2025 program said “metres” on the screen. So one of two things was true. Either it was getting a real length from somewhere, or it was making one up. I went looking for the place.
+
+## Following the metre upstream
+
+<Flow title="Where the metre was supposed to come from" note="Four steps, and the word “metric” appears in the second one. That’s where it was invented." stops={[
+  { name: "A depth network", rate: "other people’s", does: "A good one. It looks at one picture and says what’s near and what’s far. Its own description says <i>relative</i>: the order’s right, and the units are nobody’s business." },
+  { name: "_to_metric_depth", rate: "mine, 2025", does: "This is the one. It finds the smallest number in the picture and calls it 0.1 metres. It finds the biggest and calls it 20. Everything else goes in between. It never looks at the room." },
+  { name: "Two views", rate: "OpenCV", does: "Geometry gives you which way the camera moved. It gives it with a length of exactly one, because it hasn’t a clue how far." },
+  { name: "Compare them", rate: "mine, 2025", does: "Divide the depth you were given by the depth you worked out. That’s the missing size. This bit’s <i>right</i>, if what you gave it was in metres." },
+  { name: "A map", rate: "in “metres”", does: "Smooth, colourful, three-dimensional, and the size of whatever was in the picture." },
+]} />
+
+<Measured head={["What I gave it", "It said the camera moved", "What that means"]} src="88 exact points, an 800-pixel lens, a true baseline of 0.4 m. From results/controlled.json." rows={[
+  ["The true depths", "0.400000075 m", "The method’s good. That last bit is arithmetic, not luck.", 0.4],
+  ["The same, halved", "0.200 m", "Half the ruler, half the world. It doesn’t notice.", 0.2],
+  ["The same, doubled", "0.800 m", "It’ll believe any ruler you hand it.", 0.8],
+]} />
+
+I like that table. It would have been easy to write the whole thing off. The estimator works! It does exactly what it should. It’s only ever as honest as its ruler, and I’d given it a ruler made of elastic.
+
+## The pixel I didn’t touch
+
+This is the one that got me. I took a small depth picture, ten by ten, and looked at one pixel near the middle. It said 11.156 metres.
+
+Then I changed one *other* pixel, in the corner, to something far away. I didn’t touch mine.
+
+Mine said **0.682**.
+
+Because “biggest” had changed, so everything had to budge up. In a pool, that’s somebody walking past the far window, and the wall in front of the robot jumping ten metres closer.
+
+<Choices items={[
+  { ask: "The depth picture looks washed out on screen. Stretch it?", options: ["Stretch it", "Never touch it"], took: 0, why: "Of course stretch it. It’s for looking at! Just don’t then hand the pretty one to the maths. The mistake wasn’t stretching. It was having one variable for both." },
+  { ask: "There’s no depth this frame. What size should it use?", options: ["1.0, to keep going", "The last good one, and say so"], took: 0, why: "I took 1.0, in 2025, and it was a mistake. One what? It reads as “the camera moved a metre”, and it comes from nowhere.", cost: "I’ve left it in the old code on purpose. It’s still there, being confident." },
+]} />
+
+<Aside>মাত্রা means measure, and also the bar across the top of the letters that holds a Bangla word together. Without it you’ve just got shapes.</Aside>
+
+## What I’d want at the door now
+
+Four things can all arrive as a grid of numbers the same size: a relative depth, a real one, the length of a ray, and a picture for a human. They’d fit in the same variable. They mean four different things. I’d give them four different names, and I wouldn’t let any of them in without one.
+
+<Unknown items={["This is all perfect geometry: no noise, no bad matches, no blur. A real camera won’t give you seven digits.", "I didn’t test the network itself. It may be excellent. I only tested what I did to it.", "Some depth networks really do give metres. This isn’t about them. It’s about not checking which one you’ve got."]} />

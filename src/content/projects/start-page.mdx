@@ -1,0 +1,28 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## One and a bit letters
+
+I open the same twenty-one places, over and over. Their names are 13.3 letters long, on average. Each one’s got a key instead, and the keys are **1.38** letters long. I worked that out. Nobody asked.
+
+It’s from October 2023, and it’s built on [Ozenc Bilgili’s Tilde Enhanced](https://github.com/ozencb/tilde-enhanced). The black screen, the clock and the box are Bilgili’s idea. The keys are mine, and so are the mistakes.
+
+<Flow title="You typed something. What did you mean?" note="It asks in this order, and stops at the first yes. The order is the whole program." stops={[
+  { name: "An address?", rate: "example.org", does: "Then go there. It’s got to be first, because addresses are full of dots, slashes and colons that mean other things further down." },
+  { name: "Exactly a key?", rate: "g", does: "<i>Exactly</i>. Not “starts with”." },
+  { name: "Key, colon?", rate: "g:kalman filter", does: "Search that site for the rest." },
+  { name: "Key, slash?", rate: "r/r/robotics", does: "Go to that part of the site." },
+  { name: "None of those", does: "Then it’s a question. Ask a search engine." },
+]} />
+
+<Choices items={[
+  { ask: "<code>d</code> is Drive. You’ve typed <code>d</code>. Go, right now, without Enter?", options: ["Yes! One key less", "Wait for Enter"], took: 1, why: "<code>dc</code> is Discord. If it jumps on the <code>d</code>, you can never get to Discord again. One key more, and every key’s allowed to exist." },
+  { ask: "Somebody searches for “camera &amp; motion”.", options: ["Paste it into the address", "Wrap it up first"], took: 1, why: "In a web address, <code>&amp;</code> means “and here’s the next thing”. Paste it in raw and you’ve searched for “camera”, and told the site something about motion that it’ll ignore. It’s the same bug as every injection attack, only it’s just you, and you’re just confused." },
+]} />
+
+<Broke items={[
+  { title: "It said DuckDuckGo", saw: "The box said it was searching DuckDuckGo. The results looked a lot like Google’s.", was: "They were Google’s. The template said one thing and the address said another. It worked perfectly, and the label was wrong the whole time.", now: "It says Google. It isn’t more private. It’s more honest." },
+]} />
+
+That last one’s the smallest bug on this site, and robots get it too. The thing works. The *label’s* wrong. Nobody checks a label on a thing that works.
+
+<Unknown items={["Whether it’s saved me any time. Building it certainly didn’t."]} />

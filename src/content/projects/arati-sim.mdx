@@ -1,0 +1,28 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## A pool day costs a day
+
+To test one line of code in water, you need the pool, the robot, four people, dry towels, and for it not to rain. Then you find out you’d typed 10 instead of 1.0.
+
+Most bugs don’t need water. They’d be just as happy to show themselves at a desk, if there was somewhere for them to swim.
+
+<Flow title="Which bits are pretend" note="The boundary’s the interesting part. Everything to the right of the water is the real thing, compiled for a laptop." stops={[
+  { name: "Water", mine: true, rate: "Gazebo", does: "Pretend. It floats, it drags, it sinks. The numbers for how much are assumptions, and they’re written down as assumptions." },
+  { name: "Hull", mine: true, rate: "from the CAD", does: "Pretend, with seven named thrusters in the right places, each with its own lag." },
+  { name: "Sensors", mine: true, does: "Pretend cameras, pretend tilt, pretend pressure. They only know what the hull does." },
+  { name: "The board’s brain", rate: "the real one", does: "<b>Real.</b> The same control code that’s on the robot, built for a laptop instead. If it’s got a bug, it’s got it here too." },
+  { name: "Arati", rate: "the real one", does: "<b>Real.</b> It connects over a pretend cable, and it doesn’t know. I went to some trouble so it wouldn’t." },
+  { name: "The answer", mine: true, rate: "kept in a drawer", does: "Where the hull <i>really</i> was. Arati isn’t shown it. It’s only for marking, afterwards." },
+]} />
+
+<Choices items={[
+  { ask: "The board’s hard to simulate. Write a simple stand-in?", options: ["A simple stand-in", "Compile the real one"], took: 1, why: "If I write a stand-in, I’ve tested my idea of the board. It’d agree with me about everything. The real code disagrees all the time.", cost: "It has to be built exactly right, and pinned to one version. Setting it up takes a page, and it needs every line of it." },
+  { ask: "The program sending thrust crashes. What should the pretend motors do?", options: ["Carry on", "Stop after a third of a second"], took: 1, why: "Every order has a lease of 0.35 seconds. No renewal, no thrust. It’s what a real one should do, so the pretend one has to, or I’ll get used to being forgiven." },
+  { ask: "A run goes perfectly. Is that a pass?", options: ["Yes", "Yes, in a simulator"], took: 1, why: "They’re different words. This is called a <i>development preview</i>, on the first line, and it’ll stay called that until somebody’s compared it with a wet one." },
+]} />
+
+There are thirteen competition courses in there now, laid out from the rulebooks. You can swim the final of a contest that isn’t until next year. You can also swim it badly, forty times, and nobody gets wet.
+
+<Unknown items={["A mission steered by what it <i>sees</i> hasn’t passed here. That’s the big one.", "Neither has coming back up after the motors are switched off.", "How wrong the water is. The drag’s a guess until I’ve got pool logs to fit it to.", "There’s no current. Pools don’t have much, and the sea hasn’t noticed."]} />
+
+<Aside>It’s a very clean pool. It’s cleaner than any pool I’ve been in. I should probably add a plaster.</Aside>

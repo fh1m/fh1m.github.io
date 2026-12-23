@@ -1,0 +1,46 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## Up is the easy part
+
+From February 2023 I was with Amateur Experimental Rocketry Dhaka for two years. If you say “rocket” people picture the engine. I didn’t do the engine. I did *where’s it going, which way up is it, what do we do about that, how does it come down*, and the shopping.
+
+There are three questions, and rocket people have a word for each. **Guidance**: where should I be going? **Navigation**: where am I? **Control**: what do I do about it? They sound like the same question. You can get any one of them wrong by itself. The list works on every robot, including the ones that sink.
+
+<Flow legend="The parts I worked on" title="From a guess to a field" stops={[
+  { name: "Guess", mine: true, rate: "RocketPy", does: "How heavy, how windy, how long it burns, when the parachute opens. A prediction’s a list of guesses with a nice curve on top." },
+  { name: "Fly it on paper", mine: true, does: "Lots of little steps. The curve isn’t the answer. The answer’s how much the landing moves when one of your guesses is a bit off." },
+  { name: "Measure", mine: true, rate: "ROS 2", does: "I wrote the software that listened to the sensors and wrote everything down, with times. If you didn’t write it down, it didn’t happen. If you didn’t write down <i>when</i>, it might as well not have." },
+  { name: "Go", rate: "the team", does: "An engine on a stand, or a balloon with a box of instruments. This is the bit in the newspapers." },
+  { name: "Compare", mine: true, does: "Put the flight on top of the guess. Find out which of the numbers you’d been lying about." },
+]} />
+
+## Two good days
+
+They’re the team’s, not mine.
+
+On **1 September 2023** a hybrid rocket engine was lit on a stand at AIUB, and it worked. The Daily Star called it the first in Bangladesh. On **12 January 2024** a weather balloon went up with instruments under it, and came down near Cumilla, about 120 kilometres away, still working.
+
+A hundred and twenty kilometres! Weather isn’t the background. It’s one of the numbers.
+
+## What the wind’s for
+
+One flight at the top of this page is mine, saved at 2:12 in the morning. Look at the shape. It goes up for 26 seconds, almost straight. It comes down for nearly **five minutes**.
+
+<Measured head={["One saved flight", "", "So"]} src="RocketPy’s own sample rocket, flown from a spot south of Dhaka that I’d typed in. 31 March 2024. A simulation, not a launch." rows={[
+  ["Going up", "26 s", "The motor decides this part, and it only burns for 3.9", 26], ["Coming down", "279 s", "The wind decides this part", 279], ["How high", "3.25 km", ""], ["How far away it lands", "2.1 km", "It’s somebody’s field. You’ll want to know whose"],
+]} />
+
+So the interesting engineering’s in the *parachute*, and nobody ever asks about it. Open it at the top and it drifts for miles. Wait too long and it’s going so fast that it tears. The usual answer’s two: a small one early to stop it tumbling, and a big one late.
+
+<Choices items={[
+  { ask: "The best sensor for the job isn’t sold here. What now?", options: ["Wait for it to arrive", "Design round the one you can get"], took: 1, why: "I did a lot of the buying. It turns out that’s engineering. You can design a controller that needs anything you like, and then you go and see what’s in the shop, and that’s the real design meeting." },
+  { ask: "The simulator’s drawn a beautiful arc. Is it any good?", options: ["Compare it with another simulator", "Compare it with something that flew"], took: 1, why: "Two simulators can share a mistake. The sky doesn’t use either of them.", cost: "I haven’t got a real flight log I’m allowed to publish. So I can’t put a “within so many metres” here, and I haven’t." },
+]} />
+
+<Broke items={[
+  { title: "Bangladesh, elevation 1,400 metres", saw: "A flight script, all correct, runs fine.", was: "That’s the height of the example’s launch site, in New Mexico. I’d moved the launch pad to Dhaka and left the mountain where it was. There’s nowhere in the country that high.", now: "The program never said a word. It’s not its job. It assumed I knew where I lived." },
+]} />
+
+<Aside>I also led the first version of a flight computer for a monocopter: one wing, spins like a sycamore seed, and flies.</Aside>
+
+I went from things that fall out of the sky to things that sink. It’s the same three questions, and you still have to go and get it back at the end.

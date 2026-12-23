@@ -8,6 +8,7 @@ import NoteCard from "@/components/NoteCard";
 import Picto from "@/components/Picto";
 import Cable from "@/components/Cable";
 import Chair from "@/components/Chair";
+import Spot from "@/components/Spot";
 import Heartbeat from "@/components/Heartbeat";
 import { proof } from "@/data/home";
 import { person } from "@/data/facts";
@@ -58,6 +59,11 @@ export default function Home() {
       </section>
 
       <Heartbeat />
+
+      <section className="home-spot" id="spot" aria-labelledby="spot-h">
+        <h2 id="spot-h">Five lines of mine.<br /> One word in each is wrong.</h2>
+        <Spot />
+      </section>
 
       <Cable run="back" />
       <section className="reads folio-row" aria-labelledby="reads-h">

@@ -1,0 +1,45 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## The brief, such as it was
+
+February 2024, a university robot contest. The team had bailed. The last servo had burnt out. The parts cupboard was empty. What was left was a clear plastic chassis, an Arduino Uno with a motor board, one ultrasonic sensor, about four coffees, and one night.
+
+Bhapa’s the campus cat. She’s got her own university ID card. I named the robot after her. They’ve got the same eyes.
+
+I wrote the README at hour five. It promises intelligent object following, dynamic obstacle avoidance, enhanced exploration, and proportional *and* adaptive speed control. I believed all of it.
+
+## What it really did
+
+Two years later I sat down and read the code the way you’d read somebody else’s.
+
+<Broke items={[
+  { title: "It couldn’t turn", saw: "The README says it turns.", was: "One function takes a speed for the left and a speed for the right. It gave “left” to motors 1 and 2. On my robot those are the front left and the front <i>right</i>. The back pair got “right”. So both sides always added up to the same thing, and it went straight on, thoughtfully.", now: "Left is 1 and 3. I’d label the wires now, with the same words the code uses." },
+  { title: "It couldn’t reverse", saw: "Full speed backwards: −255.", was: "The motor library keeps a speed in one byte, and a byte can’t go below zero. So −255 arrives as <b>1</b>. And −200 arrives as 56, which is faster. The harder you asked, the less it did, and it was forwards anyway.", now: "The sign picks the direction and the size picks the speed. Two numbers, for two ideas.", href: "/lessons/uint8-and-the-polite-crawl/", link: "Try it yourself" },
+  { title: "It loved walls", saw: "“Follows at a safe distance.”", was: "Nearer meant slower. It never meant <i>stop</i>. So it would see a wall, take it for a friend, slow down politely, and lean on it.", now: "It holds 30 cm. Too close and it backs off." },
+  { title: "It held its breath", saw: "Every so often it froze for a whole second.", was: "It clicks, and waits for the echo. If nothing’s there, there’s no echo, and the default is to wait one second to be sure.", now: "25 thousandths. After that, no answer <i>is</i> the answer: there’s nothing there." },
+]} />
+
+## Putting it in a room
+
+I didn’t want to just fix it. I wanted to know how bad it had been. So I built the room: three metres by three, one wandering cat, and my code from that night, line for line, with the wiring mistake and the one-byte speed left in.
+
+<Flow title="How the robot makes up its mind, now" stops={[
+  { name: "Click", rate: "HC-SR04", does: "A sound too high to hear, out of the left eye." },
+  { name: "Listen", mine: true, rate: "25 ms at most", does: "It comes back to the right eye. How late it is, is how far away the thing is." },
+  { name: "Is it a wall?", mine: true, rate: "2.5 s of memory", does: "One beam can’t tell a cat from a wall. But a wall never changes its mind. If the distance stays within 3 cm for two and a half seconds, it’s furniture." },
+  { name: "Keep 30 cm", mine: true, rate: "± 4 cm", does: "Too far, go. Too near, back up. In between, leave it alone, or it shivers." },
+  { name: "Four wheels", mine: true, rate: "5,030 bytes", does: "Two on each side, this time." },
+]} />
+
+<Measured head={["Ten runs of three minutes", "Stuck against something", "And the rest"]} src="Simulated, with the same random choices as the sketch. Not filmed on the night." rows={[
+  ["As it was in 2024", "87 %", "Saw 6 % of the room. Spent 7 % of its time near the cat.", 87], ["Wiring fixed", "69 %", "It turns now! It turns, and then finds a wall. Saw 4 % of the room.", 69], ["Second version", "1 %", "Saw 23 % of the room, and twice as much of the cat.", 1],
+]} />
+
+The middle row’s the one I think about. I’d found the bug, I’d fixed the bug, and it was *still* a robot that hugs walls. The wiring was a mistake. “Get closer, slowly” was an *idea*, and the idea was wrong, and no amount of fixing the wiring would ever have told me.
+
+<Choices items={[
+  { ask: "One sensor, and it can’t tell a cat from a wall. Now what?", options: ["Buy a better sensor", "Wait two seconds and look again"], took: 1, why: "The cupboard was still empty, in spirit. And it works! Cats move. It costs nothing, and it’s most of what I’ve done with sensors ever since." },
+  { ask: "Should the old sketch go in the bin?", options: ["Tidy it away", "Keep it next to the new one"], took: 1, why: "A fix is only as interesting as what it fixed. They’re both in the repository, and so’s the hour-five README, lovingly.", cost: "Anyone can go and read what I thought I’d built." },
+]} />
+
+<Aside>It’s the most honest robot I’ve made. It did exactly what I’d written, all night. It was the README that made things up.</Aside>

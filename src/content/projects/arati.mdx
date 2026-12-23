@@ -1,0 +1,54 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## The most dangerous thing a robot can say is “done”
+
+There’s one failure worth being properly afraid of, and it isn’t that Arati fails. It’s that it fails and *reports success*. That’s how you lose a competition run: the mission ends, every line says OK, and the robot’s sitting in a corner facing the wall.
+
+So everything here is built round one rule. Nothing’s allowed to be true unless something measured it. If it didn’t get measured, it isn’t “fine”. It’s a blank, and a blank isn’t a yes.
+
+I write what it sees with, how it knows where it is, and how it runs a mission. **Rakibul** leads the vehicle, the control board and its firmware. Most of the interesting trouble is where those two meet.
+
+<Flow title="From a line in a mission file to a push of water" note="Two computers and one cable. The clever one’s allowed to be late. The other one isn’t." stops={[
+  { name: "Mission", mine: true, rate: "a text file", does: "“Go down 20 cm. Forward for six seconds. Turn 180.” You can read it out loud, and so can whoever has to check it at the poolside." },
+  { name: "See", mine: true, rate: "two cameras", does: "One forward, one down. The front one finds things. The bottom one watches the floor slide past, which is the only way to know you’re drifting." },
+  { name: "Where am I?", mine: true, rate: "a filter, 15 numbers", does: "It keeps a guess and corrects it with whatever turns up, even if it turns up late. It has to say whether the guess is <i>usable</i>, and if it isn’t, why." },
+  { name: "The only helm", mine: true, rate: "one program", does: "Exactly one thing’s allowed to talk to the board. A bug in a mission can’t move a motor by accident. It has to ask, like everybody else." },
+  { name: "The board", rate: "500 a second", does: "Rakibul’s. It keeps the robot level and at depth, flies each move, and answers with a result. Not “OK”. A <i>result</i>." },
+  { name: "Seven thrusters", does: "Forward, sideways, up. And a magnet that can switch all of it off without asking anybody." },
+]} />
+
+## The night of the 18th
+
+We’d been in the water twice that week. On the 18th of December we took the rope off.
+
+<Measured head={["Five runs of the whole route, no cable", "", "How I know"]} src="18 December 2026. By the robot’s own sensors, which is a robot marking its own homework. It steered by depth, heading and a clock. Not by camera." rows={[
+  ["Finished", "5 of 5", "Watched from the side, and logged"], ["Every dive arrived within", "1.5 cm", "The fused depth, not the raw one"], ["Each quarter turn was really", "88.4 to 90.0°", "The third of the four was the shortest, every time. I haven’t found out why"], ["Without a rope, in one go", "31.9 s", "The rules ask for 20"], ["After the diver pulled the switch", "at once", "Power gone. The board noticed half a second later"],
+]} />
+
+## What the pool knew and the bench didn’t
+
+It didn’t start like that. On the bench everything passed. There were thousands of tests, and they were good tests. Then we put it in water and it did seven things nobody had thought of. If you only read one part of this page, read this one.
+
+<Broke items={[
+  { title: "It was perfectly healthy, and refused to move", saw: "15 cm under, it decided the motors had no power.", was: "The switch tells the board “power’s on” by radio. Water eats that radio. It’s the same frequency a microwave oven uses, and for the same reason. So it heard nothing, and did the right thing with nothing.", now: "If the motors say they’re turning, that’s good evidence they’ve got power." },
+  { title: "It never arrived", saw: "It dived, it stopped, it sat there. It wouldn’t say it was there.", was: "“There” meant deep enough and <i>still</i>. It judged still from the pressure sensor, and that sensor’s never still. By its own reckoning it was always on the way.", now: "The pressure’s blended with the motion sensor, and it believes itself." },
+  { title: "It shivered", saw: "Bursts of buzzing, about 1.7 times a second.", was: "The depth control, working too hard. The four thrusters it uses aren’t quite in line, so pushing down also twisted it.", now: "Half as strong. The buzz went from 59 % of the signal to 6. The simulator had liked the strong one better." },
+  { title: "The motors stuttered", saw: "Three or four times a second, tiny flicks backwards and forwards.", was: "Being asked for almost nothing, in one direction and then the other.", now: "It takes a real reason to reverse." },
+  { title: "Every straight line leaned", saw: "Two to four degrees over to one side.", was: "A propeller turns one way, so the robot wants to turn the other. You can’t see it on a bench, because on a bench something’s holding it.", now: "It’s allowed to push back harder. About a degree now." },
+  { title: "Holding still made it bob", saw: "We’d say “stay”. It would twitch. Then twitch again.", was: "My mission runner kept <i>saying</i> “stay”, over and over, to be safe. Each time, it started staying from the beginning.", now: "I say it once and shut up. There’s something in that." },
+  { title: "It switched itself off, underwater", saw: "Mission over, motors off, and it gently sank.", was: "It thought it had surfaced. “Surfaced” was set at 20 cm, and it was heavy that night, so it never got that high and I’d told it that was high enough.", now: "Six centimetres. Measured, this time." },
+]} />
+
+All seven were fixed at the pool, or the same night. That’s the reason we make our own. Not because ours is better. When the water finds something wrong, there’s nobody to write to.
+
+<Choices title="Seven thousand arguments, and three of them" items={[
+  { ask: "The camera program’s busy. The last picture’s from 400 ms ago. Use it?", options: ["It’s all we’ve got", "Refuse it"], took: 1, why: "At half a metre a second you’ve moved the length of a ruler since then. I keep the time a picture was <i>taken</i> with it, all the way through, and anything that acts on it has to look." },
+  { ask: "Two parts of the system disagree about whether it’s safe to arm.", options: ["Trust the newer one", "Don’t arm"], took: 1, why: "If they disagree, one of them’s wrong, and I don’t know which. It costs you a minute at the poolside and some remarks from the people holding the rope." },
+  { ask: "You find out one of your published numbers was wrong.", options: ["Fix it quietly", "Strike it out and leave it there"], took: 1, why: "There are 199 entries in the book of measurements. 21 of them take back an earlier one. If you only show the ones you kept, you look very good at this.", cost: "People find the crossed-out ones first. Good. Those are the ones to ask me about." },
+]} />
+
+## What it can’t do
+
+<Unknown items={["Find its way by looking. The cameras were recording that night. They weren’t steering.", "Notice it’s drifting sideways. It held its heading within a degree, and slid. The floor camera’s the cure, and that hasn’t been in the water yet.", "Say exactly how deep it was. The pressure sensor wandered 16 cm by the evening.", "Swim in its new body. The hull at the top of the page is the next one. The one that did all this is lower down."]} />
+
+<Aside>Four seconds into the film, a hand lets go. I wish I could have sent those seconds back to us, before we’d started.</Aside>

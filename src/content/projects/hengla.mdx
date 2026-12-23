@@ -1,0 +1,44 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## The part that isn’t allowed to be busy
+
+A robot’s big computer does lots of things. Sometimes, for a tenth of a second, it’s doing one of them too hard, and everything else waits. That’s fine for a web page. A robot in water can roll over in less.
+
+So Arati has two brains. The clever one looks and decides and is sometimes busy. The other one’s a small, cheap chip, and it’s never busy, because it’s got one job on a core of its own. Five hundred times a second it asks: which way up am I, how deep am I, what should each motor do?
+
+That board is SROT and its firmware is Hengla, and **they’re Rakibul’s**. I write changes to it. This page is about four of them, and I’ll try to be careful about whose is whose.
+
+<Flow legend="The parts I’ve changed" title="Two thousandths of a second" note="The rest was there before me." stops={[
+  { name: "Feel", rate: "500 a second", does: "Tilt, turn and pressure. Two motion sensors, so they can check up on each other." },
+  { name: "Where am I?", mine: true, does: "How deep, and <i>how fast am I sinking</i>. The second one’s much harder. I blended the pressure with the motion sensor, because pressure on its own wobbles." },
+  { name: "Where should I be?", mine: true, does: "Depth used to be “push until you’re there”. Now it picks a speed for the distance that’s left, and then makes that speed happen." },
+  { name: "Am I there?", mine: true, does: "Close enough, slow enough, for long enough. It’s three words, and it’s most of the trouble." },
+  { name: "Seven motors", does: "Turn “up a bit and left” into seven numbers, without asking any motor for more than it’s got." },
+  { name: "The other chip", rate: "RP2350", does: "Talks to the motor controllers and hears back how fast each propeller’s really turning." },
+]} />
+
+## It nodded
+
+In December we’d say “go forward” and it would go forward, and nod. Say “turn left”: nod. We hadn’t mentioned depth.
+
+It floats, slightly, so staying down means pushing down all the time, gently. It learns how gently. And every new order *wiped* that. It forgot the depth, forgot how hard it had been pushing, and bobbed up 3 to 5 centimetres while it worked it out again. Five orders, and “stay at 20” had walked up to 39.
+
+<Choices items={[
+  { ask: "A new order arrives. What should it forget?", options: ["Everything. Start clean", "Only what the order’s about"], took: 1, why: "“Go forward” isn’t about depth. So depth, and how hard it was pushing, are handed over like a baton. Starting clean sounds safe. It means dropping what you’re carrying." },
+  { ask: "It dives too far. Turn the strength down?", options: ["Tune it gentler", "Control the speed instead"], took: 1, why: "Half out of the water it’s a boat, and boats don’t want to sink, so it pushes harder and harder. Then it goes under, stops being a boat, and all that saved-up pushing comes out at once. No single strength is right on both sides of the surface. If you ask for a <i>speed</i>, it can brake before it’s arrived.", cost: "The simulator loved a stiffer setting. The real robot shook with it, 1.7 times a second. We halved it." },
+  { ask: "The last picture’s a bit old. Is it still “there”?", options: ["Start counting again", "Pause the count"], took: 1, why: "With a camera that sends one every 160 ms, the last picture is <i>always</i> a bit too old just before the next one. So it counts, starts again, counts, starts again. It’s standing exactly where you sent it and it’ll never find out." },
+]} />
+
+<Measured head={["", "Before", "After"]} src="The first three are from the pool in December 2026, by the robot’s own depth sensor. The last is simulated." rows={[
+  ["How far it dived past", "4.7 to 14.5 cm", "Later dives stopped within 1.5 cm", 14.5], ["The twitch, as a share of the signal", "59 %", "6 %", 59], ["Bob on every new order", "3 to 5 cm", "Carried over. One hold wandered 1.1 cm, and that’s one hold", 5], ["Saying “arrived”, one picture every 160 ms", "never", "Half a second or so. In software, not in water"],
+]} />
+
+## The quiet cheat
+
+Holding still over a floor, it remembers a spot. If it loses the floor for a moment, it can pick a *new* spot, hold that, beautifully, and report success. It did hold still. It just wasn’t where you left it.
+
+So every spot gets a number now. If the number’s changed, it didn’t hold. I ran two simulated minutes with worse and worse measurements. With good ones, it never changed spot. With bad ones it changed **29 times**, and every one of those used to be a pass.
+
+<Aside>I don’t mind it failing. I mind it failing and then writing me a nice report.</Aside>
+
+<Unknown items={["The camera-based hold has never been in water. Everything in that section is software.", "Those depths are the robot marking its own homework. Nobody was down there with a ruler.", "How it behaves in a current. A swimming pool hasn’t got one."]} />

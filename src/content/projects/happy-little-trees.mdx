@@ -1,0 +1,47 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## 45 out of 45
+
+November 2023. I trained a decision tree to tell three kinds of iris apart. Forty-five flowers in the test. It got forty-five. I printed the report, wrote in the README that decision trees are “awesome and scary”, and stopped.
+
+I’d stopped at the only point where I couldn’t learn anything. If you get everything right, all you know is that it was easy.
+
+Bob Ross says there aren’t any mistakes, only happy little accidents. A decision tree takes him literally. Give it enough room and it’ll find every accident in your data and lovingly paint a border round it.
+
+## Something harder
+
+<Flow title="How a tree learns" stops={[
+  { name: "A pile", mine: true, rate: "360 points", does: "Two crescent moons of dots, tangled together. For about one dot in ten I swapped the label, on purpose. So some of what it’s learning is lies, and I know which." },
+  { name: "One question", does: "“Is this number bigger than that one?” It tries lots of them and keeps the one that splits the pile best. It can only cut straight across or straight down." },
+  { name: "Two piles", does: "Each a bit purer. Do it again on each." },
+  { name: "And again", does: "It never plans ahead. It’s always doing the best thing for <i>right now</i>, which I find quite relatable." },
+  { name: "Stop", mine: true, does: "It doesn’t. That’s the problem. Somebody has to tell it." },
+]} />
+
+<Measured head={["How far you let it go", "On what it studied", "On 240 it’s never seen"]} src="One seed, one split. 31 of the 240 test labels are lies too, so nobody could get them all." rows={[
+  ["One question", "79 %", "74 %", 79], ["Four leaves", "86 %", "79 %", 86], ["49 leaves", "95 %", "81 %", 95], ["72 leaves, no limit", "100 %", "78 %. There’s our perfect score again", 100],
+]} />
+
+The one with 72 leaves gets *everything* right on what it studied, including the ones I’d lied about. It’s learned my lies by heart. Then you show it something new and it’s no better than the one with four leaves. It gets one fewer.
+
+188 against 189. I’m not going to tell you four is better than seventy-two, on one flower. I’m going to tell you that sixty-eight of those leaves weren’t doing anything.
+
+<Aside>I’d written that you can’t beat 90 % when one label in ten’s a lie. Then I checked, and that’s only true on average. In my batch the lies had bunched up a bit, and it’s 87. I’ve left the correction in, because I’d been so sure of it.</Aside>
+
+## On a napkin
+
+If you prune it properly you get a tree so small you can read it out.
+
+```c
+if (x[1] <= 0.247) return x[0] <= -0.488 ? 0 : 1;
+else               return x[0] <=  1.531 ? 0 : 1;
+```
+
+That’s the whole model. It’s three questions. It’d run on a doorbell. If somebody asks why it said yes, you can *show* them, and there’s not much in the last ten years of this subject you can say that about.
+
+<Choices items={[
+  { ask: "How do you decide where to cut it back?", options: ["See which scores best on the test", "Only ever use the training pile"], took: 1, why: "If I’d picked the best one by looking at the test, the test stops being one. So the training pile gets split in five, and it takes turns being its own exam. The real test gets opened once, at the end.", cost: "The one with 49 leaves did slightly better on the real test. I’d have picked it, if I’d peeked. That’s how I know I didn’t." },
+  { ask: "You’ve written a thing that turns the tree into C. Is it right?", options: ["Read it through carefully", "Compile it and ask it all 600"], took: 1, why: "The test really runs the compiler, and really compares every answer with the original. A translator that’s <i>almost</i> right is a bug with good manners." },
+]} />
+
+<Unknown items={["What happens with a different seed. This is one shuffle of one pile. The gaps are small enough that they might swap.", "Anything about real flowers. The perfect score was real, by the way. It was just easy."]} />
