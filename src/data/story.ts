@@ -24,7 +24,7 @@ export interface Chapter {
   benches?: { key: string; title: string }[];
   notes: { href: string; label: string }[];
   lesson: string;      // one line: what the water taught here
-  heritage?: { bn: string; who: string; line: string; href: string };  // Bangladesh's engineering heritage, one poetic link
+  heritage?: { bn: string; who: string; more: string; line: string; href: string };  // Bangladesh's engineering heritage, one poetic link
 }
 
 export const chapters: Chapter[] = [
@@ -45,7 +45,7 @@ export const chapters: Chapter[] = [
     title: "The source",
     kicker: "Every river starts as something you could step over.",
     body: [
-      "My first job was a web internship at Thinkit in 2021. I moved a back end to MongoDB and fixed a pile of front-end bugs. It was the first time my code ran for somebody who wasn’t me, and the first time one of my bugs had a victim.",
+      "My first job was a web internship at Thinkit in 2021. I moved a back end to MongoDB and fixed a pile of front-end bugs. It was the first time somebody else depended on code of mine.",
       "In 2022 I ran my college’s ICT club, wrote scripts for my Arch laptop, and took photographs of my text editor as it grew, the way some people do with a plant.",
     ],
     media: [
@@ -96,7 +96,7 @@ export const chapters: Chapter[] = [
       { href: "/notes/why-radar-doesnt-work-underwater", label: "No radio below the surface" },
     ],
     lesson: "The first failure is a hallucination, not blindness.",
-    heritage: { bn: "জগদীশচন্দ্র বসু", who: "Jagadish Chandra Bose", line: "Born in Mymensingh in 1858, he was generating millimetre-wave radio in 1895, before most of the world had heard of radio. A hundred and thirty years later, salt water still eats those waves within centimetres. Some problems you inherit with the river.", href: "https://en.wikipedia.org/wiki/Jagadish_Chandra_Bose" },
+    heritage: { bn: "জগদীশচন্দ্র বসু", who: "Jagadish Chandra Bose", more: "More about Bose and his radio", line: "Born in Mymensingh in 1858, he was generating millimetre-wave radio in 1895, before most of the world had heard of radio. A hundred and thirty years later, salt water still eats those waves within centimetres. Some problems you inherit with the river.", href: "https://en.wikipedia.org/wiki/Jagadish_Chandra_Bose" },
   },
   {
     id: "cat", n: 3, when: "2024", bn: "বিড়াল", bnGloss: "cat", domain: "ground",
@@ -104,7 +104,7 @@ export const chapters: Chapter[] = [
     kicker: "Six hours, no team, one ultrasonic sensor, and a campus cat for a role model.",
     body: [
       "February 2024, a contest. The team bailed, the last servo burnt out and the cupboard was empty. That left a chassis, an Arduino, one sensor on a stalk, and a night. I named the robot after Bhapa, the campus cat, who has her own university ID and better obstacle avoidance.",
-      "Two years later I read the code properly. The robot I’d shown everybody had never turned and never reversed. Watch <em>v1</em> find a wall and commit to it. Then press <em>v2</em>.",
+      "Two years later I read the code properly. The robot in my README had never turned and never reversed. Watch <em>v1</em> find a wall and commit to it. Then press <em>v2</em>.",
       "The same year I made a laptop narrate a bottle (<em>“probably move to right with speed of 98.41 px/s”</em>) and used four LEDs to tell a person which way to move a camera. Both were control problems. I just hadn’t noticed.",
     ],
     media: [
@@ -169,7 +169,7 @@ export const chapters: Chapter[] = [
       { href: "/notes/dhara", label: "Dhara" },
     ],
     lesson: "Reality must take precedence over public relations.",
-    heritage: { bn: "সত্যেন্দ্রনাথ বসু", who: "Satyendra Nath Bose", line: "In 1924, teaching at Dhaka University, he counted light particles a new way and posted the paper to Einstein. Every boson carries his name. Counting honestly, from Dhaka, has a precedent.", href: "https://en.wikipedia.org/wiki/Satyendra_Nath_Bose" },
+    heritage: { bn: "সত্যেন্দ্রনাথ বসু", who: "Satyendra Nath Bose", more: "More about the other Bose", line: "In 1924, teaching at Dhaka University, he counted light particles a new way and posted the paper to Einstein. Every boson carries his name. Counting honestly, from Dhaka, has a precedent.", href: "https://en.wikipedia.org/wiki/Satyendra_Nath_Bose" },
   },
   {
     id: "arati", n: 6, when: "Since Apr 2026", bn: "আরতি", bnGloss: "Arati, hope", domain: "water",
@@ -196,7 +196,7 @@ export const chapters: Chapter[] = [
       { href: "/notes/the-71-transposes", label: "The 71 transposes" },
     ],
     lesson: "A capability is only real if the path to it is.",
-    heritage: { bn: "ফজলুর রহমান খান", who: "Fazlur Rahman Khan", line: "Born in Dhaka in 1929, he made skyscrapers tall by making structure the decision rather than the decoration: the tube. Arati's board and computer split is the same kind of choice, at a smaller scale.", href: "https://en.wikipedia.org/wiki/Fazlur_Rahman_Khan" },
+    heritage: { bn: "ফজলুর রহমান খান", who: "Fazlur Rahman Khan", more: "More about Khan and his towers", line: "Born in Dhaka in 1929, he made skyscrapers tall by making structure the decision rather than the decoration: the tube. Arati's board and computer split is the same kind of choice, at a smaller scale.", href: "https://en.wikipedia.org/wiki/Fazlur_Rahman_Khan" },
   },
   {
     id: "dristy", n: 7, when: "Sep 2026", bn: "দৃষ্টি", bnGloss: "sight", domain: "sight",
@@ -231,7 +231,7 @@ export const chapters: Chapter[] = [
     ],
     notes: [],
     lesson: "Nothing is FIELD until it has been outdoors.",
-    heritage: { bn: "মহানগর", who: "Satyajit Ray, from Narendranath Mitra", line: "In Mahanagar (1963), Arati sells door to door, finds she is good at it, and resigns for a colleague her boss has wronged. Thousands queued in Dhaka to see it in 1964. The underwater project took her name when two engineers began again.", href: "https://compasless.github.io/arati_ws/why-arati.html" },
+    heritage: { bn: "মহানগর", who: "Satyajit Ray, from Narendranath Mitra", more: "Why she’s called Arati", line: "In Mahanagar (1963), Arati sells door to door, finds she is good at it, and resigns for a colleague her boss has wronged. Thousands queued in Dhaka to see it in 1964. The underwater project took her name when two engineers began again.", href: "https://compasless.github.io/arati_ws/why-arati.html" },
   },
   {
     id: "den", n: 9, when: "Always", bn: "ঘর", bnGloss: "home", domain: "workshop",

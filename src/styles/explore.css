@@ -12,7 +12,7 @@
 .k-me { color: var(--red-ink); } .k-medium { color: var(--medium); } .k-measured { color: var(--blue); } .k-failure { color: var(--red-ink); } .k-estimate { color: var(--estimate); }
 /* Every control on a diagram is the same key as everywhere else. */
 .x button, .bench-split button, .btn { appearance: none; border: 0; border-radius: .5rem; min-height: 2.5rem; padding: .3rem .95rem; background: linear-gradient(#1a2430, #111922); color: var(--ink-1); font: 600 var(--t-s)/1.15 var(--sans); cursor: pointer; box-shadow: 0 .2rem 0 #04070b, inset 0 1px 0 #ffffff1f, 0 0 0 1px #c4dcf514; translate: 0 -.1rem; transition: translate .25s var(--click), box-shadow .25s var(--click), background .2s; touch-action: manipulation; }
-.x button:hover { background: linear-gradient(#223040, #172230); } .x button:active, .x button[aria-pressed="true"] { translate: 0 .08rem; box-shadow: 0 .02rem 0 #04070b, inset 0 .12rem .35rem #000; } .x button[aria-pressed="true"] { background: var(--signal); } .x button:disabled { opacity: .45; cursor: default; }
+.x button:hover { background: linear-gradient(#223040, #172230); } .x button:active, .x button[aria-pressed="true"] { translate: 0 .08rem; box-shadow: 0 .02rem 0 #04070b, inset 0 .12rem .35rem #000; } .x button[aria-pressed="true"] { background: var(--signal); color: #fff; } .x button:disabled { opacity: .45; cursor: default; }
 .x :is(.btns, .x-btns) { gap: .6rem; }
 .x label { font: 400 var(--t-1) var(--sans); color: var(--dim); }
 .bench-canvas { display:block; inline-size:min(100%, calc(var(--evidence-height) * var(--canvas-ratio, 1.6))); margin-inline:auto; border-radius:var(--r-1); background:var(--page); touch-action:none; }
@@ -67,7 +67,7 @@
 .x-bytes { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.1rem, 1fr)); gap: 3px; margin: 1.2rem 0 .4rem; }
 .x-byte { --c: var(--faint); position: relative; display: grid; place-items: center; height: 3.4rem; background: color-mix(in srgb, var(--c) 9%, #000); border-bottom: 2px solid var(--c); font: 400 .95rem var(--mono); color: var(--ink-hi); cursor: help; }
 .x-byte i { position: absolute; top: 2px; left: 4px; font: normal 400 .58rem var(--mono); color: var(--faint); }
-.x-byte em { position: absolute; bottom: 3px; font: normal 400 .55rem var(--mono); color: var(--c); }
+.x-byte em { position: absolute; bottom: 3px; font: normal 500 .6rem var(--mono); color: var(--ink-2); }
 .x-byte:hover, .x-byte:focus-visible { background: color-mix(in srgb, var(--c) 24%, #000); outline: none; }
 
 /* Sections: every page off the planet is a sequence of sections, one idea each, sized by content. */
@@ -78,7 +78,7 @@
 .x-body svg text { font-family: var(--sans); }
 
 /* Two machines and the wire between them. */
-.duo { display: grid; grid-template-columns: minmax(0, 1fr) clamp(2.5rem, 8vw, 6rem) minmax(0, 1fr); align-items: center; } .duo > div { align-self: stretch; padding: 1.1rem 1.2rem; border-radius: var(--r-in); background: #03060a; box-shadow: inset 0 0 0 1px #c4dcf514; display: grid; gap: .55rem; align-content: start; font-size: var(--t-s); color: var(--ink-2); transition: opacity .35s, translate .45s var(--click); } .duo h3 { font-size: var(--t-m); color: var(--ink-1); letter-spacing: -.01em; } .duo b { color: var(--ink-1); font-weight: 640; } .duo code { font: 400 .92em var(--mono); color: var(--signal-ink); overflow-wrap: anywhere; }
+.duo { display: grid; grid-template-columns: minmax(0, 1fr) clamp(2.5rem, 8vw, 6rem) minmax(0, 1fr); align-items: center; } .duo > div { align-self: stretch; padding: 1.1rem 1.2rem; border-radius: var(--r-in); background: #03060a; box-shadow: inset 0 0 0 1px #c4dcf514; display: grid; gap: .55rem; align-content: start; font-size: var(--t-s); color: var(--ink-2); transition: opacity .35s, translate .45s var(--click); } .duo :is(h3, .duo-name) { font-size: var(--t-m); color: var(--ink-1); letter-spacing: -.01em; } .duo b { color: var(--ink-1); font-weight: 640; } .duo code { font: 400 .92em var(--mono); color: var(--signal-ink); overflow-wrap: anywhere; }
 .duo > i { position: relative; height: .4rem; background: #16202b; overflow: hidden; } .duo > i::after { content: ""; position: absolute; inset: 0; background: var(--signal); translate: -101% 0; } .duo > i.send::after { animation: send .8s var(--slide); } @keyframes send { from { translate: -101% 0; } to { translate: 101% 0; } }
 .duo[data-open] > i::after, .duo[data-link="true"] > i::after { width: 30%; animation: send-on 1s linear infinite; } @keyframes send-on { from { translate: -100% 0; } to { translate: 340% 0; } } .duo[data-beat="false"] > i::after { animation: none; }
 .duo[data-open="false"] > .win { opacity: .4; translate: 0 .7rem; }
@@ -89,3 +89,4 @@ pre.wire { margin-top: 1rem; padding: 1rem 1.1rem; min-height: 9.5rem; border-ra
 @media (max-width: 40rem) { .duo { grid-template-columns: 1fr; } .duo > i { width: .4rem; height: 1.6rem; justify-self: center; } .leak { grid-template-columns: 1fr 1fr; } .leak strong { grid-column: 1 / -1; text-align: left; } }
 @media (prefers-reduced-motion: reduce) { .duo > i::after, .duo > i.send::after, .checks li, .leak p b { animation: none !important; } }
 .x input[type="range"] { appearance: none; width: 100%; height: 2.2rem; margin: 0; background: none; cursor: grab; } .x input[type="range"]:active { cursor: grabbing; } .x input[type="range"]::-webkit-slider-runnable-track { height: .4rem; border-radius: .2rem; background: #03060a; box-shadow: inset 0 0 0 1px #c4dcf51f; } .x input[type="range"]::-moz-range-track { height: .4rem; border-radius: .2rem; background: #03060a; } .x input[type="range"]::-webkit-slider-thumb { appearance: none; width: 1.3rem; height: 1.9rem; margin-top: -.75rem; border-radius: .35rem; background: linear-gradient(90deg, #0000 45%, #6b7690 45% 55%, #0000 55%), linear-gradient(#f4f9fd, #aab4c7); box-shadow: 0 .2rem .45rem #000c; } .x input[type="range"]::-moz-range-thumb { width: 1.3rem; height: 1.9rem; border: 0; border-radius: .35rem; background: linear-gradient(#f4f9fd, #aab4c7); }
+.leak p[data-t] b { color: #fff; }

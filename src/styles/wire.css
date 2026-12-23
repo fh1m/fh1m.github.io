@@ -21,3 +21,5 @@
 @media (max-width: 760px) { .wire a { display: none; } .bar-me .mark { width: 2.7rem; } .patch ul { grid-template-columns: 1fr; } .patch li a { grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 1.1rem; align-content: center; } .patch .jack { width: 2.9rem; margin: 0; grid-row: 1 / 3; } .patch b { align-self: end; font-size: var(--t-xl); } .patch > svg:last-child { z-index: 2; } .patch path { stroke-width: 7; } }
 @media (prefers-reduced-motion: reduce) { .patch:popover-open { animation: none; } }
 @media print { .bar, .patch { display: none !important; } }
+/* White, not the page ink, on the signal: 4.7 to 1 instead of 4.2. */
+.key[aria-pressed="true"], .try-keys button[aria-pressed="true"] { color: #fff; }

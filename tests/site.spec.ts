@@ -248,3 +248,18 @@ test("the work filter is a link, and Back keeps it", async ({ page }) => {
 test("a picture opens full size and Escape puts it back", async ({ page }) => {
   await page.goto("/work/duburi/"); await page.locator("a[data-zoom]").first().click(); await expect(page.locator("dialog.zoom")).toBeVisible(); await page.keyboard.press("Escape"); await expect(page.locator("dialog.zoom")).toBeHidden();
 });
+
+/** The colour pairs that carry small text on the signal blue must stay above 4.5 to 1. */
+test("white on the signal blue is readable, and ink on it is not used", async ({ page }) => {
+  const lum = (c: number[]) => { const [r, g, b] = c.map((v) => { const x = v / 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+  for (const [path, sel] of [["/work/", ".key[aria-pressed=true]"], ["/work/duburi/", ".tabs .key[aria-pressed=true]"], ["/thinking/", ".fix-run .key[aria-pressed=true]"]]) {
+    await page.goto(path); const [fg, bg] = await page.locator(sel).first().evaluate((e) => { const s = getComputedStyle(e); return [s.color, s.backgroundColor].map((c) => c.match(/[\d.]+/g)!.slice(0, 3).map(Number)); });
+    const [a, b] = [lum(fg), lum(bg)].sort((x, y) => y - x); expect((a + .05) / (b + .05), path).toBeGreaterThan(4.5);
+  }
+});
+test("tables name themselves and never have an empty heading", async ({ page }) => {
+  for (const path of ["/notes/a-tighter-measurement/", "/notes/arati-water-tests/", "/notes/duburi/"]) {
+    await page.goto(path); expect(await page.locator("main th").evaluateAll((l) => l.filter((e) => !e.textContent!.trim()).length), path).toBe(0);
+    const names = await page.locator("main .data-region").evaluateAll((l) => l.map((e) => e.getAttribute("aria-label"))); expect(new Set(names).size, path).toBe(names.length);
+  }
+});

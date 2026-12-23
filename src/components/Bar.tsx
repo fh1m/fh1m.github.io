@@ -42,7 +42,7 @@ export default function Bar({ email }: { email: string }) {
     <>
       <nav className="bar" aria-label="Main">
         <a className="bar-me" href="/" aria-label="Fahim Faisal, home"><Mark /></a>
-        <div className="wire"><i aria-hidden="true" />{joints.map((j) => <a key={j.id} href={`#${j.id}`} style={{ left: `${j.at * 100}%` }} data-end={j.at > .8 || undefined}><span>{j.name}</span></a>)}</div>
+        <div className="wire"><i aria-hidden="true" />{joints.map((j) => <a key={j.id} href={`#${j.id}`} style={{ left: `min(${j.at * 100}%, 100% - 1.6rem)` }} data-end={j.at > .8 || undefined}><span>{j.name}</span></a>)}</div>
         <button type="button" className="bar-go" popoverTarget="patch"><span>{here?.[1] ?? "Where to?"}</span><i aria-hidden="true" /></button>
       </nav>
       <div className="patch" id="patch" popover="auto" ref={panel} aria-label="Where to?">

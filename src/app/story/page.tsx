@@ -31,7 +31,7 @@ export default function Story() {
             </div>
             {rest.length > 0 && <div className="chapter-shots">{rest.filter((m) => m.film).map((m) => <Shown key={m.src} m={m} />)}<Shots items={rest.filter((m) => !m.film)} tall={rest.length < 4 ? 20 : 15} /></div>}
             {c.benches?.slice(0, 1).map((b) => <div key={b.key} className="chapter-play"><Explore bench={b.key} title={b.title} /></div>)}
-            {c.heritage && <aside className="before-me"><h3><span lang="bn">{c.heritage.bn}</span> {c.heritage.who}</h3><p>{c.heritage.line} <a href={c.heritage.href}>Read more</a></p></aside>}
+            {c.heritage && <aside className="before-me"><h3><span lang="bn">{c.heritage.bn}</span> {c.heritage.who}</h3><p>{c.heritage.line} <a href={c.heritage.href}>{c.heritage.more}</a></p></aside>}
           </section>
         );
       })}

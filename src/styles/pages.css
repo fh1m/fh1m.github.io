@@ -90,3 +90,4 @@
 /* Drawings inside notes speak in the site's own voice, whatever font they were drawn with. */
 .note .prose figure:not(.x) svg text { font-family: var(--sans) !important; }
 .prose td[style*="right"] { white-space: nowrap; }
+.note #sources-h ~ ol a { display: inline-block; padding-block: .32rem; }

@@ -26,7 +26,7 @@ export function mount(el: HTMLElement, bus: EventTarget) {
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg");
   svg.setAttribute("viewBox", "-16 -2 1000 302"); svg.setAttribute("class", "x-pan");
-  svg.setAttribute("role", "img");
+  svg.setAttribute("role", "group");
   svg.style.cssText = "font-family:var(--sans);width:100%;height:auto;display:block;background:#02040a;border:1px solid var(--line);border-radius: var(--r-2)";
   el.append(svg);
   const say = readout(el);
@@ -56,7 +56,7 @@ export function mount(el: HTMLElement, bus: EventTarget) {
       for (const t of r.tasks) {
         if (t.points <= 0) continue;
         const [, gname, col] = groupOf(t.task);
-        const rect = add("rect", { x: X(acc), y: yy + 8, width: Math.max(1, X(acc + t.points) - X(acc) - 1.5), height: 30, rx: 3, fill: col, tabindex: 0, "aria-label": `${t.task}: ${t.points} points` });
+        const rect = add("rect", { x: X(acc), y: yy + 8, width: Math.max(1, X(acc + t.points) - X(acc) - 1.5), height: 30, rx: 3, fill: col, tabindex: 0, role: "img", "aria-label": `${t.task}: ${t.points} points` });
         rect.style.cursor = "pointer"; rect.style.outline = "none";
         const show = () => { say(`${year}, ${name}. <b>${t.task}</b>: ${t.points} points <span style="color:${col}">(${gname})</span>`); emit(bus, "robosub", { year, task: t.task }); };
         rect.addEventListener("pointerenter", show); rect.addEventListener("focus", show);

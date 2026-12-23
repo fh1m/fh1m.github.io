@@ -17,13 +17,14 @@ const Kill = ({ ok }: { ok: boolean }) => <svg viewBox="0 0 480 300"><rect x="20
 const Ruler = ({ ok }: { ok: boolean }) => <svg viewBox="0 0 480 300"><rect x="40" y="170" width="400" height="44" rx="4" fill="#edf3f8" />{Array.from({ length: 33 }, (_, i) => <rect key={i} x={48 + i * 12} y="170" width="1.6" height={i % 10 ? 10 : 22} fill="#000" />)}{[0, 10, 20, 30].map((v) => <text key={v} x={48 + v * 12} y="207" textAnchor="middle" fontSize="13" fill="#000">{v}</text>)}<rect x="48" y="128" height="14" rx="7" fill="#0a68ff" style={{ width: ok ? 383 : 22, transition: "width 1s var(--lift)" }} /><g className="slide-rig"><rect x="30" y="84" width="38" height="30" rx="6" fill="#22384c" /><g className={ok ? undefined : "flip"} style={{ transformOrigin: "49px 99px" }}><path d="M40 95h12v-6l10 10-10 10v-6H40Z" fill="#6cb0ff" /></g></g><text x="48" y="256" fill="#a2b1c0" fontSize="16">{ok ? "It says 31.94 cm. The tape says 30." : "It says 2 to 10 % of what the tape says."}</text></svg>;
 const DRAW: Record<string, (p: { ok: boolean }) => React.ReactNode> = { backwards: Backwards, empty: Empty, blur: Blur, late: Late, kill: Kill, ruler: Ruler };
 
-function One({ c, next, link }: { c: Case; next?: () => void; link?: boolean }) {
+function One({ c, next, link, top }: { c: Case; next?: () => void; link?: boolean; top?: boolean }) {
+  const H = top ? "h2" : "h3";
   const [tried, set] = useState<number[]>([]), right = c.checks.findIndex((x) => x.right), ok = tried.includes(right), last = tried[tried.length - 1], Draw = DRAW[c.id];
   return (
     <div className="chair-case">
       <div className="chair-draw" role="group" aria-label={`Drawing: ${c.title}`}><Draw ok={ok} /></div>
       <div className="chair-talk">
-        <h3>{c.title}</h3><p>{c.scene}</p>
+        <H className="chair-title">{c.title}</H><p>{c.scene}</p>
         <p className="chair-ask">{c.ask}</p>
         <div className="chair-checks">{c.checks.map((k, i) => <button key={k.ask} type="button" data-state={tried.includes(i) ? (k.right ? "right" : "wrong") : undefined} disabled={ok && !tried.includes(i)} aria-pressed={last === i} onClick={() => set((t) => [...t.filter((x) => x !== i), i])}><i aria-hidden="true" />{k.ask}</button>)}</div>
         <div className="chair-finds" aria-live="polite">{last !== undefined && <p key={last}>{c.checks[last].finds}</p>}
@@ -33,14 +34,15 @@ function One({ c, next, link }: { c: Case; next?: () => void; link?: boolean }) 
   );
 }
 /** Sit in the chair: the visitor gets what I had, in the order I had it, and chooses what to check. `only` shows a single case (the home page). */
-export default function Chair({ only }: { only?: string }) {
+/** `top` when nothing above it on the page is a second-level heading. */
+export default function Chair({ only, top }: { only?: string; top?: boolean }) {
   const [at, set] = useState(only ?? cases[0].id), box = useRef<HTMLDivElement>(null), i = cases.findIndex((c) => c.id === at);
   useEffect(() => { if (only) return; const on = () => { const h = location.hash.slice(1); if (cases.some((c) => c.id === h)) { set(h); box.current?.scrollIntoView(); } }; on(); addEventListener("hashchange", on); return () => removeEventListener("hashchange", on); }, [only]);
   const go = (id: string) => { set(id); history.replaceState(null, "", `#${id}`); };
   return (
     <div className="chair" ref={box}>
       {!only && <div className="chair-tabs" role="group" aria-label="Choose a fault">{cases.map((c) => <button key={c.id} type="button" aria-pressed={c.id === at} onClick={() => go(c.id)}><Picto name={c.picto} live={c.id === at} />{c.tab}</button>)}</div>}
-      <One key={at} c={cases[i]} link={!!only} next={!only && i < cases.length - 1 ? () => { go(cases[i + 1].id); box.current?.querySelector<HTMLElement>("h3")?.scrollIntoView({ block: "center" }); } : undefined} />
+      <One key={at} c={cases[i]} link={!!only} top={top} next={!only && i < cases.length - 1 ? () => { go(cases[i + 1].id); box.current?.querySelector<HTMLElement>(".chair-title")?.scrollIntoView({ block: "center" }); } : undefined} />
       <noscript><ul>{cases.map((c) => <li key={c.id}><a href={`/lessons/${c.lesson}/`}>{c.title}</a> {c.cause}</li>)}</ul></noscript>
     </div>
   );

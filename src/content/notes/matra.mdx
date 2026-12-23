@@ -40,7 +40,7 @@ So you need somebody to tell you one real distance, and then everything falls in
 
 It said **0.400000075**.
 
-I thought that was wonderful. (It’s a pretend room. A real one won’t give you seven figures.)
+(It’s a pretend room. A real one won’t give you seven figures.)
 
 Then I lied to it.
 
@@ -60,7 +60,7 @@ So who was telling it?
 
 There’s a neural network that looks at one picture and says what’s near and what’s far. It’s astonishing. It’s also *relative*: this is nearer than that. It says so [on the label](https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf).
 
-After that there’s a function called `_to_metric_depth`. I thought: here we go.
+After that there’s a function called `_to_metric_depth`. Here we go.
 
 ```python
 normalized = (raw - frame_min) / (frame_max - frame_min)

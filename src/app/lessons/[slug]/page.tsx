@@ -28,7 +28,7 @@ export default async function Lesson({ params }: { params: Promise<{ slug: strin
         <h1>{l.title}</h1>
         <p className="meta"><a href="/lessons/">Things I got wrong</a>, {formatDate(l.date)}</p>
       </header>
-      {c && <section className="lesson-try" aria-label="Try it first"><p className="think-lead">Have a go before you read it. The answer’s below.</p><Chair only={c.id} /></section>}
+      {c && <section className="lesson-try" aria-label="Try it first"><p className="think-lead">Have a go before you read it. The answer’s below.</p><Chair only={c.id} top /></section>}
       <div className="lesson-body" data-bare={!c || undefined}>{!c && <div className="lesson-face"><Picto name={FACE[l.slug] ?? l.project} live /></div>}
       <div className="prose">
         <h2>What happened</h2><p dangerouslySetInnerHTML={{ __html: l.driving }} />

@@ -14,9 +14,9 @@ export default function rehypeReading() {
         const head = node.children.find((child) => tagOf(child) === "thead");
         const row = head?.children.find((child) => tagOf(child) === "tr");
         const cells = row?.children.filter((child) => tagOf(child) === "th") ?? [];
-        for (const cell of cells) cell.properties = { scope:"col", ...cell.properties };
+        for (const cell of cells) { if (text(cell).trim()) cell.properties = { scope:"col", ...cell.properties }; else cell.tagName = "td"; /* an empty corner heads nothing */ }
         const wide = cells.length >= 4;
-        const label = text(node.children.find((child) => tagOf(child) === "caption") ?? node.children[0]).trim();
+        const caption = node.children.find((child) => tagOf(child) === "caption"), label = caption ? text(caption).trim() : cells.map((cell) => text(cell).trim()).filter(Boolean).join(", "); /* its own columns name it, so two tables in one section differ */
         return element("div", {
           className:["data-region", ...(wide ? ["data-region--wide"] : [])],
           role:"region", ariaLabel:label || `Data table${section ? `: ${section}` : ""}`, dataColumns:cells.length,

@@ -35,7 +35,7 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Attrs = 
 /** An SVG with a fixed viewBox, labelled for assistive tech. */
 export function svg(root: Element, w: number, height: number, label: string) {
   const region = h("div", { class: "diagram-region explorable-plot", role: "region", "aria-label": label, style: `--diagram-width:${w / 16}rem;--diagram-aspect:${w / height}` }, root);
-  const e = s("svg", { viewBox: `0 0 ${w} ${height}`, role: "img", "aria-label": label, class: "x-svg" }, region);
+  const e = s("svg", { viewBox: `0 0 ${w} ${height}`, role: "group", "aria-label": label, class: "x-svg" }, region);
   observeEvidence(region);
   return e;
 }

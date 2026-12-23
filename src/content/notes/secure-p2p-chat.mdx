@@ -83,7 +83,7 @@ Why not use the big lock for everything? Because it’s tiny. RSA with this padd
 
 Twelve random bytes, a sixteen-byte seal, and then your words. If you change one bit anywhere, the seal doesn’t match, and it won’t open at all. You don’t get a slightly wrong message. You get nothing. [Have a go at that](/work/secure-p2p-chat/).
 
-I tried it with one byte changed, and it said no. I tried a perfectly good message in the wrong *kind* of envelope, and it said no to that too. I was enjoying myself by then.
+I tried it with one byte changed, and it said no. I tried a perfectly good message in the wrong *kind* of envelope, and it said no to that too.
 
 ## “Verified”
 
@@ -105,7 +105,7 @@ I went through it afterwards looking for places where the word “secure” had 
 
 **Old messages.** It checks the time during the handshake. After that, it only checks that message 7 comes after message 6. An old 7 gets in. A second 7 doesn’t.
 
-**Strict mode.** You can tell it to refuse anything unencrypted. It does, once you’re private. *Before* you’re private, it’ll still show you whatever arrives. I’d forgotten that “before” is also a time.
+**Strict mode.** You can tell it to refuse anything unencrypted. It does, once you’re private. *Before* you’re private, it’ll still show you whatever arrives. “Before” is also a time.
 
 | | You send | They send you plain text |
 |---|---|---|
