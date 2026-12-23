@@ -8,7 +8,7 @@
 .film-plate { grid-template-columns: min(60rem, 62vw, calc(var(--fit) * 16 / 9)) minmax(14rem, 1fr); } .project-wipe .plate, .plate.wipe { width: min(100%, var(--w, 60rem), calc(var(--fit) * var(--r, 1.78))); }
 .tabs { grid-template-columns: min(66%, calc(var(--fit) * 1.6)) minmax(15rem, 1fr); }
 .pair-stage { width: min(100%, calc(66svh * 1.5)); }
-@media (min-width: 56.01rem) { .note .prose .plate.media, .note .prose .plate.media.wide { width: min(var(--w), 75vw - var(--gut) - 1rem, calc(var(--fit) * var(--r) + var(--bez) * 2)); } .note .prose .x svg { max-height: 52svh; } .rack > li { grid-column: span 3; } .rack > li[data-big] { grid-column: span 6; } .chair-draw svg { max-height: 46svh; } .shelf-window { max-width: calc(var(--fit) * 1.4); } }
+@media (min-width: 56.01rem) { .note .prose .plate.media, .note .prose .plate.media.wide { width: min(var(--w), 75vw - var(--gut) - 1rem, calc(var(--fit) * var(--r) + var(--bez) * 2)); } .note .prose .x svg { max-height: min(52svh, 100svh - 26rem); } .rack > li { grid-column: span 3; } .rack > li[data-big] { grid-column: span 6; } .chair-draw svg { max-height: 46svh; } .shelf-window { max-width: calc(var(--fit) * 1.4); } }
 
 /* A demo is a picture and its controls. Side by side when there is room, so both are on the screen at once. */
 .x { container: x / inline-size; } .bench-canvas { inline-size: min(100%, calc(min(var(--evidence-height), 50svh) * var(--canvas-ratio, 1.6))); }
@@ -17,3 +17,4 @@
   .x-body:has(> .bench-canvas):not(.bench-split, :has(> .bench-canvas ~ .bench-canvas)) > * { grid-column: 2; min-width: 0; } .x-body:not(.bench-split) > .bench-canvas:only-of-type { grid-column: 1; grid-row: 1 / span 10; margin: 0; } .x-body:has(> .bench-canvas) > .readout { min-height: 4.4em; margin-top: 0; font-size: var(--t-m); }
 }
 @media (max-width: 56rem) { :root { --fit: 64svh; } .film-plate, .tabs { grid-template-columns: minmax(0, 1fr); } .pair-stage { width: auto; } }
+@media (min-width: 56.01rem) { .bench-split .bench-controls .btns { grid-template-columns: repeat(auto-fit, minmax(6.8rem, 1fr)); } .bench-split .bench-controls .btns button { min-height: 2.5rem; } .bench-split .bench-controls { font-size: var(--t-s); } }

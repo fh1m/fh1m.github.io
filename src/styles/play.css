@@ -16,3 +16,9 @@
 @media (max-width: 40rem) { .patrol-bot { width: 5rem; } .patrol-floor { height: 5.4rem; } .spot-top { flex-wrap: wrap; } .spot pre { white-space: pre-wrap; overflow-wrap: anywhere; } .patrol-say > span:first-child { flex-basis: 100%; min-height: 1.5em; } }
 @media (prefers-reduced-motion: reduce) { .spot pre, .spot pre button[data-miss], .spot-fix :is(s, ins), .patrol-bot[data-stuck] > span { animation: none; } }
 @media (min-width: 64rem) { .spot { max-width: none; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 0 clamp(2rem, 4vw, 4.5rem); align-items: center; } .spot-top { grid-column: 1; } .spot pre { grid-column: 1; margin-bottom: 0; min-height: 13.5rem; display: grid; align-items: center; } .spot-say { grid-column: 2; grid-row: 2; min-height: 0; font-size: var(--t-m); } }
+/* A card is an object: it leans towards the pointer, and what's inside sits a little deeper than its frame. */
+@property --tx { syntax: "<number>"; inherits: true; initial-value: 0; } @property --ty { syntax: "<number>"; inherits: true; initial-value: 0; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card { transition: translate .4s var(--click), transform .6s var(--lift); } .card[data-lit] { transform: perspective(56rem) rotateX(calc(var(--ty) * -6deg)) rotateY(calc(var(--tx) * 7deg)); transition: translate .4s var(--click), transform .14s linear; }
+  .card .glass :is(img:not([data-whole]), .picto) { transition: transform .6s var(--lift); } .card[data-lit] .glass img:not([data-whole]) { transform: scale(1.045) translate(calc(var(--tx) * -.7rem), calc(var(--ty) * -.6rem)); transition: transform .14s linear; } .card[data-lit] .glass > .picto { transform: translate(calc(var(--tx) * -1.4rem), calc(var(--ty) * -1.1rem)); transition: transform .14s linear; }
+}

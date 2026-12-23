@@ -1,7 +1,7 @@
 /** The thing to play with at the top of each lesson that has no case in /thinking/. `bench` names one in src/benches/wrong.ts. */
 export const TRY: Record<string, { bench: string; title: string; hint: string; fallback: string }> = {
   "the-ack-that-lies": { bench: "w-ack", title: "Ask it for more", hint: "Then count.", fallback: "Asked for 10 messages a second, the board sent 10. Asked for 50, it sent 50. Asked for 100, it said ACCEPTED and sent 50." },
-  "clahe-five-times-retracted": { bench: "w-clahe", title: "A hundred frames of a gate", hint: "Blue means it found it.", fallback: "First test: found in 10.7 % of frames, then 56.2 %. With only the contrast changed: 30.8 %, then 2 %." },
+  "clahe-five-times-retracted": { bench: "w-clahe", title: "A hundred frames of a gate", hint: "Coloured in means it found it.", fallback: "First test: found in 10.7 % of frames, then 56.2 %. With only the contrast changed: 30.8 %, then 2 %." },
   "the-wrong-camera-both-ways": { bench: "w-glasses", title: "Whose are these?", hint: "One pair, two cameras.", fallback: "There was one lens calibration. It belonged to the floor camera and the front camera was using it." },
   "the-sign-not-the-size": { bench: "w-sign", title: "Hold the floor still", hint: "Slide until it stops moving.", fallback: "The correction was −1. It should have been +1.06. With no correction at all the error halves." },
   "the-guard-that-could-not-fail": { bench: "w-guard", title: "Try to fail it", hint: "Go on. Break something.", fallback: "The old check passed with a good sensor, a lying one and none at all. The new one passes only the first." },

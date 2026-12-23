@@ -90,7 +90,7 @@ export function mount(el: HTMLElement, bus: EventTarget) {
   const say = readout(controls);
   const note = document.createElement("p");
   note.className = "arm-legend";
-  note.textContent = "Dashed rings: as far as the links could reach. Blue: where the servos will actually go.";
+  note.textContent = "Dashed rings: as far as the links could reach. The solid shape: where the servos will actually go.";
   controls.append(note);
 
   function draw() {

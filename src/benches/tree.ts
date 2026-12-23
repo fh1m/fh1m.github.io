@@ -14,7 +14,7 @@ export function mount(el: HTMLElement) {
   const cv = canvas(el, .5, "Points of two kinds and the boxes a decision tree draws round them"), say = readout(el); let depth = 2;
   const draw = () => {
     const { ctx, w, h } = cv, t = grow(train, depth), X = (x: number) => (x + 1.45) / 3.9 * w, Y = (y: number) => h - (y + 1.05) / 2.6 * h, n = 5; ctx.clearRect(0, 0, w, h);
-    for (let x = 0; x < w; x += n) for (let y = 0; y < h; y += n) { ctx.fillStyle = ask(t, (x + n / 2) / w * 3.9 - 1.45, (h - y - n / 2) / h * 2.6 - 1.05) ? "#0c3a80" : "#131b26"; ctx.fillRect(x, y, n, n); }
+    for (let x = 0; x < w; x += n) for (let y = 0; y < h; y += n) { const mine = ask(t, (x + n / 2) / w * 3.9 - 1.45, (h - y - n / 2) / h * 2.6 - 1.05) ; ctx.fillStyle = mine ? C.medium : "#131b26"; ctx.globalAlpha = mine ? .3 : 1; ctx.fillRect(x, y, n, n); } ctx.globalAlpha = 1;
     for (const [x, y, k] of train) { ctx.fillStyle = k ? C.medium : "#e9eff7"; ctx.beginPath(); ctx.arc(X(x), Y(y), 3.2, 0, 7); ctx.fill(); }
     const score = (ps: P[]) => ps.filter((p) => ask(t, p[0], p[1]) === p[2]).length / ps.length * 100, a = score(train), b = score(test);
     say(`Points it learned from: <b>${a.toFixed(0)}% right</b>. Points it has never seen: <b>${b.toFixed(0)}%</b>. ${leaves(t)} boxes.${a - b > 9 ? " It’s memorising now. One in ten of these labels is wrong, and it learned those too." : ""}`);

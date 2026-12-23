@@ -4,14 +4,14 @@ type Open = { src: string; alt: string; cap: string; w: number; plot: boolean; f
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /**
  * The few things that belong to the whole page rather than to one part of it:
- * the light on a frame's edge follows the pointer, a pressed picture lifts out to full size, and a pressed card's picture travels to the page it opens.
+ * the light on a frame's edge follows the pointer and a card leans towards it, a pressed picture lifts out to full size, and a pressed card's picture travels to the page it opens.
  */
 export default function Fx() {
   const [open, set] = useState<Open | null>(null), box = useRef<HTMLDialogElement>(null), last = useRef<HTMLElement | null>(null);
   const swap = (change: () => void) => { if (calm() || !document.startViewTransition) change(); else document.startViewTransition(async () => { change(); await new Promise((r) => requestAnimationFrame(r)); }); };
   useEffect(() => {
     let lit: HTMLElement | null = null;
-    const move = (e: PointerEvent) => { if (e.pointerType !== "mouse") return; const f = (e.target as Element).closest?.<HTMLElement>(".plate, .card"); if (lit && lit !== f) lit.removeAttribute("data-lit"); lit = f; if (!f) return; const r = f.getBoundingClientRect(); f.style.setProperty("--gx", `${e.clientX - r.left}px`); f.style.setProperty("--gy", `${e.clientY - r.top}px`); f.dataset.lit = ""; };
+    const move = (e: PointerEvent) => { if (e.pointerType !== "mouse") return; const f = (e.target as Element).closest?.<HTMLElement>(".plate, .card"); if (lit && lit !== f) lit.removeAttribute("data-lit"); lit = f; if (!f) return; const r = f.getBoundingClientRect(); f.style.setProperty("--gx", `${e.clientX - r.left}px`); f.style.setProperty("--gy", `${e.clientY - r.top}px`); if (f.classList.contains("card")) { f.style.setProperty("--tx", ((e.clientX - r.left) / r.width - .5).toFixed(3)); f.style.setProperty("--ty", ((e.clientY - r.top) / r.height - .5).toFixed(3)); } f.dataset.lit = ""; };
     const click = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return; const t = e.target as Element;
       const card = t.closest<HTMLElement>("a[data-carry]"); if (card) { const g = card.querySelector<HTMLElement>(".glass"); if (g) { g.style.viewTransitionName = "shot"; } return; }

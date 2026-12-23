@@ -13,7 +13,7 @@ const STOPS = [
 
 export function mount(el: HTMLElement, bus: EventTarget) {
   const say = readout(el), holder = document.createElement("div");
-  holder.style.cssText = "position:relative;aspect-ratio:16/9;overflow:hidden;background:#0a121b;border-radius:.5rem;cursor:grab;touch-action:pan-y"; el.prepend(holder);
+  holder.style.cssText = "position:relative;aspect-ratio:16/9;max-height:46svh;width:100%;overflow:hidden;background:#0a121b;border-radius:.5rem;cursor:grab;touch-action:pan-y"; el.prepend(holder);
   let r: THREE.WebGLRenderer;
   try { r = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" }); } catch {
     holder.innerHTML = `<img src="/media/bench/arati.webp" alt="Arati's final hull, drawn from its CAD" style="width:100%;height:100%;object-fit:contain" />`; say("This browser can’t draw in 3D, so here is the same CAD as a picture."); return;
