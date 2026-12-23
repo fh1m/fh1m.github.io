@@ -1,9 +1,9 @@
 /** The typing arm: two links in their real proportion (15.5 and 14 inches), real two-link inverse kinematics, a threaded rod for a finger. */
 import * as THREE from "three";
-import { Build, Paint, box, damp, group, plate, rod, turned, wire, type Machine } from "./kit";
+import { Build, Paint, box, damp, group, plate, rod, turned, wire, type Machine, breathe } from "./kit";
 
 const ROWS = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"], U = .068, L1 = 15.5 * U, L2 = 14 * U, PITCH = .2, KX = .62, SAY = ["SALAM ", "DHAKA ", "HELLO "];
-export function arm(paint: Paint): Machine {
+export async function arm(paint: Paint): Promise<Machine> {
   const root = group(), body = group(root), muscle = group(root), brain = group(root), eye = group(root), I = paint.get("ivory"), G = paint.get("graphite");
   // Keyboard: rows run across z, far row nearest the base's opposite side.
   const spot = new Map<string, [number, number]>(); ROWS.forEach((r, i) => [...r].forEach((c, j) => spot.set(c, [KX + (1 - i) * -PITCH + .1, (4.5 - j) * PITCH - i * .06])));
@@ -18,6 +18,7 @@ export function arm(paint: Paint): Machine {
     f.rotateX(-Math.PI / 2); f.rotateY(Math.PI / 2); const l = new THREE.Mesh(f, ink); l.position.y = .0565; g.add(l);
   });
 
+  await breathe();
   const BX = -1.16, H = .86; new Build().add(turned([[.42, 0], [.42, .1], [.2, .14], [.19, .62], [.25, .66], [.25, .74], [0, .74]], 56), G, { p: [BX, 0, 0] }).into(body);
   const link = (l: number, w: number) => { const s = new THREE.Shape(), a = w, c = w * .74; s.absarc(0, 0, a, Math.PI / 2, Math.PI * 1.5, false); s.lineTo(l, -c); s.absarc(l, 0, c, -Math.PI / 2, Math.PI / 2, false); s.closePath(); const h = new THREE.Path(), q = c * .42; h.absarc(l * .3, 0, q, Math.PI * 1.5, Math.PI / 2, true); h.lineTo(l * .7, q); h.absarc(l * .7, 0, q, Math.PI / 2, -Math.PI / 2, true); h.closePath(); s.holes.push(h); return plate(s, .1, .016); };
   const MI = paint.get("ivory", "muscle"), MS = paint.get("steel", "muscle"), MG = paint.get("graphite", "muscle"), Y = paint.get("signal", "muscle");
@@ -25,6 +26,7 @@ export function arm(paint: Paint): Machine {
   m.add(link(L1, .22), MI, { p: [0, 0, 0] }).add(rod(.15, .3, 40), MG, { p: [0, .2, 0] }).add(rod(.055, .34, 20), Y, { p: [0, .21, 0] }).add(box(.3, .24, .26, .04), MG, { p: [-.0, -.02, 0] }).into(j1);
   m.add(link(L2, .18), MI).add(rod(.12, .24, 40), MG, { p: [0, .18, 0] }).add(rod(.045, .28, 20), Y, { p: [0, .19, 0] }).add(rod(.1, .2, 32), MG, { p: [L2, .06, 0] }).into(j2);
   const tip = group(j2, [L2, 0, 0]); { const t = new Build(); t.add(rod(.034, .86, 20), MS, { p: [0, .1, 0] }); for (let i = 0; i < 26; i++) t.add(new THREE.TorusGeometry(.036, .007, 5, 18), MS, { p: [0, -.24 + i * .028, 0], r: [Math.PI / 2, 0, 0] }); t.add(rod(.062, .1, 6), Y, { p: [0, -.31, 0] }).add(rod(.075, .06, 6), Y, { p: [0, .54, 0] }).into(tip); }
+  await breathe();
   const e = new Build(), EG = paint.get("graphite", "eye"); e.add(box(.22, .16, .24, .04), paint.get("ivory", "eye"), { p: [BX + .28, 1.52, 0] }).add(turned([[.085, 0], [.085, .12], [.065, .12], [.06, .09], [0, .09]], 36), EG, { p: [BX + .39, 1.5, 0], r: [0, 0, -2.0] }).add(new THREE.SphereGeometry(.058, 24, 12, 0, 6.3, 0, 1.1), paint.get("lens", "eye"), { p: [BX + .47, 1.465, 0], r: [0, 0, -2.0] }).add(rod(.028, 1.4, 14), paint.get("steel", "eye"), { p: [BX - .32, .78, 0] }).add(rod(.026, .56, 14), paint.get("steel", "eye"), { p: [BX - .05, 1.5, 0], r: [0, 0, Math.PI / 2] }).into(eye);
   const br = new Build(); br.add(box(.5, .22, .62, .04), paint.get("ivory", "brain"), { p: [BX - .1, .14, .78] }).add(box(.36, .03, .46, .01), paint.get("board", "brain"), { p: [BX - .1, .27, .78] }).add(box(.13, .05, .13, .01), paint.get("graphite", "brain"), { p: [BX - .12, .3, .74] }).add(box(.1, .07, .12, .01), paint.get("steel", "brain"), { p: [BX, .31, .92] }).add(wire([[BX - .1, .2, .5], [BX - .2, .1, .4], [BX - .1, .2, .24], [BX, .3, .19]], .022), paint.get("signal", "brain")).into(brain);
 

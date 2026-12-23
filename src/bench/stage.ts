@@ -3,7 +3,7 @@
  * No page knowledge lives here. Pages tell it which machine, how open, and where on screen to stand (see Shot).
  */
 import * as THREE from "three";
-import { Paint, Build, PAINT, SIGNAL, JOBS, box, damp, group, rod, turned, type Job, type Machine, studio } from "./kit";
+import { Paint, Build, PAINT, SIGNAL, JOBS, box, damp, group, rod, turned, type Job, type Machine, studio, breathe } from "./kit";
 import { makeRemote } from "./remote";
 import { eBhapa } from "./ebhapa";
 import { arm } from "./arm";
@@ -24,12 +24,14 @@ export const calm: Record<Job, number> = { body: 0, eye: 0, brain: 0, muscle: 0 
 export interface StageEvents { drive?(x: number, y: number): void; change?(n: Name): void; said?(s: string): void; ready?(): void; /** The button went down. */ pressed?(): void; touched?(): void; /** If given, the dial calls this instead of changing machine. */ dial?(dir: number): void; /** This computer cannot draw it at a watchable rate, even at the lowest resolution. */ slow?(): void }
 export interface Stage { /** Where the stick is on screen, in px from the stage's corner. */ spot(): [number, number]; show(n: Name): void; aim(s: Shot, now?: boolean): void; stick(x: number, y: number): void; release(): void; press(): void; key(k: string): void; dispose(): void }
 
-export function mountStage(el: HTMLElement, first: Name, ev: StageEvents = {}): Stage {
+/** Sets the scene in short steps, so the page keeps answering while it is built. */
+export async function mountStage(el: HTMLElement, first: Name, ev: StageEvents = {}): Promise<Stage> {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" }), cvs = r.domElement; r.debug.checkShaderErrors = process.env.NODE_ENV !== "production"; /* asking for the log makes the page wait for every shader */ r.setClearColor(0x000000, 1);
   r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
   r.shadowMap.autoUpdate = false; let dpr = Math.min(devicePixelRatio || 1, 1.5); r.setPixelRatio(dpr);
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 1, 60); const env = studio(r); scene.environment = env.texture; scene.environmentIntensity = .75;
+  await breathe();
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 1, 60); const env = studio(r); await breathe(); scene.environment = env.texture; scene.environmentIntensity = .75;
   const key = new THREE.DirectionalLight("#f6f8ff", 3.3); key.position.set(-4.5, 8.5, 3.2); key.castShadow = true; key.shadow.mapSize.set(1536, 1536); key.shadow.radius = 4; key.shadow.bias = -.0004; key.shadow.normalBias = .025; Object.assign(key.shadow.camera, { left: -5.4, right: 3.2, top: 4, bottom: -3.6, near: 2, far: 18 }); scene.add(key);
   const rim = new THREE.DirectionalLight("#5aaaf5", 3.6); rim.position.set(5, 3.5, -6); scene.add(rim);
 
@@ -41,7 +43,9 @@ export function mountStage(el: HTMLElement, first: Name, ev: StageEvents = {}): 
   b.add(turned([[1.92, 0], [1.96, .04], [1.96, .1], [1.86, .14], [0, .14]], 120, .015), fixed.get("graphite")).into(table);
   b.add(turned([[1.8, .12], [1.8, TOP], [1.7, TOP], [1.7, TOP - .015], [1.66, TOP - .015], [1.66, TOP], [0, TOP]], 120, .008), fixed.get("graphite"));
   for (let i = 0; i < 72; i++) { const a = i / 72 * Math.PI * 2, big = i % 18 === 0; b.add(box(big ? .1 : .05, .006, big ? .03 : .012, .002, 1), big ? fixed.get("signal") : fixed.get("ivory"), { p: [Math.cos(a) * 1.75, TOP + .001, Math.sin(a) * 1.75], r: [0, -a, 0] }); } b.into(spinner);
-  const rig = group(scene), remote = makeRemote(fixed, LINEUP.length); remote.root.position.set(-3.05, 0, 1.15); remote.root.rotation.set(.0, .3, 0); rig.add(remote.root);
+  await breathe();
+  const rig = group(scene), remote = await makeRemote(fixed, LINEUP.length); remote.root.position.set(-3.05, 0, 1.15); remote.root.rotation.set(.0, .3, 0); rig.add(remote.root);
+  await breathe();
   const curve = new THREE.CatmullRomCurve3([[-2.35, .3, .28], [-2.2, .22, -.15], [-2.3, .05, -.75], [-3.0, .045, -1.35], [-2.75, .045, -1.95], [-2.0, .05, -1.7], [-1.75, .06, -1.1], [-1.72, .07, -.85]].map((p) => new THREE.Vector3(...p as [number, number, number])), false, "centripetal");
   // The cable carries what your hand does: light runs down it as fast as the stick is pushed, and stops when you let go.
   const wireMat = new THREE.MeshStandardMaterial({ color: PAINT, roughness: .36 }), pulse = { at: { value: 0 }, on: { value: 0 } };
@@ -54,7 +58,9 @@ export function mountStage(el: HTMLElement, first: Name, ev: StageEvents = {}): 
   type Slot = { m: Machine; shade: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; up: number; to: number; hush: Record<Job, number>; open: Record<Job, number> };
   const slots: Partial<Record<Name, Slot>> = {}; let current = first, waiting: Name | null = null, closed = false;
   const MAKE: Record<Name, (p: Paint) => Machine | Promise<Machine>> = { "e-bhapa": eBhapa, arati, arm, durbin, gimbal, rupsha };
-  const load = async (n: Name) => { const done = () => closed || !!slots[n]; if (done()) return; const m = await MAKE[n](new Paint()); if (done()) return; await r.compileAsync(m.root, cam, scene); if (done()) return; m.root.visible = false; const g = group(spinner, [0, TOP, 0]); g.add(m.root); const shade = new THREE.Mesh(new THREE.PlaneGeometry(...m.foot), new THREE.MeshBasicMaterial({ map: softMap, transparent: true, depthWrite: false, opacity: 0 })); shade.rotation.x = -Math.PI / 2; shade.position.y = .006; g.add(shade); slots[n] = { m, shade, up: 0, to: 0, hush: { ...calm }, open: { ...calm } }; };
+  /** Reads each new shader's inputs one at a time. The first picture would otherwise read them all at once and hold the page still. */
+  const primed = new WeakSet<object>(), prime = async () => { for (const p of [...(r.info.programs ?? [])]) { if (closed) return; if (primed.has(p)) continue; primed.add(p); p.getUniforms(); await breathe(); } };
+  const load = async (n: Name) => { const done = () => closed || !!slots[n]; if (done()) return; await breathe(); const m = await MAKE[n](new Paint()); await breathe(); if (done()) return; await r.compileAsync(m.root, cam, scene); await prime(); if (done()) return; m.root.visible = false; const g = group(spinner, [0, TOP, 0]); g.add(m.root); const shade = new THREE.Mesh(new THREE.PlaneGeometry(...m.foot), new THREE.MeshBasicMaterial({ map: softMap, transparent: true, depthWrite: false, opacity: 0 })); shade.rotation.x = -Math.PI / 2; shade.position.y = .006; g.add(shade); slots[n] = { m, shade, up: 0, to: 0, hush: { ...calm }, open: { ...calm } }; };
 
   const shot: Shot = { x: .66, y: .72, size: .62, az: .5, el: .36, open: { ...calm }, hush: { ...calm }, remote: 1 }; let goal: Shot = { ...shot };
   let sx = 0, sy = 0, held: "stick" | "dial" | "table" | null = null, keyed = false, free = 0, spin = -.5, vs = 0, clock = 0, slot = LINEUP.indexOf(first), nudge = 0, said = "";
@@ -144,7 +150,7 @@ export function mountStage(el: HTMLElement, first: Name, ev: StageEvents = {}): 
 
   el.append(cvs); ro.observe(el); size(); io.observe(el);
   // Nothing is drawn until the shaders are ready, so they can be built in the background instead of freezing the page.
-  void load(first).then(() => r.compileAsync(scene, cam)).then(() => { if (closed) return; lit = true; slots[first]!.m.root.visible = true; draw(); return settled(); }).then(async () => { if (closed) return; if (!still) await tune(); if (closed) return; ev.ready?.(); settle(); start(); void warm(); });
+  void load(first).then(() => r.compileAsync(scene, cam)).then(prime).then(() => { if (closed) return; lit = true; slots[first]!.m.root.visible = true; draw(); return settled(); }).then(async () => { if (closed) return; if (!still) await tune(); if (closed) return; ev.ready?.(); settle(); start(); void warm(); });
   return {
     spot() { const v = remote.root.localToWorld(remote.zones.stick[0].clone()).project(cam); return [(v.x + 1) / 2 * W.w, (1 - v.y) / 2 * W.h]; },
     show, aim(s, now) { goal = s; if (now || still) { ease(1, true); draw(); } },

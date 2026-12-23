@@ -42,7 +42,8 @@ export class Paint {
 }
 
 /** Rounded box. Small ones get fewer facets: nobody can count them and there are hundreds. */
-export const box = (w: number, h: number, d: number, r = .04, s = Math.max(w, h, d) < .25 ? 1 : 3) => new RoundedBoxGeometry(w, h, d, s, Math.min(r, w / 2 - .001, h / 2 - .001, d / 2 - .001));
+const boxes = new Map<string, THREE.BufferGeometry>();
+export const box = (w: number, h: number, d: number, r = .04, s = Math.max(w, h, d) < .25 ? 1 : 3) => { const k = [w, h, d, r, s].join(); let g = boxes.get(k); if (!g) boxes.set(k, g = new RoundedBoxGeometry(w, h, d, s, Math.min(r, w / 2 - .001, h / 2 - .001, d / 2 - .001))); return g; }; // the same box is asked for up to two hundred times: treat it as read-only
 /** A turned part: outline points are [radius, height]; edges get a small chamfer so they catch the light. */
 export function turned(pts: [number, number][], seg = 56, c = .012) {
   const v: THREE.Vector2[] = [];
@@ -64,14 +65,29 @@ export function merge(gs: THREE.BufferGeometry[]) {
   return mergeGeometries(flat)!;
 }
 type At = { p?: number[]; r?: number[]; s?: number };
-/** Collects shapes and hands back one mesh per material: a machine is a dozen draw calls, not two hundred. */
+/** Collects shapes and hands back one mesh per material: a machine is a dozen draw calls, not two hundred.
+ *  Shapes are kept as they are and written once, straight into the finished mesh, so nothing is copied on the way. */
 export class Build {
-  private lots = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  private lots = new Map<THREE.Material, { g: THREE.BufferGeometry; m: THREE.Matrix4 }[]>();
   add(g: THREE.BufferGeometry, m: THREE.Material, { p = [0, 0, 0], r = [0, 0, 0], s = 1 }: At = {}) {
-    const c = g.clone(); c.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...p as [number, number, number]), new THREE.Quaternion().setFromEuler(new THREE.Euler(...r as [number, number, number])), new THREE.Vector3(s, s, s)));
-    (this.lots.get(m) ?? this.lots.set(m, []).get(m)!).push(c); return this;
+    const at = new THREE.Matrix4().compose(new THREE.Vector3(...p as [number, number, number]), new THREE.Quaternion().setFromEuler(new THREE.Euler(...r as [number, number, number])), new THREE.Vector3(s, s, s));
+    (this.lots.get(m) ?? this.lots.set(m, []).get(m)!).push({ g, m: at }); return this;
   }
-  into(o: THREE.Object3D) { for (const [m, gs] of this.lots) { const mesh = new THREE.Mesh(merge(gs), m); mesh.castShadow = !m.transparent; mesh.receiveShadow = true; o.add(mesh); } this.lots.clear(); return o; }
+  into(o: THREE.Object3D) { for (const [m, l] of this.lots) { const mesh = new THREE.Mesh(gather(l), m); mesh.castShadow = !m.transparent; mesh.receiveShadow = true; o.add(mesh); } this.lots.clear(); return o; }
+}
+function gather(l: { g: THREE.BufferGeometry; m: THREE.Matrix4 }[]) {
+  let n = 0; for (const { g } of l) n += (g.index ?? g.attributes.position).count;
+  const P = new Float32Array(n * 3), N = new Float32Array(n * 3), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; let o = 0;
+  for (const { g, m } of l) {
+    const p = g.attributes.position.array, q = g.attributes.normal.array, ix = g.index?.array, c = ix ? ix.length : p.length / 3, e = m.elements, k = Math.hypot(e[0], e[1], e[2]) || 1;
+    for (let i = 0; i < c; i++, o += 3) {
+      const a = (ix ? ix[i] : i) * 3, x = p[a], y = p[a + 1], z = p[a + 2], u = q[a], v = q[a + 1], w = q[a + 2];
+      for (let d = 0; d < 3; d++) { const at = e[d] * x + e[d + 4] * y + e[d + 8] * z + e[d + 12]; P[o + d] = at; if (at < lo[d]) lo[d] = at; if (at > hi[d]) hi[d] = at; N[o + d] = (e[d] * u + e[d + 4] * v + e[d + 8] * w) / k; }
+    }
+  }
+  const out = new THREE.BufferGeometry(); out.setAttribute("position", new THREE.BufferAttribute(P, 3)); out.setAttribute("normal", new THREE.BufferAttribute(N, 3));
+  // The box is already known, so the first picture needn't walk every point again to find the size.
+  const mid = new THREE.Vector3((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2); out.boundingSphere = new THREE.Sphere(mid, Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2); return out;
 }
 export const group = (parent?: THREE.Object3D, p: number[] = [0, 0, 0]) => { const g = new THREE.Group(); g.position.set(p[0], p[1], p[2]); parent?.add(g); return g; };
 
@@ -99,6 +115,9 @@ export interface Machine {
   move(d: Drive): void; press?(): void; key?(k: string): void; said?: string;
 }
 export const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt));
+
+/** Lets the page answer whoever is touching it before the next piece of work. */
+export const breathe = () => new Promise<void>((ok) => { setTimeout(ok); });
 
 /** What the paint reflects. Black and steel are nothing without it, so every place that draws a machine uses the same room. */
 export function studio(r: THREE.WebGLRenderer) {

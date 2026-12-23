@@ -1,8 +1,8 @@
 /** E-Bhapa, modelled from the 2024 photographs: two acrylic decks, four hobby wheels, an Arduino with a motor shield, and a face. */
 import * as THREE from "three";
-import { SIGNAL, Build, Paint, box, damp, group, plate, rod, turned, wire, type Machine } from "./kit";
+import { SIGNAL, Build, Paint, box, damp, group, plate, rod, turned, wire, type Machine, breathe } from "./kit";
 
-export function eBhapa(paint: Paint): Machine {
+export async function eBhapa(paint: Paint): Promise<Machine> {
   const root = group(), body = group(root), muscle = group(root), brain = group(root), eye = group(root);
   const deck = () => { const s = new THREE.Shape(); s.moveTo(-1.32, -.52); s.lineTo(.72, -.52); s.bezierCurveTo(.78, -.52, .8, -.66, .86, -.86); s.bezierCurveTo(1.2, -.62, 1.36, -.3, 1.36, 0); s.bezierCurveTo(1.36, .3, 1.2, .62, .86, .86); s.bezierCurveTo(.8, .66, .78, .52, .72, .52); s.lineTo(-1.32, .52); s.closePath();
     const slot = (x: number, y: number, w: number, h: number) => { const q = new THREE.Path(); q.moveTo(x - w / 2, y - h / 2); q.lineTo(x + w / 2, y - h / 2); q.lineTo(x + w / 2, y + h / 2); q.lineTo(x - w / 2, y + h / 2); q.closePath(); s.holes.push(q); };
@@ -15,6 +15,7 @@ export function eBhapa(paint: Paint): Machine {
   b.add(box(.95, .3, .5, .03), G, { p: [-.72, 1.11, 0] }); for (const z of [-.12, .12]) b.add(rod(.105, .8, 28), paint.get("rubber"), { p: [-.72, 1.21, z], r: [0, 0, Math.PI / 2] });
   b.into(body);
 
+  await breathe();
   // Motors stay put; wheels turn.
   const mm = new Build(), Y = paint.get("signal", "muscle"), wheels: THREE.Group[] = [];
   const hub = new Build(), tread = paint.get("rubber", "muscle"); const W = [[-.78, -1], [-.78, 1], [.5, -1], [.5, 1]];
@@ -28,6 +29,7 @@ export function eBhapa(paint: Paint): Machine {
     hub.into(w); wheels.push(w);
   }
 
+  await breathe();
   const c = new Build(), BB = paint.get("board", "brain"), K = paint.get("graphite", "brain"), S = paint.get("steel", "brain"), V = paint.get("ivory", "brain");
   c.add(box(.92, .04, .7, .012), BB, { p: [.18, 1.06, 0] }).add(box(.22, .15, .16, .012), S, { p: [-.24, 1.15, .2] }).add(box(.2, .13, .14, .012), K, { p: [-.26, 1.15, -.22] });
   for (const z of [-.3, .3]) c.add(box(.74, .1, .05, .008), K, { p: [.24, 1.13, z] });
@@ -39,6 +41,7 @@ export function eBhapa(paint: Paint): Machine {
   loom.add(wire([[.02, 1.34, .27], [.0, 1.62, .5], [-.3, 1.4, .72], [-.5, .9, .6], [-.5, .66, .45]], .02), V).add(wire([[.15, 1.34, .27], [.24, 1.7, .56], [.5, 1.36, .74], [.4, .9, .6], [.32, .66, .46]], .02), K).add(wire([[.02, 1.34, -.27], [-.05, 1.6, -.5], [-.34, 1.4, -.7], [-.5, .9, -.6], [-.5, .66, -.45]], .02), V);
   loom.into(brain);
 
+  await breathe();
   // The face. The post is 3D printed and slightly too confident.
   const e = new Build(), EI = paint.get("ivory", "eye"), ES = paint.get("steel", "eye"), EG = paint.get("graphite", "eye");
   e.add(turned([[.2, .96], [.2, 1.0], [.075, 1.06], [.06, 1.62], [.1, 1.68], [0, 1.7]], 32), EI, { p: [.98, 0, 0] }); e.into(eye);

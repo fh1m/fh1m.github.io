@@ -1,8 +1,8 @@
 /** The thrust-vector gimbal, as an illustration: a motor tube in two nested rings, one servo per axis. No drawing of the lab's mount survives, so this shows how it works and not what it looked like. */
 import * as THREE from "three";
-import { Build, Dashes, Paint, box, damp, group, rod, turned, wire, type Machine } from "./kit";
+import { Build, Dashes, Paint, box, damp, group, rod, turned, wire, type Machine, breathe } from "./kit";
 
-export function gimbal(paint: Paint): Machine {
+export async function gimbal(paint: Paint): Promise<Machine> {
   const root = group(), body = group(root), muscle = group(root), brain = group(root), eye = group(root);
   const I = paint.get("ivory"), G = paint.get("graphite"), S = paint.get("steel"), b = new Build(), H = 1.34;
   // Stand: a heavy foot and two uprights that carry the outer ring.
@@ -15,6 +15,7 @@ export function gimbal(paint: Paint): Machine {
   m.add(ring(.98, .1, .2), MI).add(rod(.05, .2, 24), MS, { p: [.9, 0, 0], r: [0, 0, Math.PI / 2] }).add(rod(.05, .2, 24), MS, { p: [-.9, 0, 0], r: [0, 0, Math.PI / 2] }).add(box(.34, .3, .2, .03), Y, { p: [-1.1, .0, .0] }).add(rod(.1, .06, 32), MG, { p: [-1.1, .18, 0] }).into(outer);
   for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; if (Math.abs(Math.cos(a)) > .95) continue; m.add(box(.03, .01, .012, .003, 1), MG, { p: [Math.cos(a) * .93, .102, Math.sin(a) * .93], r: [0, -a, 0] }); } m.into(outer);
   m.add(ring(.72, .09, .18), Y);
+  await breathe();
   // Motor: case, retaining rings, nozzle.
   m.add(turned([[0, 1.02], [.3, 1.02], [.36, .98], [.36, -.42], [.3, -.48], [0, -.48]], 72), MI).add(ring(.4, .05, .1), MS, { p: [0, .78, 0] }).add(ring(.4, .05, .1), MS, { p: [0, -.3, 0] }).add(turned([[.2, -.46], [.13, -.6], [.16, -.7], [.3, -.96], [.32, -.96], [.19, -.68], [.17, -.6], [.24, -.46]], 72, .006), MG);
   for (const a of [0, 1, 2, 3]) { const q = a * Math.PI / 2 + Math.PI / 4; m.add(box(.34, .06, .05, .01), MS, { p: [Math.cos(q) * .5, 0, Math.sin(q) * .5], r: [0, -q, 0] }); }

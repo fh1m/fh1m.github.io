@@ -1,9 +1,9 @@
 /** Rupsha's chassis as planned: one driven rear axle, front wheels that steer on their own pivots at their own angles, a camera pitched up at the marker, GPS and two computers. The real one is still being built. */
 import * as THREE from "three";
-import { Build, Paint, box, damp, group, plate, rod, rounded, turned, wire, type Machine } from "./kit";
+import { Build, Paint, box, damp, group, plate, rod, rounded, turned, wire, type Machine, breathe } from "./kit";
 
 const L = 1.9, W = 1.5, R = .44;
-export function rupsha(paint: Paint): Machine {
+export async function rupsha(paint: Paint): Promise<Machine> {
   const root = group(), body = group(root), muscle = group(root), brain = group(root), eye = group(root), G = paint.get("graphite"), I = paint.get("ivory"), S = paint.get("steel"), b = new Build();
   const deck = rounded(2.66, 1.02, .16); for (const [x, y, w, h] of [[-.62, 0, .5, .2], [.16, 0, .36, .16]]) { const q = new THREE.Path(); q.moveTo(x - w / 2, y - h / 2); q.lineTo(x - w / 2, y + h / 2); q.lineTo(x + w / 2, y + h / 2); q.lineTo(x + w / 2, y - h / 2); q.closePath(); deck.holes.push(q); }
   b.add(plate(deck, .07), I, { p: [0, .5, 0] }).add(plate(rounded(1.7, .92, .14), .06), G, { p: [-.24, 1.0, 0] }); for (const [x, z] of [[-1.0, -.38], [-1.0, .38], [.5, -.38], [.5, .38]]) b.add(rod(.04, .44, 6), S, { p: [x, .79, z] }).add(rod(.06, .03, 6), S, { p: [x, 1.075, z] });
@@ -12,11 +12,13 @@ export function rupsha(paint: Paint): Machine {
   const MG = paint.get("graphite", "muscle"), MS = paint.get("steel", "muscle"), Y = paint.get("signal", "muscle"), T = paint.get("rubber", "muscle"), m = new Build();
   m.add(rod(.17, .62, 40), MS, { p: [-.42, .42, 0], r: [0, 0, Math.PI / 2] }).add(rod(.175, .12, 40), Y, { p: [-.14, .42, 0], r: [0, 0, Math.PI / 2] }).add(box(.34, .36, .3, .06), MG, { p: [-L / 2, R, 0] }).add(rod(.06, W - .2, 24), MS, { p: [-L / 2, R, 0], r: [Math.PI / 2, 0, 0] }).add(box(.34, .3, .2, .03), Y, { p: [.56, .38, 0] });
   for (const z of [-1, 1]) m.add(box(.5, .05, .06, .015), MG, { p: [L / 2 - .2, R - .1, z * .32], r: [0, z * .5, 0] }).add(rod(.05, .3, 20), MS, { p: [L / 2, R, z * (W / 2 - .2)] }); m.into(muscle);
+  await breathe();
   const rack = group(muscle, [L / 2 - .3, R - .02, 0]); new Build().add(rod(.026, W - .5, 14), MS, { r: [Math.PI / 2, 0, 0] }).into(rack);
   const tyre = turned([[.3, -.16], [R - .04, -.18], [R, -.12], [R, .12], [R - .04, .18], [.3, .16], [.3, -.16]], 60, .02), rim = turned([[.31, -.14], [.31, .1], [.26, .1], [.24, .02], [.1, .02], [.09, .12], [0, .12]], 48), hub = new Build();
   const wheel = (x: number, s: number) => { const st = group(muscle, [x, R, s * W / 2]), w = group(st), face = s > 0 ? Math.PI / 2 : -Math.PI / 2; hub.add(tyre, T, { r: [face, 0, 0] }).add(rim, paint.get("ivory", "muscle"), { r: [face, 0, 0] });
     for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2; for (const k of [-1, 1]) hub.add(box(.05, .06, .15, .01, 1), T, { p: [Math.cos(a + k * .07) * R, Math.sin(a + k * .07) * R, k * .085], r: [0, k * .3, a] }); } for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; hub.add(box(.16, .06, .05, .012), Y, { p: [Math.cos(a) * .17, Math.sin(a) * .17, s * .06], r: [0, 0, a] }); } hub.into(w); return { st, w }; };
   const rear = [wheel(-L / 2, -1), wheel(-L / 2, 1)], front = [wheel(L / 2, -1), wheel(L / 2, 1)];
+  await breathe();
   const c = new Build(), BB = paint.get("board", "brain"), K = paint.get("graphite", "brain"), BS = paint.get("steel", "brain");
   c.add(box(.85, .05, .56, .012), BB, { p: [-.5, 1.16, 0] }).add(box(.2, .07, .2, .01), BS, { p: [-.46, 1.21, .04] }); for (const z of [-.18, .02, .2]) c.add(box(.2, .17, .16, .01), BS, { p: [-.86, 1.26, z] }); c.add(box(.6, .07, .05, .006), K, { p: [-.44, 1.21, -.24] }).add(box(.5, .05, .42, .012), BB, { p: [.3, 1.16, 0] }).add(box(.2, .06, .26, .01), BS, { p: [.34, 1.21, 0] }).add(wire([[-.1, 1.2, .26], [.0, 1.38, .4], [.14, 1.34, .36], [.18, 1.2, .2]], .022), paint.get("signal", "brain")).into(brain);
   const e = new Build(), EG = paint.get("graphite", "eye"), EI = paint.get("ivory", "eye"), ES = paint.get("steel", "eye"); e.add(rod(.05, .62, 20), ES, { p: [.98, .86, 0] }).add(rod(.035, .9, 16), ES, { p: [-1.12, 1.3, -.3] }).add(turned([[.2, 0], [.22, .03], [.2, .1], [.06, .14], [0, .14]], 48), EI, { p: [-1.12, 1.74, -.3] }).into(eye);
