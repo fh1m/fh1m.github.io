@@ -114,13 +114,13 @@ test.describe("the bench", () => {
   });
   test("the fader takes a machine apart and back", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/work/arati/"); await page.waitForSelector(solo, { timeout: 100_000 });
-    const pull = page.getByRole("slider", { name: "Pull the machine apart" }), label = page.locator(".fader");
+    const pull = page.getByRole("slider", { name: "Pull the machine apart" }), label = page.locator(".solo .fader");
     await pull.focus(); await page.keyboard.press("End"); await expect(label).toContainText("Push it back together");
     await page.keyboard.press("Home"); await expect(label).toContainText("Pull it apart");
   });
   for (const [width, height] of [[1280, 720], [1366, 768], [1440, 900], [1920, 1080]]) test(`the whole fader is on the first screen at ${width}×${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height }); await page.emulateMedia({ reducedMotion: "reduce" }); // a layout check: the 3D still loads, but isn't redrawn all the time
-    for (const path of ["/work/arati/", "/work/e-bhapa/", "/work/mongol-tori/", "/work/durbin/"]) { await page.goto(path); await page.waitForSelector(solo, { timeout: 100_000 }); const b = await page.locator(".fader").boundingBox(); expect(b!.y + b!.height, path).toBeLessThanOrEqual(height); }
+    for (const path of ["/work/arati/", "/work/e-bhapa/", "/work/mongol-tori/", "/work/durbin/"]) { await page.goto(path); await page.waitForSelector(solo, { timeout: 100_000 }); const b = await page.locator(".solo .fader").boundingBox(); expect(b!.y + b!.height, path).toBeLessThanOrEqual(height); }
   });
   test("without WebGL every machine is a picture and the keys still work", async ({ page }) => {
     await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, t: string, ...a: unknown[]) { return t.startsWith("webgl") ? null : (g as Function).call(this, t, ...a); } as typeof g; });
@@ -142,7 +142,7 @@ test.describe("the bench", () => {
 
 /* Cards, the shelf and the "next" link are windows onto a picture: they crop on purpose, and the page behind them shows it whole. */
 test("no picture or film is shown larger than it was made, or squashed", async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(540_000); // every page, every picture
   await page.setViewportSize({ width: 1920, height: 1080 });
   const bad: string[] = [];
   for (const path of CONTENT) {
@@ -252,7 +252,7 @@ test("a picture opens full size and Escape puts it back", async ({ page }) => {
 /** The colour pairs that carry small text on the signal blue must stay above 4.5 to 1. */
 test("white on the signal blue is readable, and ink on it is not used", async ({ page }) => {
   const lum = (c: number[]) => { const [r, g, b] = c.map((v) => { const x = v / 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
-  for (const [path, sel] of [["/work/", ".key[aria-pressed=true]"], ["/work/duburi/", ".tabs .key[aria-pressed=true]"], ["/thinking/", ".fix-run .key[aria-pressed=true]"]]) {
+  for (const [path, sel] of [["/work/", ".key[aria-pressed=true]"], ["/work/arati/", ".tabs .key[aria-pressed=true]"], ["/thinking/", ".fix-run .key[aria-pressed=true]"]]) {
     await page.goto(path); const [fg, bg] = await page.locator(sel).first().evaluate((e) => { const s = getComputedStyle(e); return [s.color, s.backgroundColor].map((c) => c.match(/[\d.]+/g)!.slice(0, 3).map(Number)); });
     const [a, b] = [lum(fg), lum(bg)].sort((x, y) => y - x); expect((a + .05) / (b + .05), path).toBeGreaterThan(4.5);
   }
@@ -290,5 +290,18 @@ test.describe("on a touch phone the bench is drawn on its own thread", () => {
   test("if the thread can't start, the page draws it itself", async ({ page }) => {
     await page.route("**/turbopack-worker*", (r) => r.abort()); await page.goto("/work/durbin/"); await page.waitForSelector(".solo[data-state=ready]", { timeout: 100_000 });
     expect(page.workers().length).toBe(0); await expect(page.locator(".stage-view canvas")).toHaveCount(1);
+  });
+});
+
+test.describe("robots on the turntable", () => {
+  const apart = (page: import("@playwright/test").Page) => page.locator(".pair .fader input"), angle = async (page: import("@playwright/test").Page) => Number(await page.locator(".pair-stage").getAttribute("aria-valuenow"));
+  for (const [path, part] of [["/work/duburi/", "The claw"], ["/work/arati/", "The tunnels"]]) test(`${path} turns, comes apart and shows a part`, async ({ page }) => {
+    await page.goto(path); await page.locator(".pair").scrollIntoViewIfNeeded(); await page.waitForSelector(".pair[data-state=ready]", { timeout: 60_000 }); await expect.poll(() => angle(page), { timeout: 30_000 }).toBe(0);
+    await page.locator(".pair-stage").focus(); await page.keyboard.press("PageUp"); await expect.poll(() => angle(page), { timeout: 30_000 }).toBe(45);
+    await page.getByRole("button", { name: part }).click(); await expect(apart(page)).toHaveValue("100"); await expect(page.locator(".pair-dot")).toHaveAttribute("data-on", "", { timeout: 60_000 }); await expect(page.locator(".pair-says")).not.toContainText("Press a part");
+  });
+  test("a robot that doesn't load leaves its picture and its credit", async ({ page }) => {
+    await page.route("**/media/turn/*.bin", (r) => r.abort()); await page.goto("/work/duburi/"); await page.locator(".pair").scrollIntoViewIfNeeded(); await page.waitForSelector(".pair[data-state=none]", { timeout: 30_000 });
+    await expect(page.locator(".pair-stage img")).toBeVisible(); await expect(page.locator(".pair .credit")).toContainText("BRACU Duburi"); await expect(page.locator(".pair .fader")).toHaveCount(0);
   });
 });

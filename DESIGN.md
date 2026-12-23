@@ -53,3 +53,7 @@ A workbench in a dark room. A remote control, a cable, a turntable, and the mach
 **Stand-ins.** A picture shows its own twelve-pixel version until it arrives. After adding pictures run `node scripts/blur.mjs`.
 
 **Colours in diagrams** come from `data/palette.ts`: ice for the truth, blue for the medium and the author's input, coral for failure. No yellow, no violet.
+
+### The turntable (`Pair.tsx`)
+
+For a robot we have CAD of but can't publish, or that a phone shouldn't draw. Pictures from every side, melted into the black of the page, so no frame. One dot, one sentence, and the robot turns to show the part you asked for. See `scripts/turntable/README.md`.

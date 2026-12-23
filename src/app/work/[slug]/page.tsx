@@ -1,4 +1,6 @@
 import Tabs from "@/components/Tabs";
+import Pair from "@/components/Pair";
+import { duburiPair, firstHull } from "@/data/pair";
 import Wipe from "@/components/Wipe";
 import Roll from "@/components/Roll";
 import Window from "@/components/Window";
@@ -51,7 +53,8 @@ export default async function Project({ params }: { params: Promise<{ slug: stri
         <div><dt>When</dt><dd>{when(p.years)}</dd></div><div><dt>My part</dt><dd>{cap(p.role)}</dd></div><div><dt>How far it got</dt><dd>{cap(p.status)}</dd></div>
         {p.repo && <div><dt>Code</dt><dd><a href={`https://github.com/${p.repo}`}>{p.repo}</a>{p.commitsKey && <span className="soft">, {commitCount(p.commitsKey)} commits when last counted</span>}</dd></div>}
       </dl>
-      {slug === "arati" && <Film />}
+      {slug === "arati" && <><Film /><Pair robots={firstHull} title="This is the one you just watched" lead="Arati’s hull on the night of the film. It doesn’t look like this any more. The one at the top of the page is the next one, and it hasn’t been in the water yet." credit="From our own CAD, September 2026. By December it had a few more things strapped to it. Rakibul Islam leads the hardware." /></>}
+      {slug === "duburi" && <Pair robots={duburiPair} title="Turn them round. Take them apart." lead="These are the team’s own drawings, down to the bolts. You can’t break these two." credit="CAD: BRACU Duburi. The hulls are the team’s mechanical work. I made these pictures from it, and the drawings stay with them." />}
       <section className="tell"><h2>{ctx.problem.split(". ")[0].replace(/\.$/, "")}.</h2><div className="tell-words">{ctx.problem.includes(". ") && <p>{ctx.problem.split(". ").slice(1).join(". ")}</p>}<p>{ctx.approach}</p></div><div className="tell-edge"><h3>To be fair</h3><p>{ctx.boundary}</p></div></section>
       {play.map(([id, t, hint]) => <section key={id} className="project-play" aria-label={t}><Explore bench={id} title={t} hint={hint} /></section>)}
       {w.wipe && <section className="project-wipe" aria-labelledby="wipe-h"><h2 id="wipe-h">{w.wipe.title}</h2><Wipe a={{ src: w.wipe.a[0], alt: w.wipe.a[1], caption: w.wipe.a[2] }} b={{ src: w.wipe.b[0], alt: w.wipe.b[1], caption: w.wipe.b[2] }} w={w.wipe.w} h={w.wipe.h} label="Wipe between the two pictures" /></section>}

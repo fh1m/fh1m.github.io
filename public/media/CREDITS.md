@@ -234,3 +234,8 @@ On 20 November 2026, `arati-docs/frame-budget.svg` was removed from the publishe
 | `media/calib/challenge.webp` | A frame from comma.ai's public [calibration challenge](https://github.com/commaai/calib_challenge). Picture: comma.ai |
 | `media/bench/gimbal*.webp`, `rupsha*.webp`, `*-card.webp` | Rendered from the site's own models by `scripts/bench-stills.mjs`. Illustrations, not photographs |
 | `src/data/blur.json` | Twelve-pixel stand-ins made from the pictures above by `scripts/blur.mjs` |
+
+## Turntable pictures (`turn/`)
+
+- `duburi`, `dubomini`: made here from BRACU Duburi's CAD of its two vehicles, May 2026. The mechanical design is the team's. Only pictures are published, not the CAD.
+- `arati-first`: made here from Compasless's CAD of Arati's first hull, 20 September 2026. Rakibul Islam leads the hardware.

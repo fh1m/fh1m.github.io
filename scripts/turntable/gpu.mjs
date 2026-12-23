@@ -1,0 +1,2 @@
+import { createRequire } from 'node:module'; const { chromium } = createRequire(new URL('../../', import.meta.url))('@playwright/test');
+export const open=()=>chromium.launch({args:['--use-gl=angle','--use-angle=gl','--enable-gpu','--ignore-gpu-blocklist'],env:{...process.env,__NV_PRIME_RENDER_OFFLOAD:'1',__GLX_VENDOR_LIBRARY_NAME:'nvidia',__EGL_VENDOR_LIBRARY_FILENAMES:'/usr/share/glvnd/egl_vendor.d/10_nvidia.json'}});
