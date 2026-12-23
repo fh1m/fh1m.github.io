@@ -7,7 +7,7 @@ export function mount(el: HTMLElement) {
   let say: ReturnType<typeof readout>;
   const lanes = document.createElement("div");
   lanes.className = "timing-lanes";
-  lanes.innerHTML = `<div class="timing-capture"><p class="timing-label">Capture <span></span></p><div class="timing-track" aria-hidden="true"><i></i><i></i></div></div><div class="timing-completion"><p class="timing-label">Completion <span></span></p><div class="timing-track" aria-hidden="true"><i></i><i></i></div></div>`;
+  lanes.innerHTML = `<div class="timing-capture"><p class="timing-label">Taken <span></span></p><div class="timing-track" aria-hidden="true"><i></i><i></i></div></div><div class="timing-completion"><p class="timing-label">Finished <span></span></p><div class="timing-track" aria-hidden="true"><i></i><i></i></div></div>`;
   const labels = lanes.querySelectorAll<HTMLElement>(".timing-label span");
   const markers = lanes.querySelectorAll<HTMLElement>(".timing-track i");
   const update = () => {
@@ -23,11 +23,11 @@ export function mount(el: HTMLElement) {
     markers[1].style.left = `${intervalMs * percentPerMs}%`;
     markers[2].style.left = `${firstDelayMs * percentPerMs}%`;
     markers[3].style.left = `${secondCompletion * percentPerMs}%`;
-    say(`Archived field: <b>${displacement.toFixed(3)} m</b> of displacement, despite its m/s comment.<br>Capture-time average: <b style="color:var(--measured)">${captureVelocity.toFixed(3)} m/s</b>.<br>Completion-time guess: <b style="color:var(--failure)">${completionVelocity.toFixed(3)} m/s</b>.<br>${extraDelayMs === 0 ? "Equal processing delays cancel from this interval; the poses can still be old." : "Only the second observation's extra worker delay changed the completion-time denominator."}`);
+    say(`My old code says <b>${displacement.toFixed(3)}</b> and calls it speed. Divide by when the pictures were taken: <b>${captureVelocity.toFixed(3)} m/s</b>, which is right. Divide by when the computer finished: <b>${completionVelocity.toFixed(3)} m/s</b>. ${extraDelayMs === 0 ? "Both pictures were equally late, so it cancels." : "The only difference is that the second picture took longer to process."}`);
   };
-  slider(el, { id:"dhara-interval-ms", label:"Accepted capture interval", min:10, max:1000, step:1, value:intervalMs, fmt:v => `${v} ms` }, value => { intervalMs = value; update(); });
-  slider(el, { id:"dhara-delay-ms", label:"Extra processing delay on the second observation", min:0, max:500, step:10, value:extraDelayMs, fmt:v => `${v} ms` }, value => { extraDelayMs = value; update(); });
-  slider(el, { id:"dhara-speed", label:"Constructed physical speed", min:0, max:1.2, step:0.05, value:speed, fmt:v => `${v.toFixed(2)} m/s` }, value => { speed = value; update(); });
+  slider(el, { id:"dhara-interval-ms", label:"Time between pictures", min:10, max:1000, step:1, value:intervalMs, fmt:v => `${v} ms` }, value => { intervalMs = value; update(); });
+  slider(el, { id:"dhara-delay-ms", label:"How much longer the second one takes", min:0, max:500, step:10, value:extraDelayMs, fmt:v => `${v} ms` }, value => { extraDelayMs = value; update(); });
+  slider(el, { id:"dhara-speed", label:"Real speed", min:0, max:1.2, step:0.05, value:speed, fmt:v => `${v.toFixed(2)} m/s` }, value => { speed = value; update(); });
   el.append(lanes);
   say = readout(el);
   update();

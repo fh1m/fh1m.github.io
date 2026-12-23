@@ -41,7 +41,7 @@ export function mount(el: HTMLElement, bus: EventTarget) {
   cv.el.tabIndex = 0;
   cv.el.style.touchAction = "pan-y";
   const instructions = document.createElement("p");
-  instructions.textContent = "Pick a target in the plot, or use arrow keys in 0.5-inch steps. Compare a mathematical solution with the prototype’s limited, integer servo commands.";
+  instructions.textContent = "Press anywhere in the picture and the arm goes there. Arrow keys work too, half an inch at a time.";
   controls.append(instructions);
   let x = START_X, y = START_Y, mode: Mode = "archive";
   let pose = solve(x, y, mode), frame = 0;
@@ -72,25 +72,25 @@ export function mount(el: HTMLElement, bus: EventTarget) {
     pose = solve(x, y, mode); queueDraw();
   };
   buttons(controls, [
-    { label:"Ideal geometry", pressed:false, on:() => { mode = "ideal"; pose = solve(x, y, mode); queueDraw(); } },
-    { label:"Archived commands", pressed:true, on:() => { mode = "archive"; pose = solve(x, y, mode); queueDraw(); } },
+    { label:"What the maths says", pressed:false, on:() => { mode = "ideal"; pose = solve(x, y, mode); queueDraw(); } },
+    { label:"What the servos do", pressed:true, on:() => { mode = "archive"; pose = solve(x, y, mode); queueDraw(); } },
   ], "Arm calculation");
-  const inputX = slider(controls, { label:"Target X", id:"arm-x", min:-40, max:40, step:0.1, value:x, fmt:format }, (value) => setTarget(value, y));
-  const inputY = slider(controls, { label:"Target Y", id:"arm-y", min:-40, max:40, step:0.1, value:y, fmt:format }, (value) => setTarget(x, value));
+  const inputX = slider(controls, { label:"Forward", id:"arm-x", min:-40, max:40, step:0.1, value:x, fmt:format }, (value) => setTarget(value, y));
+  const inputY = slider(controls, { label:"Up", id:"arm-y", min:-40, max:40, step:0.1, value:y, fmt:format }, (value) => setTarget(x, value));
   const outputX = controls.querySelector<HTMLOutputElement>('output[for="arm-x"]')!;
   const outputY = controls.querySelector<HTMLOutputElement>('output[for="arm-y"]')!;
   const presets = buttons(controls, [
-    { label:"Source start", on:() => setTarget(START_X, START_Y) },
-    { label:"Joint limit", on:() => setTarget(10, 10) },
-    { label:"Beyond length", on:() => setTarget(40, 0) },
-    { label:"Inner hole", on:() => setTarget(1, 0) },
-    { label:"At the base", on:() => setTarget(0, 0) },
+    { label:"Where it starts", on:() => setTarget(START_X, START_Y) },
+    { label:"Too folded", on:() => setTarget(10, 10) },
+    { label:"Too far", on:() => setTarget(40, 0) },
+    { label:"Too close", on:() => setTarget(1, 0) },
+    { label:"Its own foot", on:() => setTarget(0, 0) },
   ], "Arm boundary cases");
   presets[0].parentElement!.classList.add("arm-presets");
   const say = readout(controls);
   const note = document.createElement("p");
   note.className = "arm-legend";
-  note.textContent = "Dashed rings: ideal reach. Blue region: nominal command bounds. Target and tip are separate markers; a position solution is not a keypress.";
+  note.textContent = "Dashed rings: as far as the links could reach. Blue: where the servos will actually go.";
   controls.append(note);
 
   function draw() {
@@ -127,9 +127,9 @@ export function mount(el: HTMLElement, bus: EventTarget) {
     ctx.beginPath(); ctx.arc(tx, ty, 7, 0, Math.PI * 2); ctx.moveTo(tx - 10, ty); ctx.lineTo(tx + 10, ty); ctx.moveTo(tx, ty - 10); ctx.lineTo(tx, ty + 10); ctx.stroke();
     if (published !== pose) {
       const request = `target (${x.toFixed(1)}, ${y.toFixed(1)}) in`;
-      if (!pose.finite) say(`${request} · <span class="failure">${mode === "archive" ? "non-finite source angles; no valid command pose" : "no geometric solution"}</span>`);
-      else if (mode === "ideal") say(`${request} · ideal branch · q1 ${(pose.servo1 + 60).toFixed(1)}° · q2 ${(pose.servo2 - 10).toFixed(1)}° · <span class="measured">geometric solution, not a keypress</span>`);
-      else say(`${request} · servo ${pose.servo1}° / ${pose.servo2}°${pose.limited ? " · command clamped" : " · integer commands"} · nominal tip (${pose.tipX.toFixed(3)}, ${pose.tipY.toFixed(3)}) in · <b>miss ${pose.miss.toFixed(3)} in</b>`);
+      if (!pose.finite) say(`${request} · <span class="failure">${mode === "archive" ? "my old code divides by nothing here and gives up" : "no triangle fits"}</span>`);
+      else if (mode === "ideal") say(`${request} · joints at ${(pose.servo1 + 60).toFixed(1)}° and ${(pose.servo2 - 10).toFixed(1)}°. <span class="measured">Exactly there, on paper.</span>`);
+      else say(`${request} · servos at ${pose.servo1}° and ${pose.servo2}°${pose.limited ? ", as far as they go" : ", whole degrees only"}. <b>Misses by ${pose.miss.toFixed(2)} in</b>.`);
       emit(bus, "ik-arm", { x, y, mode, finite:pose.finite, geometric:pose.geometric, nominalMiss:pose.finite ? pose.miss : null });
       published = pose;
     }

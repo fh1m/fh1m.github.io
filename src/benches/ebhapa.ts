@@ -14,7 +14,7 @@ export function mount(el: HTMLElement, bus: EventTarget) {
   const cv = canvas(view, 1, "Top view of a 3 by 3 metre room with E-Bhapa driving inside it");
   cv.el.style.touchAction = "auto";
   const instructions = document.createElement("p");
-  instructions.textContent = "Select a controller to restart. Scrolling away pauses the run; returning resumes it.";
+  instructions.textContent = "Pick one and it starts again.";
   controls.append(instructions);
   const say = readout(controls);
   // Continuous metrics remain readable without interrupting screen-reader narration.
@@ -40,7 +40,7 @@ export function mount(el: HTMLElement, bus: EventTarget) {
     const d = sim.sonar() / 100; ctx.lineTo(px + Math.cos(st.th) * d * s, py + Math.sin(st.th) * d * s); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
     const pin = st.t ? Math.round((st.pinned / st.t) * 100) : 0, second = Math.round(st.t);
     if (second !== lastSecond || pin !== lastPin) {
-      say(`${version} · ${motion.matches ? "static snapshot" : "4× time"} · ${second} s · pinned against a wall <b class="${pin > 30 ? "failure" : "measured"}">${pin} %</b> of the time`);
+      say(`${second} seconds in${motion.matches ? "" : ", at four times speed"}. Against a wall <b class="${pin > 30 ? "failure" : "measured"}">${pin} %</b> of the time.`);
       lastSecond = second; lastPin = pin;
     }
   };
@@ -60,9 +60,9 @@ export function mount(el: HTMLElement, bus: EventTarget) {
     draw(); emit(bus, "ebhapa", v);
   };
   buttons(controls, [
-    { label: "v1 · original drive", pressed: true, on: () => reset("v1") },
-    { label: "v1 · corrected drive", pressed: false, on: () => reset("v1-drive") },
-    { label: "v2 · revised policy", pressed: false, on: () => reset("v2") },
+    { label: "v1, as it was", pressed: true, on: () => reset("v1") },
+    { label: "v1, wiring fixed", pressed: false, on: () => reset("v1-drive") },
+    { label: "v2, thinks first", pressed: false, on: () => reset("v2") },
   ], "Controller comparison");
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;

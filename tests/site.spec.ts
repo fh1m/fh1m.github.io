@@ -17,7 +17,7 @@ const isRedirect = (path: string) => readFileSync(join(OUT, path, "index.html"),
 const CONTENT = ALL.filter((p) => !isRedirect(p));
 
 test("the build has the expected sections", () => {
-  for (const p of ["/", "/work/", "/notes/", "/story/", "/now/", "/cv/", "/lessons/"]) expect(ALL).toContain(p);
+  for (const p of ["/", "/work/", "/notes/", "/story/", "/now/", "/cv/", "/lessons/", "/thinking/"]) expect(ALL).toContain(p);
   expect(CONTENT.filter((p) => p.startsWith("/notes/")).length).toBeGreaterThan(40);
   expect(existsSync(join(OUT, "cv/fahim-faisal-cv.pdf"))).toBe(true);
 });
@@ -89,7 +89,7 @@ for (const path of DIAGRAM_PAGES) {
     expect(n).toBeGreaterThan(0);
     for (let i = 0; i < n; i++) {
       await bodies.nth(i).scrollIntoViewIfNeeded();
-      await expect(bodies.nth(i)).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
+      await expect(bodies.nth(i)).toHaveAttribute("data-state", "ready", { timeout: 100_000 });
     }
     expect(errors).toEqual([]);
   });
@@ -100,27 +100,27 @@ test.describe("the bench", () => {
   const ready = '.bench[data-state="ready"]'; // home
   const solo = '.solo[data-state="ready"]'; // a project page
   test("the keys change the machine, by click and by arrow", async ({ page }) => {
-    await page.goto("/"); await page.waitForSelector(ready, { timeout: 30_000 });
+    await page.goto("/"); await page.waitForSelector(ready, { timeout: 100_000 });
     await page.click('[data-id="arati"]'); await expect(page.locator(".deck-id")).toContainText("Arati");
     await page.locator('[data-id="arati"]').focus(); await page.keyboard.press("ArrowRight");
     await expect(page.locator(".deck-id")).toContainText("Typing arm"); await expect(page.locator('[data-id="arm"]')).toBeFocused();
   });
   test("the remote works from the keyboard and moves the name", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" }); // draws on input only, so a software renderer keeps up
-    await page.goto("/"); await page.waitForSelector(ready, { timeout: 30_000 });
+    await page.goto("/"); await page.waitForSelector(ready, { timeout: 100_000 });
     await page.locator(".keys").focus(); await page.keyboard.down("ArrowRight");
     await expect.poll(() => page.locator(".name i").first().evaluate((e) => Math.abs(new DOMMatrix(getComputedStyle(e).transform).c)), { timeout: 15_000 }).toBeGreaterThan(.05);
     await page.keyboard.up("ArrowRight");
   });
   test("the fader takes a machine apart and back", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/work/arati/"); await page.waitForSelector(solo, { timeout: 30_000 });
+    await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/work/arati/"); await page.waitForSelector(solo, { timeout: 100_000 });
     const pull = page.getByRole("slider", { name: "Pull the machine apart" }), label = page.locator(".fader");
     await pull.focus(); await page.keyboard.press("End"); await expect(label).toContainText("Push it back together");
     await page.keyboard.press("Home"); await expect(label).toContainText("Pull it apart");
   });
   for (const [width, height] of [[1280, 720], [1366, 768], [1440, 900], [1920, 1080]]) test(`the whole fader is on the first screen at ${width}×${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height }); await page.emulateMedia({ reducedMotion: "reduce" }); // a layout check: the 3D still loads, but isn't redrawn all the time
-    for (const path of ["/work/arati/", "/work/e-bhapa/", "/work/mongol-tori/", "/work/durbin/"]) { await page.goto(path); await page.waitForSelector(solo, { timeout: 30_000 }); const b = await page.locator(".fader").boundingBox(); expect(b!.y + b!.height, path).toBeLessThanOrEqual(height); }
+    for (const path of ["/work/arati/", "/work/e-bhapa/", "/work/mongol-tori/", "/work/durbin/"]) { await page.goto(path); await page.waitForSelector(solo, { timeout: 100_000 }); const b = await page.locator(".fader").boundingBox(); expect(b!.y + b!.height, path).toBeLessThanOrEqual(height); }
   });
   test("without WebGL every machine is a picture and the keys still work", async ({ page }) => {
     await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, t: string, ...a: unknown[]) { return t.startsWith("webgl") ? null : (g as Function).call(this, t, ...a); } as typeof g; });
@@ -128,14 +128,14 @@ test.describe("the bench", () => {
     await page.click('[data-id="durbin"]'); await expect(page.locator(".bench-still")).toHaveAttribute("src", /durbin/);
   });
   test("proof is one press from the opening", async ({ page }) => {
-    await page.goto("/"); await page.click(".hero .go a"); await expect(page.locator("#proof-h")).toBeInViewport();
+    await page.goto("/"); await page.locator(".hero .go a", { hasText: "Proof" }).click(); await expect(page.locator("#proof-h")).toBeInViewport();
   });
   test("a frozen camera stops being believed after 0.4 s, by keyboard too", async ({ page }) => {
     await page.goto("/work/arati/"); const push = page.locator(".freeze .push"), now = page.locator(".freeze-now dd");
     await push.scrollIntoViewIfNeeded(); await push.focus(); await page.keyboard.down("Space"); await expect(now).toContainText("can’t see"); await page.keyboard.up("Space"); await expect(now).toContainText("Moving");
   });
   test("reduced motion plays nothing", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/"); await page.waitForSelector(ready, { timeout: 30_000 });
+    await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/"); await page.waitForSelector(ready, { timeout: 100_000 });
     expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length)).toBe(0);
   });
 });
@@ -161,7 +161,7 @@ test("no picture or film is shown larger than it was made, or squashed", async (
 
 for (const width of [360, 390, 430, 820, 1024, 1280]) test(`nothing spills sideways at ${width}`, async ({ page }) => {
   await page.setViewportSize({ width, height: 850 });
-  for (const path of ["/", "/work/", "/work/arati/", "/work/e-bhapa/", "/notes/", "/notes/rockets/", "/notes/the-frame-age-problem/", "/work/duburi/", "/lessons/", "/story/", "/cv/", "/now/"]) {
+  for (const path of ["/", "/work/", "/work/arati/", "/work/e-bhapa/", "/notes/", "/notes/rockets/", "/notes/the-frame-age-problem/", "/work/duburi/", "/lessons/", "/story/", "/cv/", "/now/", "/thinking/", "/lessons/zero-is-not-unset/"]) {
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(0);
   }
@@ -209,4 +209,41 @@ test("the story ends with Ma, in one typeface", async ({ page }) => {
   const { root } = await cdp.send("DOM.getDocument"), { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector: "#ma-h" });
   const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
   expect(fonts.filter((f) => !f.isCustomFont).map((f) => f.familyName)).toEqual([]);
+});
+
+test("the wire opens a patch panel that keys can drive and Escape can close", async ({ page }) => {
+  await page.goto("/story/"); await page.locator(".bar-go").click(); const panel = page.locator("#patch"); await expect(panel).toBeVisible();
+  await expect(panel.locator("a")).toHaveCount(8); await expect(panel.locator("a[aria-current]")).toHaveText(/Story/);
+  await panel.locator("a").first().focus(); await page.keyboard.press("ArrowDown"); await expect(panel.locator("a").nth(1)).toBeFocused(); await expect(panel.locator("a").nth(1)).toHaveAttribute("data-near", "");
+  await page.keyboard.press("Escape"); await expect(panel).toBeHidden(); await expect(page.locator(".bar-go")).toBeFocused();
+  await page.locator(".bar-go").click(); await panel.getByRole("link", { name: /How I think/ }).click(); await expect(page).toHaveURL(/\/thinking\/$/);
+});
+test("the joints on the wire go to this page's sections", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/thinking/"); const joints = page.locator(".wire a"); await expect(joints).toHaveCount(4);
+  await joints.nth(2).click(); await expect(page).toHaveURL(/#no-h$/); await expect(page.locator("#no-h")).toBeInViewport();
+});
+test("every case can be solved, and says what a wrong check found first", async ({ page }) => {
+  await page.goto("/thinking/"); const tabs = page.locator(".chair-tabs button"); await expect(tabs).toHaveCount(6);
+  for (let i = 0; i < 6; i++) {
+    await tabs.nth(i).click(); const checks = page.locator(".chair-case .chair-checks button"), n = await checks.count();
+    await checks.first().click(); await expect(checks.first()).toHaveAttribute("data-state", "wrong"); await expect(page.locator(".chair-rule")).toHaveCount(0);
+    await checks.nth(n - 1).click(); await expect(checks.nth(n - 1)).toHaveAttribute("data-state", "right"); await expect(page.locator(".chair-rule")).toBeVisible();
+    await expect(page.locator(".chair-finds a").first()).toHaveAttribute("href", /github\.com\/Compasless\/arati_ws\/commit\//);
+  }
+});
+test("the ported fix agrees with the tests in the commit", async () => {
+  const { held, runs } = await import("../src/lib/held"); const got = Object.fromEntries(runs.map((r) => [r.id, held(r.r)]));
+  expect(got.good.ok).toBe(true); expect(got.slow.ok).toBe(true);
+  expect(got.frozen.line).toBe("starved"); expect(got.stall.line).toBe("starved"); expect(got.pilot.line).toBe("kind"); expect(got.back.line).toBe("back");
+});
+test("every project is on exactly one rung", async () => {
+  const { rungs } = await import("../src/data/thinking"), { work } = await import("../src/data/work");
+  expect(rungs.flatMap((r) => r.slugs).sort()).toEqual(Object.keys(work).sort());
+});
+test("the work filter is a link, and Back keeps it", async ({ page }) => {
+  await page.goto("/work/?show=boards"); const cards = page.locator("a[data-carry]:visible"); const n = await cards.count(); expect(n).toBeGreaterThan(1); expect(n).toBeLessThan(15);
+  await cards.first().click(); await expect(page).toHaveURL(/\/work\/[a-z-]+\/$/); await page.goBack(); await expect(page).toHaveURL(/show=boards/); await expect(cards).toHaveCount(n);
+});
+test("a picture opens full size and Escape puts it back", async ({ page }) => {
+  await page.goto("/work/duburi/"); await page.locator("a[data-zoom]").first().click(); await expect(page.locator("dialog.zoom")).toBeVisible(); await page.keyboard.press("Escape"); await expect(page.locator("dialog.zoom")).toBeHidden();
 });

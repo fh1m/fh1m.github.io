@@ -1,0 +1,7 @@
+/** Twenty-five photographs, and two ways to grade the same model. The scores are the re-grade's: 1.000 on the leaked file, 0.405 on the ten it never saw. */
+import { buttons, readout } from "./ui";
+export function mount(el: HTMLElement) {
+  const v = document.createElement("div"); v.className = "leak"; const card = (n: number) => `<b style="--i:${n}">${n + 1}</b>`; v.innerHTML = `<div><h3>What it learned from</h3><p>${Array.from({ length: 15 }, (_, i) => card(i)).join("")}</p></div><div><h3 data-h></h3><p data-t></p></div><strong data-s></strong>`; el.append(v); const say = readout(el), $ = (s: string) => v.querySelector(s)!;
+  const show = (leak: boolean) => { v.dataset.leak = String(leak); $("[data-h]").textContent = leak ? "The file called “test”" : "Ten it never saw"; $("[data-t]").innerHTML = Array.from({ length: leak ? 15 : 10 }, (_, i) => card(leak ? i : i + 15)).join(""); $("[data-s]").textContent = leak ? "1.000" : "0.405"; say(leak ? "<b>Perfect score.</b> Look at the numbers on the cards. They’re the same fifteen photographs." : "<b>Same model, photographs it hasn’t met.</b> Average precision at half overlap, where 1 is perfect. Only ten photos, so even this is a rough number."); };
+  buttons(el, [{ label: "Grade it on “test”", pressed: true, on: () => show(true) }, { label: "Grade it on new photos", pressed: false, on: () => show(false) }], "What it is graded on"); show(true);
+}

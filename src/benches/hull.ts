@@ -32,5 +32,5 @@ export function mount(el: HTMLElement, bus: EventTarget) {
   const set = (v: number) => { open = v; say([...STOPS].reverse().find(([a]) => v >= a)![1]); emit(bus, "hull", v); draw(); };
   holder.onpointerdown = (e) => { held = true; px = e.clientX; holder.setPointerCapture(e.pointerId); }; holder.onpointermove = (e) => { if (!held) return; yaw += (e.clientX - px) * .008; px = e.clientX; draw(); }; holder.onpointerup = holder.onpointercancel = () => { held = false; };
   void arati(paint).then((m) => { hull = m; pivot.add(m.root); if (still) m.move({ x: 0, y: 0, t: 0, dt: 0, still, open: none }); new ResizeObserver(size).observe(holder); size(); set(0); new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !still && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }).observe(holder); }).catch(() => say("The model didn't load. Reload to try again."));
-  slider(el, { label: "pull it apart", min: 0, max: 1, step: 0.01, value: 0, fmt: (v) => `${Math.round(v * 100)} %`, id: "hull-x" }, set);
+  slider(el, { label: "Pull it apart", min: 0, max: 1, step: 0.01, value: 0, fmt: (v) => `${Math.round(v * 100)} %`, id: "hull-x" }, set);
 }

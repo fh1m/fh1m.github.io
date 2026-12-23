@@ -75,10 +75,10 @@ export function mount(el: HTMLElement, bus: EventTarget) {
   };
   const queueDraw = () => { if (!drawQueued) { drawQueued = true; requestAnimationFrame(draw); } };
 
-  slider(controls, { label: "P · restoring", min: 0, max: 20, step: 0.5, value: g.p, fmt: (v) => v.toFixed(1), id: "g-p" }, (v) => { g.p = v; queueDraw(); });
-  slider(controls, { label: "I · accumulated error", min: 0, max: 10, step: 0.25, value: g.i, fmt: (v) => v.toFixed(2), id: "g-i" }, (v) => { g.i = v; queueDraw(); });
-  slider(controls, { label: "D · damping", min: 0, max: 6, step: 0.05, value: g.d, fmt: (v) => v.toFixed(2), id: "g-d" }, (v) => { g.d = v; queueDraw(); });
-  slider(controls, { label: "disturbance scale", min: 0, max: 2, step: 0.05, value: g.wind, fmt: (v) => v.toFixed(2), id: "g-w" }, (v) => { g.wind = v; queueDraw(); });
+  slider(controls, { label: "P, how hard it pushes back", min: 0, max: 20, step: 0.5, value: g.p, fmt: (v) => v.toFixed(1), id: "g-p" }, (v) => { g.p = v; queueDraw(); });
+  slider(controls, { label: "I, how long it holds a grudge", min: 0, max: 10, step: 0.25, value: g.i, fmt: (v) => v.toFixed(2), id: "g-i" }, (v) => { g.i = v; queueDraw(); });
+  slider(controls, { label: "D, the brakes", min: 0, max: 6, step: 0.05, value: g.d, fmt: (v) => v.toFixed(2), id: "g-d" }, (v) => { g.d = v; queueDraw(); });
+  slider(controls, { label: "Wind", min: 0, max: 2, step: 0.05, value: g.wind, fmt: (v) => v.toFixed(2), id: "g-w" }, (v) => { g.wind = v; queueDraw(); });
   buttons(controls, [
     { label: "P only", on: () => setGains(6, 0, 0) },
     { label: "add D", on: () => setGains(6, 0, 3) },

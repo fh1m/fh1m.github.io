@@ -1,37 +1,45 @@
 import { HomeBench } from "@/components/Bench";
 import ProofList from "@/components/ProofList";
 import { Media } from "@/components/Media";
+import Shelf from "@/components/Shelf";
+import { cards } from "@/lib/cards";
+import { kinds } from "@/data/work";
 import Picto from "@/components/Picto";
 import Cable from "@/components/Cable";
+import Chair from "@/components/Chair";
 import Heartbeat from "@/components/Heartbeat";
 import { proof } from "@/data/home";
 import { person } from "@/data/facts";
 import { noteBySlug } from "@/lib/notes";
 
 const PICKS = ["the-frame-age-problem", "e-bhapa", "179-identity-switches", "happy-little-trees"];
-const SHELF = [["arati", "Arati"], ["e-bhapa", "E-Bhapa"], ["durbin", "Durbin"], ["mongol-tori", "Typing arm"], ["duburi", "Duburi"], ["dristy", "Dristy"], ["aerd", "Rockets"], ["rupsha", "Rupsha"]] as const;
 
 export default function Home() {
   return (
     <>
-      <HomeBench>
+      <HomeBench all={cards.length}>
         <div className="hero-words">
           <p className="hero-line">Autonomy engineer in Dhaka. I make robots see, decide and move without anyone holding the remote.</p>
-          <p className="go"><a href="#proof">Proof</a><a href="/cv/">Résumé</a><a href={`mailto:${person.email}`}>Email</a></p>
+          <p className="go"><a href="#shelf">All work</a><a href="#proof">Proof</a><a href="/cv/">Résumé</a><a href={`mailto:${person.email}`}>Email</a></p>
         </div>
       </HomeBench>
 
       <Cable run="drop" />
+      <section className="shelf" id="shelf" aria-labelledby="shelf-h">
+        <h2 id="shelf-h">Those six come apart. There are {cards.length}.</h2>
+        <Shelf cards={cards} />
+        <p className="go"><a href="/work/">See all the work</a>{Object.entries(kinds).map(([k, t]) => <a key={k} href={`/work/?show=${k}`}>{t}</a>)}</p>
+      </section>
+
       <section className="proof" id="proof" aria-labelledby="proof-h">
         <h2 id="proof-h">Hiring? Check my working.</h2>
         <ProofList items={proof} plates={proof.map((p) => p.img ? <Media key={p.href} src={p.img} alt={p.alt!} caption={p.cap} max={620} /> : <figure key={p.href} className="proof-picto"><Picto name={p.picto} live /><figcaption>{p.cap}</figcaption></figure>)} />
         <p className="go"><a href="/cv/fahim-faisal-cv.pdf">Résumé as PDF</a><a href="/now/#github">My GitHub numbers, with sources</a></p>
       </section>
 
-      <section className="shelf" aria-labelledby="shelf-h">
-        <h2 id="shelf-h">The shelf</h2>
-        <ul>{SHELF.map(([s, n]) => <li key={s}><a href={`/work/${s}/`}><Picto name={s} /><b>{n}</b></a></li>)}</ul>
-        <p className="go"><a href="/work/">Everything, including what didn’t work</a></p>
+      <section className="your-go" id="your-go" aria-labelledby="your-go-h">
+        <h2 id="your-go-h">Something broke. Your go.</h2>
+        <Chair only="backwards" />
       </section>
 
       <Cable run="cross" />

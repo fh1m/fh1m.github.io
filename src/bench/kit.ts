@@ -22,7 +22,7 @@ const SPEC: Record<Finish, THREE.MeshStandardMaterialParameters> = {
   board: { color: "#103a63", roughness: .5, metalness: .15 },
   // Arati's own livery.
   red: { color: "#cf2413", roughness: .34, metalness: 0 },
-  shell: { color: "#dcdfe4", roughness: .46, metalness: 0 },
+  shell: { color: "#0f1115", roughness: .3, metalness: .15 },
   tint: { color: "#8cc0ea", roughness: .08, metalness: 0, transparent: true, opacity: .3, depthWrite: false },
 };
 const QUIET = new THREE.Color("#12151b");

@@ -1,11 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import "@/styles/system.css";
+import "@/styles/frame.css";
 import "@/styles/picto.css";
 import "@/styles/explore.css";
 import "@/styles/home.css";
 import "@/styles/pages.css";
+import "@/styles/think.css";
 import "@/styles/narrow.css";
+import "@/styles/wire.css";
 import Bar from "@/components/Bar";
+import Fx from "@/components/Fx";
 import Off from "@/components/Off";
 import { person } from "@/data/facts";
 
@@ -36,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Off />
           <p className="foot-base">{person.fullName}, {person.place}. I love Uncle Shifu.</p>
         </footer>
+        <Fx />
       </body>
     </html>
   );

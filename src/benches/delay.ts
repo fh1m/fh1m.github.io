@@ -1,6 +1,6 @@
 /**
  * The obedient, delayed human from fh1m/four-leds: sees the LEDs `delay` ms late,
- * moves at 600 px/s in the lit direction. Bang-bang LEDs vs LEDs dimmed in proportion.
+ * moves at 600 px/s in the lit direction. Bang-bang LEDs vs Lights that dim in proportion.
  */
 import { canvas, slider, readout, buttons, C, emit } from "./ui";
 
@@ -34,20 +34,20 @@ export function mount(el: HTMLElement, bus: EventTarget) {
     ctx.strokeStyle = s.mode === "bang" ? C.failure : C.medium; ctx.lineWidth = 1.6; ctx.beginPath();
     xs.forEach((x, i) => { const px = (i / xs.length) * w, py = ym - Math.max(-200, Math.min(200, x)) * sy; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
     ctx.stroke(); ctx.lineWidth = 1;
-    ctx.fillStyle = C.dim; ctx.font = "11px 'IBM Plex Mono', monospace";
-    ctx.fillText(`buzzer zone ±${s.zone} px`, 8, ym - s.zone * sy - 6);
+    ctx.fillStyle = C.dim; ctx.font = "11px 'Obel Mono', monospace";
+    ctx.fillText(`Close enough ±${s.zone} px`, 8, ym - s.zone * sy - 6);
     ctx.fillText("6 s", w - 26, h - 6);
     const last = xs.slice(-Math.round(1 / DT));
     const settled = last.every((x) => Math.abs(x) <= s.zone);
     const overshoot = (SPEED * s.delay) / 1000;
-    say(`overshoot per reversal ≈ <b>${overshoot.toFixed(0)} px</b> vs a ${2 * s.zone} px zone · ${settled ? '<span class="measured">settled</span>' : '<span class="failure">still hunting after 6 s</span>'}`);
+    say(`Every time you turn back you’ve gone <b>${overshoot.toFixed(0)} px</b> too far, and the target is ${2 * s.zone} px wide. ${settled ? '<span class="measured">You got there.</span>' : '<span class="failure">Still hunting after six seconds.</span>'}`);
     emit(bus, "delay", { settled });
   };
-  slider(el, { label: "reaction delay", min: 0, max: 600, step: 10, value: s.delay, fmt: (v) => `${v} ms`, id: "dl-delay" }, (v) => { s.delay = v; draw(); });
-  slider(el, { label: "buzzer zone", min: 10, max: 120, step: 5, value: s.zone, fmt: (v) => `±${v} px`, id: "dl-zone" }, (v) => { s.zone = v; draw(); });
+  slider(el, { label: "How late you are", min: 0, max: 600, step: 10, value: s.delay, fmt: (v) => `${v} ms`, id: "dl-delay" }, (v) => { s.delay = v; draw(); });
+  slider(el, { label: "Close enough", min: 10, max: 120, step: 5, value: s.zone, fmt: (v) => `±${v} px`, id: "dl-zone" }, (v) => { s.zone = v; draw(); });
   buttons(el, [
-    { label: "LEDs on/off (2024)", pressed: true, on: () => { s.mode = "bang"; draw(); } },
-    { label: "LEDs dimmed", pressed: false, on: () => { s.mode = "prop"; draw(); } },
+    { label: "Lights on or off, 2024", pressed: true, on: () => { s.mode = "bang"; draw(); } },
+    { label: "Lights that dim", pressed: false, on: () => { s.mode = "prop"; draw(); } },
   ], "LED display");
   cv.onResize(draw);
   draw();

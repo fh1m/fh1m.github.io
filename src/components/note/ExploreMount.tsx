@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-type Mod = { mount: (el: HTMLElement, bus: EventTarget) => void };
+type Mod = { mount: (el: HTMLElement, bus: EventTarget) => void | Promise<void> };
 const EXPLORABLES: Record<string, () => Promise<Mod>> = {
   colour: () => import("@/explore/colour"), floor: () => import("@/explore/floor"), fossil: () => import("@/explore/fossil"),
   gaps: () => import("@/explore/gaps"), imu: () => import("@/explore/imu"), radio: () => import("@/explore/radio"),
@@ -12,6 +12,7 @@ const BENCHES: Record<string, () => Promise<Mod>> = {
   delay: () => import("@/benches/delay"), "depth-scale": () => import("@/benches/depth-scale"), ebhapa: () => import("@/benches/ebhapa"),
   gimbal: () => import("@/benches/gimbal"), "ik-arm": () => import("@/benches/ik-arm"), query: () => import("@/benches/query"),
   "time-units": () => import("@/benches/time-units"), "colour-depth": () => import("@/benches/colour-depth"), haar: () => import("@/benches/haar"),
+  dwell: () => import("@/benches/dwell"), ahead: () => import("@/benches/ahead"), passkey: () => import("@/benches/passkey"), cipher: () => import("@/benches/cipher"), tree: () => import("@/benches/tree"), shift: () => import("@/benches/shift"), limits: () => import("@/benches/limits"), horizon: () => import("@/benches/horizon"), dive: () => import("@/benches/dive"), window: () => import("@/benches/window"), magnet: () => import("@/benches/magnet"), leak: () => import("@/benches/leak"), chute: () => import("@/benches/chute"),
   hull: () => import("@/benches/hull"), liars: () => import("@/benches/liars"), recorder: () => import("@/benches/recorder"), robosub: () => import("@/benches/robosub"),
 };
 let bus: EventTarget | undefined;

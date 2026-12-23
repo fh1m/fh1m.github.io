@@ -44,9 +44,10 @@ function Cue({ stage, gone }: { stage: React.RefObject<Stage | null>; gone: bool
   useEffect(() => { const put = () => { const p = stage.current?.spot(); if (p && ref.current) ref.current.style.translate = `${p[0]}px ${p[1]}px`; }; put(); const t = setTimeout(put, 900); addEventListener("resize", put); return () => { clearTimeout(t); removeEventListener("resize", put); }; }, [stage]);
   return <span className="cue" ref={ref} data-gone={gone || undefined} aria-hidden="true"><i /><i /><i /><i /></span>;
 }
-const Still = ({ id }: { id: Name }) => <img className="bench-still" src={`/media/bench/${id}.webp`} width={1920} height={1000} alt={`${bench.find((b) => b.id === id)!.name} on a turntable, wired to a remote control`} />;
+/** The machine as a picture. It holds the place until the real one is ready, then steps aside; without WebGL it stays. */
+const Still = ({ id, gone }: { id: Name; gone?: boolean }) => <img className="bench-still" data-gone={gone || undefined} fetchPriority="high" src={`/media/bench/${id}.webp`} width={1920} height={1000} alt={`${bench.find((b) => b.id === id)!.name} on a turntable, wired to a remote control`} />;
 
-export function HomeBench({ children }: { children: ReactNode }) {
+export function HomeBench({ children, all }: { children: ReactNode; all: number }) {
   const letters = useRef<{ e: HTMLElement; a: number }[] | null>(null), box = useRef<HTMLDivElement | null>(null), now = useRef<Name>("e-bhapa"), root = useRef<HTMLElement>(null), name = useRef<HTMLHeadingElement>(null);
   const frame = useCallback((): Shot => {
     const vh = innerHeight, wide = innerWidth / vh, r = root.current; if (!r) return { x: .66, y: .74, size: .7, az: .5, el: .33, open: zero, hush: zero, remote: 1 };
@@ -65,8 +66,8 @@ export function HomeBench({ children }: { children: ReactNode }) {
   return (
     <section className="bench" ref={root} data-machine={at} data-state={state} aria-label="The bench">
       <div className="bench-stick">
-        <div className="stage-view" ref={el}>{state === "ready" && <Cue stage={stage} gone={mine} />}{state === "none" && <Still id={at} />}<noscript><Still id="e-bhapa" /></noscript></div>
-        {state !== "none" && <Keys stage={stage} onTurn={(d) => pick(bench[(bench.indexOf(me) + d + 4) % 4].id)} />}
+        <div className="stage-view" ref={el}>{state === "ready" && <Cue stage={stage} gone={mine} />}<Still id={state === "none" ? at : "e-bhapa"} gone={state === "ready"} /></div>
+        {state !== "none" && <Keys stage={stage} onTurn={(d) => pick(bench[(bench.indexOf(me) + d + bench.length) % bench.length].id)} />}
       </div>
       <div className="bench-flow">
         <header className="hero">
@@ -85,8 +86,9 @@ export function HomeBench({ children }: { children: ReactNode }) {
       </div>
       <div className="deck">
         <p className="deck-now" key={at}><span className="deck-id"><b>{me.name}</b>{me.bn && <span lang="bn">{me.bn}</span>}</span><span><span className="deck-what">{me.what}</span><span className="deck-note">{at === "arm" && said ? <>It says: <i>{said}</i></> : me.note}</span></span></p>
-        <div className="deck-pick" role="radiogroup" aria-label="Machine on the bench" onKeyDown={(e) => { const d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0; if (!d) return; e.preventDefault(); const n = bench[(bench.indexOf(me) + d + 4) % 4]; pick(n.id); (e.currentTarget.querySelector(`[data-id="${n.id}"]`) as HTMLElement)?.focus(); }}>
+        <div className="deck-pick" role="radiogroup" aria-label="Machine on the bench" onKeyDown={(e) => { const d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0; if (!d) return; e.preventDefault(); const n = bench[(bench.indexOf(me) + d + bench.length) % bench.length]; pick(n.id); (e.currentTarget.querySelector(`[data-id="${n.id}"]`) as HTMLElement)?.focus(); }}>
           {bench.map((b) => <button key={b.id} type="button" role="radio" data-id={b.id} aria-checked={b.id === at} tabIndex={b.id === at ? 0 : -1} aria-label={b.name} title={b.name} onClick={() => pick(b.id)}><Picto name={b.picto} /></button>)}
+          <a className="deck-all" href="#shelf">All<br />{all}</a>
         </div>
       </div>
     </section>
@@ -97,6 +99,8 @@ export function HomeBench({ children }: { children: ReactNode }) {
 const TRY: Record<Name, { k: string; name: string; says: string }[]> = {
   arati: [{ k: "forward", name: "Forward", says: "One thruster in the tail. The whole hull follows it." }, { k: "turn", name: "Turn", says: "Two through the sides, pushing opposite ways." }, { k: "dive", name: "Dive", says: "Two straight up and down, one at each end." }, { k: "roll", name: "Level", says: "Two out in the shoulders. They only fight roll." }],
   "e-bhapa": [{ k: "ping", name: "Listen", says: "A click goes out, an echo comes back. That’s the whole world, as a number." }, { k: "hop", name: "Hop", says: "It can’t really do this. It would like to." }],
+  gimbal: [{ k: "wind", name: "Wind", says: "The nozzle goes the other way. That’s the whole job, a few hundred times a flight." }, { k: "gust", name: "One hard gust", says: "Watch it overshoot, then settle. Tuning is deciding how much of that you can live with." }],
+  rupsha: [{ k: "bump", name: "Hit a bump", says: "In the simulator it’s a number. Outside it will be a brick." }],
   arm: [], durbin: [{ k: "fire", name: "Take a pair", says: "One pulse, two wires, both eyes. That’s the entire trick." }],
 };
 /** One machine that comes apart as far as you pull it: the top of a project page. */
@@ -108,7 +112,7 @@ export function SoloBench({ id, children }: { id: Name; children: ReactNode }) {
   useEffect(() => { aim.current(); }, [state]);
   return (
     <section className="solo" ref={solo} data-state={state} aria-label={`${me.name} on the bench`}>
-      <div className="stage-view" ref={el}>{state === "ready" && <Cue stage={stage} gone={mine} />}{state === "none" && <Still id={id} />}<noscript><Still id={id} /></noscript></div>
+      <div className="stage-view" ref={el}>{state === "ready" && <Cue stage={stage} gone={mine} />}<Still id={id} gone={state === "ready"} /></div>
       {state !== "none" && <Keys stage={stage} />}
       {children}
       <div className="deck solo-deck">

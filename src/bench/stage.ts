@@ -1,5 +1,5 @@
 /**
- * The bench: one remote, one turntable, four machines, one blue cable between them.
+ * The bench: one remote, one turntable, a line-up of machines, one blue cable between them.
  * No page knowledge lives here. Pages tell it which machine, how open, and where on screen to stand (see Shot).
  */
 import * as THREE from "three";
@@ -9,8 +9,14 @@ import { eBhapa } from "./ebhapa";
 import { arm } from "./arm";
 import { durbin } from "./durbin";
 import { arati } from "./arati";
+import { gimbal } from "./gimbal";
+import { rupsha } from "./rupsha";
 
-export const LINEUP = ["e-bhapa", "arati", "arm", "durbin"] as const;
+export const LINEUP = ["e-bhapa", "arati", "arm", "durbin", "gimbal", "rupsha"] as const;
+/** Degrees between two stops on the dial. */
+const STEP = 360 / LINEUP.length;
+/** Steps round the ring from one machine to another, the short way. */
+const hop = (from: number, to: number) => { const n = LINEUP.length, d = (((to - from) % n) + n) % n; return d > n / 2 ? d - n : d; };
 export type Name = (typeof LINEUP)[number];
 /** Camera framing. x, y: where the turntable's centre sits, as a fraction of the canvas. size: turntable width as a fraction of canvas height. */
 export interface Shot { x: number; y: number; size: number; az: number; el: number; open: Record<Job, number>; hush: Record<Job, number>; remote: number }
@@ -27,7 +33,7 @@ function studio(r: THREE.WebGLRenderer) {
 
 export function mountStage(el: HTMLElement, first: Name, ev: StageEvents = {}): Stage {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const r = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" }), cvs = r.domElement; r.setClearColor(0x000000, 1);
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" }), cvs = r.domElement; r.debug.checkShaderErrors = process.env.NODE_ENV !== "production"; /* asking for the log makes the page wait for every shader */ r.setClearColor(0x000000, 1);
   r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
   r.shadowMap.autoUpdate = false; let dpr = Math.min(devicePixelRatio || 1, 1.5); r.setPixelRatio(dpr);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 1, 60); const env = studio(r); scene.environment = env.texture; scene.environmentIntensity = .75;
@@ -42,7 +48,7 @@ export function mountStage(el: HTMLElement, first: Name, ev: StageEvents = {}): 
   b.add(turned([[1.92, 0], [1.96, .04], [1.96, .1], [1.86, .14], [0, .14]], 120, .015), fixed.get("graphite")).into(table);
   b.add(turned([[1.8, .12], [1.8, TOP], [1.7, TOP], [1.7, TOP - .015], [1.66, TOP - .015], [1.66, TOP], [0, TOP]], 120, .008), fixed.get("graphite"));
   for (let i = 0; i < 72; i++) { const a = i / 72 * Math.PI * 2, big = i % 18 === 0; b.add(box(big ? .1 : .05, .006, big ? .03 : .012, .002, 1), big ? fixed.get("signal") : fixed.get("ivory"), { p: [Math.cos(a) * 1.75, TOP + .001, Math.sin(a) * 1.75], r: [0, -a, 0] }); } b.into(spinner);
-  const rig = group(scene), remote = makeRemote(fixed); remote.root.position.set(-3.05, 0, 1.15); remote.root.rotation.set(.0, .3, 0); rig.add(remote.root);
+  const rig = group(scene), remote = makeRemote(fixed, LINEUP.length); remote.root.position.set(-3.05, 0, 1.15); remote.root.rotation.set(.0, .3, 0); rig.add(remote.root);
   const curve = new THREE.CatmullRomCurve3([[-2.35, .3, .28], [-2.2, .22, -.15], [-2.3, .05, -.75], [-3.0, .045, -1.35], [-2.75, .045, -1.95], [-2.0, .05, -1.7], [-1.75, .06, -1.1], [-1.72, .07, -.85]].map((p) => new THREE.Vector3(...p as [number, number, number])), false, "centripetal");
   // The cable carries what your hand does: light runs down it as fast as the stick is pushed, and stops when you let go.
   const wireMat = new THREE.MeshStandardMaterial({ color: PAINT, roughness: .36 }), pulse = { at: { value: 0 }, on: { value: 0 } };
@@ -54,7 +60,7 @@ export function mountStage(el: HTMLElement, first: Name, ev: StageEvents = {}): 
   const soft = document.createElement("canvas"); soft.width = soft.height = 128; { const c = soft.getContext("2d")!, g = c.createRadialGradient(64, 64, 10, 64, 64, 64); g.addColorStop(0, "rgba(0,0,0,.85)"); g.addColorStop(.55, "rgba(0,0,0,.5)"); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(0, 0, 128, 128); } const softMap = new THREE.CanvasTexture(soft);
   type Slot = { m: Machine; shade: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; up: number; to: number; hush: Record<Job, number>; open: Record<Job, number> };
   const slots: Partial<Record<Name, Slot>> = {}; let current = first, waiting: Name | null = null, closed = false;
-  const MAKE: Record<Name, (p: Paint) => Machine | Promise<Machine>> = { "e-bhapa": eBhapa, arati, arm, durbin };
+  const MAKE: Record<Name, (p: Paint) => Machine | Promise<Machine>> = { "e-bhapa": eBhapa, arati, arm, durbin, gimbal, rupsha };
   const load = async (n: Name) => { const done = () => closed || !!slots[n]; if (done()) return; const m = await MAKE[n](new Paint()); if (done()) return; await r.compileAsync(m.root, cam, scene); if (done()) return; m.root.visible = false; const g = group(spinner, [0, TOP, 0]); g.add(m.root); const shade = new THREE.Mesh(new THREE.PlaneGeometry(...m.foot), new THREE.MeshBasicMaterial({ map: softMap, transparent: true, depthWrite: false, opacity: 0 })); shade.rotation.x = -Math.PI / 2; shade.position.y = .006; g.add(shade); slots[n] = { m, shade, up: 0, to: 0, hush: { ...calm }, open: { ...calm } }; };
 
   const shot: Shot = { x: .66, y: .72, size: .62, az: .5, el: .36, open: { ...calm }, hush: { ...calm }, remote: 1 }; let goal: Shot = { ...shot };
@@ -85,9 +91,9 @@ export function mountStage(el: HTMLElement, first: Name, ev: StageEvents = {}): 
   };
   const SK = ["x", "y", "size", "az", "el", "remote"] as const;
   const ease = (dt: number, now = false) => { const k = now ? 1 : 1 - Math.exp(-7 * dt); for (const p of SK) shot[p] += (goal[p] - shot[p]) * k; for (const j of JOBS) { shot.open[j] += (goal.open[j] - shot.open[j]) * k; shot.hush[j] += (goal.hush[j] - shot.hush[j]) * k; } };
-  const draw = () => { frame(); rig.visible = shot.remote > .02; rig.position.x = -(1 - shot.remote) * 7; r.render(scene, cam); };
+  const draw = () => {  if (!lit) return; frame(); rig.visible = shot.remote > .02; rig.position.x = -(1 - shot.remote) * 7; r.render(scene, cam); };
 
-  let raf = 0, last = 0, seen = false, count = 0, late = 0, drops = 0, stuck = 0, spent = 0, odd = false, skip = 1, turn = 0, soft60 = 1 / 60;
+  let lit = false; let raf = 0, last = 0, seen = false, count = 0, late = 0, drops = 0, stuck = 0, spent = 0, odd = false, skip = 1, turn = 0, soft60 = 1 / 60;
   /** How long one picture takes at best, in ms. Reading a pixel back makes the graphics chip finish first; the best of a few ignores whatever else the page is busy with. */
   const cost = (n = 6) => { const gl = r.getContext(), px4 = new Uint8Array(4); let best = 1e3; for (let i = 0; i < n; i++) { const t = performance.now(); r.shadowMap.needsUpdate = i % 2 === 0; draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px4); best = Math.min(best, performance.now() - t); } return best; };
   /** Picks the sharpness once, before anything is shown, so it never has to change under someone's hand. */
@@ -97,6 +103,8 @@ export function mountStage(el: HTMLElement, first: Name, ev: StageEvents = {}): 
   /** Never more than two pictures waiting on the graphics chip. Without this a busy chip collects a queue of them, then the page freezes for half a second while it clears. */
   const gl2 = r.getContext() as WebGL2RenderingContext, queue: WebGLSync[] = [];
   const busy = () => { while (queue.length && gl2.getSyncParameter(queue[0], gl2.SYNC_STATUS) === gl2.SIGNALED) gl2.deleteSync(queue.shift()!); return queue.length > 1 && !gl2.isContextLost(); };
+  /** Waits for the chip to finish what it has, without holding up the page. Two seconds at most. */
+  const settled = () => new Promise<void>((ok) => { const f = gl2.fenceSync(gl2.SYNC_GPU_COMMANDS_COMPLETE, 0), t = performance.now(); gl2.flush(); const look = () => { if (!f || closed || gl2.isContextLost() || performance.now() - t > 2000 || gl2.getSyncParameter(f, gl2.SYNC_STATUS) === gl2.SIGNALED) { if (f) gl2.deleteSync(f); ok(); } else setTimeout(look, 12); }; look(); });
   const loop = (n: number) => {
     raf = seen ? requestAnimationFrame(loop) : 0; const gap = n - last;
     // Fast screens on slow chips: an even half rate looks smoother than an uneven full one.
@@ -119,14 +127,14 @@ export function mountStage(el: HTMLElement, first: Name, ev: StageEvents = {}): 
     if (rig.visible) for (const z of ["button", "stick", "dial"] as const) { const [c, rad] = remote.zones[z]; sph.center.copy(c); remote.root.localToWorld(sph.center); sph.radius = rad * (e.pointerType === "touch" ? 1.45 : 1); if (ray.ray.intersectSphere(sph, hit)) return z; }
     sph.center.set(0, 1.05, 0); sph.radius = 1.5; return ray.ray.intersectSphere(sph, hit) ? "table" : null;
   };
-  const show = (n: Name) => { if (n === current && !waiting) return; if (n === waiting) return; waiting = n; slot += ((LINEUP.indexOf(n) - ((slot % 4) + 4) % 4) + 6) % 4 - 2; ev.change?.(n); void load(n).then(settle).catch(() => { waiting = null; ev.change?.(current); }); settle(); start(); };
-  const turnDial = (d: number) => { if (ev.dial) { slot += d; ev.dial(d); settle(); start(); } else show(LINEUP[(LINEUP.indexOf(waiting ?? current) + d + 4) % 4]); };
+  const show = (n: Name) => { if (n === current && !waiting) return; if (n === waiting) return; waiting = n; slot += hop(slot, LINEUP.indexOf(n)); ev.change?.(n); void load(n).then(settle).catch(() => { waiting = null; ev.change?.(current); }); settle(); start(); };
+  const turnDial = (d: number) => { if (ev.dial) { slot += d; ev.dial(d); settle(); start(); } else show(LINEUP[(LINEUP.indexOf(waiting ?? current) + d + LINEUP.length) % LINEUP.length]); };
   const down = (e: PointerEvent) => { const z = pick(e); if (!z) return; ev.touched?.(); px = e.clientX; py = e.clientY; ax = sx * 90; ay = -sy * 90; moved = 0; if (z === "button") { remote.push(); ev.pressed?.(); slots[current]?.m.press?.(); settle(); return; } held = z; cvs.setPointerCapture(e.pointerId); cvs.style.cursor = "grabbing"; };
   const move = (e: PointerEvent) => {
     if (!held) { if (e.pointerType === "mouse") { const z = pick(e); cvs.style.cursor = z === "button" ? "pointer" : z ? "grab" : ""; } return; }
     const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
     if (held === "stick") { ax += dx; ay += dy; const m = Math.max(1, Math.hypot(ax, ay) / 72); sx = Math.max(-1, Math.min(1, ax / m / 72)); sy = Math.max(-1, Math.min(1, -ay / m / 72)); }
-    else if (held === "dial") { nudge += (dx + dy * .3) * .9; if (Math.abs(nudge) > 48) { const s = Math.sign(nudge); nudge -= s * 90; turnDial(s); } }
+    else if (held === "dial") { nudge += (dx + dy * .3) * .9; if (Math.abs(nudge) > STEP * .55) { const s = Math.sign(nudge); nudge -= s * STEP; turnDial(s); } }
     else { spin += dx * .009; vs = Math.max(-6, Math.min(6, dx * .5)); }
     if (still) settle();
   };
@@ -135,7 +143,8 @@ export function mountStage(el: HTMLElement, first: Name, ev: StageEvents = {}): 
   cvs.addEventListener("pointerdown", down); cvs.addEventListener("pointermove", move); cvs.addEventListener("pointerup", up); cvs.addEventListener("pointercancel", up); cvs.addEventListener("touchmove", touch, { passive: false });
 
   el.append(cvs); ro.observe(el); size(); io.observe(el);
-  void load(first).then(() => { if (closed) return; slots[first]!.m.root.visible = true; if (!still) tune(); ev.ready?.(); settle(); start(); void warm(); });
+  // Nothing is drawn until the shaders are ready, so they can be built in the background instead of freezing the page.
+  void load(first).then(() => r.compileAsync(scene, cam)).then(() => { if (closed) return; lit = true; slots[first]!.m.root.visible = true; draw(); return settled(); }).then(() => { if (closed) return; if (!still) tune(); ev.ready?.(); settle(); start(); void warm(); });
   return {
     spot() { const v = remote.root.localToWorld(remote.zones.stick[0].clone()).project(cam); return [(v.x + 1) / 2 * W.w, (1 - v.y) / 2 * W.h]; },
     show, aim(s, now) { goal = s; if (now || still) { ease(1, true); draw(); } },

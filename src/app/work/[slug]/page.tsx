@@ -1,3 +1,10 @@
+import Tabs from "@/components/Tabs";
+import Wipe from "@/components/Wipe";
+import Roll from "@/components/Roll";
+import Window from "@/components/Window";
+import { Redirect } from "@/components/Redirect";
+import { cards, cap, when } from "@/lib/cards";
+import { work } from "@/data/work";
 import Chain from "@/components/Chain";
 import ArchiveFilm from "@/components/ArchiveFilm";
 import type { Metadata } from "next";
@@ -6,7 +13,7 @@ import { projects, commitCount } from "@/data/elements";
 import { projectContext } from "@/data/project-context";
 import { mediaSize } from "@/lib/media-size";
 import { href } from "@/lib/format";
-import { Media } from "@/components/Media";
+import { Media, Shots, type Pic } from "@/components/Media";
 import Explore from "@/components/note/Explore";
 import Turns from "@/components/Turns";
 import Freeze from "@/components/Freeze";
@@ -16,7 +23,9 @@ import { bench } from "@/data/bench";
 import { bangla } from "@/data/bangla";
 
 export const dynamicParams = false;
-export const generateStaticParams = () => projects.map((p) => ({ slug: p.slug }));
+/** Pages that used to exist under another name. */
+const MOVED: Record<string, string> = { tools: "/work/?show=software" };
+export const generateStaticParams = () => [...projects.map((p) => ({ slug: p.slug })), ...Object.keys(MOVED).map((slug) => ({ slug }))];
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params, p = projects.find((x) => x.slug === slug);
   return p ? { title: p.title, description: p.summary, alternates: { canonical: `/work/${p.slug}/` } } : {};
@@ -24,35 +33,42 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function Project({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const p = projects.find((x) => x.slug === slug);
-  if (!p) notFound();
-  const ctx = projectContext[p.slug], next = projects[(projects.indexOf(p) + 1) % projects.length], solo = bench.find((b) => b.slug === slug), bn = bangla[slug];
-  const long = p.title.length > 12, title = <div className="project-title"><h1 data-long={long || undefined}>{p.title}</h1>{bn && <p className="project-bn"><span lang="bn">{bn[0]}</span> {bn[1]}</p>}<p className="project-line">{p.line ?? p.summary}</p></div>;
+  if (MOVED[slug]) return <Redirect to={MOVED[slug]} />;
+  const p = projects.find((x) => x.slug === slug), w = work[slug];
+  if (!p || !w) notFound();
+  const ctx = projectContext[slug], i = cards.findIndex((c) => c.slug === slug), next = cards[(i + 1) % cards.length], solo = bench.find((b) => b.slug === slug), bn = bangla[slug], top = !solo && w.win?.[0];
+  const title = <div className="project-title"><h1 data-long={p.title.length > 12 || undefined}>{p.title}</h1>{bn && <p className="project-bn"><span lang="bn">{bn[0]}</span> {bn[1]}</p>}<p className="project-line">{p.line ?? p.summary}</p></div>;
+  const play: [string, string, string?][] = [...(p.bench && slug !== "arati" ? [p.bench] : []), ...(w.play ?? [])];
+  const seen = new Set<unknown>([top, ...(w.tabs?.items.map((t) => t.src) ?? []), w.wipe?.a[0], w.wipe?.b[0]]), shots: Pic[] = [...(p.hero ? [[p.hero, p.heroAlt ?? ""] as [string, string]] : []), ...(p.gallery ?? []), ...(w.shots ?? [])].filter(([src]) => !seen.has(src) && seen.add(src)).map(([src, caption]) => ({ src, alt: caption, caption, plot: PLOT.test(src) }));
+  const turn = w.turn && <section className="turn" aria-label="What I got wrong"><p><span>I thought</span><s>{w.turn.thought}</s></p><p><span>It turned out</span><b>{w.turn.found}</b></p>{w.turn.href && <p className="go"><a href={href(w.turn.href)}>{w.turn.link}</a></p>}</section>;
   return (
     <article className="project">
-      {solo ? <SoloBench id={solo.id}>{title}</SoloBench> : <header className="project-top">{title}<Picto name={slug} live /></header>}
+      {solo ? <SoloBench id={solo.id}>{title}</SoloBench> : <header className="project-top">{title}{top ? <Media src={top} alt={p.heroAlt ?? p.title} max={820} tall={520} plot={PLOT.test(top)} shared /> : <Picto name={slug} live />}</header>}
       <dl className="facts">
-        <div><dt>When</dt><dd>{p.years.replace(/\s*→\s*$/, " to now").replace(/\s*[→–]\s*/, " to ")}</dd></div><div><dt>My part</dt><dd>{p.role[0].toUpperCase() + p.role.slice(1)}</dd></div><div><dt>How far it got</dt><dd>{(p.status[0].toUpperCase() + p.status.slice(1)).replace(" · ", ", ")}</dd></div>
+        <div><dt>When</dt><dd>{when(p.years)}</dd></div><div><dt>My part</dt><dd>{cap(p.role)}</dd></div><div><dt>How far it got</dt><dd>{cap(p.status)}</dd></div>
         {p.repo && <div><dt>Code</dt><dd><a href={`https://github.com/${p.repo}`}>{p.repo}</a>{p.commitsKey && <span className="soft">, {commitCount(p.commitsKey)} commits when last counted</span>}</dd></div>}
       </dl>
       {slug === "arati" && <Film />}
-      {FILMS[slug] && <div className="plates project-film"><ArchiveFilm {...FILMS[slug]} /></div>}
-      <section className="tell">
-        {ctx ? <><h2>{ctx.problem.split(". ")[0].replace(/\.$/, "")}.</h2><div className="tell-words">{ctx.problem.includes(". ") && <p>{ctx.problem.split(". ").slice(1).join(". ")}</p>}<p>{ctx.approach}</p></div><div className="tell-edge"><h3>What it doesn’t prove</h3><p>{ctx.boundary}</p></div></> : <h2>{p.summary}</h2>}
-      </section>
+      <section className="tell"><h2>{ctx.problem.split(". ")[0].replace(/\.$/, "")}.</h2><div className="tell-words">{ctx.problem.includes(". ") && <p>{ctx.problem.split(". ").slice(1).join(". ")}</p>}<p>{ctx.approach}</p></div><div className="tell-edge"><h3>What it doesn’t prove</h3><p>{ctx.boundary}</p></div></section>
+      {play.map(([id, t, hint]) => <section key={id} className="project-play" aria-label={t}><Explore bench={id} title={t} hint={hint} /></section>)}
+      {w.wipe && <section className="project-wipe" aria-labelledby="wipe-h"><h2 id="wipe-h">{w.wipe.title}</h2><Wipe a={{ src: w.wipe.a[0], alt: w.wipe.a[1], caption: w.wipe.a[2] }} b={{ src: w.wipe.b[0], alt: w.wipe.b[1], caption: w.wipe.b[2] }} w={w.wipe.w} h={w.wipe.h} label="Wipe between the two pictures" /></section>}
+      {w.how && <section className="how" aria-labelledby="how-h"><h2 id="how-h">{slug === "meghdhut" ? "What it has to do" : "How it works"}</h2><ol style={{ "--n": w.how.length } as React.CSSProperties}>{w.how.map(([t, x], k) => <li key={t} style={{ "--k": k } as React.CSSProperties}><b>{t}</b><p>{x}</p></li>)}</ol></section>}
       {slug === "arati" && <><Who /><NameOf /><Chain /><Freeze /><Turns /></>}
-      {p.figures && p.figures.length > 0 && <dl className="figures">{p.figures.map(([n, l]) => <div key={l}><dt>{n}</dt><dd>{l.replace(" · ", ", ")}</dd></div>)}</dl>}
-      {p.bench && slug !== "arati" && <section className="project-play" aria-label={p.bench[1]}><Explore bench={p.bench[0]} title={p.bench[1]} hint={p.bench[2]} /></section>}
-      {(p.hero || p.gallery) && slug !== "arati" && p.hero && <div className="plates"><Media src={p.hero} alt={p.heroAlt ?? ""} caption={p.heroAlt} max={960} />{p.gallery?.map(([src, cap]) => <Media key={src} src={src} alt={cap} caption={cap} max={620} />)}</div>}
-      {slug === "arati" && <div className="plates">{p.gallery?.map(([src, cap]) => <Media key={src} src={src} alt={cap} caption={cap} max={620} />)}</div>}
-      {p.notes.length > 0 && <section className="more"><h2>Read on</h2><ul>{p.notes.map((n) => <li key={n.href}><a href={href(n.href)}>{n.label[0].toUpperCase() + n.label.slice(1)}</a></li>)}</ul></section>}
-      <a className="next" href={`/work/${next.slug}/`}><span>Next on the shelf</span><b>{next.title}</b><Picto name={next.slug} /></a>
+      {FILMS[slug] ? <div className="film-turn"><ArchiveFilm {...FILMS[slug]} />{turn}</div> : turn}
+      {w.fixes && <section className="fixes" aria-labelledby="fixes-h"><h2 id="fixes-h">Look closer</h2><ul>{w.fixes.map(([t, x, h]) => <li key={t}><a href={h}><b>{t}</b><span>{x}</span></a></li>)}</ul></section>}
+      {w.tabs && <Tabs {...w.tabs} size={w.tabs.items.map((t) => mediaSize(t.src)!)} />}
+      {p.figures && p.figures.length > 0 && <dl className="figures">{p.figures.map(([n, l]) => <div key={l}><dt><Roll>{n}</Roll></dt><dd>{l.replace(" · ", ", ")}</dd></div>)}</dl>}
+      {shots.length > 0 && <section className="project-shots" aria-label="Pictures"><Shots items={shots} tall={shots.length < 3 ? 26 : 17} /></section>}
+      {p.notes.length > 0 && <section className="more"><h2>Read on</h2><ul>{p.notes.map((n) => <li key={n.href}><a href={href(n.href)}>{cap(n.label)}</a></li>)}</ul></section>}
+      <a className="next" href={next.href} data-carry><span>Next on the shelf</span><b>{next.title}</b><span className="next-line">{next.line}</span><span className="card next-window" aria-hidden="true"><Window c={{ ...next, img2: undefined }} /></span></a>
     </article>
   );
 }
+/** Charts drawn on white paper. They are shown dark so they belong to the page. */
+const PLOT = /(four-leds|trust-issues|e-bhapa-three|error_vs|replay_2024|three_seconds|happy-little|iou_vs|ap_vs|training_2023|breakdown|calibrate)/;
 
 function Film() {
-  return <figure className="film-plate"><video controls preload="none" playsInline poster="/media/arati/sauvc-pool.webp" width={1280} height={720} aria-label="Arati’s pre-qualification run in a pool"><source src="/media/arati/sauvc-pool.mp4" type="video/mp4" /></video><figcaption><b>No cable, nobody steering.</b> Our entry film for SAUVC 2027, 18 December 2026. It finds its way by depth, heading and a clock, not by camera. Five attempts, five finished. The entry is in and we’re waiting to hear.</figcaption></figure>;
+  return <figure className="film-plate"><span className="plate"><span className="glass"><video controls preload="none" playsInline poster="/media/arati/sauvc-pool.webp" width={1280} height={720} aria-label="Arati’s pre-qualification run in a pool"><source src="/media/arati/sauvc-pool.mp4" type="video/mp4" /></video></span></span><figcaption><b>No cable, nobody steering.</b> Our entry film for SAUVC 2027, 18 December 2026. It finds its way by depth, heading and a clock, not by camera. Five attempts, five finished. The entry is in and we’re waiting to hear.</figcaption></figure>;
 }
 const FILMS: Record<string, { name: string; label: string; caption: string }> = {
   aerd: { name: "engine-test", label: "A hybrid rocket engine firing on a test stand at night", caption: "The team’s hybrid engine on its stand. I didn’t design it. My part was where the rocket goes next." },

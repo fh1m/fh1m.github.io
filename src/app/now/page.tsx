@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { education } from "@/data/facts";
 import { projects } from "@/data/elements";
-import Index from "@/components/Index";
+import Picto from "@/components/Picto";
+import { cap } from "@/lib/cards";
 import { bangla } from "@/data/bangla";
 import { formatDate } from "@/lib/format";
 import github from "@/data/github.json";
@@ -12,7 +13,7 @@ export default function Now() {
   return (
     <div className="page">
       <header className="page-head"><h1>Now</h1><p>{study && <>Studying computer science at {study.org}. The rest of the time, these.</>}</p></header>
-      <Index rows={projects.filter((p) => p.years.trim().endsWith("→")).map((p) => ({ href: `/work/${p.slug}/`, title: p.title, line: p.line ?? p.summary, meta: p.status.replace(" · ", ", "), picto: p.slug, bn: bangla[p.slug]?.[0] }))} />
+      <ul className="desk">{projects.filter((p) => p.years.trim().endsWith("→")).map((p) => <li key={p.slug}><a href={`/work/${p.slug}/`}><Picto name={p.slug} live /><span><b>{p.title}{bangla[p.slug] && <> <span lang="bn">{bangla[p.slug][0]}</span></>}</b><span>{p.line ?? p.summary}</span><small>{cap(p.status)}</small></span></a></li>)}</ul>
       <section id="github" className="counted" aria-labelledby="gh-h">
         <h2 id="gh-h">GitHub keeps count, so here it is.</h2>
         <dl>

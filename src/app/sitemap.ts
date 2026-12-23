@@ -7,7 +7,7 @@ export const dynamic = "force-static";
 const SITE = "https://fh1m.me";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const paths = ["/", "/work/", "/notes/", "/story/", "/now/", "/cv/", "/lessons/",
+  const paths = ["/", "/work/", "/notes/", "/story/", "/now/", "/cv/", "/lessons/", "/thinking/",
     ...projects.map((p) => `/work/${p.slug}/`), ...allNotes().map((n) => `/notes/${n.slug}/`), ...lessons.map((l) => `/lessons/${l.slug}/`)];
   return paths.map((p) => ({ url: SITE + p }));
 }

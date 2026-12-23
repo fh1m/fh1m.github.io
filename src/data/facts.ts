@@ -89,7 +89,7 @@ export const roles: Role[] = [
       "Ran the mission-to-thruster control path untethered in water in December 2026. Five runs of the video route completed on 18 December; Team Compasless submitted the film for SAUVC 2027 pre-qualification.",
       `One Hailo-8 held two ${hailoSharing.requestedDetectorHz} Hz detection networks plus ${hailoSharing.requestedXfeatHz} Hz XFeat in a ${hailoSharing.durationS} s repeated-frame bench (${hailoSharing.date}); not a live ROS or accuracy result.`,
       "Found and fixed a position hold that accepted a frozen camera as proof of holding still; covered by tests, not yet pool-tested.",
-      "Building Durbin, a stereo camera whose two shutters fire on one pulse: 86,456 of 86,456 exposures per eye in a twelve-minute bench run.",
+      "Building Durbin, a stereo camera that kept its two cameras in step for 86,456 exposures each in a twelve-minute bench run.",
       "Contributed Hengla depth control, SROT power telemetry and Bondor tooling to the hardware platform led by Rakibul Islam.",
     ],
     source: "arati, repo",

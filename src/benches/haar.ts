@@ -38,20 +38,20 @@ export function mount(el: HTMLElement, bus: EventTarget) {
       ctx.strokeStyle = wt > 0 ? C.chalk : C.dim; ctx.strokeRect(x * s, y * s, rw * s, rh * s);
       if (gray) score += wt * sum(x, y, rw, rh);
     }
-    ctx.fillStyle = C.measured; ctx.font = "12px 'IBM Plex Mono', monospace";
+    ctx.fillStyle = C.measured; ctx.font = "12px 'Obel Mono', monospace";
     ctx.fillText(`feature ${k + 1} / 9`, 8, 18);
     const area = f[0][2] * f[0][3];
     const contrast = gray ? score / area : 0;
-    say(`feature ${k + 1}: weighted brightness difference <b>${contrast.toFixed(3)}</b> · ${contrast > 0 ? "lighter where it expects light" : "darker where it expects light"}. Nine of these, thresholded and summed, decide whether a window is worth a second look.`);
+    say(`Question ${k + 1} of 9. My face is ${contrast > 0 ? "lighter" : "darker"} where it hopes for light, by <b>${Math.abs(contrast).toFixed(3)}</b>. Nine answers decide whether it looks again.`);
     emit(bus, "haar", k);
   }
   buttons(el, [
-    { label: "← previous", on: () => { k = (k + 8) % 9; draw(); } },
-    { label: "next →", on: () => { k = (k + 1) % 9; draw(); } },
+    { label: "Previous", on: () => { k = (k + 8) % 9; draw(); } },
+    { label: "Next", on: () => { k = (k + 1) % 9; draw(); } },
   ], "Stage-0 feature");
   const note = document.createElement("p");
   note.className = "bench-note";
-  note.textContent = "Rectangles and weights straight from OpenCV's haarcascade_frontalface_default.xml (Lienhart). Light = positive weight. The face is mine, November 2023, from the original webcam screenshot.";
+  note.textContent = "The rectangles come straight from OpenCV’s frontal-face file, by Rainer Lienhart. The face is mine, from November 2023.";
   el.append(note);
   cv.onResize(draw);
   draw();

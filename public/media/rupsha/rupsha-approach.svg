@@ -4,7 +4,7 @@
     .h{font-size:20px;fill:#fff;font-weight:700;letter-spacing:-.02em}
     .l{font-size:11px;fill:#7b8598;letter-spacing:.12em}
     .v{font-size:13px;fill:#e4e8ef}
-    .r{font-size:13px;fill:#ff5747}
+    .r{font-size:13px;fill:#6cb0ff}
     .big{font-size:42px;fill:#fff;font-weight:700;letter-spacing:-.04em}
   </style>
   <rect width="1160" height="640" fill="#000"/>
@@ -13,13 +13,13 @@
   <line x1="80" y1="500" x2="1100" y2="500" stroke="#2b3448" stroke-width="1.5"/>
   <text x="80" y="524" class="l">GROUND</text>
   <line x1="980" y1="500" x2="980" y2="300" stroke="#e4e8ef" stroke-width="8"/>
-  <rect x="956" y="248" width="48" height="48" fill="#000" stroke="#ff0000" stroke-width="2"/>
+  <rect x="956" y="248" width="48" height="48" fill="#000" stroke="#0a68ff" stroke-width="2"/>
   <text x="980" y="230" text-anchor="middle" class="r">TAG  0.88 m</text>
   <rect x="430" y="430" width="90" height="28" fill="none" stroke="#e4e8ef" stroke-width="1.5"/>
   <text x="475" y="420" text-anchor="middle" class="l">BODY</text>
-  <circle cx="560" cy="444" r="8" fill="#ff0000"/>
+  <circle cx="560" cy="444" r="8" fill="#0a68ff"/>
   <text x="560" y="478" text-anchor="middle" class="r">CAMERA  0.44 m</text>
-  <line x1="560" y1="444" x2="980" y2="272" stroke="#ff0000" stroke-width="2"/>
+  <line x1="560" y1="444" x2="980" y2="272" stroke="#0a68ff" stroke-width="2"/>
   <text x="620" y="330" class="r">17 deg up. The tag stays in the frame.</text>
   <line x1="560" y1="444" x2="980" y2="500" stroke="#7b8598" stroke-width="1.5" stroke-dasharray="6 5"/>
   <text x="620" y="548" class="l">8 deg down. The tag left the top of the frame.</text>

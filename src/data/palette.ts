@@ -14,7 +14,7 @@ export const siteTheme = {
   "--chalk": "#edf3f8",
   "--dim": "#a2b1c0",
   "--faint": "#778a9c",
-  "--medium": "#7fc4d6",   // water, the medium
+  "--medium": "#6cb0ff",   // water, the medium
   "--measured": "#a9c99a", // measured truth
   "--estimate": "#d8b46a", // estimate, caution
   "--failure": "#ff7a6e",  // failure, disturbance
