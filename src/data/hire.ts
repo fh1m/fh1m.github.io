@@ -16,5 +16,5 @@ export const us: Job[] = [
 export const time: { have: string; see: [string, string, string][] }[] = [
   { have: "Thirty seconds", see: [["Résumé, two pages", "/cv/fahim-faisal-cv.pdf", "A PDF, for the folder it has to go in."], ["Eight lines on where I’ve been", "/#been", "Teams, dates and what I did there."]] },
   { have: "Five minutes", see: [["The robot’s own recording", "/#pool", "Six runs with nobody steering. Drag through them."], ["One fix, line by line", "/thinking/#fix", "Break it, and see which line notices."]] },
-  { have: "An afternoon", see: [["Arati, the long version", "/work/arati/", "What it does, what broke, and what it still can’t do."], ["The log", "/log/", "Every public commit, and seven bugs you can walk through."], ["All of the code", "https://github.com/Compasless", "The tests are the interesting part."]] },
+  { have: "An afternoon", see: [["Arati, the long version", "/work/arati/", "What it does, what broke, and what it still can’t do."], ["The log", "/log/", "Every public commit, and eight bugs you can walk through."], ["All of the code", "https://github.com/Compasless", "The tests are the interesting part."]] },
 ];

@@ -31,6 +31,10 @@ export const trails: Trail[] = [
     { hash: "4d57100", kind: "found", note: "I’d been counting flashes. A flash says the camera got the message. It doesn’t say there’s a picture." },
     { hash: "f3edaf7", kind: "plain", note: "So now each picture is counted, not guessed from when it turned up. There’s one thing in there I can’t explain yet, and it says so." },
   ], end: "All on a bench. Nobody’s taken Durbin outside yet." },
+  { id: "exam", tone: "arati-sim", title: "99.3 per cent, and no use at all", lead: "The simulator can film itself, label its own pictures and teach a detector from them. I was very pleased.", steps: [
+    { hash: "3bd0211", kind: "plain", note: "I was careful about one thing. It’s never marked on a video it learnt from." },
+    { hash: "6bc7641", kind: "found", note: "It got 99.3 %. Then I let it swim, and it kept missing. The video I’d marked it on was the robot, parked. It had looked at one photograph 153 times." },
+  ], end: "Now the tool says so before the training starts, not after." },
   { id: "arm", tone: "duburi", title: "Sometimes it wouldn’t start", lead: "July, on the team’s robot, weeks before RoboSub. You tell it to wake up. Sometimes it does.", steps: [
     { hash: "2796050", kind: "found", note: "The part that asks gives up after 12 seconds. The part that does it needs up to 18. So it could start just after we’d stopped listening." },
     { hash: "7f96123", kind: "plain", note: "While I’m here, I make stopping it safer too." },
@@ -60,7 +64,7 @@ export const trails: Trail[] = [
 export const said: Record<string, string[]> = {
   arati: ["8b3fcd7", "7fc69dd", "7aeff20", "e2dffa6"], duburi: ["e35f6a0", "2e5adf6", "6a11415"], "arati-sim": ["17466d2", "6bc7641", "10668c0", "728ed0d"], hengla: ["5546bf8", "da7d4c7", "8588967", "88a3b5e"], bondor: ["efe6f8c", "a1e6679", "e511ea3"],
   "srot-boards": ["0e7846a", "b5ebf00", "d2dcaa6"], batighor: ["5d798b1", "59d1699", "ed637dc", "cf62ce5"], kutum: ["2d94f31", "9f0d1ea", "89dbfdc"], durbin: ["0b16636", "efca41d", "f3edaf7"], rupsha: ["490ab0a", "14e7990", "d9a3499"],
-  dristy: ["9e31987", "9b6576d", "48ab8ad"], passless: ["d9d97fc", "fb3761b", "777d729"], "e-bhapa": ["4ca87e8", "89ebe61", "dd0197f", "04082d1"], "interview-bottle": ["69a7863", "26ce94a", "f1d4202"], "half-a-second": ["68b9e0b", "2abb176", "129a47f"],
+  dristy: ["48ab8ad", "40eb02e"], "e-bhapa": ["4ca87e8", "89ebe61", "dd0197f", "04082d1"], "interview-bottle": ["69a7863", "26ce94a", "f1d4202"], "half-a-second": ["68b9e0b", "2abb176", "129a47f"],
   "four-leds": ["f3055e6", "f111e68", "4e62239"], "trust-issues": ["989a2c0", "c9ccb3f", "8c58ca7"], pareidolia: ["26611fd", "f8a13ba", "538a0f3"], "green-at-depth": ["df17b27", "c88cdd3", "d533527"], "happy-little-trees": ["3b533cf", "1e83d0f", "9adf5b3", "5d33807"],
   "start-page": ["1b29625", "8606084", "a84fdc8"], den: ["2bf9eea", "9561ef0", "fcf3c53"],
 };

@@ -632,5 +632,10 @@ test("the log: every dot is a commit, the filters count, and the arrow keys walk
 });
 test("a trail opens one commit at a time, or all at once", async ({ page }) => {
   await page.goto("/log/"); const t = page.locator("#gates"), open = t.locator("li").filter({ visible: true }); await expect(open).toHaveCount(1); await t.getByRole("button", { name: /later/ }).click(); await expect(open).toHaveCount(2); await t.getByRole("button", { name: "Tell me how it ends" }).click(); await expect(open).toHaveCount(6); await expect(t.locator(".hunt-end").filter({ visible: true })).toContainText("politely");
-  await expect(page.locator(".hunt")).toHaveCount(7);
+  await expect(page.locator(".hunt")).toHaveCount(8);
+});
+test("nothing asks the browser to walk along a curve while the page is opening", async ({ page }) => {
+  // It once did, 663 times, and held every visit to Home still for a third of a second.
+  await page.addInitScript(() => { const w = window as unknown as { walks: number }, p = SVGGeometryElement.prototype, was = p.getPointAtLength; w.walks = 0; p.getPointAtLength = function (d) { w.walks++; return was.call(this, d); }; });
+  await page.goto("/"); await page.waitForTimeout(1500); expect(await page.evaluate(() => (window as unknown as { walks: number }).walks)).toBeLessThan(20);
 });
