@@ -255,6 +255,7 @@ export const work: Record<string, Work> = {
 export const also: [string, string, string][] = [
   ["Thirteen Ways", "The same steering program, thirteen times. They all steer the same.", "https://github.com/fh1m/thirteen-ways"],
   ["The pipe that remembers", "It didn’t. Here’s the line that says why.", "https://github.com/fh1m/the-pipe-that-remembers"],
+  ["One page ground", "A ground station in one HTML file. It used to say Connected after I’d pulled the cable out.", "https://github.com/fh1m/one-page-ground"],
   ["Compasless", "The website of the two of us.", "https://compasless.github.io/"],
   ["duburi-rnd", "The research code behind Duburi 4.2.", "https://github.com/fh1m/duburi-rnd"],
   ["arch-scripts", "Small scripts from the year I used Arch, by the way.", "https://github.com/fh1m/arch-scripts"],
