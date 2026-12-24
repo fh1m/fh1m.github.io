@@ -87,7 +87,7 @@ export const roles: Role[] = [
     org: "BRACU Duburi", title: "Engineering lead for 2026, vision lead for 2025", dates: "Sep 2023 – Sep 2026", url: "https://bracuduburi.com/robosub/2026",
     points: [
       "Led engineering for a two-robot RoboSub 2026 campaign: 8th of 58 teams, best round 6,234 points.",
-      "Rebuilt the underwater vision stack on modern CNN detectors, with a custom dataset pipeline, domain-specific pretraining and source-free domain adaptation.",
+      "Rebuilt the underwater vision stack on modern CNN detectors, with a custom dataset pipeline, domain-specific pretraining and unsupervised domain adaptation.",
       "Deployed detection on the vehicles’ own computer, a Jetson Orin Nano, and built the team’s development and deployment tools.",
       "Co-wrote the team’s Technical Design Reports for RoboSub 2025 and 2026.",
     ],

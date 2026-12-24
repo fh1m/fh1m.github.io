@@ -18,7 +18,7 @@ import Explore from "@/components/note/Explore";
 import Fig from "@/components/note/Fig";
 import Pull from "@/components/note/Pull";
 
-My résumé says “domain-specific pretraining” and “source-free domain adaptation”. That’s a lot of syllables for two things your grandmother already knows.
+My résumé says “domain-specific pretraining” and “unsupervised domain adaptation”. That’s a lot of syllables for two things your grandmother already knows.
 
 ## It’s never seen a gate
 
@@ -60,9 +60,9 @@ It isn’t a fair race. The second one had different pictures as well, so I can�
 
 **For a ten-year-old:** you learnt to cook in your mother’s kitchen. Now you’ve moved a long way off. The stove’s different and so are the onions. You can’t go back, and there’s nobody to taste it for you. So you trust the dishes you’re *sure* came out right, and learn this stove from those.
 
-That’s the other one. The robot’s in a pool it’s never seen. You didn’t bring your old pictures, because there are thousands and they’re at home, or because they were never yours. That’s the “source-free” bit: *source* means the pictures it learnt from. And nobody’s drawn boxes on the new ones.
+That’s the other one. The robot’s in a pool it’s never seen. You’ve got plenty of pictures of the new pool, and nobody’s drawn a box on any of them. That’s the “unsupervised” bit: there’s no teacher in the room.
 
-All you’ve got is the detector and its opinions. So you let it mark its own homework:
+What you do have is a detector with opinions. So you let it mark its own homework:
 
 1. Look at the new pool and guess.
 2. Keep only the guesses you’re really sure about.
@@ -87,12 +87,16 @@ The detector can’t tell you. Its confidence goes up either way. The only way I
 
 I learnt that one from the other direction. In 2026 a gate detector of mine was drawing boxes round [clear blue water](/log/#gates), about half sure of itself. If I’d let that one teach itself, it’d have become an expert in gates that aren’t there.
 
-And in fairness, here’s how I stand. The first of these two I can show you: it’s in the team’s report, and the curves above are from my own logs. For the second I haven’t got a before and after to show you. So I’m explaining it, and I’m not boasting about it.
+And in fairness, here’s how I stand. The first of these two I can show you: it’s in the team’s report, and the curves above are from my own logs. For the second I haven’t got a before and after to show you here. So I’m explaining it, and I’m not boasting about it.
+
+I also used the wrong name for it. Until today my résumé said “source-free”, which is a stricter thing, and I changed it when I wrote this page. Explaining a word is a very good way of finding out you’ve been using it wrong.
 
 ## If you’re the one doing the interview
 
 **Domain-specific pretraining.** Start from weights already trained on imagery from the target domain, then fine-tune on the small labelled set for the task. The low-level statistics are already right, so the few labels you’ve got are spent on the object and not on the water. It’s worth most when labels are scarce and the domain’s far from everyday photos.
 
-**Source-free domain adaptation.** Take a detector trained on a labelled source, and adapt it to an unlabelled target *without the source data*. Usually that’s self-training on confident pseudo-labels, often with a slow-moving teacher, or making the predictions less undecided, or re-estimating the normalisation statistics. The thing to fear is confirmation bias. The thing to ask for is a small labelled target set that’s used for nothing except stopping. And if the source pictures *are* used while adapting, it’s ordinary unsupervised domain adaptation, which is a perfectly good thing to have done and a different name.
+**Unsupervised domain adaptation.** Take a detector trained on a labelled source, and adapt it to a target nobody’s labelled. Usually that’s self-training on confident pseudo-labels, often with a slow-moving teacher, or pulling the two domains’ features together, or re-estimating the normalisation statistics. The thing to fear is confirmation bias. The thing to ask for is a small labelled target set that’s used for nothing except stopping.
+
+**Source-free** is the strict version: you do all that *without the old pictures to hand*. The toy above works that way, because it only ever studies its own guesses. If the old, labelled pictures stay in the mix, they hold it steady, and you should leave the words “source-free” out.
 
 Your grandmother would’ve said: practise where you’re going to play, and don’t believe everything you think.
