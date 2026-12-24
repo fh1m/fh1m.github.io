@@ -19,7 +19,7 @@ try {
     for (const a of document.links) if (a.origin === location.origin) a.href = new URL(a.pathname + a.search + a.hash, site).href;
   }, SITE);
   const file = join(OUT, "cv", "fahim-faisal-cv.pdf");
-  await page.pdf({ path: file, format: "A4", printBackground: false, tagged: true, margin: { top: "14mm", bottom: "14mm", left: "15mm", right: "15mm" } });
+  await page.pdf({ path: file, format: "A4", printBackground: false, tagged: true, margin: { top: "13mm", bottom: "13mm", left: "15mm", right: "15mm" } });
   console.log(`cv-pdf: wrote ${file}`);
 } finally {
   await browser.close();
