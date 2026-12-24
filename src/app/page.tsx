@@ -23,7 +23,7 @@ const BEEN: [string, string, string, string, string, string][] = [
   ["BRACU Mongol-Tori", "Autonomy", "Dec 2024 to May 2025", "A rover arm that types on a real keyboard.", "/work/mongol-tori/", "mongol-tori"],
   ["AERD, then the LASSET lab", "Guidance and control", "Feb 2023 to Feb 2025", "Rockets: where it’s going, and how it comes down.", "/work/aerd/", "aerd"],
 ];
-const PICKS = ["green-at-depth", "e-bhapa", "179-identity-switches", "happy-little-trees"];
+const PICKS = ["green-at-depth", "e-bhapa", "179-identity-switches", "the-same-gate-in-different-water"];
 
 export const metadata = { alternates: { canonical: "/", types: { "application/rss+xml": "/feed.xml" } } };
 export default function Home() {
