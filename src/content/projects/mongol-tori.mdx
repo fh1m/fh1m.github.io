@@ -34,6 +34,26 @@ It’s the first row that I’d put on a wall. Everything’s working. The detec
   { ask: "You can’t take a rover to the desert to practise. So?", options: ["Practise on the day", "Build a pretend one"], took: 1, why: "I wrote a simulator first, so I could get it wrong indoors. Most of the mistakes don’t need sand.", cost: "It had perfect motors. So it never showed me the half-key problem. That took until 2026." },
 ]} />
 
+## The bouncer
+
+I had thought about refusing, once. The oldest arm code I can find is from the autumn of 2024, and it’s got a safety check. If a motor’s being asked for an angle it can’t do, it prints *“Movement aborted”* and stays where it is. Very grown-up.
+
+It has never printed it. It can’t. One line above the check, I squeeze the angle into the safe range. Then I ask whether it’s in the safe range.
+
+It’s a bouncer who lends you the right shoes, and then checks your shoes.
+
+I didn’t find that. A coding agent did, two years later, while it was tidying my old disks. Then it ran the arm’s own demonstration, the ten stops that were meant to show it off, with perfect motors.
+
+<Measured head={["I told it to go to", "It missed by", "Where it went"]} src="The 2024 sketch’s own sums, run again on 24 December 2026 with perfect motors. The arm’s 30 long, in the sketch’s own units." rows={[
+  ["30 out, 0 up", "0", "Exactly there. This is the arm held straight out, doing nothing", 0], ["25 out, 5 up", "7.4", "Past it, and below", 7.4], ["15 out, 15 up", "13.9", "Nowhere near. This was stop number one", 13.9], ["5 out, 5 down", "21.5", "The far corner of the table", 21.5], ["Its own foot", "no answer", "Refused, properly, by a different check that works"],
+]} />
+
+One out of ten. And every time it missed, it said *“Moved to”* and then the place I’d asked for.
+
+The reason’s lovely, though. There are always **two** ways to bend an arm to a point, elbow this side or elbow that side. The motor could bend 35 degrees one way and 140 the other. I’d picked the side with 35. So it tried 5,704 places in front of the arm that it ought to be able to reach, and landed on 6 % of them. Put a minus sign in front of the elbow and it’s 48 %.
+
+I’ve now lost to a minus sign [underwater](/notes/the-sign-flip-at-the-mavlink-boundary/), [in a corridor](/work/ekchokh/) and at a desk.
+
 <Broke items={[
   { title: "Two different meanings of F", saw: "Everything passes its own test. The finger lands between keys.", was: "One part says “F” and means <i>a box in a picture</i>. The next hears “F” and means <i>a place in inches</i>. They’re both right. Nobody’s job was to notice they weren’t talking about the same thing.", now: "So the question isn’t whether a part works. They all work. It’s whether this one means what that one thinks it means." },
 ]} />
