@@ -499,3 +499,15 @@ test.describe("on a tablet", () => {
   });
 });
 test("a card's reading time is set like its date", async ({ page }) => { await page.goto("/notes/"); expect(await page.locator(".folio-when").evaluateAll((a) => a.filter((e) => getComputedStyle(e).fontSize !== getComputedStyle(e.querySelector("time")!).fontSize).length)).toBe(0); });
+test.describe("a phone on its side", () => {
+  test.use({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+  test("the name, the machine and the choices share the first screen", async ({ page }) => {
+    await page.goto("/"); const box = async (s: string) => (await page.locator(s).first().boundingBox())!, view = await box(".stage-view"), name = await box(".name"), pick = await box(".deck-pick"), links = await box(".hero-words a");
+    expect(view.x).toBeGreaterThan(300); expect(view.y).toBeLessThan(80); expect(view.height).toBeGreaterThan(280); expect(name.y + name.height).toBeLessThan(260); expect(pick.y + pick.height).toBeLessThanOrEqual(392); expect(links.y + links.height).toBeLessThanOrEqual(pick.y + 2); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await page.goto("/work/arati/"); expect((await box(".stage-view")).x).toBeGreaterThan(300);
+    for (const [width, height] of [[667, 375], [932, 430]]) { await page.setViewportSize({ width, height }); await page.goto("/"); const n = await box(".name"), v = await box(".stage-view"), k = await box(".deck-pick"), l = await page.locator(".hero-words a").last().boundingBox(); expect(n.y, `${width}`).toBeGreaterThan(48); expect(v.x).toBeGreaterThan(width * .4); expect(k.y + k.height).toBeLessThanOrEqual(height + 2); expect(l!.y + l!.height).toBeLessThanOrEqual(k.y + 2); }
+  });
+  test("every place in the menu is in view", async ({ page }) => {
+    await page.goto("/notes/", { waitUntil: "networkidle" }); await page.getByRole("button", { name: /menu/i }).first().click(); const a = page.locator(".patch ul a"); await expect(a.first()).toBeVisible(); await page.waitForTimeout(700); expect(await a.count()).toBe(8); expect(await a.evaluateAll((l) => l.filter((e) => e.getBoundingClientRect().bottom > innerHeight).length)).toBe(0);
+  });
+});

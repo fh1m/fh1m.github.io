@@ -8,7 +8,7 @@ import Picto from "./Picto";
 const zero = { body: 0, eye: 0, brain: 0, muscle: 0 };
 const ramp = (v: number) => { const k = Math.max(0, Math.min(1, v)); return k * k * (3 - 2 * k); };
 /** Narrow or upright screens stack: words, then the machine, then its keys. */
-const stacked = () => matchMedia("(max-width: 56rem)").matches;
+const stacked = () => matchMedia("(max-width: 56rem), (max-width: 62rem) and (max-height: 32rem)").matches;
 /** On a stacked stage: the remote and the turntable centred as a pair, or the turntable alone, as large as the width allows. */
 const fit = (el: HTMLElement | null, pair: number, trim = 1) => { const w = el?.clientWidth || innerWidth, h = el?.clientHeight || innerHeight, size = Math.min(.8, w * .565 / h) * pair + Math.min(.86, w * .92 / h) * trim * (1 - pair); return { size, x: .5 + .325 * size * h / w * pair, y: .8 - .03 * (1 - pair) }; };
 /** Resolves once the still picture is on screen, or after a second: a phone shouldn't wait for the picture behind half a megabyte of 3D code. */

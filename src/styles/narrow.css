@@ -6,7 +6,8 @@
   :root { --air: clamp(4.5rem, 17vw, 8rem); --t-3xl: clamp(2.6rem, 12vw, 4.6rem); --t-2xl: clamp(1.9rem, 8vw, 3.2rem); --t-xl: clamp(1.4rem, 5.6vw, 2rem); --t-l: clamp(1.18rem, 4.7vw, 1.35rem); --t-m: 1.0625rem; --t-s: .9375rem; }
   html { scroll-padding-top: 4.5rem; }
   .go { gap: .4rem 1.6rem; } .go a { padding: .65rem 0; } .go a::after { bottom: .3rem; }
-
+}
+@media screen and (max-width: 56rem), screen and (max-width: 62rem) and (max-height: 32rem) { /* and the biggest phones on their side */
   .bench { display: flex; flex-direction: column; } .bench-flow { display: contents; } .bench-flow > * { margin-inline: var(--gut); pointer-events: auto; }
   .hero { order: 0; position: relative; z-index: 4; height: auto; min-height: 0; padding-top: 4.3rem; } .name { display: grid; font-size: 27vw; line-height: .84; margin-left: -.06em; font-stretch: 98%; } .name span:last-child { font-stretch: 109%; } .hero-words { width: auto; max-width: 34rem; margin-top: 1.3rem; gap: .5rem; } .hero-hint { display: none; }
   .bench-stick { order: 1; margin-top: -11svh; position: sticky; top: 0; z-index: 3; flex: none; height: 41svh; min-height: 15.5rem; background: var(--room); } .stage-view { inset: 0; }
@@ -14,15 +15,19 @@
   .deck { order: 2; top: max(41svh, 15.5rem); bottom: auto; z-index: 3; height: auto; padding: .2rem 0 .9rem; grid-template-columns: minmax(0, 1fr); gap: .8rem; border: 0; border-bottom: 1px solid var(--edge); }
   .deck-pick { order: -1; gap: .4rem; } .deck-pick > *, .deck-pick .deck-all { flex: 1 1 0; min-width: 0; width: auto; height: 3.2rem; padding: .45rem; } .deck-pick .picto { width: auto; height: 100%; margin-inline: auto; } .deck-now { grid-template-columns: minmax(0, 1fr); gap: .25rem; } .deck-note { display: none; } .deck-now:has(i) .deck-note { display: block; } .deck-now:has(i) .deck-what { display: none; } .deck-id { justify-content: space-between; }
   .ask, .job { order: 3; width: auto; min-height: 66svh; align-content: start; padding: 2.2rem 0 5rem; gap: 1.1rem; } .job:last-child { min-height: 58svh; padding: 2.2rem 0 4rem; } .job h2 { grid-template-columns: auto 1fr; align-items: center; gap: 1rem; } .job h2 .picto { width: clamp(3.6rem, 16vw, 7rem); } .job-this { max-width: none; }
-
+}
+@media screen and (max-width: 56rem) {
   .proof-list, .project-top, .tabs, .film-turn, .turn, .fixes a, .film-plate, .freeze, .turns, .wrongs a, .counted dl, .cv-row { grid-template-columns: minmax(0, 1fr); }
   .proof-pane { display: none; } .proof-inline { display: block; padding: .2rem 0 1.8rem; } .proof-list a { grid-template-columns: 3.4rem 1fr; gap: .3rem 1.1rem; } .proof-list li[data-on] a { padding-left: 0; } .proof-list .picto { align-self: start; margin-top: .2rem; }
   .shelf-in ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .person > .plate:nth-of-type(n), .person-words, .page-head h1, .page-head p, .tell h2, .tell-words, .tell-edge, .who2 > div, .who2 > div:last-child, .chapter-lead, .chapter .prose { grid-column: 1 / -1; } .chapter-shots { flex-direction: column; } .chapter-shots .shots { width: 100%; } .person > .plate:nth-of-type(n) { grid-row: auto; } .person h2 { font-size: 17.5vw; } .person > .plate:nth-of-type(1) { width: 82%; } .person > .plate:nth-of-type(2) { width: 62%; margin-left: auto; }
   .reads > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem 1rem; } .ma { grid-template-columns: minmax(0, 1fr); } .foot { grid-template-columns: minmax(0, 1fr); } .off-face { width: 58vw; } .foot > .off { grid-area: auto; justify-self: start; justify-items: start; } .foot-mail { font-size: 6.6vw; }
-
+}
+@media screen and (max-width: 56rem), screen and (max-width: 62rem) and (max-height: 32rem) { /* and the biggest phones on their side */
   .solo { display: flex; flex-direction: column; height: auto; min-height: 0; } .solo .project-title { order: 0; padding-top: 4.8rem; } .solo .stage-view { order: 1; position: relative; height: 37svh; min-height: 16rem; } .solo-deck { order: 2; position: relative; margin-inline: var(--gut); inset: auto; display: flex; flex-direction: column-reverse; align-items: stretch; gap: .4rem; padding: .6rem 0 1.4rem; } .solo-deck .lever { justify-content: space-between; } .solo .keys { inset: auto .5rem 6rem; height: 40svh; }
   .project-title h1 { font-size: min(19vw, 7rem, calc(136vw / var(--letters, 7))); line-height: .92; } .project-title h1[data-long] { font-size: clamp(2.3rem, 10.5vw, 4.6rem); } .project-top { padding: 5.5rem var(--gut) 2rem; } .project-top > .picto { justify-self: start; width: 46vw; max-width: 16rem; } .turn .go { grid-column: 1; } .tab-side { grid-area: auto; } .tab-says { min-height: 5.8em; } .film-turn .plate { width: min(var(--w), 100%); }
+}
+@media screen and (max-width: 56rem) {
   .how ol { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; } .how ol::before, .how ol::after { left: .32rem; right: auto; top: 0; bottom: 0; width: .3rem; height: auto; transform-origin: 50% 0; animation-name: down-page; } .how li { padding: 0 0 0 2.1rem; }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow-wrap: anywhere; margin-top: 1.5rem; } .figures { grid-template-columns: 1fr 1fr; } .turns svg { grid-column: 1; grid-row: auto; } .tell-edge { margin-top: 1rem; } .next { grid-template-columns: minmax(0, 1fr); } .next > .next-window { grid-column: 1; grid-row: auto; margin-top: 1rem; }
   .x-body:has(.x-pan) { overflow-x: auto; } .x-pan { min-width: 38rem; }
@@ -31,7 +36,7 @@
 @keyframes down-page { from { transform: scaleY(0); } }
 @keyframes cue { 50% { transform: translateY(-2.15rem); } }
 /* Lying on its side: no room to keep the machine on screen, so it scrolls away like anything else. */
-@media screen and (max-width: 56rem) and (max-height: 32rem) { .bench-stick, .deck { position: relative; top: auto; margin-top: 0; } .bench-stick, .solo .stage-view { height: 92svh; } .name { font-size: 13.6vw; display: flex; } .name span:last-child { font-stretch: 104%; } }
+@media screen and (max-width: 62rem) and (max-height: 32rem) { .bench-stick, .deck { position: relative; top: auto; margin-top: 0; } .bench-stick, .solo .stage-view { height: 92svh; } .name { font-size: 13.6vw; display: flex; } .name span:last-child { font-stretch: 104%; } }
 /* Lettering in a drawing shrinks with the drawing. On a phone the drawing is made wider instead, inside the strip that slides sideways, so its smallest words come out at about 12 px. */
 @media (max-width: 40rem) {
   .diagram-region > svg { min-width: min(var(--diagram-width, 50rem), 50rem); }
@@ -50,3 +55,11 @@
 @media (max-width: 40rem) { .data-region--wide table { min-width: 0; font-size: .875rem; } .data-region--wide :is(td, th) { padding-inline: .25rem; } .data-region--wide :is(td, th):first-child { padding-left: 0; white-space: normal !important; } .data-region--wide :is(td, th):last-child { padding-right: 0; } }
 /* A tablet has room for two things side by side. */
 @media (min-width: 40.01rem) and (max-width: 56rem) { .who2 > div, .who2 > div:last-child { grid-column: span 6; } .chair-tabs { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding: 0; } .how li > * { max-width: 38rem; } }
+/* A phone on its side: the words on the left, the machine on the right, the choices along the bottom. */
+@media screen and (min-width: 36rem) and (max-width: 62rem) and (max-height: 32rem) and (orientation: landscape) {
+  .bench, .solo { display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); align-items: stretch; } .bench > *, .bench-flow > *, .solo > * { grid-column: 1 / -1; }
+  .bench .hero, .solo .project-title { grid-column: 1; grid-row: 1; height: calc(100svh - 4.4rem); padding-top: 3.9rem; margin-right: 0; } .bench .bench-stick, .solo .stage-view { grid-column: 2; grid-row: 1; position: relative; top: auto; margin: 0; height: calc(100svh - 4.4rem); min-height: 0; } .bench .deck, .solo .solo-deck { grid-row: 2; position: relative; top: auto; }
+  .bench .name { display: grid; font-size: min(9.6vw, 18svh); } .bench .hero-words { margin-top: .5rem; gap: .2rem; } .bench .hero-line { font-size: var(--t-s); }
+  .solo .project-title h1 { font-size: min(9vw, 21svh); }
+  .bench .hero .go { gap: .2rem 1.1rem; } .bench .hero .go a { font-size: var(--t-s); white-space: nowrap; }
+}
