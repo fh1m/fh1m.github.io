@@ -19,3 +19,5 @@
 }
 @media (max-width: 56rem) { :root { --fit: 64svh; } .film-plate, .tabs { grid-template-columns: minmax(0, 1fr); } .pair-stage { width: auto; } }
 @media (min-width: 56.01rem) { .bench-split .bench-controls .btns { grid-template-columns: repeat(auto-fit, minmax(6.8rem, 1fr)); } .bench-split .bench-controls .btns button { min-height: 2.5rem; } .bench-split .bench-controls { font-size: var(--t-s); } }
+/* On a short laptop screen the robot moves up into the empty dark above it, so its base stays in view. */
+@media (min-width: 56.01rem) and (max-height: 47rem) { .pair-stage { margin-top: -16%; } }
