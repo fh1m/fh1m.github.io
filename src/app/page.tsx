@@ -10,9 +10,8 @@ import Picto from "@/components/Picto";
 import Explore from "@/components/note/Explore";
 import Cable from "@/components/Cable";
 import Chair from "@/components/Chair";
-import Spot from "@/components/Spot";
 import Heartbeat from "@/components/Heartbeat";
-import { proof } from "@/data/home";
+import { proof, troubles } from "@/data/home";
 import { person } from "@/data/facts";
 import { noteBySlug } from "@/lib/notes";
 
@@ -84,9 +83,10 @@ export default function Home() {
 
       <Heartbeat />
 
-      <section className="home-spot" id="spot" aria-labelledby="spot-h">
-        <h2 id="spot-h">Five lines of mine.<br /> One word in each is wrong.</h2>
-        <Spot />
+      <section className="troubles" id="troubles" aria-labelledby="troubles-h">
+        <h2 id="troubles-h">Is yours doing one of these?</h2>
+        <ul>{troubles.map((t) => <li key={t.says}><Picto name={t.picto} live /><h3>“{t.says}”</h3><div><p>{t.start}</p><p className="go"><a href={t.href}>{t.link}</a></p></div></li>)}</ul>
+        <p className="troubles-end">Doing something else? Even better. <a href={`mailto:${person.email}?subject=${encodeURIComponent("My robot is doing something odd")}`}>Tell me what it’s doing</a>, and what you’ve already tried.</p>
       </section>
 
       <Cable run="back" />
