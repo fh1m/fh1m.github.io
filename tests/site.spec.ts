@@ -559,3 +559,9 @@ test.describe("turning the phone", () => {
     await page.goto("/work/meghdhut/"); await page.locator(".x").first().scrollIntoViewIfNeeded(); const cv = page.locator(".x canvas").first(); await expect(cv).toBeVisible(); await page.setViewportSize({ width: 844, height: 390 }); await expect.poll(async () => (await cv.boundingBox())!.width).toBeGreaterThan(480); await expect(page.locator(".x canvas")).toHaveCount(1); await page.getByRole("button", { name: "Fly for a minute" }).click(); await expect(page.locator(".x .readout").first()).toContainText("Off it goes");
   });
 });
+test("search answers what a recruiter types, forgives a slip, and reads Bangla", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" }); await page.keyboard.press("/"); const f = page.locator(".patch-find"), first = page.locator(".patch-hits a b").first(); await expect(f).toBeVisible();
+  for (const [q, want] of [["email", "Email me"], ["hire", "Email me"], ["linkedin", "LinkedIn"], ["resume", "Résumé"], ["publications", "Résumé"], ["esp32", "Hengla"], ["kalman", "Arati"], ["আরতি", "Arati"], ["mother", "Story"]]) { await f.fill(q); await expect(first, q).toContainText(want); }
+  await f.fill("kalmn"); await expect(page.locator(".patch-none")).toContainText("I looked for “kalman”"); await expect(first).toContainText("Arati"); await f.fill("xyzzy"); await expect(page.locator(".patch-none a")).toHaveAttribute("href", /^mailto:/);
+});
+test("each project says what it was built with", async ({ page }) => { await page.goto("/work/hengla/"); await expect(page.locator(".facts")).toContainText("Built withC, C++, ESP32"); });

@@ -45,7 +45,7 @@ export default function ExploreMount({ id, bench, fallback }: { id?: string; ben
   }, [id, bench]);
   return (
     <div className="x-body" ref={ref} data-state={state}>
-      {state === "error" ? <p className="x-wait">This one didn’t load. The words around it say the same thing.</p> : <><noscript><p className="x-wait">{fallback}</p></noscript><span className="x-load" aria-hidden="true" /></>}
+      {state === "error" ? <p className="x-wait">This one didn’t load. The words around it say the same thing.</p> : <><noscript><p className="x-wait">{fallback}</p><style>{".x-load{display:none}"}</style></noscript><span className="x-load" aria-hidden="true" /></>}
     </div>
   );
 }

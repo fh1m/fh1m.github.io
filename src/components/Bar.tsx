@@ -6,8 +6,18 @@ import type { Found } from "@/app/find.json/route";
 const JACKS = [["/work/", "Work", "33 things, most of them moving"], ["/thinking/", "How I think", "Six faults for you to solve"], ["/story/", "Story", "From toy cars to now"], ["/notes/", "Notes", "What broke, at length"], ["/lessons/", "What I got wrong", "With the commits"], ["/now/", "Now", "This week’s problem"], ["/cv/", "Résumé", "Two pages, printable"]] as const;
 /** Always in sight on a wide screen. The rest are one press away, in the menu. */
 const PLACES = ["/work/", "/thinking/", "/story/", "/notes/", "/cv/"];
-/** Every word has to be there. A word in the title counts most, then in the line under it. */
-const seek = (all: Found[], q: string) => { const ws = q.toLowerCase().split(/\s+/).filter(Boolean); if (!ws.length) return []; return all.map((f) => { const t = f.t.toLowerCase(), l = f.s.toLowerCase(); let n = 0; for (const w of ws) { const v = t.startsWith(w) ? 9 : t.includes(w) ? 6 : l.includes(w) ? 3 : f.w.includes(w) ? 1 : 0; if (!v) return { f, n: 0 }; n += v; } return { f, n: n + (f.k === "Page" ? 5 : f.k === "Project" ? 4 : 0) }; }).filter((x) => x.n).sort((a, b) => b.n - a.n).slice(0, 8).map((x) => x.f); };
+/** Every word has to be there, at the start of one. A word in the title counts most, then the words a page is known for, then the line under it. */
+const norm = (s: string) => ` ${s.toLowerCase().normalize("NFC").replace(/[^\p{L}\p{M}\p{N}.+#-]+/gu, " ")}`, SMALL = new Set("a an the of to in on for is are was i me my you your who what how do does did and or with".split(" "));
+const rank = (all: Found[], ws: string[]) => all.map((f) => { let n = 0, best = 0; for (const w of ws) { const has = (s?: string) => !!s && norm(s).includes(` ${w}`), v = has(f.t) ? 9 : has(f.g) ? 7 : has(f.s) ? 3 : has(f.w) ? 1 : 0; if (!v) return { f, n: 0 }; n += v; best = Math.max(best, v); } return { f, n: n + (best > 3 ? { Contact: 6, Page: 4, Project: 3 }[f.k] ?? 0 : f.k === "Project" ? 1 : 0) }; }).filter((x) => x.n).sort((a, b) => b.n - a.n).slice(0, 8).map((x) => x.f);
+/** How many slips of the finger apart two words are, giving up after two. Swapping two neighbours is one slip. */
+const slips = (a: string, b: string) => { if (Math.abs(a.length - b.length) > 2) return 9; let p2: number[] = [], p = [...b, 0].map((_, i) => i); for (let i = 1; i <= a.length; i++) { const r = [i]; for (let j = 1; j <= b.length; j++) { r[j] = Math.min(p[j] + 1, r[j - 1] + 1, p[j - 1] + +(a[i - 1] !== b[j - 1])); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) r[j] = Math.min(r[j], p2[j - 2] + 1); } p2 = p; p = r; } return p[b.length]; };
+let known: string[] | undefined;
+const seek = (all: Found[], q: string): { hits: Found[]; meant?: string } => {
+  const typed = norm(q).trim().split(/\s+/).filter(Boolean), ws = typed.filter((w) => !SMALL.has(w)); if (!ws.length) return { hits: typed.length ? rank(all, ["about"]) : [] }; const hits = rank(all, ws); if (hits.length) return { hits };
+  known ??= [...new Set(all.flatMap((f) => norm(`${f.t} ${f.g ?? ""} ${f.s} ${f.w}`).trim().split(/\s+/)))].filter((w) => w.length > 3);
+  const fixed = ws.map((w) => { if (w.length < 4 || rank(all, [w]).length) return w; let best = w, d = w.length > 6 ? 2.5 : 1.5; for (const k of known!) { const s = slips(w, k) + (k[0] === w[0] ? 0 : .4); if (s < d) { d = s; best = k; } } return best; });
+  return fixed.join() === ws.join() ? { hits: [] } : { hits: rank(all, fixed), meant: fixed.join(" ") };
+};
 type P = { x: number; y: number; px: number; py: number };
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /**
@@ -16,7 +26,7 @@ const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
  * The panel is a native popover, so Escape, focus return and working without JavaScript come from the browser.
  */
 export default function Bar({ email }: { email: string }) {
-  const path = usePathname() ?? "/", [joints, setJoints] = useState<{ id: string; name: string; at: number }[]>([]), panel = useRef<HTMLDivElement>(null), rope = useRef<SVGPathElement>(null), plug = useRef<SVGGElement>(null), box = useRef<HTMLInputElement>(null), [q, setQ] = useState(""), [all, setAll] = useState<Found[] | null>(null), hits = all && q.trim() ? seek(all, q) : null;
+  const path = usePathname() ?? "/", [joints, setJoints] = useState<{ id: string; name: string; at: number }[]>([]), panel = useRef<HTMLDivElement>(null), rope = useRef<SVGPathElement>(null), plug = useRef<SVGGElement>(null), box = useRef<HTMLInputElement>(null), [q, setQ] = useState(""), [all, setAll] = useState<Found[] | null>(null), found = all && q.trim() ? seek(all, q) : null, hits = found?.hits;
   useEffect(() => {
     const look = () => { const room = document.documentElement.scrollHeight - innerHeight; if (room < innerHeight) return setJoints([]); let last = -1;
       setJoints([...document.querySelectorAll<HTMLElement>("main h2")].flatMap((h) => { const name = h.textContent?.trim() ?? "", at = Math.min(1, Math.max(0, (h.getBoundingClientRect().top + scrollY - 90) / room)); if (!name || !h.offsetHeight || at - last < .035) return []; last = at; if (!h.id) h.id = name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 48); return [{ id: h.id, name, at }]; })); };
@@ -56,7 +66,7 @@ export default function Bar({ email }: { email: string }) {
       </nav>
       <div className="patch" id="patch" popover="auto" ref={panel} aria-label="Where to?">
         <div className="patch-top"><p className="patch-ask">Where to? <span>Plug it in, or type.</span></p><input ref={box} className="patch-find" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Try camera, ESP32 or water" aria-label="Search every page" autoComplete="off" spellCheck={false} enterKeyHint="go" /></div>
-        {hits ? <ul className="patch-hits" key="hits">{hits.map((f) => <li key={f.h}><a href={f.h}><i className="jack" aria-hidden="true" /><b>{f.t}</b><span>{f.k}. {f.s}</span></a></li>)}{!hits.length && <li className="patch-none">Nothing with that in it. Try a shorter word.</li>}</ul> : <ul key="all">{JACKS.map(([h, name, line]) => <li key={h}><a href={h} aria-current={path.startsWith(h) ? "page" : undefined}><i className="jack" aria-hidden="true" /><b>{name}</b><span>{line}</span></a></li>)}<li><a href={`mailto:${email}`}><i className="jack" aria-hidden="true" /><b>Email me</b><span>{email}</span></a></li></ul>}
+        {hits ? <ul className="patch-hits" key="hits">{found?.meant && hits.length > 0 && <li className="patch-none">Nothing says “{q.trim()}”. I looked for “{found.meant}”.</li>}{hits.map((f) => <li key={f.h}><a href={f.h}><i className="jack" aria-hidden="true" /><b>{f.t}</b><span>{f.k}. {f.s}</span></a></li>)}{!hits.length && <li className="patch-none">Nothing with that in it. Try a shorter word, or <a href={`mailto:${email}`}>ask me</a>.</li>}</ul> : <ul key="all">{JACKS.map(([h, name, line]) => <li key={h}><a href={h} aria-current={path.startsWith(h) ? "page" : undefined}><i className="jack" aria-hidden="true" /><b>{name}</b><span>{line}</span></a></li>)}<li><a href={`mailto:${email}`}><i className="jack" aria-hidden="true" /><b>Email me</b><span>{email}</span></a></li></ul>}
         <button type="button" className="key patch-out" popoverTarget="patch" popoverTargetAction="hide">Close</button>
         <svg className="rope" aria-hidden="true"><path ref={rope} /></svg>
         <svg aria-hidden="true"><g ref={plug}><rect x="-46" y="-11" width="34" height="22" rx="6" /><rect className="tip" x="-13" y="-5" width="24" height="10" rx="3" /></g></svg>

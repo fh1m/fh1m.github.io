@@ -115,3 +115,4 @@
 .facts .commits { display: block; font-size: var(--t-s); } .shelf-in .shelf-all b { font-size: var(--t-m); }
 .diagram-fold { position: relative; } .diagram-fold > svg + svg, .fold-only { display: none; }
 .onpaper { display: none; } @media print { .links .onpaper { display: inline; } }
+.facts .whole { white-space: nowrap; }
