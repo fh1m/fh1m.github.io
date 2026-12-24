@@ -109,3 +109,6 @@ Demos: `helm` follows `arati_batighor/seat.py`, `burn` follows `kutum/README.md`
 
 ## Phones
 The page comes before the picture. The 3D draws thirty times a second unless a finger has the remote, the letters lean only for a finger, and pictograms wait until the scroll has stopped.
+
+## Wide windows
+His own window is about 2,365 px wide, a laptop zoomed out to 80 %. Rules for that live at the end of `fit.css` (from 104rem). Look there too, not only at 1440: that is where space collects on one side.

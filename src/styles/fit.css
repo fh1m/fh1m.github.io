@@ -19,3 +19,11 @@
 @media (min-width: 56.01rem) { .bench-split .bench-controls .btns { grid-template-columns: repeat(auto-fit, minmax(6.8rem, 1fr)); } .bench-split .bench-controls .btns button { min-height: 2.5rem; } .bench-split .bench-controls { font-size: var(--t-s); } }
 /* On a short laptop screen the robot moves up into the empty dark above it, so its base stays in view. */
 @media (min-width: 56.01rem) and (max-height: 47rem) { .pair-stage { align-self: start; margin-top: 0; } [data-tone="arati"] .pair-stage { margin-top: -11%; } }
+/* A wide window: big monitors, and laptops zoomed out. The space goes to the thing itself, or is shared out on both sides of it, and never collects on one side. */
+@media (min-width: 104rem) {
+  .pair { grid-template-columns: minmax(0, 1fr) minmax(20rem, 30rem); } .pair-stage { justify-self: center; margin-left: 0; max-width: 92rem; } .same-say { min-height: 2.2em; }
+  .freeze { grid-template-columns: minmax(0, 1fr) 640px minmax(0, 1fr); align-items: center; } .freeze h2 { grid-column: 1; align-self: center; } .turns { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (min-width: 104rem) and (min-height: 58rem) { .pair-stage { width: min(100%, calc(80svh * 1.5)); } }
+/* Zoomed out, a picture is drawn smaller than its own pixels, so a row may fill the page after all. */
+@media (max-resolution: .99dppx) { .row:not([data-beside]) { max-width: none; } }
