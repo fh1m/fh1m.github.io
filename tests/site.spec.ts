@@ -683,3 +683,14 @@ test("the four newest projects have something that answers back", async ({ page 
   const e = await open("ekchokh", "As I wrote it"); await e.press("Forwards"); await expect(e.say).toContainText("going the other way"); await e.press("Fixed"); await e.press("Forwards"); await expect(e.say).toContainText("Right direction");
   const n = await open("northless", "nine satellites"); await n.x.locator("input").fill("100"); await expect(n.say).toContainText("60 seconds without them"); await n.press("Count your steps"); await expect(n.say).toContainText("counting its own steps");
 });
+
+test("you be the detector: a gate can be found, missed, and found by keyboard", async ({ page }) => {
+  await page.goto("/notes/the-same-gate-in-different-water/");
+  const pic = page.locator(".gate-pic"), say = page.locator(".gate-play .readout"), go = page.locator(".gate-play button");
+  await pic.scrollIntoViewIfNeeded(); await expect(say).toContainText("There’s a gate in here");
+  const b = (await pic.boundingBox())!;
+  await pic.click({ position: { x: b.width * .47, y: b.height * .6 } }); await expect(say).toContainText("That’s it."); await expect(say).toContainText("51 shades");
+  await go.click(); await pic.click({ position: { x: 6, y: 6 } }); await expect(say).toContainText("Not there");
+  await go.click(); await go.click(); await expect(say).toContainText("It’s in the box");                 // “I can’t see one”
+  await go.click(); await pic.focus(); await page.keyboard.press("ArrowDown"); await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter"); await expect(pic).not.toHaveAttribute("data-done", "");
+});

@@ -260,3 +260,4 @@ On 20 November 2026, `arati-docs/frame-budget.svg` was removed from the publishe
 | `media/boards/**`, `src/benches/boards.json` | KiCad's own renders and checker results for Fahim's two boards (fh1m/small-boards), 24 December 2026 |
 | `media/radio-lab/station.webp`, `src/benches/station.json` | Fahim's recording at 100.0 MHz, 6 September 2026, as a spectrum. No programme audio is included |
 | `media/northless/station.webp` | Northless's own screen with its pretend pod. Map: OpenStreetMap contributors |
+| `media/gates/1.webp` to `6.webp` | BRACU Duburi team, pool footage and gate boxes from 2023 to 2026, used with credit. Number 3 is cropped to remove its black bars |
