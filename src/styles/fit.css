@@ -30,4 +30,4 @@
 /* Zoomed out, a picture is drawn smaller than its own pixels, so a row may fill the page after all. */
 @media (max-resolution: .99dppx) { .row:not([data-beside]) { max-width: none; } }
 /* A tall picture and a few words: the words stand level with the middle of it, not in a corner. */
-@media (min-width: 56.01rem) { .tabs, .project-wipe, .row[data-beside], .chapter[data-way="beside"] { align-items: center; } }
+@media (min-width: 56.01rem) { .tabs, .project-wipe, .row[data-beside] { align-items: center; } }
