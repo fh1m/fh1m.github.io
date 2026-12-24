@@ -34,6 +34,8 @@ A workbench in a dark room. A remote control, a cable, a turntable, and the mach
 
 **Add a pictogram.** `src/components/Picto.tsx`: 120 units square, solid shapes. `b` is the body, `k` cuts a hole, `y` is the one part that moves. Give it an `m-` class in `styles/picto.css`.
 
+**Give a note a cover.** A photograph if there is one (`hero`, or `FACE` in `NoteCard.tsx`). If there isn’t, draw it in `NoteArt.tsx` from the numbers the note itself states: 640 by 400, big shapes, five words at most, and nothing written on a part that’s only a picture. Never fall back to the eye; `tests/notes-art.spec.ts` checks.
+
 **Add a picture.** `<Media src alt caption max />`. It reads the file's real size and will not exceed it. Credit it in `public/media/CREDITS.md`.
 
 **Add a project.** `src/data/elements.ts` and `project-context.ts`. If its slug is on the bench it opens with the machine, otherwise with its pictogram. Work, the shelf order and the next link follow from the data.
