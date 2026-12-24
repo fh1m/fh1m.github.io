@@ -23,7 +23,7 @@ export function farStage(el: HTMLElement, first: Name, ev: StageEvents, early: (
     const pick = (m: Hand) => { const { w, h } = box(); return (["button", "stick", "dial", "table"] as const).find((n) => { const z = zones[n]; return z && Math.hypot((m.u - z[0]) * w / h, m.v - z[1]) < z[2]; }) ?? null; };
     const ro = new ResizeObserver(() => say({ t: "size", ...box() })), io = new IntersectionObserver(([e]) => say({ t: "seen", yes: e.isIntersecting })), touch = () => say({ t: "touched" });
     // The worker only reports the stick when it moves, but the letters that lean with it need a call on every frame until they have caught up.
-    let x = 0, y = 0, left = 0, raf = 0; const lean = () => { ev.drive?.(x, y); raf = --left > 0 ? requestAnimationFrame(lean) : 0; };
+    const coarse = matchMedia("(pointer: coarse)").matches; let x = 0, y = 0, left = 0, raf = 0; const lean = () => { ev.drive?.(x, y); raf = --left > 0 ? requestAnimationFrame(lean) : 0; };
     const drop = () => { if (!held) return; held = null; cvs.style.cursor = ""; say({ t: "up" }); };
     const end = () => { if (over) return; over = true; clearTimeout(late); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); removeEventListener("pointerdown", touch); work.terminate(); cvs.remove(); };
     const fail = (why: unknown) => { if (over) return; end(); if (up) ev.slow?.(); else no(why); }, late = setTimeout(() => fail("no answer"), 20_000); // a worker that never speaks has not loaded; a slow one says it is alive and gets all the time it needs
@@ -37,7 +37,7 @@ export function farStage(el: HTMLElement, first: Name, ev: StageEvents, early: (
     work.onerror = (e) => fail(e.message);
     work.onmessage = ({ data: m }: MessageEvent<FromWorker>) => {
       if (over) return;
-      if (m.t === "alive") clearTimeout(late); else if (m.t === "zones") zones = m.z; else if (m.t === "drive") { x = m.x; y = m.y; left = 70; if (!raf) raf = requestAnimationFrame(lean); } else if (m.t === "change") ev.change?.(m.name); else if (m.t === "said") ev.said?.(m.s); else if (m.t === "pressed") ev.pressed?.(); else if (m.t === "touched") ev.touched?.();
+      if (m.t === "alive") clearTimeout(late); else if (m.t === "zones") zones = m.z; else if (m.t === "drive") { if (coarse && !held && !left) return; /* on a phone the letters lean for a hand, not for the idle sway */ x = m.x; y = m.y; if (held || !coarse) left = 70; if (!raf) raf = requestAnimationFrame(lean); } else if (m.t === "change") ev.change?.(m.name); else if (m.t === "said") ev.said?.(m.s); else if (m.t === "pressed") ev.pressed?.(); else if (m.t === "touched") ev.touched?.();
       else if (m.t === "dial") ev.dial?.(m.d); else if (m.t === "slow") ev.slow?.(); else if (m.t === "fail") fail(m.why); else if (m.t === "ready") { up = true; ev.ready?.(); ok(stage); }
     };
     const canvas = cvs.transferControlToOffscreen(); say({ t: "start", canvas, ...box(), dpr: devicePixelRatio || 1, first, solo: !!ev.dial }, [canvas]); ro.observe(el); io.observe(el); early(stage);

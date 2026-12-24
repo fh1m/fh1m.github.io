@@ -1,5 +1,6 @@
 import Moments from "@/components/Moments";
 import { built } from "@/data/built";
+import { parts } from "@/data/parts";
 import { share } from "@/lib/share";
 import Tabs from "@/components/Tabs";
 import Pair from "@/components/Pair";
@@ -64,15 +65,16 @@ export default async function Project({ params }: { params: Promise<{ slug: stri
       {slug === "duburi" && <Pair robots={duburiPair} title="Turn them round. Take them apart." lead="These are the team’s own drawings, down to the bolts. You can’t break these two." credit="CAD: BRACU Duburi. The hulls are the team’s mechanical work. I made these pictures from it, and the drawings stay with them." />}
       <section className="tell"><h2>{ctx.problem.split(". ")[0].replace(/\.$/, "")}.</h2><div className="tell-words">{ctx.problem.includes(". ") && <p>{ctx.problem.split(". ").slice(1).join(". ")}</p>}<p>{ctx.approach}</p></div><div className="tell-edge"><h3>To be fair</h3><p>{ctx.boundary}</p></div></section>
       {play.map(([id, t, hint]) => <section key={id} className="project-play" aria-label={t}><Explore bench={id} title={t} hint={hint} /></section>)}
-      {w.wipe && <section className="project-wipe" aria-labelledby="wipe-h"><h2 id="wipe-h">{w.wipe.title}</h2><Wipe a={{ src: w.wipe.a[0], alt: w.wipe.a[1], caption: w.wipe.a[2] }} b={{ src: w.wipe.b[0], alt: w.wipe.b[1], caption: w.wipe.b[2] }} w={w.wipe.w} h={w.wipe.h} label="Wipe between the two pictures" /></section>}
+      {w.wipe && <section className="project-wipe" aria-labelledby="wipe-h"><Wipe a={{ src: w.wipe.a[0], alt: w.wipe.a[1] }} b={{ src: w.wipe.b[0], alt: w.wipe.b[1] }} w={w.wipe.w} h={w.wipe.h} label="Wipe between the two pictures" /><div><h2 id="wipe-h">{w.wipe.title}</h2><p>Slide the handle.</p><dl><div><dt>Left</dt><dd>{w.wipe.a[2]}</dd></div><div><dt>Right</dt><dd>{w.wipe.b[2]}</dd></div></dl></div></section>}
       {w.how && <section className="how" aria-labelledby="how-h"><h2 id="how-h">{slug === "meghdhut" ? "What it has to do" : "How it works"}</h2><ol style={{ "--n": w.how.length } as React.CSSProperties}>{w.how.map(([t, x], k) => <li key={t} style={{ "--k": k } as React.CSSProperties}><b>{t}</b><p>{x}</p></li>)}</ol></section>}
+      {parts[slug] && <section className="parts" aria-labelledby="parts-h"><h2 id="parts-h">What’s in it</h2><dl>{parts[slug].map(([n, what]) => <div key={n}><dt>{n}</dt><dd>{what}</dd></div>)}</dl></section>}
       {slug === "arati" && <><Who /><NameOf /><Chain /><Freeze /><Turns /></>}
       {FILMS[slug] ? <div className="film-turn"><ArchiveFilm {...FILMS[slug]} />{turn}</div> : turn}
       {w.fixes && <section className="fixes" aria-labelledby="fixes-h"><h2 id="fixes-h">Look closer</h2><ul>{w.fixes.map(([t, x, h]) => <li key={t}><a href={h}><b>{t}</b><span>{x}</span></a></li>)}</ul></section>}
       {w.tabs && <Tabs {...w.tabs} start={Math.max(0, w.tabs.items.findIndex((t) => t.src !== top))} size={w.tabs.items.map((t) => mediaSize(t.src)!)} />}
       {p.figures && p.figures.length > 0 && <dl className="figures">{p.figures.map(([n, l]) => <div key={l}><dt><Roll>{n}</Roll></dt><dd>{l.replace(" · ", ", ")}</dd></div>)}</dl>}
-      {shots.length > 0 && <section className="project-shots" aria-label="Pictures"><Shots items={shots} tall={shots.length < 3 ? 26 : 17} /></section>}
-      {Long && <section className="deep" aria-labelledby="long-h"><header><h2 id="long-h">The long version</h2><p>How it works, what I’d argue for, what was measured, and what went wrong.</p></header><Gauge minutes={long.minutes} /><div className="deep-words"><Long /></div></section>}
+      {shots.length > 0 && <section className="project-shots" aria-label="Pictures">{shots.length > 1 ? <Shots items={shots} /> : <Media {...shots[0]} />}</section>}
+      {Long && <section className="deep" aria-labelledby="long-h"><header><h2 id="long-h">The long version</h2></header><Gauge minutes={long.minutes} /><div className="deep-words"><Long /></div></section>}
       {p.notes.length > 0 && <section className="more"><h2>Read on</h2>{notes.length > 0 && <ul className="more-notes folio-row" data-n={notes.length}>{notes.map((n) => <li key={n.slug}><NoteCard n={n} /></li>)}</ul>}{others.length > 0 && <p className="go">{others.map((n) => <a key={n.href} href={href(n.href)}>{cap(n.label)}</a>)}</p>}</section>}
       <a className="next" href={next.href} data-carry><span>Next on the shelf</span><b>{next.title}</b><span className="next-line">{next.line}</span><span className="card next-window" aria-hidden="true"><Window c={{ ...next, img2: undefined }} /></span></a>
     </article>

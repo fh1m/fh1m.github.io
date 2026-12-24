@@ -1,5 +1,25 @@
 import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
 
+## The box you’re not allowed to open
+
+If you want a robot to know how far away things are, you buy a camera with two eyes. There’s the ZED and there’s the RealSense, and they’re very good. You plug one in and distances come out.
+
+Then one day the distance is wrong. You’d like to know why, and that’s where the plastic starts. The answer’s in a chip, in somebody else’s firmware, and nobody ever needed it to work through a window and a metre of pool.
+
+Durbin is the same job, done in the open. Two eyes and a sense of balance on one clock, with the firmware, the driver and the measurements all where you can read them. MIT licence. It isn’t finished, and here’s exactly how unfinished:
+
+| What the job needs | ZED or RealSense | Durbin today |
+| --- | --- | --- |
+| Both shutters open together | Yes, inside the box | Yes. 0 to 1 µs apart, and each shutter reports in |
+| Knowing which picture is which moment | A number they give you | Worked out from two clocks, to half a microsecond |
+| A sense of balance on the same clock | Yes | Yes |
+| Lined up at the factory | Yes | **Not yet** |
+| Distances | Yes, that’s what you paid for | **Not yet** |
+| Water | You’re on your own | The plan is to model the bend in the light. **Not yet** |
+| When it’s wrong, can you find out why? | Up to the plastic | All the way down |
+
+That’s three rows from being useful. They’re the hard three. But they all stand on the first one, so I did the first one until it was boring. [The whole plan, with every source](https://github.com/fh1m/durbin/blob/main/docs/plan.md).
+
 ## One millisecond is a wall in the wrong place
 
 Two eyes tell you how far away something is because they see it from slightly different places. The nearer it is, the further apart the two pictures are. That’s all stereo is.
@@ -54,6 +74,15 @@ So I stopped giving orders and started following. The camera’s frame is really
   { title: "My own check that starved the computer", saw: "A three-minute test, with the machine kept busy on purpose. It died without printing anything.", was: "The test was keeping every picture it checked, about 30 MB a second, until the memory ran out.", now: "It keeps the times and lets go of the pictures. You’d think I’d have learned about letting go by now." },
   { title: "The bridge chip nobody documents", saw: "Two settings in the manual that gave no pictures at all.", was: "The camera has a small USB chip in front of the sensor, with its own firmware. I read all 512 KiB of it out of both cameras, only ever reading, and worked out what it runs on: an old Intel design called the MCS-251. The two copies differ in four bytes.", now: "It tells me how to read the sensor’s own frame counter, which is a third witness. I’ve never written to it. I only have two cameras." },
 ]} />
+
+## What would make it real
+
+Every step in the plan ends with something that can fail. They’re written down already, so I can’t move them later.
+
+- **Lined up.** A board at half a metre, one, two and three, checked against a tape measure.
+- **In water.** The tiles on the floor of a pool are all the same size. If Durbin disagrees with the tiles, Durbin’s wrong.
+- **Distances you’d steer by.** Every distance comes with how sure it is. If it can’t see enough to say, it says that instead.
+- **On a robot.** Its idea of how it’s moving goes into Arati as one more opinion. It doesn’t get to be in charge.
 
 ## What I don’t know yet
 

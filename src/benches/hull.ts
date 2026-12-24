@@ -24,7 +24,7 @@ export function mount(el: HTMLElement, bus: EventTarget) {
   const paint = new Paint(), pivot = new THREE.Group(); scene.add(pivot); let hull: Awaited<ReturnType<typeof arati>> | null = null, open = 0, yaw = .5, t = 0, last = 0, raf = 0, seen = false, held = false, px = 0;
   const draw = () => {
     if (!hull) return; for (const p of hull.parts) p.g.position.set(p.to[0] * open, p.to[1] * open, p.to[2] * open);
-    pivot.rotation.y = yaw; const d = 9.4 + open * 2.6; cam.position.set(0, 1.3 + d * .34, d * .94); cam.lookAt(0, 1.25 + open * .35, 0); r.render(scene, cam);
+    pivot.rotation.y = yaw; const d = (5 + open * 5.2) * Math.max(1, 1.9 / cam.aspect); cam.position.set(0, 1.3 + d * .34, d * .94); cam.lookAt(0, 1.2 + open * .5, 0); r.render(scene, cam);
   };
   const size = () => { r.setSize(holder.clientWidth, holder.clientHeight, false); r.domElement.style.cssText = "width:100%;height:100%"; cam.aspect = holder.clientWidth / holder.clientHeight; cam.updateProjectionMatrix(); draw(); };
   const none = { body: 0, eye: 0, brain: 0, muscle: 0 };

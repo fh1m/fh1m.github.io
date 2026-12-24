@@ -125,7 +125,7 @@ export async function buildStage(host: Host, first: Name, ev: StageEvents = {}):
   const ease = (dt: number, now = false) => { const k = now ? 1 : 1 - Math.exp(-7 * dt); for (const p of SK) shot[p] += (goal[p] - shot[p]) * k; for (const j of JOBS) { shot.open[j] += (goal.open[j] - shot.open[j]) * k; shot.hush[j] += (goal.hush[j] - shot.hush[j]) * k; } };
   const draw = () => {  if (!lit) return; frame(); rig.visible = shot.remote > .02; rig.position.x = -(1 - shot.remote) * 7; r.render(scene, cam); if (host.zones) tell(); };
 
-  const handheld = host.coarse; let stirred = 0; let lit = false; let raf = 0, last = 0, seen = false, count = 0, late = 0, drops = 0, raises = 0, stuck = 0, spent = 0, odd = false, skip = 1, turn = 0, soft60 = 1 / 60;
+  const handheld = host.coarse; let lit = false; let raf = 0, last = 0, seen = false, count = 0, late = 0, drops = 0, raises = 0, stuck = 0, spent = 0, beat = 0, skip = 1, turn = 0, soft60 = 1 / 60;
   /** How long one picture takes at best, in ms. It asks the graphics chip whether it has finished between other work, so the page never stands still for it; the best of a few ignores whatever else is going on. */
   const cost = async (n = 4) => {
     const gl = r.getContext() as WebGL2RenderingContext, ch = new MessageChannel(), turn = () => new Promise<void>((ok) => { ch.port1.onmessage = () => ok(); ch.port2.postMessage(0); }); let best = 1e3;
@@ -159,11 +159,11 @@ export async function buildStage(host: Host, first: Name, ev: StageEvents = {}):
     raf = seen ? requestAnimationFrame(loop) : 0; const gap = n - last;
     // Fast screens on slow chips: an even half rate looks smoother than an uneven full one.
     if (skip === 2 && gap < 14 && (turn ^= 1)) return;
-    // On a phone with nobody touching or scrolling, the idle sway looks the same at thirty a second and costs half the battery.
-    const calm = handheld && free > 1.2 && n - stirred > 900; if (calm && gap < 24) return;
+    // On a phone the page comes first. Unless somebody has hold of the remote, thirty pictures a second is plenty, and the rest of the chip is left for scrolling.
+    const calm = handheld && !held && free > 1.2; if (calm && gap < 24) return;
     if (busy()) return;
     last = n; const dt = Math.min(.05, gap / 1000); soft60 += (dt - soft60) * .25; const d = Math.abs(dt - soft60) < .006 ? soft60 : dt;
-    const sub = d > .02 ? 2 : 1; for (let i = 0; i < sub; i++) step(d / sub); ease(d); if ((odd = !odd)) r.shadowMap.needsUpdate = true; draw(); { const f = gl2.fenceSync(gl2.SYNC_GPU_COMMANDS_COMPLETE, 0); if (f) queue.push(f); gl2.flush(); }
+    const sub = d > .02 ? 2 : 1; for (let i = 0; i < sub; i++) step(d / sub); ease(d); if (++beat % (calm ? 3 : 2) === 0) r.shadowMap.needsUpdate = true; draw(); { const f = gl2.fenceSync(gl2.SYNC_GPU_COMMANDS_COMPLETE, 0); if (f) queue.push(f); gl2.flush(); }
     // The last resort, twice at most: a chip that was quick while loading and isn't now.
     if (clock > 2 && gap < 1000) { count++; spent += calm ? gap / 2 : gap; if (gap > (calm ? 52 : 34)) late++; if (gap > 110) stuck++; if (count >= 120) { if (stuck > 60 && dpr <= least) { ev.slow?.(); return; } if (late < 6 && dpr < top - .05 && raises < 6 && !held) { raises++; void sharpen(); } if ((late > 70 || spent > 3400) && drops < 3) { drops++; if (dpr > least + .01) { dpr = Math.max(least, dpr * .84); r.setPixelRatio(dpr); size(); } else skip = 2; } count = late = stuck = spent = 0; } }
   };
@@ -203,7 +203,7 @@ export async function buildStage(host: Host, first: Name, ev: StageEvents = {}):
   void load(first).then(() => r.compileAsync(scene, cam)).then(prime).then(inView).then(() => { if (closed) return; lit = true; slots[first]!.m.root.visible = true; draw(); return settled(); }).then(async () => { await inView(); if (closed) return; if (!still) await tune(); if (closed) return; ev.ready?.(); settle(); start(); void warm(); });
   return {
     spot() { if (!lit || shot.remote < .9) return null; const v = remote.root.localToWorld(remote.zones.stick[0].clone()).project(cam); return [(v.x + 1) / 2 * W.w, (1 - v.y) / 2 * W.h]; },
-    show, aim(s, now) { goal = s; stirred = performance.now(); if (now || still) { ease(1, true); draw(); } },
+    show, aim(s, now) { goal = s; if (now || still) { ease(1, true); draw(); } },
     stick(x, y) { keyed = true; sx = x; sy = y; ev.touched?.(); settle(); }, release() { keyed = false; settle(); },
     press() { remote.push(); ev.pressed?.(); slots[current]?.m.press?.(); settle(); }, key(k) { slots[current]?.m.key?.(k); },
     dispose() { closed = true; seen = false; cancelAnimationFrame(raf); unwatch(); scene.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); fixed.dispose(); for (const q of Object.values(slots)) q?.m.paint.dispose(); env.dispose(); r.dispose(); if (host.styled) cvs.remove(); },

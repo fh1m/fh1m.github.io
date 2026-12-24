@@ -11,7 +11,7 @@ export default function Tabs({ title, items, credit, size, start = 0 }: { /** Wh
         <div className="tab-keys" role="group" aria-label={title}>{items.map((q, i) => <button key={q.src} type="button" className="key" aria-pressed={i === at} onClick={() => set(i)}>{q.name}</button>)}</div>
         <p className="tab-says" aria-live="polite">{t.says}{credit && <span className="credit">{credit}</span>}</p>
       </div>
-      <figure className="plate" style={{ "--w": `${Math.min(1100, wide, Math.round(620 / tall))}px` } as React.CSSProperties}>
+      <figure className="plate" style={{ "--w": `${Math.min(1100, wide)}px`, "--r": (1 / tall).toFixed(3) } as React.CSSProperties}>
         <a className="glass" href={t.src} data-zoom={size[at].width} aria-label={`Enlarge: ${t.alt}`} style={{ aspectRatio: `${size[at].width} / ${size[at].height}` }}><img key={t.src} className="tab-in" src={t.src} alt={t.alt} width={size[at].width} height={size[at].height} loading="lazy" /></a>
       </figure>
     </section>

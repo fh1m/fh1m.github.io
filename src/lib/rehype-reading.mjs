@@ -4,10 +4,11 @@ export default function rehypeReading() {
   const text = (node) => node?.type === "text" ? node.value : (node?.children ?? []).map(text).join(" ");
   const tagOf = (node) => node.type === "element" ? node.tagName : node.type === "mdxJsxFlowElement" ? node.name : undefined;
   return (tree) => {
+    let codes = 0;
     const visit = (node, section) => {
       const tag = tagOf(node);
       if (tag === "pre" && node.type === "element") {
-        node.properties = { ...node.properties, tabIndex:0, role:"region", ariaLabel:"Code; scroll horizontally if needed" };
+        node.properties = { ...node.properties, tabIndex:0, role:"region", ariaLabel:`Code ${++codes}${section ? `, in ${section}` : ""}; scroll horizontally if needed` };
         return node;
       }
       if (tag === "table" && node.type === "element") {

@@ -11,6 +11,7 @@ export function canvas(parent: HTMLElement, aspect = 0.62, label = "") {
   const c = document.createElement("canvas");
   c.className = "bench-canvas";
   c.style.setProperty("--canvas-ratio", String(1 / aspect));
+  (parent.closest<HTMLElement>(".x-body") ?? parent).style.setProperty("--canvas-ratio", String(1 / aspect)); // so the column is as wide as the picture and no wider
   c.setAttribute("role", "img");
   if (label) c.setAttribute("aria-label", label);
   parent.append(c);

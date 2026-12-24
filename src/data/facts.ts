@@ -7,7 +7,7 @@
  *   cv26   = the 2026 CV PDF (main branch, static/fahim-faisal-cv.pdf)
  *   arati = https://compasless.github.io/arati_ws/ (RoboSub records read from RoboNation score sheets)
  *   repo   = the named GitHub repository
- *   user   = Fahim's direct rebuild clarifications, including his August 2026 departure
+ *   user   = Fahim's direct rebuild clarifications, including the September 2026 departure (24 December 2026)
  */
 
 export const person = {
@@ -72,7 +72,7 @@ export const aratiWater = {
 
 export const roles: Role[] = [
   {
-    org: "BRACU Duburi", title: "Former Engineering Team Lead · previously Sub-Team Lead, AI & Machine Vision", dates: "Sep 2023 – Aug 2026", url: "https://bracuduburi.com/robosub/2026",
+    org: "BRACU Duburi", title: "Former Engineering Team Lead · previously Sub-Team Lead, AI & Machine Vision", dates: "Sep 2023 – Sep 2026", url: "https://bracuduburi.com/robosub/2026",
     points: [
       "Led engineering for the 2026 RoboSub campaign: 8th of 58 teams, best round 6,234 points.",
       "Rebuilt the AUV vision stack on modern CNN detectors with a custom dataset pipeline, domain-specific pretraining and source-free domain adaptation.",
@@ -146,6 +146,7 @@ export interface Result {
 export const results: Result[] = [
   { year: 2026, event: "RoboSub 2026", team: "BRACU Duburi", result: "8th of 58 teams", detail: "Best round 6,234 points (semi-final 2). Two vehicles qualified for the semi-finals. Engineering lead.", url: "/work/duburi/", source: "arati, cv26" },
   { year: 2025, event: "RoboSub 2025", team: "BRACU Duburi", result: "8th of 58 teams, Entrepreneurship award", detail: "Best round 4,083 points (semi-final 1). Direct-qualified for the semi-finals. Vision sub-team lead.", url: "/work/duburi/", source: "arati, cv26" },
+  { year: 2024, event: "RoboSub 2024", team: "BRACU Duburi", result: "Qualified for the semi-finals; did not travel", detail: "On the pre-qualification video and the technical design report. A national emergency kept the team from travelling. Vision sub-team.", url: "/notes/duburi/", source: "user" },
   { year: 2025, event: "University Rover Challenge 2025", team: "BRACU Mongol-Tori", result: "Global top 10, as reported by BRAC University", detail: "Autonomous subteam: typing arm, vision unit, dataset pipeline.", url: "/work/mongol-tori/", source: "cv26, bracu.ac.bd news" },
 ];
 

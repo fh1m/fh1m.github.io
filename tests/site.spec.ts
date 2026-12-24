@@ -225,8 +225,8 @@ test("a slash opens the search, and a few letters find the page", async ({ page 
 });
 test("the main places are always written at the top, and the one you're in is marked", async ({ page }) => { await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/work/arati/"); const p = page.locator(".places a"); await expect(p).toHaveText(["Work", "How I think", "Story", "Notes", "Résumé"]); await expect(page.locator('.places [aria-current="page"]')).toHaveText("Work"); });
 test("the joints on the wire go to this page's sections", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/thinking/"); const joints = page.locator(".wire a"); await expect(joints).toHaveCount(5);
-  await joints.nth(3).click(); await expect(page).toHaveURL(/#no-h$/); await expect(page.locator("#no-h")).toBeInViewport();
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/thinking/"); const joints = page.locator(".wire a"); await expect(joints).toHaveCount(7); expect(await joints.evaluateAll((l) => { const x = l.map((a) => a.getBoundingClientRect()).map((b) => b.left + b.width / 2); return Math.min(...x.slice(1).map((v, i) => v - x[i])); })).toBeGreaterThanOrEqual(24); // far enough apart to press
+  await joints.nth(4).click(); await expect(page).toHaveURL(/#no-h$/); await expect(page.locator("#no-h")).toBeInViewport();
 });
 test("every case can be solved, and says what a wrong check found first", async ({ page }) => {
   await page.goto("/thinking/"); const tabs = page.locator(".chair-tabs button"); await expect(tabs).toHaveCount(6);
@@ -572,4 +572,26 @@ test("the pool film has captions, and its moments take you there", async ({ page
 });
 test("on a short laptop the take-apart robots are whole, and clear of their headings", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 650 }); for (const u of ["/work/duburi/", "/work/arati/"]) { await page.goto(u); await page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; scrollTo(0, document.querySelector(".pair")!.getBoundingClientRect().top + scrollY - 66); }); const s = (await page.locator(".pair-stage").boundingBox())!; expect(s.y + s.height * .98, u).toBeLessThan(650); expect(s.y, u).toBeGreaterThan(80); }
+});
+test.describe("on a phone the page comes first", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  test("nothing leans or spins while nobody touches the remote, and icons wait for the scroll to stop", async ({ page }) => {
+    await page.goto("/"); await page.waitForSelector(".bench[data-state=ready]", { timeout: 100_000 }); await page.waitForTimeout(1500); const n = await page.evaluate(() => new Promise<number>((ok) => { let k = 0; const o = new MutationObserver((l) => { k += l.length; }); o.observe(document.querySelector(".name")!, { attributes: true, subtree: true, attributeFilter: ["style"] }); setTimeout(() => { o.disconnect(); ok(k); }, 1500); })); expect(n).toBe(0);
+    await page.goto("/work/"); await page.waitForTimeout(700); const awake = await page.evaluate(async () => { document.documentElement.style.scrollBehavior = "auto"; for (let i = 0; i < 20; i++) { scrollBy(0, 60); await new Promise((r) => setTimeout(r, 25)); } return [...document.querySelectorAll(".picto[data-live]:not([data-rest])")].filter((e) => !e.closest(".patrol")).length; }); expect(awake).toBe(0);
+  });
+});
+
+test.describe("pictures sit in full rows", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+  for (const url of ["/story/", "/work/duburi/", "/work/aerd/", "/notes/duburi/", "/notes/arati/"]) test(`every row on ${url} reaches both edges at one height`, async ({ page }) => {
+    await page.goto(url); const bad = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>(".row:not([data-beside])")].flatMap((row) => { const g = [...row.querySelectorAll<HTMLElement>(".glass")].map((e) => e.getBoundingClientRect()), box = row.getBoundingClientRect(); const high = g.map((q) => q.height), short = box.right - g.at(-1)!.right; return g.length < 2 || Math.max(...high) - Math.min(...high) > 2 || Math.abs(short) > 2 ? [`${g.length} pictures, ${Math.round(short)} px short, heights ${high.map(Math.round)}`] : []; }));
+    expect(bad).toEqual([]);
+  });
+});
+test("the pool replay shows the robot's own rows, and dragging moves through them", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/"); const pool = page.locator("#pool"); await pool.scrollIntoViewIfNeeded(); const row = pool.locator(".pool-row"); await expect(row).toHaveText(/^21:16:\d\d,ARMED,Auto,/, { timeout: 20_000 });
+  await pool.getByRole("button", { name: "21:02" }).click(); await expect(row).toHaveText(/^21:02:/); const was = await row.textContent(); await pool.getByRole("slider").fill("30"); await expect(row).not.toHaveText(was!); await expect(pool.locator("code")).toContainText("grep -c ARMED");
+});
+test("one sentence grows up as you drag it", async ({ page }) => {
+  await page.goto("/story/"); const same = page.locator(".same"), run = same.getByRole("slider"); await run.focus(); await run.press("Home"); await expect(same.locator(".same-say")).toHaveText(/a little green board listens\. my thumb decides\./i); await run.press("End"); await expect(same.locator(".same-say")).toContainText("a file you can read out loud"); await expect(same.locator(".same-taught a")).toHaveAttribute("href", "/work/arati/");
 });

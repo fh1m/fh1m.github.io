@@ -28,7 +28,7 @@ function useStage(first: Name, frame: () => Shot, on: { drive?(x: number, y: num
     return () => { dead = true; stage.current?.dispose(); stage.current = null; };
   }, [first]);
   useEffect(() => {
-    const go = () => stage.current?.aim(fr.current()); addEventListener("scroll", go, { passive: true }); addEventListener("resize", go); return () => { removeEventListener("scroll", go); removeEventListener("resize", go); };
+    let due = 0; const go = () => { due ||= requestAnimationFrame(() => { due = 0; stage.current?.aim(fr.current()); }); }; addEventListener("scroll", go, { passive: true }); addEventListener("resize", go); return () => { cancelAnimationFrame(due); removeEventListener("scroll", go); removeEventListener("resize", go); };
   }, []);
   useEffect(() => {
     if (at !== "arm") return; // The arm types what you type, as long as you aren't typing somewhere else.

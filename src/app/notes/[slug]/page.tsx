@@ -36,11 +36,10 @@ export default async function NotePage({ params }: { params: Promise<{ slug: str
   return (
     <article className="page note" data-tone={toneOf(slug)}>
       <Known data={noteIs(n)} />
-      <header className="page-head"><h1>{n.title}</h1><p>{n.dek}</p><p className="meta"><a href="/notes/">{seriesTitle[n.series]}</a>, {formatDate(n.date)}</p></header>
-      {top ? <div className="note-hero"><Media src={n.hero!} alt={n.heroAlt ?? ""} caption={n.heroCaption} max={960} plot={n.heroPlot} /></div>
-        : open ? <div className="note-open"><Explore bench={open[0]} title={open[1]} hint={open[2]} /></div>
-        : slug === "compasless-photon-to-thrust" ? <div className="note-open"><Chain /></div>
-        : FACE[slug] ? <div className="note-face"><Picto name={FACE[slug]} live /></div> : null}
+      <header className="page-head" data-face={top ? "picture" : !open && FACE[slug] ? "icon" : undefined}><h1>{n.title}</h1><p>{n.dek}</p><p className="meta"><a href="/notes/">{seriesTitle[n.series]}</a>, {formatDate(n.date)}</p>
+        {top ? <Media src={n.hero!} alt={n.heroAlt ?? ""} caption={n.heroCaption} max={1100} tall={760} plot={n.heroPlot} shared /> : !open && FACE[slug] ? <div className="note-face"><Picto name={FACE[slug]} live /></div> : null}</header>
+      {open ? <div className="note-open"><Explore bench={open[0]} title={open[1]} hint={open[2]} /></div>
+        : slug === "compasless-photon-to-thrust" ? <div className="note-open"><Chain /></div> : null}
       <div className="note-read"><div className="note-side"><Gauge minutes={noteMinutes(slug)} label="In this note" /></div><div className="prose"><Body /></div></div>
       {n.sources.length > 0 && <section className="prose section" aria-labelledby="sources-h"><h2 id="sources-h">Sources</h2><ol>{n.sources.map((s) => <li key={s.href}><a href={s.href}>{s.label}</a></li>)}</ol></section>}
       {next.slug !== slug && <a className="next" href={`/notes/${next.slug}/`}><span>Next in {seriesTitle[n.series]}</span><b>{next.title}</b><span className="next-line">{next.dek}</span><span className="card next-window" aria-hidden="true"><NoteWindow n={next} /></span></a>}

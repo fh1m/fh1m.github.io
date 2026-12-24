@@ -7,6 +7,7 @@ import { cards } from "@/lib/cards";
 import { kinds } from "@/data/work";
 import NoteCard from "@/components/NoteCard";
 import Picto from "@/components/Picto";
+import Explore from "@/components/note/Explore";
 import Cable from "@/components/Cable";
 import Chair from "@/components/Chair";
 import Spot from "@/components/Spot";
@@ -18,7 +19,7 @@ import { noteBySlug } from "@/lib/notes";
 /** The same places as the résumé (data/facts.ts, roles), in a line each: [who, what I was, when, what I did, page, pictogram]. */
 const BEEN: [string, string, string, string, string, string][] = [
   ["Compasless", "Co-founder, with Rakibul Islam", "2026 to now", "Arati, an underwater robot. We make every layer of it, in public.", "/work/arati/", "arati"],
-  ["BRACU Duburi", "Vision lead for 2025, engineering lead for 2026", "Sep 2023 to Aug 2026", "Teaching underwater robots to see. RoboSub, twice.", "/work/duburi/", "duburi"],
+  ["BRACU Duburi", "Vision lead for 2025, engineering lead for 2026", "Sep 2023 to Sep 2026", "Teaching underwater robots to see. RoboSub, twice.", "/work/duburi/", "duburi"],
   ["Dubotech", "Junior autonomous engineer", "Oct 2025 to Feb 2026", "Sonar firmware, and finding your way in deep water.", "/notes/reading-the-ping360/", "hengla"],
   ["BRACU Mongol-Tori", "Autonomy", "Dec 2024 to May 2025", "A rover arm that types on a real keyboard.", "/work/mongol-tori/", "mongol-tori"],
   ["AERD, then the LASSET lab", "Guidance and control", "Feb 2023 to Feb 2025", "Rockets: where it’s going, and how it comes down.", "/work/aerd/", "aerd"],
@@ -48,6 +49,12 @@ export default function Home() {
         <h2 id="proof-h">Hiring? Check my working.</h2>
         <ProofList items={proof} plates={proof.map((p) => p.img ? <Media key={p.href} src={p.img} alt={p.alt!} caption={p.cap} max={620} /> : <figure key={p.href} className="proof-picto"><Picto name={p.picto} live /><figcaption>{p.cap}</figcaption></figure>)} />
         <p className="go"><a href="/cv/fahim-faisal-cv.pdf">Résumé as PDF</a><a href="/now/#github">My GitHub numbers, with sources</a></p>
+      </section>
+
+      <section className="project-play" id="pool" aria-labelledby="pool-h">
+        <h2 id="pool-h">Or don’t take my word for it</h2><p className="think-lead">This is the robot’s own recording of 15 December 2026, one row a second. It says how deep it was, which way it faced and how tired the battery got. I haven’t tidied it.</p>
+        <Explore bench="pool" title="Six runs with nobody steering" hint="Pick one. Drag through it." fallback="Six runs from the robot’s own recording. Asked for 20 centimetres, it dives past to about 30, comes back, and holds between 20 and 21 on average." />
+        <div className="count-it"><p>And if you’ve got a terminal, count the seconds it was switched on. I get 314.</p><code tabIndex={0}>curl -sL https://raw.githubusercontent.com/Compasless/arati_ws/main/docs/evidence/recordings/2026-12-15-untethered-auto.csv | grep -c ARMED</code></div>
       </section>
 
       <section className="been" id="been" aria-labelledby="been-h">

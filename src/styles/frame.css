@@ -1,18 +1,22 @@
 /*
- * The frame. A dark machined bezel with a pane set into it; the caption is engraved in the lower edge.
- * Outer corner = inner corner + the bezel between them, so the two curves run parallel. Used by pictures, films, cards and the diagrams.
+ * The frame. A dark machined bezel round the pane, and only round the pane: the words sit on the page below it, or beside it where the picture is narrower than its column.
+ * The bezel is the pane's own border, so every frame on the site is one element. Outer corner = inner corner + the bezel, so the two curves run parallel.
  */
-:root { --bez: .5rem; --r-in: .5rem; --r-out: calc(var(--r-in) + var(--bez)); --case: linear-gradient(#141d27, #0b1118 30%, #090e14); --case-edge: inset 0 1px 0 #dcebfa2b, inset 0 0 0 1px #c4dcf514, inset 0 -1px 0 #0009; }
-.plate { position: relative; width: min(100%, var(--w, 60rem)); padding: var(--bez); border-radius: var(--r-out); background: var(--case); box-shadow: var(--case-edge); }
-.glass { position: relative; display: block; overflow: hidden; border-radius: var(--r-in); background: #03060a; } .glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #0007, inset 0 2px 5px #0006; pointer-events: none; }
-.glass img, .glass video { width: 100%; height: auto; } a.glass { cursor: zoom-in; } a.glass:focus-visible { outline-offset: 2px; border-radius: var(--r-in); }
-.plate figcaption { padding: .65rem .45rem .3rem; color: var(--ink-2); font-size: var(--t-s); line-height: 1.4; max-width: 44rem; }
+:root { --bez: .4rem; --r-in: .45rem; --r-out: calc(var(--r-in) + var(--bez)); --case: linear-gradient(#18222d, #0c131b 30%, #090e14); --case-edge: inset 0 1px 0 #dcebfa2b, inset 0 0 0 1px #c4dcf514, inset 0 -1px 0 #0009; }
+.plate { position: relative; }
+.glass { position: relative; display: block; overflow: hidden; border: var(--bez) solid transparent; border-radius: var(--r-out); background: linear-gradient(#03060a, #03060a) padding-box, var(--case) border-box; box-shadow: 0 0 0 1px #c4dcf50d; } .glass::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-in); box-shadow: inset 0 0 0 1px #0007, inset 0 2px 5px #0006; pointer-events: none; }
+.glass > :is(img, video) { width: 100%; height: auto; border-radius: var(--r-in); } a.glass { cursor: zoom-in; } a.glass:focus-visible { outline-offset: 2px; border-radius: var(--r-out); }
+.plate figcaption { padding: .7rem .1rem 0; color: var(--ink-2); font-size: var(--t-s); line-height: 1.42; text-wrap: pretty; }
+video::cue { font: 600 1.05rem/1.35 var(--sans); color: #fff; background: #000000c7; }
+/* A picture on its own. If it leaves room in its column, its words take that room; if not, they go underneath. Either way nothing sits next to an empty half. */
+.plate.media { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 clamp(1.2rem, 2vw, 2.2rem); } .plate.media > .glass { --is: min(100%, var(--w), calc(var(--fit) * var(--r) + var(--bez) * 2)); flex: 1 1 var(--is); max-width: min(100%, calc(var(--is) * 1.22), calc(var(--own) + var(--bez) * 2)); } .plate.media > figcaption { flex: 1000 1 13rem; }
 .plot .glass { background: #0b1118; } .plot img { filter: invert(.925) hue-rotate(180deg) saturate(1.25); }
 /* The light along the edge follows the pointer. Only the edge: the picture is never tinted. */
-.plate::before, .card::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; padding: 1px; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(18rem circle at var(--gx, 50%) var(--gy, 0), #cfe4ff, #5ea8ff66 35%, #0000 70%); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); } .plate[data-lit]::before, .card[data-lit]::before { opacity: 1; }
+.glass::before, .card::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; padding: 1px; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(18rem circle at var(--gx, 50%) var(--gy, 0), #cfe4ff, #5ea8ff66 35%, #0000 70%); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); } .plate[data-lit] .glass::before, .card[data-lit]::before { opacity: 1; }
 
-/* Rows of one height. The spacer keeps a short last row from being stretched. */
-.shots { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; } .shots::after { content: ""; flex: 1e4 0 0; } .shots.few::after { content: none; } .shots .plate { flex: var(--r) 1 calc(var(--r) * var(--tall)); width: auto; min-width: min(100%, 11rem); max-width: min(var(--w), calc(var(--r) * var(--tall) * 1.35)); } .shots.few .plate { flex: var(--r) 1 0; min-width: min(100%, 14rem); max-width: min(var(--w), calc(var(--r) * var(--tall) * 1.9)); }
+/* Full rows (lib/rows.ts): both edges lined up. Each picture grows by its own shape, so they all come out the same height. */
+.shots { display: grid; gap: 1.5rem; } .row { --gap-in: 1rem; display: flex; gap: var(--gap-in); align-items: flex-start; max-width: calc(var(--own) * var(--sum) + var(--n) * var(--bez) * 2 + (var(--n) - 1) * var(--gap-in)); } .row .plate.media { display: block; flex: var(--r) 1 calc(var(--bez) * 2); width: auto; min-width: 0; } .row .plate.media > .glass { width: 100%; } .row .glass > :is(img, video) { width: 100%; aspect-ratio: var(--r); object-fit: cover; }
+.row[data-beside] { max-width: none; align-items: flex-end; gap: clamp(1.2rem, 2vw, 2.2rem); } .row-in { display: flex; gap: var(--gap-in); flex: 0 1 calc(min(var(--fit), var(--own)) * var(--sum) + var(--n) * var(--bez) * 2 + (var(--n) - 1) * var(--gap-in)); min-width: 0; } .row-says { flex: 1 1 12rem; max-width: 30rem; display: grid; color: var(--ink-2); font-size: var(--t-s); line-height: 1.42; } .row-says { list-style: none !important; padding: 0 !important; margin: 0; } .row-says li { padding: .7rem 0; border-top: 1px solid var(--edge); }
 
 /* Two pictures and a handle between them. */
 .wipe .glass { touch-action: pan-y; } .wipe img + img { position: absolute; inset: 0; height: 100%; clip-path: inset(0 0 0 calc(var(--at) * 1%)); } .wipe i { position: absolute; inset: 0 auto 0 calc(var(--at) * 1%); width: 2px; translate: -1px 0; background: #fff; } .wipe i::after { content: ""; position: absolute; top: 50%; left: 50%; width: 1.5rem; height: 2.2rem; translate: -50% -50%; border-radius: .4rem; background: linear-gradient(90deg, #0000 45%, #6b7690 45% 55%, #0000 55%), linear-gradient(#f4f9fd, #aab4c7); box-shadow: 0 .2rem .45rem #000c; transition: scale .2s var(--click); } .wipe input:active ~ i::after, .wipe .glass:active i::after { scale: .9; }
@@ -27,7 +31,7 @@
 /* Work: every project has a window to look through. */
 .rack { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.6rem 1rem; } .rack > li { grid-column: span 4; } .rack > li[data-big] { grid-column: span 6; } .rack > li[hidden] { display: none; }
 .card { position: relative; display: grid; grid-template-rows: auto 1fr; padding: var(--bez); border-radius: var(--r-out); background: var(--case); box-shadow: var(--case-edge); text-decoration: none; height: 100%; transition: translate .4s var(--click); } .card:hover { translate: 0 -.25rem; } .card:active { translate: 0 .1rem; } .card:focus-visible { border-radius: var(--r-out); }
-.card .glass { aspect-ratio: 3 / 2; } .rack > li[data-big] .glass { aspect-ratio: 16 / 9; } .card .glass img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--at, 50% 50%); } .card .glass img[data-whole] { object-fit: contain; padding: .9rem; }
+.card .glass { aspect-ratio: 3 / 2; border: 0; border-radius: var(--r-in); background: #03060a; box-shadow: none; } .rack > li[data-big] .glass { aspect-ratio: 16 / 9; } .card .glass img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--at, 50% 50%); } .card .glass img[data-whole] { object-fit: contain; padding: .9rem; }
 /* The second picture arrives like a rolling shutter reads one: in bands, top to bottom. */
 .card .glass img + img { mask: repeating-linear-gradient(#000 0 var(--b, 0%), #0000 var(--b, 0%) 12.5%); --b: 0%; transition: --b .5s var(--slide); background: #03060a; } .card:hover .glass img + img, .card:focus-visible .glass img + img { --b: 12.6%; }
 @property --b { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
@@ -53,8 +57,8 @@
   .roll-d i { animation: tick var(--slide) both; animation-timeline: view(); animation-range: entry 0% cover calc(12% + var(--i) * 1%); }
 } }
 @keyframes curtain { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } } @keyframes tick { from { translate: 0 0; } } @keyframes along-page { from { transform: scaleX(0); } }
-@media (max-width: 56rem) { .rack > li, .rack > li[data-big] { grid-column: span 6; } .rack > li[data-big] { grid-column: 1 / -1; } .sieve > div { display: flex; flex-wrap: wrap; gap: .6rem; } .sieve p { margin-left: 0; width: 100%; } .shots .plate, .shots.few .plate { flex: var(--r) 1 0; min-width: min(100%, 14rem); max-width: 100%; } }
+@media (max-width: 56rem) { .rack > li, .rack > li[data-big] { grid-column: span 6; } .rack > li[data-big] { grid-column: 1 / -1; } .sieve > div { display: flex; flex-wrap: wrap; gap: .6rem; } .sieve p { margin-left: 0; width: 100%; } }
 @media (max-width: 56rem) { .shelf-in { grid-template-columns: minmax(0, 1fr); } .shelf-window { display: none; } .also a { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .shelf-pane, .tab-in { animation: none !important; } }
 @media (max-width: 36rem) { .rack { gap: 1rem; } .rack > li { grid-column: 1 / -1; } .rack > li[data-big] .glass { aspect-ratio: 3 / 2; } }
-@media print { .zoom { display: none; } .plate { background: none; box-shadow: none; } }
+@media print { .zoom { display: none; } .glass { background: none; box-shadow: none; } }

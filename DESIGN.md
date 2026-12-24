@@ -93,3 +93,19 @@ Demos: `helm` follows `arati_batighor/seat.py`, `burn` follows `kutum/README.md`
 ## Fingers
 
 - A demo's picture must never stop the page from scrolling. Canvases are `touch-action: pan-y pinch-zoom`; sideways drags still reach the demo. The one exception is "Be the bottle", which is small and follows the finger on purpose. A test swipes real demos on a phone.
+
+## Where pictures go
+- **More than one picture: a full row.** `Shots`, `Rows` and `Gallery` (all in `Media.tsx`, sums in `lib/rows.ts`) deal pictures into rows that reach both edges at one height. Never lay pictures out by hand.
+- **One picture:** `Media`. If it leaves room in its column its words go beside it; if not, underneath. Nothing sits next to an empty half.
+- The bezel is the border of `.glass`. Words are never inside it.
+- A Story chapter picks its own layout from its pictures (`wayOf` in `app/story/page.tsx`): `beside`, `under` or `side`.
+- Notes open with the title on the left and the picture, or the pictogram in a panel, on the right.
+- `--air` belongs to the bottom of a section. Don't add it to the top as well, or the gap doubles. The cable fills air that is already there.
+
+## Proof
+- `benches/pool.ts` plays the robot's own rows from the public file. The rows are copied, never rounded or tidied. Rebuild with `node scripts/pool-log.mjs FILE.csv`.
+- `data/why.ts`: each belief needs the day it cost something and a link that anyone can open. No link, no belief.
+- `data/parts.ts`: only parts named in the project's own repository or notes.
+
+## Phones
+The page comes before the picture. The 3D draws thirty times a second unless a finger has the remote, the letters lean only for a finger, and pictograms wait until the scroll has stopped.

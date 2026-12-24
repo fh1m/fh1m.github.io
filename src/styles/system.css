@@ -13,7 +13,7 @@
   color-scheme: dark;
   --room: #000; --ink-1: #edf3f8; --ink-2: #a2b1c0; --ink-3: #778a9c; --edge: #c4dcf526; --signal: #0a68ff; --signal-ink: #6cb0ff; --on-signal: #fff; --signal-deep: #052f73; --panel: #070d14; --key: #121e2a;
   --t-s: clamp(.95rem, .91rem + .08vw, 1.02rem); --t-m: clamp(1.06rem, .96rem + .2vw, 1.22rem); --t-l: clamp(1.2rem, 1.02rem + .36vw, 1.48rem); --t-xl: clamp(1.3rem, 1.05rem + .6vw, 1.7rem); --t-2xl: clamp(1.7rem, 1.15rem + 1.25vw, 2.5rem); --t-3xl: clamp(2.3rem, 1.4rem + 2.2vw, 3.9rem);
-  --gut: clamp(1.25rem, 2.8vw, 3.5rem); --gap: clamp(1rem, 1.7vw, 2rem); --air: clamp(4rem, 6vw, 6.5rem);
+  --gut: clamp(1.25rem, 2.8vw, 3.5rem); --gap: clamp(1rem, 1.7vw, 2rem); --air: clamp(3.2rem, 4.8vw, 5.4rem);
   --click: cubic-bezier(.3, 1.9, .45, 1); --lift: cubic-bezier(.16, 1.12, .3, 1); --slide: cubic-bezier(.65, 0, .15, 1);
   --sans: "Archivo", "Anek Bangla", "Helvetica Neue", Arial, sans-serif; --mono: "Obel Mono", ui-monospace, monospace;
   /* Names the diagrams in src/explore and src/benches draw with. */
@@ -60,7 +60,7 @@ a { color: inherit; text-decoration-color: var(--ink-3); text-decoration-thickne
 .rise { animation: rise .46s var(--lift) both; } @keyframes rise { from { clip-path: inset(0 0 100%); translate: 0 45%; } to { clip-path: inset(0 0 -20%); translate: 0 0; } }
 
 /* Footer */
-.foot { padding: var(--air) var(--gut) 2.5rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2rem; } .foot > * { grid-column: 1; } .foot h2 { max-width: 9em; } .foot-mail { font-size: clamp(1.2rem, 1.7vw, 1.8rem); font-weight: 560; letter-spacing: -.025em; line-height: 1.1; text-decoration-thickness: .05em; justify-self: start; overflow-wrap: anywhere; }
+.foot { padding: calc(var(--air) * 1.1) var(--gut) 2rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.4rem; } .foot > * { grid-column: 1; } .foot h2 { max-width: 9em; } .foot-mail { font-size: clamp(1.2rem, 1.7vw, 1.8rem); font-weight: 560; letter-spacing: -.025em; line-height: 1.1; text-decoration-thickness: .05em; justify-self: start; overflow-wrap: anywhere; }
 .foot > .off { grid-area: 1 / 2 / 5 / 3; } .off { display: grid; justify-items: end; align-content: end; gap: 1.6rem; } .off-face { width: clamp(9rem, 31vw, 29rem); } .foot-base { color: var(--ink-2); font-size: var(--t-s); }
 html[data-off] body > *:not(.foot) { opacity: .06; } body > * { transition: opacity .6s; } html[data-off] .foot > *:not(.off, .foot-mail) { opacity: .12; } .foot > * { transition: opacity .6s; }
 
