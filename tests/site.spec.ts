@@ -549,7 +549,7 @@ test.describe("a finger on a demo", () => {
 test("changing your mind quickly breaks nothing", async ({ page }) => {
   const bad: string[] = []; page.on("pageerror", (e) => bad.push(e.message)); await page.goto("/work/", { waitUntil: "networkidle" });
   await page.evaluate(async () => { for (const k of ["Robots", "Vision", "Boards", "All", "Software", "Robots", "All"]) { [...document.querySelectorAll<HTMLElement>("main button")].find((b) => b.textContent === k)!.click(); await new Promise((r) => setTimeout(r, 30)); } }); await page.waitForTimeout(900);
-  expect(bad).toEqual([]); await expect(page.locator(".rack > li:visible, main li[data-slug]:visible")).toHaveCount(38);
+  expect(bad).toEqual([]); await expect(page.locator(".rack > li:visible, main li[data-slug]:visible")).toHaveCount(40);
 });
 test.describe("turning the phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -705,4 +705,9 @@ test("turning off half always finds the broken change in four goes", async ({ pa
 });
 test("a lesson shows the line it is about, and links the commit", async ({ page }) => {
   await page.goto("/lessons/age-since-arrival/"); const e = page.locator(".exhibit"); await expect(e).toContainText("self._latest_stamp = time.monotonic()"); await expect(e).toContainText("self._latest_stamp = stamp"); await expect(e.locator("a")).toHaveAttribute("href", /arati_ws\/commit\/60f812a/);
+});
+test("a finder with nobody listening waits, and a shop with two tills kept is never late", async ({ page }) => {
+  test.setTimeout(90_000); const open = async (slug: string, first: string) => { await page.goto(`/work/${slug}/`); const x = page.locator(".x").first(), say = x.locator(".readout"); await x.scrollIntoViewIfNeeded(); await expect(say).toContainText(first, { timeout: 30_000 }); return { say, press: (name: string) => x.getByRole("button", { name, exact: true }).click() }; };
+  const p = await open("zondo", "Which do you start first"); await p.press("Start the finder"); await expect(p.say).toContainText("Nothing. No error either."); await p.press("Start the teller"); await expect(p.say).toContainText("there it goes"); await p.press("Stop the teller"); await expect(p.say).toContainText("both gone");
+  const t = await open("punctual-pi", "Late "); await t.press("Keep two for the robot"); await expect(t.say).toContainText("a thousand times out of a thousand");
 });

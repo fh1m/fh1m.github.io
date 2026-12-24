@@ -1,0 +1,49 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## Eighty bytes
+
+You’re in the kitchen and you ask, *“Is there anybody at the door?”* You’d like somebody to say *“Yes, one person.”* You wouldn’t like them to go and photograph the door, develop it, and hand it to you.
+
+That’s what most cameras do, though. They send a picture, thirty times a second, and leave you to work it out.
+
+The [reCamera 2002](https://wiki.seeedstudio.com/recamera/) is a camera you can hold between two fingers, and there’s a small chip in it for running neural networks. So in September 2026 I had it do the looking *inside*. It sends one line:
+
+```json
+{"dets": [{"x": 368, "y": 271, "w": 74, "h": 200, "s": 0.90}]}
+```
+
+There’s one person. They’re there. I’m 90 % sure.
+
+<Measured head={["To tell you somebody’s there", "How much to carry", ""]} src="One line from the camera, and a 640 by 640 colour picture before it’s squashed." rows={[["One line", "80 bytes", "About as long as a text message", 80], ["The picture", "1,228,800 bytes", "And you still don’t know", 1228800]]} />
+
+<Flow title="From the chip to the robot" note="The camera’s on the left of the wire, and everything after it is on your computer." stops={[
+  { name: "Find", rate: "on the camera", does: "Seeed’s and Ultralytics’ model, on the camera’s own chip. It writes one line for each picture." },
+  { name: "Pass it on", mine: true, rate: "a pipe", does: "A second program reads those lines and sends them to anybody who’s connected. This is where the trouble was." },
+  { name: "Look at it", mine: true, does: "One web page. Boxes on people, and sliders for the lights, the microphone and the speaker." },
+  { name: "Use it", mine: true, does: "A bridge that turns each line into a message a robot understands." },
+]} />
+
+## The quietest bug
+
+Everything was running. The camera didn’t say anything.
+
+There wasn’t an error. I’d have loved an error.
+
+There are two programs in there, and a pipe between them. One finds people and writes it down the pipe. The other sits at the far end and tells you. And a pipe has got manners: if you open your end and there’s nobody at the other, you *wait*. That’s all that was happening. The finder had started first. It was standing there, looking at a room, waiting to be asked.
+
+So the listener has to start first, every time, and also every time you change a setting. Once you know that it’s one line. Before you know it, it’s a broken camera.
+
+<Aside>When two things are waiting for each other, there’s nothing wrong with either of them. That’s what makes it so hard to find.</Aside>
+
+<Choices items={[
+  { ask: "Boxes, or the whole picture?", options: ["The picture. Then I can check", "Just the boxes"], took: 1, why: "Just the boxes, down their own wire. The picture’s there too, on a different one. If the picture jams, the boxes don’t notice.", cost: "If it says “nobody”, you have to take its word for it, or go and look." },
+  { ask: "You haven’t got the camera with you. Can you still work on it?", options: ["No", "Pretend"], took: 1, why: "There’s a pretend camera in the repository now. It speaks on the same three wires, and two people who don’t exist go for a walk. A coding agent wrote it for me in December, and the dashboard turned out to have two small faults, which it fixed." },
+]} />
+
+## Why it’s called Zondo
+
+Because of [the plan](https://github.com/fh1m/zondo/blob/main/ZONDO_PLAN.md). It was going to talk. It’d know who you were, say hello, and have opinions. It’s got a microphone and a speaker, and there’s a section in the plan about its personality.
+
+It hasn’t got the personality. It’s got the section.
+
+<Unknown items={["How well it finds people. I watched it, and I didn’t count.", "Whether the half that talks to robots still works. I ran the plain-text half in December and not that one.", "What’s on the camera itself, exactly. I haven’t copied that code off it yet, so it isn’t in the repository."]} />

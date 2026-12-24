@@ -262,3 +262,5 @@ On 20 November 2026, `arati-docs/frame-budget.svg` was removed from the publishe
 | `media/northless/station.webp` | Northless's own screen with its pretend pod. Map: OpenStreetMap contributors |
 | `media/gates/1.webp` to `6.webp` | BRACU Duburi team, pool footage and gate boxes from 2023 to 2026, used with credit. Number 3 is cropped to remove its black bars |
 | `media/notes/six-gates.webp` | The six `media/gates` pictures side by side. BRACU Duburi team, used with credit |
+| `media/zondo/dashboard.webp` | Fahim's dashboard, showing the pretend camera from github.com/fh1m/zondo. No real people |
+| `media/punctual/cores.webp` | Drawn for github.com/fh1m/punctual-pi |

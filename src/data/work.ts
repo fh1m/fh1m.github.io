@@ -163,6 +163,18 @@ export const work: Record<string, Work> = {
     how: [["Ask a TV dongle for numbers", "It’ll hand over the raw radio waves, a million pairs a second."], ["Keep one station", "Everything within a hundred kilohertz of it, and nothing else."], ["Measure the turn", "FM hides the sound in how fast the wave turns, so you measure that between each pair of samples."], ["Look past 15 thousand", "Where the speaker stops and the interesting part starts."]],
     turn: { thought: "I’d need an expensive clock to check a cheap one.", found: "Somebody down the road’s been broadcasting one, all day, for free. The dongle’s out by about 1.4 parts in a million.", href: "https://github.com/fh1m/radio-lab#and-it-can-check-a-clock", link: "How" },
   },
+  zondo: {
+    kind: ["boards", "vision"], win: ["/media/zondo/dashboard.webp"], play: [["pipe", "Who goes first?", "Two programs, one pipe. Start them in whichever order you like."]],
+    how: [["Look", "The camera’s own chip finds the people. No computer’s involved."], ["Write one line", "Where each person is, and how sure it is. About 80 bytes."], ["Send that", "Not the picture. You can have the picture as well, if you ask."], ["Hand it to a robot", "A small bridge turns each line into a ROS 2 message. No ROS? It prints them."]],
+    shots: [["/media/zondo/dashboard.webp", "Those two don’t exist. They’re from the pretend camera. I’d rather not put my living room on the internet."]],
+    turn: { thought: "No picture, no error. The camera’s broken.", found: "It was waiting for somebody to listen. The two programs had started in the wrong order.", href: "https://github.com/fh1m/zondo", link: "The quietest bug" },
+  },
+  "punctual-pi": {
+    kind: ["boards", "software"], win: ["/media/punctual/cores.webp"], play: [["tills", "A shop with four tills", "The robot turns up on every beat, with one thing. Make the shop busier."]],
+    how: [["Reserve two tills", "Two of the Pi’s four cores are for the robot. Everything else queues at the others."], ["Send interruptions elsewhere", "The camera and the network ring at the busy tills."], ["Let the important one push in", "A real-time kernel can stop almost anything halfway."], ["Nobody naps", "The processor stays at full speed, so it never has to wake up."]],
+    shots: [["/media/punctual/cores.webp", "Two cores for everything, and two with nothing to do until they’re needed. That’s the idea."]],
+    turn: { thought: "It freezes. It must be too slow.", found: "My best suspect’s a USB chip that broke, said so, and wasn’t told to stop saying it.", href: "https://github.com/fh1m/punctual-pi", link: "The one-line patch" },
+  },
   "small-boards": {
     kind: ["boards"], win: ["/media/boards/carrier-04.webp"], win2: ["/media/boards/navpuck-04.webp"], play: [["boards", "Turn them over", "Drag one round. Then ask the checker."]],
     how: [["Draw what connects to what", "The schematic. It’s got its own check, and both of mine pass."], ["Put it on a real shape", "Now it has to fit. A wire can’t go through another wire."], ["Ask the checker", "It measures every gap. It isn’t interested in how late you stayed up."], ["Order it", "Neither of them’s got here."]],
@@ -243,8 +255,6 @@ export const work: Record<string, Work> = {
 export const also: [string, string, string][] = [
   ["Thirteen Ways", "The same steering program, thirteen times. They all steer the same.", "https://github.com/fh1m/thirteen-ways"],
   ["The pipe that remembers", "It didn’t. Here’s the line that says why.", "https://github.com/fh1m/the-pipe-that-remembers"],
-  ["Zondo", "A camera that finds people by itself and only sends you the answer.", "https://github.com/fh1m/zondo"],
-  ["Punctual Pi", "A Raspberry Pi that keeps two of its four cores for the robot.", "https://github.com/fh1m/punctual-pi"],
   ["Compasless", "The website of the two of us.", "https://compasless.github.io/"],
   ["duburi-rnd", "The research code behind Duburi 4.2.", "https://github.com/fh1m/duburi-rnd"],
   ["arch-scripts", "Small scripts from the year I used Arch, by the way.", "https://github.com/fh1m/arch-scripts"],

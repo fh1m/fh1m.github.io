@@ -1,0 +1,45 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## Quick isn’t the same as on time
+
+Somebody can walk quickly, talk quickly, and still turn up forty minutes late.
+
+That’s a Raspberry Pi. Ask it to do something every thousandth of a second and it nearly always will. Then one time it’s tidying its files, and it’s late. If you’re a web page, nobody’ll ever know. If you’re a robot that’s balancing, you’ve fallen over.
+
+So in September 2026 I set one up to be **punctual**. It doesn’t do more. It just never keeps the robot waiting.
+
+<Flow title="Running the shop" note="Four cores, four tills. Every line of this is a setting in the repository." stops={[
+  { name: "Keep two tills", mine: true, rate: "isolcpus=2,3", does: "Cores 2 and 3 are for the robot. Everybody else queues at 0 and 1, even when 2 and 3 are standing there empty." },
+  { name: "Move the doorbell", mine: true, rate: "irqaffinity=0,1", does: "The camera and the network interrupt people for a living. They can do it over there." },
+  { name: "Let somebody push in", rate: "PREEMPT_RT", does: "Other people’s work, years of it. A kernel that can stop almost anything halfway because something more urgent’s turned up." },
+  { name: "Nobody naps", mine: true, rate: "force_turbo=1", does: "Waking up takes time. So it doesn’t go to sleep." },
+]} />
+
+It feels wasteful. Two of the four are doing *nothing*, most of the time, on purpose. That’s what being on time costs. It’s why a fire engine isn’t also a bus.
+
+## The chip that wouldn’t stop talking
+
+With two cameras plugged in, the whole thing would sometimes freeze.
+
+I haven’t caught it in the act. But I’ve got a suspect, and it’s [a bug with a number](https://nvd.nist.gov/vuln/detail/CVE-2026-43488). When the USB chip breaks, it tells Linux. Linux writes *“it’s broken”* in its diary and carries on. So the chip tells it again. And again, as fast as it possibly can, until there’s no time left to do anything except write in the diary.
+
+```diff
+ 	if (status & STS_HCE) {
+ 		xhci_warn(xhci, "WARNING: Host Controller Error\n");
++		xhci_halt(xhci);
+ 		goto out;
+ 	}
+```
+
+*Turn it off, then.* That’s the whole fix. I didn’t write it. Dayu Jiang did, and it’s in newer kernels. I carried it back to the older one that the Pi was using.
+
+<Choices items={[
+  { ask: "The Pi freezes now and then. What do you do first?", options: ["Buy a faster one", "Find out who’s talking"], took: 1, why: "A faster one would’ve frozen faster. When a computer’s busy and getting nothing done, something’s ringing the doorbell." },
+  { ask: "You’ve found a patch that sounds exactly like your problem. Is it fixed?", options: ["Sounds like it", "Only if you caught it"], took: 1, why: "I never proved the USB chip was the reason. So I wrote down <a href=\"https://github.com/fh1m/punctual-pi/blob/main/docs/how-id-catch-it.md\">how I’d catch it</a>, and until I’ve done that it’s a suspect and I’m not allowed to call it a culprit." },
+]} />
+
+<Broke items={[
+  { title: "I kept it in a folder that empties itself", saw: "In December, the patch and all the settings were gone.", was: "They’d lived in <code>/tmp</code>. It’s wiped when you restart. It’s <i>called</i> temporary. I’d been told.", now: "A coding agent dug them out of an old Docker image, where a copy had been sitting since September. There’s a repository now." },
+]} />
+
+<Unknown items={["How punctual it is. I haven’t kept a single measurement, so there’s no graph on this page. “On time, every time” is what I was aiming at.", "Whether the patched kernel ever ran. I built it. The one I’ve a record of putting on the Pi, on 6 September, is the one without the patch.", "Whether your Pi would survive my settings. Mine’s overclocked, and it’s got a good fan and an owner who should know better."]} />
