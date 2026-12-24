@@ -7,3 +7,8 @@ playwright-report/
 next-env.d.ts
 *.tsbuildinfo
 .shots
+
+# notes for tools, not for readers
+/.serena/
+/.agent/
+/AGENTS.md
