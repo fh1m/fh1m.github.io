@@ -35,7 +35,7 @@
 .next { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); align-items: center; gap: .4rem 2rem; margin-inline: var(--gut); padding: 1.6rem 0 0; border-top: 1px solid var(--edge); text-decoration: none; } .next > span { color: var(--ink-2); font-size: var(--t-s); grid-column: 1; } .next > span:first-child { align-self: end; } .next > b { font-size: var(--t-2xl); line-height: 1; letter-spacing: -.033em; font-weight: 640; font-stretch: 95%; transition: font-stretch .45s var(--slide); grid-column: 1; } .next:hover > b { font-stretch: 108%; } .next > .next-line { align-self: start; } .next > .next-window { grid-column: 2; grid-row: 1 / span 3; }
 
 /* Reading */
-.prose { max-width: 44rem; margin-inline: auto; } .note { --side: 20vw; } .note .prose { margin-left: max(0px, var(--side) - var(--gut)); } .note-read { container: read / inline-size; } .prose > * + * { margin-top: 1.2em; }
+.prose { max-width: 44rem; margin-inline: auto; } .note { --side: 20vw; overflow-x: clip; } .note .prose { margin-left: max(0px, var(--side) - var(--gut)); } .note-read { container: read / inline-size; } .prose > * + * { margin-top: 1.2em; }
 .prose h2 { margin-top: 2em; font-size: var(--t-xl); line-height: 1.02; letter-spacing: -.026em; } .prose h3 { margin-top: 1.8em; } .prose h2 + *, .prose h3 + * { margin-top: .8em; }
 .prose ul, .prose ol { display: grid; gap: .55em; padding-left: 1.2em; } .prose ul { list-style: disc; } .prose ol { list-style: decimal; } .prose li::marker { color: var(--ink-3); } .prose strong { font-weight: 660; }
 .prose code { font: 400 .88em var(--mono); background: #ffffff14; padding: .1em .3em; border-radius: 3px; overflow-wrap: anywhere; } .prose pre { overflow-x: auto; padding: 1.2rem 1.3rem; background: var(--panel); font: 400 .9375rem/1.6 var(--mono); } .prose pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
@@ -122,3 +122,4 @@
 
 /* What's in it: each part and its job. */
 .parts { padding: 0 var(--gut) var(--air); } .parts h2 { font-size: var(--t-xl); margin-bottom: 1.2rem; } .parts dl { display: flex; flex-wrap: wrap; gap: 0 clamp(1.5rem, 3vw, 3rem); } .parts dl > div { flex: 1 1 18rem; border-top: 1px solid var(--edge); padding: 1rem 0 1.3rem; } .parts dt { font-weight: 640; letter-spacing: -.01em; } .parts dd { color: var(--ink-2); margin-top: .35rem; line-height: 1.42; }
+@media (min-width: 72rem) { .parts dl[data-n="6"] > div { flex-basis: 30%; } .parts dl[data-n="7"] > div { flex-basis: 21%; } }
