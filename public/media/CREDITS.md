@@ -264,3 +264,4 @@ On 20 November 2026, `arati-docs/frame-budget.svg` was removed from the publishe
 | `media/notes/six-gates.webp` | The six `media/gates` pictures side by side. BRACU Duburi team, used with credit |
 | `media/zondo/dashboard.webp` | Fahim's dashboard, showing the pretend camera from github.com/fh1m/zondo. No real people |
 | `media/punctual/cores.webp` | Drawn for github.com/fh1m/punctual-pi |
+| `media/robot-class/page.webp` | The class page itself, fh1m.me/robot-class |

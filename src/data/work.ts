@@ -242,7 +242,7 @@ export const work: Record<string, Work> = {
     turn: { thought: "100% on Iris. The tree works.", found: "Forty-five easy flowers. On a harder set an unlimited tree gets 100% on what it’s seen and 78.3% on what it hasn’t. Cut back to four leaves, it gets 78.7%.", href: "/notes/happy-little-trees/", link: "Happy little trees" },
   },
   "robot-class": {
-    kind: ["software"], win: ["/media/robot-class/lesson.webp", "0% 0%"], play: [["school", "Here’s a whole robot", "Move the hand. Then break it, and find out which part’s lying."]],
+    kind: ["software"], win: ["/media/robot-class/page.webp", "0% 0%"], play: [["school", "Here’s a whole robot", "Move the hand. Then break it, and find out which part’s lying."]],
     how: [["Power", "Electricity goes round in a loop. Break the loop and it stops."], ["In and out", "Something’s felt, something’s decided, something moves. That’s every robot."], ["Feeling", "A sensor gives you a number. You choose the number that matters."], ["Moving", "The signal says what to do. The power does it. You need both."], ["When it doesn’t work", "Look. Narrow it down. Change one thing. Look again."]],
   },
   evals: {
