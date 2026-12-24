@@ -29,3 +29,4 @@
 /* Most pictograms rest while two take their turn (components/Fx.tsx). Pointing at one wakes it. The moving ones get a layer of their own, so the rest of the page isn't redrawn with them. */
 :is(a, button):is(:hover, :focus-visible) .picto[data-rest] [class*="m-"], .picto[data-rest]:hover [class*="m-"] { animation-play-state: running !important; }
 .picto[data-live]:not([data-rest]) { will-change: transform; }
+.picto .m-nod { --n: p-nod; --d: 3.6s; --e: cubic-bezier(.6, 0, .3, 1); transform-box: view-box; transform-origin: 60px 60px; } @keyframes p-nod { 0%, 22%, 100% { rotate: 0deg; } 58% { rotate: 24deg; } 66% { rotate: -5deg; } 74% { rotate: 2deg; } }

@@ -3,13 +3,14 @@ import { standIn } from "@/lib/blur";
 import { sized } from "@/lib/sized";
 import { Fragment, type ReactNode } from "react";
 import { narrow, rows } from "@/lib/rows";
+import { onPaper } from "@/lib/paper";
 /**
  * One picture in its frame. Every picture on the site goes through here, so they all have the same bezel, corners and caption.
  * The picture is whole and never larger than it was taken. Pressing it opens it full size (components/Fx.tsx); without JavaScript the link opens the file.
  * `max` caps the width in px. `plot` is for charts drawn on white: they are turned dark so they belong to the page.
  */
 export interface Pic { src: string; alt: string; caption?: string; credit?: string; plot?: boolean }
-export function Media({ src, alt, caption, credit, wide, plot, max, tall = 640, shared }: Pic & { wide?: boolean; max?: number; tall?: number; /** The picture that carries over from the page before. */ shared?: boolean }) {
+export function Media({ src, alt, caption, credit, wide, plot = onPaper(src), max, tall = 640, shared }: Pic & { wide?: boolean; max?: number; tall?: number; /** The picture that carries over from the page before. */ shared?: boolean }) {
   const s = mediaSize(src), vector = src.endsWith(".svg"), own = s ? (vector ? 1200 : s.width) : undefined;
   const w = s ? Math.min(max ?? (vector ? 1200 : 1100), own!, Math.round(tall * s.width / s.height)) : max;
   return (

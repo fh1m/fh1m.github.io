@@ -1,3 +1,4 @@
+import { onPaper } from "@/lib/paper";
 import Moments from "@/components/Moments";
 import Said from "@/components/Said";
 import { built } from "@/data/built";
@@ -54,11 +55,11 @@ export default async function Project({ params }: { params: Promise<{ slug: stri
   const long = deep(slug), Long = long && (await import(`@/content/projects/${slug}.mdx`)).default as React.ComponentType;
   const title = <div className="project-title"><h1 data-long={p.title.length > 12 || undefined} style={{ "--letters": Math.max(...p.title.split(/[\s-]/).map((t) => t.length)) } as React.CSSProperties}>{p.title}</h1>{bn && <p className="project-bn"><span lang="bn">{bn[0]}</span> {bn[1]}</p>}<p className="project-line">{p.line ?? p.summary}</p></div>;
   const play: [string, string, string?][] = [...(p.bench && slug !== "arati" ? [p.bench] : []), ...(w.play ?? [])];
-  const seen = new Set<unknown>([top, ...(w.tabs?.items.map((t) => t.src) ?? []), w.wipe?.a[0], w.wipe?.b[0]]), shots: Pic[] = [...(p.hero ? [[p.hero, p.heroAlt ?? ""] as [string, string]] : []), ...(p.gallery ?? []), ...(w.shots ?? [])].filter(([src]) => !seen.has(src) && seen.add(src)).map(([src, caption]) => ({ src, alt: caption, caption, plot: PLOT.test(src) }));
+  const seen = new Set<unknown>([top, ...(w.tabs?.items.map((t) => t.src) ?? []), w.wipe?.a[0], w.wipe?.b[0]]), shots: Pic[] = [...(p.hero ? [[p.hero, p.heroAlt ?? ""] as [string, string]] : []), ...(p.gallery ?? []), ...(w.shots ?? [])].filter(([src]) => !seen.has(src) && seen.add(src)).map(([src, caption]) => ({ src, alt: caption, caption, plot: onPaper(src) }));
   const turn = w.turn && <section className="turn" aria-label="What I got wrong"><p><span>I thought</span><s>{w.turn.thought}</s></p><p><span>It turned out</span><b>{w.turn.found}</b></p>{w.turn.href && <p className="go"><a href={href(w.turn.href)}>{w.turn.link}</a></p>}</section>;
   return (
     <article className="project" data-tone={slug}>
-      {solo ? <SoloBench id={solo.id}>{title}</SoloBench> : <header className="project-top">{title}{top ? <Media src={top} alt={p.heroAlt ?? p.title} max={820} tall={520} plot={PLOT.test(top)} shared /> : <Picto name={slug} live />}</header>}
+      {solo ? <SoloBench id={solo.id}>{title}</SoloBench> : <header className="project-top">{title}{top ? <Media src={top} alt={p.heroAlt ?? p.title} max={820} tall={520} plot={onPaper(top)} shared /> : <Picto name={slug} live />}</header>}
       <dl className="facts">
         <div><dt>When</dt><dd>{when(p.years)}</dd></div><div><dt>My part</dt><dd>{cap(p.role)}</dd></div><div><dt>How far it got</dt><dd>{cap(p.status)}</dd></div>
         {built[slug] && <div><dt>Built with</dt><dd>{built[slug].map((x, i, l) => <span key={x}><span className="whole">{x}{i < l.length - 1 ? "," : ""}</span>{i < l.length - 1 ? " " : ""}</span>)}</dd></div>}
@@ -91,8 +92,6 @@ const C = "https://compasless.github.io", OURS: Record<string, [string, string, 
   bondor: ["Go on, drive it.", "Compasless keeps a copy of Bondor that runs in your browser, with a pretend robot on the other end. You can’t sink this one.", [["Fly it in your browser", `${C}/bondor/index.html`], ["Bondor, at Compasless", `${C}/work/index.html#bondor`]]],
   batighor: ["The film’s next door.", "Batighor in motion, on Compasless’s page, watching recorded pool footage.", [["Batighor, at Compasless", `${C}/work/index.html#batighor`], ["The company", `${C}/`]]],
 };
-/** Charts drawn on white paper. They are shown dark so they belong to the page. */
-const PLOT = /(four-leds|trust-issues|e-bhapa-three|error_vs|replay_2024|three_seconds|happy-little|iou_vs|ap_vs|training_2023|breakdown|calibrate|pareidolia-rotation)/;
 
 function Film() {
   return <figure className="film-plate"><span className="plate"><span className="glass"><video controls preload="none" playsInline poster="/media/arati/sauvc-pool.webp" width={1280} height={720} data-film="sauvc" aria-label="Arati’s pre-qualification run in a pool"><source src="/media/arati/sauvc-pool.mp4" type="video/mp4" /><track kind="captions" srcLang="en" label="English" src="/media/arati/sauvc-pool.en.vtt" /></video></span></span><figcaption><b>No cable, nobody steering.</b> Our entry film for SAUVC 2027, 18 December 2026. It finds its way by depth, heading and a clock, not by camera. Five attempts, five finished. The entry is in and we’re waiting to hear.<Moments brief /></figcaption></figure>;

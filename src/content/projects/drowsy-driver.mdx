@@ -1,0 +1,65 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## An alarm for somebody else
+
+If you’re falling asleep, you’re the wrong person to ask.
+
+So in September 2023, the same month I joined Duburi, I made a camera that watches a driver. A small network looks at each picture and says one word, *drowsy* or *awake*. If it says *drowsy* for three seconds, there’s a noise.
+
+Three seconds is so it doesn’t shout every time you blink.
+
+The test was a clip of a man nodding off. He yawns. He rubs his face. He holds his head up with his hand. The program writes its word in the corner of the picture, in green, so you can watch it say *drowsy*. What you can’t watch is an alarm that didn’t happen.
+
+## Eighty-three changes of mind
+
+In December 2026 I had a coding agent run the same network on the same clip, and write down all 541 answers.
+
+It says *drowsy* for about half of them. That’d be all right, except that it doesn’t say it in a row. It says drowsy, drowsy, awake, drowsy. In eighteen seconds it changes its mind **83 times**. The longest it ever stays sure is 1.1 seconds.
+
+And I’d written this:
+
+```python
+if label_text == 'drowsy':
+    drowsy_count += 1
+else:
+    drowsy_count = 0  # Reset the counter if not drowsy
+```
+
+One *awake* and we start again from nothing. He could’ve driven to Chittagong.
+
+## The wrong way round
+
+Why was it so unsure, though? He’s obviously asleep.
+
+The library that reads the film hands you each picture with its colours in a funny order: blue, green, red. Nearly everything else in the world expects red first. I never swapped them. So the network was looking at a man with a blue face, and doing its best.
+
+<Measured head={["What it was given", "Says “drowsy”", "Longest without a change of mind"]} src="My 2023 network on my 2023 clip: 541 pictures, 18 seconds. Run again on 25 December 2026." rows={[["Blue first, as I wrote it", "49 %", "1.1 seconds", 49], ["Red first", "77 %", "2.7 seconds", 77]]} />
+
+2.7 seconds. It needs three. So you’d find the bug, fix it, run it again, and it still wouldn’t go off.
+
+There were **two** things wrong, and each one hid the other. If you fix the colours, nothing happens, so you’d think it wasn’t the colours. If you forgive a blink, nothing happens, so it isn’t that either. You have to be wrong twice before you’re allowed to be right.
+
+With both, it goes off at **3.2 seconds**.
+
+<Choices items={[
+  { ask: "You fix a real fault, and nothing changes. What now?", options: ["Put it back, it wasn’t that", "Leave it in and keep looking"], took: 1, why: "It was a fault. You can see it’s a fault. “It didn’t help” only tells you there’s another one behind it.", cost: "You’re now carrying a change you can’t prove does anything. So write down why it’s there." },
+  { ask: "A blink stops the clock. For how long?", options: ["Clear it", "Pause it for half a second"], took: 1, why: "Half a second of “awake” is a mistake. Two seconds of it is a man who’s woken up.", cost: "I picked half a second because it’s about a blink and a bit. I haven’t tested it on anybody." },
+]} />
+
+## The one with the buzzer
+
+There’s a later version, with three lights and a buzzer. It doesn’t use the network at all. It looks for eyes, and if it can’t find any, it worries. It’s got problems of its own.
+
+<Broke items={[
+  { title: "It couldn’t stop", saw: "Once the buzzer’s on, it stays on.", was: "Nothing in the program ever switches it off. The only way out is to press Q.", now: "The repaired one goes quiet when you’ve been awake for half a second." },
+  { title: "“In Line”", saw: "There’s a lane checker next to it. It says you’re in your lane.", was: "It writes “In Line” on every picture. It doesn’t check. You could be in a field.", now: "This is why I say that if it can’t fail, it isn’t a check. I didn’t say it in 2023." },
+  { title: "Whose seconds?", saw: "On a slow computer the alarm comes at a different place in the film.", was: "I’d timed it with the computer’s clock, not the film’s. If the computer takes twice as long over the film, everybody’s asleep for twice as long.", now: "It uses the time the picture was taken." },
+]} />
+
+Three years later our underwater robot sat perfectly still on the spot we’d sent it to, and [it wouldn’t say it had arrived](/notes/arati-hold-anchor/). It needed 0.4 seconds in a row. Every late picture started the clock again.
+
+I fixed that one in December, and wrote it up. The same mistake had been sitting in this folder since 2023.
+
+<Aside>You don’t stop making a mistake because you’ve made it before. You stop because you’ve got a name for it.</Aside>
+
+<Unknown items={["How often it would shout at somebody who’s wide awake. An alarm that’s always on would score 100 % on my clip. I’d need a film of a good driver.", "Which way round the network was taught its colours. It’s far surer with red first, which is a hint and not a proof.", "Whether any of this works at night, which is when you’d want it."]} />

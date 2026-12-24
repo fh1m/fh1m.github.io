@@ -121,6 +121,11 @@ export const roles: Role[] = [
     source: "cv26",
   },
   {
+    org: "Samurai JLTC and BRACU Duburi", title: "Back end, CI/CD and servers for two websites", dates: "2026",
+    points: ["Back end, deployment pipeline and server management for a Japanese-language training centre’s site and for the Duburi team’s, with Rakibul Islam on the first, and MBMishu and Tasnia Rahman on the second."],
+    source: "user, 25 December 2026. The commits in both repositories are by the people named, so the split is Fahim’s own account",
+  },
+  {
     org: "Thinkit Inc", title: "Web Development Intern", dates: "Mar 2021 – Jun 2021",
     points: ["Back-end work for a move to MongoDB; front-end bug fixes. The first code of mine that someone else depended on."],
     source: "cv26",

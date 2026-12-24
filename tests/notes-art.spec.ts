@@ -20,3 +20,13 @@ test("the film on the front page waits to be asked, then plays with its sound on
   await film.getByRole("button", { name: "Play" }).click(); await expect(film.getByRole("button", { name: "Play" })).toHaveCount(0);
   await expect.poll(() => film.locator("video").evaluate((v: HTMLVideoElement) => !v.muted && v.controls && v.readyState >= 1 && Math.round(v.duration)), { timeout: 30_000 }).toBe(59);
 });
+test("the sleepy driver's alarm needs both repairs", async ({ page }) => {
+  await page.goto("/work/drowsy-driver/"); const x = page.locator(".x").first(), say = x.locator(".readout"); await x.scrollIntoViewIfNeeded(); await expect(say).toContainText("It never goes off", { timeout: 20_000 });
+  const colours = x.getByRole("button", { name: "Give it the colours" }), blink = x.getByRole("button", { name: "Forgive a blink" });
+  await colours.click(); await expect(say).toContainText("Still quiet"); await expect(colours).toHaveAttribute("aria-pressed", "true");
+  await blink.click(); await expect(say).toContainText("It goes off at 3.2 seconds"); await expect(colours).toHaveAttribute("aria-pressed", "true");
+  await colours.click(); await expect(say).toContainText("half the time it’s sure he’s awake"); await expect(blink).toHaveAttribute("aria-pressed", "true");
+});
+test("screenshots made on white are shown dark", async ({ page }) => {
+  await page.goto("/notes/a-capability-is-only-real/"); const f = await page.locator("figure.plate img").evaluateAll((l) => l.map((i) => getComputedStyle(i).filter)); expect(f.length).toBeGreaterThan(1); for (const x of f) expect(x).toContain("invert");
+});

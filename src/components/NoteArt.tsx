@@ -52,6 +52,7 @@ const ART: Record<string, () => ReactNode> = { "an-hour-and-three-quarters": Eve
 /** What the drawing says, for the notes that open with it. */
 export const SAYS: Record<string, string> = {
   dhara: "It was always doing half a metre a second. The orange is what my code said, for a picture every 100, 40, 20 and 17 milliseconds.",
+  "the-71-transposes": "Every square is something the chip refused to do: 213 of them. The white bar is the one line of code they all came from.",
   "the-frame-age-problem": "The 24 pictures that went by while the robot was busy. It got the first four. It wanted the blue one.",
   "what-thirty-minutes-of-sitting-still-taught-us": "Ten seconds of a board that isn’t moving. The purple is what it felt.",
 };

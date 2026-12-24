@@ -3,6 +3,7 @@ import { formatDate } from "@/lib/format";
 import { mediaSize } from "@/lib/media-size";
 import { standIn } from "@/lib/blur";
 import Picto from "./Picto";
+import { onPaper } from "@/lib/paper";
 import NoteArt, { hasArt } from "./NoteArt";
 import { sized } from "@/lib/sized";
 import { noteMinutes } from "@/lib/deep";
@@ -17,7 +18,7 @@ const faceOf = (n: Note) => FACE[n.slug] ?? n.hero ?? "p:see";
 export function NoteWindow({ n, eager }: { n: Note; eager?: boolean }) {
   if (hasArt(n.slug)) return <span className="glass"><NoteArt slug={n.slug} /></span>;
   const face = faceOf(n);
-  return <span className={`glass${n.heroPlot && face === n.hero ? " glass-plot" : ""}`}>{face.startsWith("p:") ? <Picto name={face.slice(2)} live /> : <img src={face} {...sized(face, "(max-width: 56rem) 94vw, 54vw", eager)} alt="" loading={eager ? "eager" : "lazy"} decoding="async" style={standIn(face)} />}</span>;
+  return <span className={`glass${(n.heroPlot && face === n.hero) || onPaper(face) ? " glass-plot" : ""}`}>{face.startsWith("p:") ? <Picto name={face.slice(2)} live /> : <img src={face} {...sized(face, "(max-width: 56rem) 94vw, 54vw", eager)} alt="" loading={eager ? "eager" : "lazy"} decoding="async" style={standIn(face)} />}</span>;
 }
 /** One note as a window and three lines. The window never grows past the picture’s own width. */
 export default function NoteCard({ n, eager }: { n: Note; eager?: boolean }) {
