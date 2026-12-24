@@ -21,6 +21,7 @@
 @media (min-width: 56.01rem) and (max-height: 47rem) { .pair-stage { align-self: start; margin-top: 0; } [data-tone="arati"] .pair-stage { margin-top: -11%; } }
 /* A wide window: big monitors, and laptops zoomed out. The space goes to the thing itself, or is shared out on both sides of it, and never collects on one side. */
 @media (min-width: 104rem) {
+  .note { --side: 26.5vw; } .note-side { max-width: 20rem; }
   .pair { grid-template-columns: minmax(0, 1fr) minmax(20rem, 30rem); } .pair-stage { justify-self: center; margin-left: 0; max-width: 92rem; } .same-say { min-height: 2.2em; }
   .freeze { grid-template-columns: minmax(0, 1fr) 640px minmax(0, 1fr); align-items: center; } .freeze h2 { grid-column: 1; align-self: center; } .turns { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
