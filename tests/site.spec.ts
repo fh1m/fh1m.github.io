@@ -535,3 +535,14 @@ test("search engines are told who this is, once per page, and the feed holds eve
   for (const u of pages()) if (!/_not-found|404/.test(u)) expect(read(u).match(/rel="canonical"/g)?.length, u).toBe(1);
   const feed = readFileSync(join(OUT, "feed.xml"), "utf8"); expect(feed.match(/<item>/g)!.length).toBe(readdirSync("src/content/notes").filter((f) => f.endsWith(".mdx")).length); expect(feed).not.toContain("Invalid Date");
 });
+test.describe("a finger on a demo", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  test("still scrolls the page", async ({ page, context }) => {
+    const cdp = await context.newCDPSession(page);
+    for (const u of ["/notes/dristy/", "/work/den/", "/lessons/the-sign-not-the-size/", "/story/", "/work/comma-calib/"]) {
+      await page.goto(u); await page.locator(".x", { has: page.locator(".x-body") }).first().scrollIntoViewIfNeeded(); const cv = page.locator(".x canvas").first(); await expect(cv).toBeVisible({ timeout: 15_000 }); await page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; const r = document.querySelector(".x canvas")!.getBoundingClientRect(); scrollTo(0, r.top + scrollY - 300); }); await page.waitForTimeout(300);
+      const r = (await cv.boundingBox())!, x = r.x + r.width / 2, y = r.y + r.height * .8, was = await page.evaluate(() => scrollY), send = (type: "touchStart" | "touchMove" | "touchEnd", at = 0) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y: y - at }] });
+      await send("touchStart"); for (let i = 1; i <= 12; i++) await send("touchMove", i * 14); await send("touchEnd"); await expect.poll(() => page.evaluate(() => scrollY), { message: u }).toBeGreaterThan(was + 60);
+    }
+  });
+});

@@ -15,7 +15,7 @@
 .x button:hover { background: linear-gradient(#223040, #172230); } .x button:active, .x button[aria-pressed="true"] { translate: 0 .08rem; box-shadow: 0 .02rem 0 #04070b, inset 0 .12rem .35rem #000; } .x button[aria-pressed="true"] { background: var(--signal); color: var(--on-signal); } .x button:disabled { opacity: .45; cursor: default; }
 .x :is(.btns, .x-btns) { gap: .6rem; }
 .x label { font: 400 var(--t-1) var(--sans); color: var(--dim); }
-.bench-canvas { display:block; inline-size:min(100%, calc(var(--evidence-height) * var(--canvas-ratio, 1.6))); margin-inline:auto; border-radius:var(--r-1); background:var(--page); touch-action:none; }
+.bench-canvas { display:block; inline-size:min(100%, calc(var(--evidence-height) * var(--canvas-ratio, 1.6))); margin-inline:auto; border-radius:var(--r-1); background:var(--page); touch-action:pan-y pinch-zoom; } /* a finger on a demo still scrolls the page */
 .bench-split { display:grid; grid-template-columns:minmax(0,36rem) minmax(15.5rem,1fr); gap:1.25rem; align-items:start; }
 .bench-view { min-width:0; }
 .bench-controls > p:first-child { margin:0 0 1rem; }

@@ -5,7 +5,7 @@ export function mount(el: HTMLElement) {
   let ahead = 500, px = .5, py = .5, mine = false, seen = false, raf = 0, mean = 0, count = 0;
   const past: [number, number, number][] = [], bets: [number, number, number][] = [], calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const at = (e: PointerEvent) => { const r = cv.el.getBoundingClientRect(); px = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); py = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)); if (!mine) { mine = true; past.length = bets.length = 0; mean = count = 0; } };
-  cv.el.addEventListener("pointermove", at); cv.el.addEventListener("pointerdown", at); cv.el.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { mine = false; past.length = bets.length = 0; mean = count = 0; } });
+  cv.el.style.touchAction = "none"; /* you are the bottle here, so it follows your finger every way */ cv.el.addEventListener("pointermove", at); cv.el.addEventListener("pointerdown", at); cv.el.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { mine = false; past.length = bets.length = 0; mean = count = 0; } });
   slider(el, { label: "How far ahead it guesses", min: 33, max: 800, step: 1, value: ahead, fmt: (v) => `${v} ms`, id: "ah-ms" }, (v) => { ahead = v; bets.length = 0; mean = count = 0; if (calm) frame(performance.now()); });
   const frame = (t: number) => {
     const { ctx, w, h } = cv; if (!mine) { const s = calm ? 2.1 : t / 1000; px = .5 + .33 * Math.sin(s * 1.5) + .06 * Math.sin(s * 3.7); py = .5 + .32 * Math.sin(s * 2.3 + .6); }

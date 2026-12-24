@@ -89,3 +89,7 @@ Demos: `helm` follows `arati_batighor/seat.py`, `burn` follows `kutum/README.md`
 
 - Every page has its own title, line and picture for chats and LinkedIn: `share(path, title, text)` in `src/lib/share.ts`, used by each page's metadata. Lines are cut at a whole sentence.
 - The pictures are drawn from the built site, words on the left and the page's own picture on the right, never on top of each other: `npm run build && node scripts/share.mjs [regex]`, then build again. Run it after adding a page or changing its title. A test fails when a page has no picture or shares one.
+
+## Fingers
+
+- A demo's picture must never stop the page from scrolling. Canvases are `touch-action: pan-y pinch-zoom`; sideways drags still reach the demo. The one exception is "Be the bottle", which is small and follows the finger on purpose. A test swipes real demos on a phone.
