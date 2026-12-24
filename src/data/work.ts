@@ -149,7 +149,7 @@ export const work: Record<string, Work> = {
   ekchokh: {
     kind: ["vision", "again"], win: ["/media/notes/inside-out.webp", "100% 40%"], play: [["walk", "Go for a walk", "Forwards. Then see where it thinks you went."]],
     how: [["How far is everything?", "A network that’s seen millions of photos guesses the distances."], ["What’s there, and is it the same one?", "A detector, and a filter that predicts where each thing will be next."], ["What slid past?", "Match a few hundred points between two pictures."], ["So which way did I go?", "The opposite way to the world. This is the bit I got wrong."]],
-    turn: { thought: "The dots track beautifully, so it knows where it’s going.", found: "Seven metres forwards, in a pretend world where I know the answer. It was sure it had gone eight and a half metres back.", href: "/notes/it-ran/", link: "It ran" },
+    turn: { thought: "The dots track beautifully, so it knows where it’s going.", found: "Seven metres forwards, in a pretend world with a known answer. It was sure it had gone eight and a half metres back.", href: "/notes/it-ran/", link: "It ran" },
     shots: [["/media/notes/backwards.webp", "White’s where it went. Red’s where it used to think so. Blue’s now."]],
   },
   northless: {
