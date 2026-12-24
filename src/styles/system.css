@@ -65,8 +65,10 @@ a { color: inherit; text-decoration-color: var(--ink-3); text-decoration-thickne
 html[data-off] body > *:not(.foot) { opacity: .06; } body > * { transition: opacity .6s; } html[data-off] .foot > *:not(.off, .foot-mail) { opacity: .12; } .foot > * { transition: opacity .6s; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; transition-duration: 0s !important; transition-delay: 0s !important; } }
+/* Paper gets two fixed cuts of the same typeface: the adjustable one ends up in a PDF as shapes that hiring software can't read. */
+@font-face { font-family: "Archivo Print"; src: url("/fonts/archivo-print-regular.woff2") format("woff2"); font-weight: 100 560; } @font-face { font-family: "Archivo Print"; src: url("/fonts/archivo-print-bold.woff2") format("woff2"); font-weight: 561 900; }
 @media print {
-  :root { --room: #fff; --signal-ink: #0850c8; --ink-1: #111; --ink-2: #444; --edge: #0003; color-scheme: light; --sans: "Liberation Sans", Arial, sans-serif; }
+  :root { --room: #fff; --signal-ink: #0850c8; --ink-1: #111; --ink-2: #444; --edge: #0003; color-scheme: light; --sans: "Archivo Print", "Liberation Sans", Arial, sans-serif; }
   body { font-size: 10pt; line-height: 1.38; } .bar, .foot, .skip, .noprint { display: none !important; }
 }
 

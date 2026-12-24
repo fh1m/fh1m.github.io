@@ -525,3 +525,7 @@ test("every page has its own words and its own picture when it's shared", () => 
     if (!img || !existsSync(join(OUT, new URL(img).pathname))) bad.push(`${u} has no picture ${img}`); else if (seen.has(img)) bad.push(`${u} shares a picture with ${seen.get(img)}`); seen.set(img, u); if (text.length < 20 || text.length > 230 || /\bHe makes\b/.test(text)) bad.push(`${u} says "${text}"`); }
   expect(bad).toEqual([]);
 });
+test("the printable résumé is set in the site's own type, on two pages, and says where the site is", async ({ page }) => {
+  const pdf = readFileSync(join(OUT, "cv/fahim-faisal-cv.pdf")).toString("latin1"); expect(pdf).toContain("ArchivoPrint-Regular"); expect(pdf).not.toContain("/Type3"); expect(pdf.match(/\/Type \/Page\b/g)?.length).toBe(2); expect(pdf).toContain("https://fh1m.me/");
+  await page.setViewportSize({ width: 794, height: 1123 }); await page.emulateMedia({ media: "print" }); await page.goto("/cv/"); const a = (await page.locator(".links > *").nth(0).boundingBox())!, b = (await page.locator(".links > *").nth(1).boundingBox())!; expect(b.x - a.x - a.width).toBeGreaterThan(8);
+});
