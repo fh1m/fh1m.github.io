@@ -529,3 +529,9 @@ test("the printable résumé is set in the site's own type, on two pages, and sa
   const pdf = readFileSync(join(OUT, "cv/fahim-faisal-cv.pdf")).toString("latin1"); expect(pdf).toContain("ArchivoPrint-Regular"); expect(pdf).not.toContain("/Type3"); expect(pdf.match(/\/Type \/Page\b/g)?.length).toBe(2); expect(pdf).toContain("https://fh1m.me/");
   await page.setViewportSize({ width: 794, height: 1123 }); await page.emulateMedia({ media: "print" }); await page.goto("/cv/"); const a = (await page.locator(".links > *").nth(0).boundingBox())!, b = (await page.locator(".links > *").nth(1).boundingBox())!; expect(b.x - a.x - a.width).toBeGreaterThan(8);
 });
+test("search engines are told who this is, once per page, and the feed holds every note", () => {
+  const read = (u: string) => readFileSync(join(OUT, u, "index.html"), "utf8"), known = (u: string) => JSON.parse(read(u).match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1]);
+  const me = known("/")["@graph"].find((x: { "@type": string }) => x["@type"] === "Person"); expect(me.sameAs).toContain("https://github.com/fh1m"); expect(me.alternateName).toContain("ফাহিম ফয়সাল"); expect(known("/notes/dristy/").author.name).toBe("Fahim Faisal");
+  for (const u of pages()) if (!/_not-found|404/.test(u)) expect(read(u).match(/rel="canonical"/g)?.length, u).toBe(1);
+  const feed = readFileSync(join(OUT, "feed.xml"), "utf8"); expect(feed.match(/<item>/g)!.length).toBe(readdirSync("src/content/notes").filter((f) => f.endsWith(".mdx")).length); expect(feed).not.toContain("Invalid Date");
+});

@@ -25,7 +25,6 @@ export const metadata: Metadata = {
   title: { default: `${person.name}, autonomy engineer`, template: `%s · ${person.name}` },
   description: about, openGraph: home.openGraph, twitter: home.twitter,
   icons: { icon: "/favicon.svg" },
-  alternates: { canonical: "./" },
 };
 export const viewport: Viewport = { themeColor: "#000000" };
 

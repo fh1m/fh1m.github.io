@@ -1,3 +1,4 @@
+import { Known, noteIs } from "@/lib/known";
 import { share } from "@/lib/share";
 import { projects } from "@/data/elements";
 import type { Metadata } from "next";
@@ -34,6 +35,7 @@ export default async function NotePage({ params }: { params: Promise<{ slug: str
   const shelf = allNotes().filter((x) => x.series === n.series).sort((a, b) => a.part - b.part), next = shelf[(shelf.findIndex((x) => x.slug === slug) + 1) % shelf.length];
   return (
     <article className="page note" data-tone={toneOf(slug)}>
+      <Known data={noteIs(n)} />
       <header className="page-head"><h1>{n.title}</h1><p>{n.dek}</p><p className="meta"><a href="/notes/">{seriesTitle[n.series]}</a>, {formatDate(n.date)}</p></header>
       {top ? <div className="note-hero"><Media src={n.hero!} alt={n.heroAlt ?? ""} caption={n.heroCaption} max={960} plot={n.heroPlot} /></div>
         : open ? <div className="note-open"><Explore bench={open[0]} title={open[1]} hint={open[2]} /></div>

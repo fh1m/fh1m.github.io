@@ -1,0 +1,9 @@
+import { person, publications } from "@/data/facts";
+import type { Note } from "./notes";
+import { seriesTitle } from "./notes";
+/** The same facts the pages show, in the form search engines read: who this is, which other addresses belong to the same person, and who wrote what. */
+const SITE = "https://fh1m.me", ME = `${SITE}/#fahim`;
+const me = { "@type": "Person", "@id": ME, name: person.name, alternateName: [person.fullName, "ফাহিম ফয়সাল", person.handle], url: `${SITE}/`, image: `${SITE}/media/archive/fahim-portrait.webp`, email: `mailto:${person.email}`, jobTitle: "Autonomy engineer", description: person.line, homeLocation: { "@type": "Place", name: person.place }, sameAs: [person.github, person.linkedin].filter(Boolean), knowsAbout: ["Robotics", "Autonomous underwater vehicles", "Computer vision", "State estimation", "Control systems", "Embedded firmware", "ROS 2"] };
+export const whoIs = { "@context": "https://schema.org", "@graph": [{ "@type": "WebSite", "@id": `${SITE}/#site`, url: `${SITE}/`, name: person.name, inLanguage: "en-GB", author: { "@id": ME } }, { "@type": "ProfilePage", url: `${SITE}/`, mainEntity: { "@id": ME } }, me, ...publications.map((p) => ({ "@type": "ScholarlyArticle", headline: p.title, url: p.url, author: p.authors.split(", ").map((name) => (/Faisal/.test(name) ? { "@id": ME } : { "@type": "Person", name })) }))] };
+export const noteIs = (n: Note) => ({ "@context": "https://schema.org", "@type": "BlogPosting", headline: n.title, description: n.dek, url: `${SITE}/notes/${n.slug}/`, datePublished: n.date, image: `${SITE}/media/share/notes-${n.slug}.jpg`, articleSection: seriesTitle[n.series], inLanguage: "en-GB", author: { "@type": "Person", "@id": ME, name: person.name, url: `${SITE}/` } });
+export const Known = ({ data }: { data: object }) => <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;

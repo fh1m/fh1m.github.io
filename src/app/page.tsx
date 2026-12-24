@@ -1,3 +1,4 @@
+import { Known, whoIs } from "@/lib/known";
 import { HomeBench } from "@/components/Bench";
 import ProofList from "@/components/ProofList";
 import { Media } from "@/components/Media";
@@ -24,9 +25,11 @@ const BEEN: [string, string, string, string, string, string][] = [
 ];
 const PICKS = ["green-at-depth", "e-bhapa", "179-identity-switches", "happy-little-trees"];
 
+export const metadata = { alternates: { canonical: "/", types: { "application/rss+xml": "/feed.xml" } } };
 export default function Home() {
   return (
     <>
+      <Known data={whoIs} />
       <HomeBench all={cards.length}>
         <div className="hero-words">
           <p className="hero-line">Autonomy engineer in Dhaka. I make robots see, decide and move without anyone holding the remote.</p>

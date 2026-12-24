@@ -8,5 +8,5 @@ export function brief(text: string, max = 165) {
 }
 export function share(path: string, title: string, text: string): Metadata {
   const description = brief(text), image = `/media/share/${path.replace(/^\/|\/$/g, "").replaceAll("/", "-") || "home"}.jpg`;
-  return { ...(path === "/" ? {} : { title }), description, alternates: { canonical: path }, openGraph: { type: "website", siteName: "Fahim Faisal", url: path, title, description, images: [{ url: image, width: 1200, height: 630, alt: `${title}. ${description}` }] }, twitter: { card: "summary_large_image", title, description, images: [image] } };
+  return { ...(path === "/" ? {} : { title }), description, alternates: { canonical: path, types: { "application/rss+xml": "/feed.xml" } }, openGraph: { type: "website", siteName: "Fahim Faisal", url: path, title, description, images: [{ url: image, width: 1200, height: 630, alt: `${title}. ${description}` }] }, twitter: { card: "summary_large_image", title, description, images: [image] } };
 }

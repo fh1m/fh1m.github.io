@@ -22,7 +22,7 @@ export default function Notes() {
     <div className="page">
       <header className="page-head"><h1>Notes</h1><p>What broke, in detail. The robot doesn’t work at the beginning of any of them, and there’s something in every one for you to break yourself.</p></header>
       <HowLong reads={notes.map((n) => ({ slug: n.slug, title: n.title, minutes: noteMinutes(n.slug), chapter: seriesTitle[n.series], colour: COLOUR[n.series], ink: onTone(COLOUR[n.series]) }))} />
-      <nav className="chapters" aria-label="Chapters">{series.map((s) => <a key={s} className="key" href={`#${s}`}>{seriesTitle[s]}</a>)}</nav>
+      <nav className="chapters" aria-label="Chapters">{series.map((s) => <a key={s} className="key" href={`#${s}`}>{seriesTitle[s]}</a>)}<a className="key" href="/feed.xml">RSS</a></nav>
       {series.map((s) => {
         const [says, first] = CHAPTERS[s], list = notes.filter((n) => n.series === s).sort((a, b) => +(b.slug === first) - +(a.slug === first) || a.part - b.part);
         return (
