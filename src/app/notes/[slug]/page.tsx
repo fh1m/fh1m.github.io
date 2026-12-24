@@ -9,6 +9,7 @@ import { Media } from "@/components/Media";
 import { NoteWindow } from "@/components/NoteCard";
 import Explore from "@/components/note/Explore";
 import Picto from "@/components/Picto";
+import NoteArt, { SAYS } from "@/components/NoteArt";
 import Chain from "@/components/Chain";
 import Gauge from "@/components/deep/Gauge";
 import { noteMinutes } from "@/lib/deep";
@@ -37,7 +38,7 @@ export default async function NotePage({ params }: { params: Promise<{ slug: str
     <article className="page note" data-tone={toneOf(slug)}>
       <Known data={noteIs(n)} />
       <header className="page-head" data-face={top ? "picture" : !open && FACE[slug] ? "icon" : undefined}><h1>{n.title}</h1><p>{n.dek}</p><p className="meta"><a href="/notes/">{seriesTitle[n.series]}</a>, {formatDate(n.date)}</p>
-        {top ? <Media src={n.hero!} alt={n.heroAlt ?? ""} caption={n.heroCaption} max={1100} tall={760} plot={n.heroPlot} shared /> : !open && FACE[slug] ? <div className="note-face"><Picto name={FACE[slug]} live /></div> : null}</header>
+        {top ? <Media src={n.hero!} alt={n.heroAlt ?? ""} caption={n.heroCaption} max={1100} tall={760} plot={n.heroPlot} shared /> : !open && FACE[slug] ? SAYS[slug] ? <figure className="plate note-drawn"><span className="glass"><NoteArt slug={slug} /></span><figcaption>{SAYS[slug]}</figcaption></figure> : <div className="note-face"><Picto name={FACE[slug]} live /></div> : null}</header>
       {open ? <div className="note-open"><Explore bench={open[0]} title={open[1]} hint={open[2]} /></div>
         : slug === "compasless-photon-to-thrust" ? <div className="note-open"><Chain /></div> : null}
       <div className="note-read"><div className="note-side"><Gauge minutes={noteMinutes(slug)} label="In this note" /></div><div className="prose"><Body /></div></div>
