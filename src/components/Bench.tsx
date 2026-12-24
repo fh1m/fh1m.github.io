@@ -5,7 +5,7 @@ import { canGoFar, farStage } from "@/bench/far";
 import { chip, remember } from "@/bench/chip";
 import { bench, jobs } from "@/data/bench";
 import Picto from "./Picto";
-import Film from "./Film";
+import Film, { Pose } from "./Film";
 
 const zero = { body: 0, eye: 0, brain: 0, muscle: 0 };
 const ramp = (v: number) => { const k = Math.max(0, Math.min(1, v)); return k * k * (3 - 2 * k); };
@@ -36,7 +36,7 @@ function useStage(first: Name, frame: () => Shot, on: { drive?(x: number, y: num
     const wanted = () => new Promise<void>((ok) => { const box = el.current!, go = () => { undo.splice(0).forEach((f) => f()); setWaking(true); ok(); }; wake.current = go; let over = 0; const on = (t: EventTarget, n: string, f: (e: never) => void) => { t.addEventListener(n, f as EventListener, { passive: true }); undo.push(() => t.removeEventListener(n, f as EventListener)); };
       on(box, "pointerdown", (e: PointerEvent) => { if (reaching(box, e)) go(); }); on(box, "click", go); on(box, "pointermove", (e: PointerEvent) => { if (e.pointerType !== "mouse") return; if (!reaching(box, e)) { clearTimeout(over); over = 0; } else over ||= window.setTimeout(go, 260); }); on(box, "pointerleave", () => { clearTimeout(over); over = 0; }); undo.push(() => clearTimeout(over));
       if (!film) { let quiet = 0; const again = () => { clearTimeout(quiet); quiet = window.setTimeout(go, 4000); }; again(); on(window, "scroll", again); undo.push(() => clearTimeout(quiet)); } });
-    void seen(el.current).then(async () => { if (dead || !el.current) return; const c = await chip(); if (dead || !el.current) return; if (c.chip === "small" && !matchMedia("(prefers-reduced-motion: reduce)").matches) { how.small = true; how.standing = film; setSmall(true); if (film) setState("film"); await wanted(); if (dead || !el.current) return; } const far = await canGoFar(); if (dead || !el.current) return; if (far) try { await again(() => { if (dead || !el.current) throw new Error("gone"); return farStage(el.current, wish.current, ev, take, how); }); return; } catch { stage.current = null; } await here(); }).catch(() => { if (!dead) setState("none"); });
+    void seen(el.current).then(async () => { if (dead || !el.current) return; const c = await chip(); if (dead || !el.current) return; if (c.chip === "small" && !matchMedia("(prefers-reduced-motion: reduce)").matches) { how.small = true; how.standing = true; setSmall(true); if (film) setState("film"); await wanted(); if (dead || !el.current) return; } const far = await canGoFar(); if (dead || !el.current) return; if (far) try { await again(() => { if (dead || !el.current) throw new Error("gone"); return farStage(el.current, wish.current, ev, take, how); }); return; } catch { stage.current = null; } await here(); }).catch(() => { if (!dead) setState("none"); });
     return () => { dead = true; undo.forEach((f) => f()); stage.current?.dispose(); stage.current = null; };
   }, [first, film]);
   useEffect(() => {
@@ -66,8 +66,8 @@ function Cue({ stage, gone }: { stage: React.RefObject<Stage | null>; gone: bool
   }, [stage, gone]);
   return <span className="cue" ref={ref} data-away data-gone={gone || undefined} aria-hidden="true"><i /><i /><i /><i /></span>;
 }
-/** The machine as a picture. It holds the place until the real one is ready, then steps aside; without WebGL it stays. */
-const Still = ({ id, gone }: { id: Name; gone?: boolean }) => <img className="bench-still" data-gone={gone || undefined} fetchPriority="high" src={`/media/bench/${id}.webp`} width={1920} height={1000} alt={`${bench.find((b) => b.id === id)!.name} on a turntable, wired to a remote control`} />;
+/** The machine as a picture, standing where the real one will. It steps aside when that is ready; without WebGL it stays. */
+const Still = ({ id, gone }: { id: Name; gone?: boolean }) => <div className="bench-film" data-gone={gone || undefined}><Pose id={id} /></div>;
 
 export function HomeBench({ children, all }: { children: ReactNode; all: number }) {
   const letters = useRef<{ e: HTMLElement; a: number; was: string }[] | null>(null), box = useRef<HTMLDivElement | null>(null), now = useRef<Name>("e-bhapa"), root = useRef<HTMLElement>(null), name = useRef<HTMLHeadingElement>(null);
@@ -152,7 +152,7 @@ function Names({ of, to }: { of: Partial<Record<Tag[0], [string, string]>>; to: 
 /** One machine that comes apart as far as you pull it: the top of a project page. */
 export function SoloBench({ id, children }: { id: Name; children: ReactNode }) {
   const names = useRef<(t: Tag[]) => void>(() => {}), solo = useRef<HTMLElement>(null), slider = useRef<HTMLInputElement>(null), pull = useRef(0), [far, setFar] = useState(false), [did, setDid] = useState("");
-  const frame = useCallback((): Shot => { const k = pull.current, wide = innerWidth / innerHeight, n = wide < 1.45 ? wide / 1.45 : 1; return { ...(stacked() ? (({ size, x, y }) => ({ size: size * (1 - .2 * k), x: x - .05 * k, y }))(fit(solo.current?.querySelector<HTMLElement>(".stage-view") ?? null, 1)) : { x: .67, y: .77, size: .7 * n }), az: id === "arati" ? .5 - .3 * k : .5, el: .3, remote: 1, open: { body: 0, eye: k, brain: k, muscle: k }, hush: zero }; }, [id]);
+  const frame = useCallback((): Shot => { const k = pull.current, wide = innerWidth / innerHeight, n = wide < 1.45 ? wide / 1.45 : 1; return { ...(stacked() ? (({ size, x, y }) => ({ size: size * (1 - .2 * k), x: x - .05 * k, y }))(fit(solo.current?.querySelector<HTMLElement>(".stage-view") ?? null, 1)) : { x: .67, y: .79 - .02 * k, size: (.74 - .04 * k) * n }), az: id === "arati" ? .46 - .26 * k : .46 + .04 * k, el: .3, remote: 1, open: { body: 0, eye: k, brain: k, muscle: k }, hush: zero }; }, [id]);
   const aim = useRef<() => void>(() => {}), set = (v: number) => { pull.current = v; if (slider.current) { slider.current.value = String(Math.round(v * 100)); slider.current.style.setProperty("--v", String(v)); } setFar(v > .5); aim.current(); };
   const { el, stage, said, state, mine, wake } = useStage(id, frame, { dial: () => set(pull.current > .5 ? 0 : 1), tags: PARTS[id] ? (t) => names.current(t) : undefined }), me = bench.find((b) => b.id === id)!; aim.current = () => stage.current?.aim(frame());
   useEffect(() => { aim.current(); }, [state]);

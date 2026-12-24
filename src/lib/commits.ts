@@ -11,5 +11,5 @@ export const day = (c: Commit) => D.format(c.at), time = (c: Commit) => T.format
 const NUM = ["no", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"], w = (n: number, unit: string) => `${NUM[n] ?? n} ${unit}${n === 1 ? "" : "s"} later`;
 export const gap = (a: Commit, b: Commit) => { const m = Math.round((+b.at - +a.at) / 60000); return m < 90 ? w(m, "minute") : m < 60 * 36 ? w(Math.round(m / 60), "hour") : m < 1440 * 45 ? w(Math.round(m / 1440), "day") : m < 1440 * 700 ? w(Math.round(m / 1440 / 30.4), "month") : w(Math.round(m / 1440 / 365), "year"); };
 /** For quoting: without the "fix(vision):" in front, and without the pull request number behind. Nothing else is touched, spelling included. */
-export const bare = (s: string) => s.replace(/^[a-z]+(\([^)]*\))?!?:\s*/, "").replace(/(\s*\((#\d+|B-?\d+)\))+$/g, "").replace(/ -- /g, " – ");
+export const bare = (s: string) => s.replace(/^[a-z]+(\([^)]*\))?!?:\s*/, "").replace(/^B-?\d+ -- /, "").replace(/(\s*\((#\d+|B-?\d+)\))+$/g, "").replace(/ -- /g, " – ");
 export const hours = Array.from({ length: 24 }, (_, h) => log.rows.filter((r) => new Date(zero + r[0] * 60000).getUTCHours() === h).length);

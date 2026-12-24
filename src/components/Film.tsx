@@ -5,6 +5,8 @@ import { bench } from "@/data/bench";
 /** How many pictures there are of it coming apart. Recorded with scripts/bench-film. */
 const APART = 70, at = "/media/bench/film", TALL = "(max-width: 56rem), (max-width: 62rem) and (max-height: 32rem)";
 const say = (id: Name) => `${bench.find((b) => b.id === id)!.name} on a turntable, wired to a remote control`;
+/** One picture of a machine on the bench, in the framing a wide window or a phone needs. */
+export const Pose = ({ id }: { id: Name }) => <picture><source media={TALL} srcSet={`${at}/${id}-tall.webp`} width={900} height={1000} /><img className="bench-still" fetchPriority="high" src={`${at}/${id}-wide.webp`} width={2500} height={1000} alt={say(id)} /></picture>;
 /**
  * The bench without the bench: a recording of the real one, in the same place and at the same size, so the page opens moving on any computer.
  * `far` says how far the page has scrolled through it (0 to 5, see frame() in Bench.tsx); past 0 the film gives way to pictures of it coming apart. `scrub` fetches those.
@@ -28,7 +30,7 @@ export default function Film({ id, gone, scrub, far, spot, waking }: { id: Name;
   }, [scrub, set, mine, far]);
   return (
     <div className="bench-film" ref={box} data-gone={gone || undefined} data-waking={waking || undefined}>
-      <picture><source media={TALL} srcSet={`${at}/${id}-tall.webp`} width={900} height={1000} /><img className="bench-still" fetchPriority="high" src={`${at}/${id}-wide.webp`} width={2500} height={1000} alt={say(id)} /></picture>
+      <Pose id={id} />
       {set && id === "e-bhapa" && <video key={set} ref={vid} data-on={runs || undefined} muted loop playsInline autoPlay preload="auto" aria-hidden="true" tabIndex={-1} onPlaying={() => setRuns(true)}><source src={`${at}/open-${set}.mp4`} type="video/mp4" /></video>}
       {scrub && <canvas ref={cv} aria-hidden="true" />}
       {spot && <span className="cue film-cue" aria-hidden="true"><i /><i /><i /><i /></span>}

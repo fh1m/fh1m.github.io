@@ -7,7 +7,7 @@ interface Dot { t: number; h: number; r: number; s: string; hash: string; repo: 
 /** Which project a repository belongs to, for its colour. The rest are the site, the profile and odds and ends. */
 const TONE: Record<string, string> = { arati_ws: "arati", arati_sim: "arati-sim", "srot-control-board": "hengla", "srot-ground-station": "bondor", "srot-esc-flasher": "srot-boards", "srot-esc-firmware": "srot-boards", "srot-esc-configurator": "srot-boards", srot_power_subsystem: "srot-boards", rupsha_ws: "rupsha", Dristy: "dristy", "duburi-rnd": "duburi", duburi: "duburi", "E-Bhapa": "e-bhapa", "secure-terminal-p2p-chat": "secure-p2p-chat", "nvim-pde": "nvim", ".dotfiles": "den", "Agentic-Harness-Evals": "evals" };
 const short = (r: string) => r.split("/")[1], hue = (r: string) => TONES[TONE[short(r)] ?? short(r)]?.[0] ?? "#7f93a8";
-const bare = (s: string) => s.replace(/^[a-z]+(\([^)]*\))?!?:\s*/, "").replace(/(\s*\((#\d+|B-?\d+)\))+$/g, "").replace(/ -- /g, " – ") || s;
+const bare = (s: string) => s.replace(/^[a-z]+(\([^)]*\))?!?:\s*/, "").replace(/^B-?\d+ -- /, "").replace(/(\s*\((#\d+|B-?\d+)\))+$/g, "").replace(/ -- /g, " – ") || s;
 /** Where each choice starts. */
 const FROM: Record<string, string> = { wrong: "33625e2", night: "f3055e6", water: "be3cde1", small: "26611fd" };
 const SEES: [string, string, (d: Dot) => boolean][] = [

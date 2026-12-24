@@ -134,5 +134,5 @@ Measured on Fahim's laptop, whose browser draws on an Intel UHD 630: one picture
 - The share picture (`public/media/share/log.jpg`) has the count written on it, so draw it again when the data changes.
 - `scripts/commit-log.mjs` writes `public/data/commits.json`: every public commit with Fahim's name on it, messages only. Run it again now and then.
 - `src/data/trails.ts` tells bugs by their commits. Quotes come out of the log by hash, so they can't drift; the lines under them are written here and have to be true of the commit's own text. A new trail needs at least one wrong turn.
-- `said` in the same file picks messages for project pages (`Said.tsx`).
+- `said` in the same file picks messages for project pages (`Said.tsx`). Each has a plain line under it: most visitors can’t read the message itself. Don’t quote one that names a co-writer.
 
