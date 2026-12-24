@@ -124,4 +124,5 @@
 .parts { padding: 0 var(--gut) var(--air); } .parts h2 { font-size: var(--t-xl); margin-bottom: 1.2rem; } .parts dl { display: flex; flex-wrap: wrap; gap: 0 clamp(1.5rem, 3vw, 3rem); } .parts dl > div { flex: 1 1 18rem; border-top: 1px solid var(--edge); padding: 1rem 0 1.3rem; } .parts dt { font-weight: 640; letter-spacing: -.01em; } .parts dd { color: var(--ink-2); margin-top: .35rem; line-height: 1.42; }
 @media (min-width: 72rem) { .parts dl[data-n="6"] > div { flex-basis: 30%; } .parts dl[data-n="7"] > div { flex-basis: 21%; } }
 .note-art { display: block; width: 100%; height: 100%; min-height: 0; font-family: var(--sans); border-radius: var(--r-in); }
-.note-drawn { width: 100%; margin: 0; } .note-drawn .glass { width: 100%; max-width: none; aspect-ratio: 16 / 10; } .note-drawn figcaption { max-width: 46ch; }
+.page-head > .note-drawn { grid-column: 1 / -1; width: 100%; min-width: 0; margin: 0; } .note-drawn .glass { width: 100%; max-width: none; aspect-ratio: 16 / 10; } .note-drawn figcaption { max-width: 46ch; }
+@media (min-width: 56.01rem) { .page-head[data-face] > .note-drawn { grid-column: 6 / -1; } } @media (max-width: 36rem) { .folio li:not(:first-child) .glass:has(> .note-art) { display: grid; align-content: center; } .folio li:not(:first-child) .note-art { height: auto; } }
