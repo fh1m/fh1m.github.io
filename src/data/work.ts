@@ -159,7 +159,7 @@ export const work: Record<string, Work> = {
     shots: [["/media/northless/station.webp", "Nine seconds since it was sure. This walk round Dhaka’s Parliament is a pretend one."]],
   },
   "radio-lab": {
-    kind: ["software"], win: ["/media/radio-lab/station.webp"], plot: true, play: [["station", "A radio station, taken apart", "Turn your sound down first. Play the tone and slide it up until you can’t hear it."]],
+    kind: ["software"], win: ["/media/radio-lab/station.webp"], play: [["station", "A radio station, taken apart", "Turn your sound down first. Play the tone and slide it up until you can’t hear it."]],
     how: [["Ask a TV dongle for numbers", "It’ll hand over the raw radio waves, a million pairs a second."], ["Keep one station", "Everything within a hundred kilohertz of it, and nothing else."], ["Measure the turn", "FM hides the sound in how fast the wave turns, so you measure that between each pair of samples."], ["Look past 15 thousand", "Where the speaker stops and the interesting part starts."]],
     turn: { thought: "I’d need an expensive clock to check a cheap one.", found: "Somebody down the road’s been broadcasting one, all day, for free. The dongle’s out by about 1.4 parts in a million.", href: "https://github.com/fh1m/radio-lab#and-it-can-check-a-clock", link: "How" },
   },
