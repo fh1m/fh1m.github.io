@@ -1,0 +1,37 @@
+import { Flow, Choices, Aside, Unknown } from "@/components/deep";
+
+## Say it to somebody who’s ten
+
+There’s a test for whether you understand a thing. You explain it to a child. If you find yourself saying “well, it’s complicated”, that’s the bit you don’t know.
+
+So when I sat down to plan a robotics class for ages 10 to 15, I started with the exam.
+
+<Flow title="One lesson" note="All five have the same shape. The last step’s the only one that tells you anything." stops={[
+  { name: "The big picture", does: "Why anybody should care. “From toy car to drone, every robot starts with safe power flow.”" },
+  { name: "One idea", does: "Just the one. “Input gives data, logic decides, output executes.”" },
+  { name: "Guess first", does: "Say what’ll happen <i>before</i> you press the button. Being wrong out loud is most of learning." },
+  { name: "Build it", does: "An Arduino, a sensor, some wires. The parts list’s on the page, so nobody’s short of a resistor." },
+  { name: "Explain it back", mine: true, does: "To somebody younger. If they get it, you’ve got it." },
+]} />
+
+## The exam
+
+These are the five questions, word for word. The answers are mine, now. Have a go before you look.
+
+<Choices items={[
+  { ask: "“Explain power flow in one sentence for a 10-year-old.”", options: ["It’s the movement of charge through a potential difference", "It goes round in a loop, and if you break the loop it stops"], took: 1, why: "They’re both right. Only one of them helps when the light won’t come on, because now you know to go and look for the gap." },
+  { ask: "“What is the difference between input and output?”", options: ["Input’s what the robot’s told. Output’s what the robot does about it", "Input’s on the left"], took: 0, why: "A button’s an input. A light’s an output. A touch screen’s both, which is a good argument to let them have." },
+  { ask: "“How does a robot know when to stop near an obstacle?”", options: ["It sees the wall", "It gets a number, and somebody chose which number means stop"], took: 1, why: "It hasn’t seen anything. It’s got 18, and a rule that says 20. My <a href='/work/e-bhapa/'>contest robot</a> worked exactly like this, and it was named after a cat." },
+  { ask: "“Why does a servo need both power and control signal?”", options: ["One says where, the other does the work", "One’s a spare"], took: 0, why: "Shouting “lift!” doesn’t lift anything. You need somebody shouting and somebody strong." },
+  { ask: "“How do you debug without guessing randomly?”", options: ["Change a few things at once, it’s quicker", "Change one thing, then look"], took: 1, why: "If you change three things and it works, you’ve learnt nothing and you’ll never dare touch it again. This one’s still the hardest. I’ve got <a href='/log/'>a whole page</a> of me failing it." },
+]} />
+
+## What I’d planned to break
+
+The fifth lesson hands them a robot with three mistakes in it. A wire, a wire and a line of code, say. They have to find all three, one at a time.
+
+I like that lesson best. Anybody can follow instructions to something that works. It’s when it doesn’t that you find out whether you were following or thinking.
+
+<Unknown items={["Whether it’s any good in a room full of ten-year-olds. It’s a first version, and it’s only ever run on my computer.", "Whether the points and badges I put in help, or whether the light coming on is enough. I’ve a feeling it’s the light."]} />
+
+<Aside>Everything on this site’s meant to pass the same exam. If something doesn’t, that’s me not understanding it yet.</Aside>

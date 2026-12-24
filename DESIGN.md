@@ -136,3 +136,8 @@ Measured on Fahim's laptop, whose browser draws on an Intel UHD 630: one picture
 - `src/data/trails.ts` tells bugs by their commits. Quotes come out of the log by hash, so they can't drift; the lines under them are written here and have to be true of the commit's own text. A new trail needs at least one wrong turn.
 - `said` in the same file picks messages for project pages (`Said.tsx`). Each has a plain line under it: most visitors can’t read the message itself. Don’t quote one that names a co-writer.
 
+## Explaining (24 December 2026)
+- `/notes/the-same-gate-in-different-water/` is the pattern for a hard idea: one line for a ten-year-old, the real thing to play with, where it goes wrong, how you would know, and last the version for an expert.
+- `teach.ts` plots two of Fahim's own training runs and runs a real classifier in the tab. Say which is which.
+- `Awake.tsx` compares the visitor's working day with Fahim's commits by hour. It is a record, so it must not promise an answer.
+

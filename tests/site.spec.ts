@@ -549,7 +549,7 @@ test.describe("a finger on a demo", () => {
 test("changing your mind quickly breaks nothing", async ({ page }) => {
   const bad: string[] = []; page.on("pageerror", (e) => bad.push(e.message)); await page.goto("/work/", { waitUntil: "networkidle" });
   await page.evaluate(async () => { for (const k of ["Robots", "Vision", "Boards", "All", "Software", "Robots", "All"]) { [...document.querySelectorAll<HTMLElement>("main button")].find((b) => b.textContent === k)!.click(); await new Promise((r) => setTimeout(r, 30)); } }); await page.waitForTimeout(900);
-  expect(bad).toEqual([]); await expect(page.locator(".rack > li:visible, main li[data-slug]:visible")).toHaveCount(33);
+  expect(bad).toEqual([]); await expect(page.locator(".rack > li:visible, main li[data-slug]:visible")).toHaveCount(34);
 });
 test.describe("turning the phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -638,4 +638,16 @@ test("nothing asks the browser to walk along a curve while the page is opening",
   // It once did, 663 times, and held every visit to Home still for a third of a second.
   await page.addInitScript(() => { const w = window as unknown as { walks: number }, p = SVGGeometryElement.prototype, was = p.getPointAtLength; w.walks = 0; p.getPointAtLength = function (d) { w.walks++; return was.call(this, d); }; });
   await page.goto("/"); await page.waitForTimeout(1500); expect(await page.evaluate(() => (window as unknown as { walks: number }).walks)).toBeLessThan(20);
+});
+
+test("a detector can teach itself up, and a dirtier pool teaches it down", async ({ page }) => {
+  await page.goto("/notes/the-same-gate-in-different-water/"); const x = page.locator(".x").nth(1), say = x.locator(".readout"), teach = x.getByRole("button", { name: "Let it teach itself once" }); await x.scrollIntoViewIfNeeded(); await expect(say).toContainText("106 of 120", { timeout: 20_000 });
+  await teach.click(); await teach.click(); await expect(say).toContainText("120 of 120"); await x.getByLabel("How dirty is the new pool?").fill("60"); await expect(say).toContainText("83 of 120"); for (let i = 0; i < 3; i++) await teach.click(); await expect(say).toContainText("stopped seeing gates");
+});
+test("the class robot can be broken, and the right part owns up", async ({ page }) => {
+  await page.goto("/work/robot-class/"); const x = page.locator(".x").first(), say = x.locator(".readout"), b = (n: string) => x.getByRole("button", { name: n, exact: true }); await x.scrollIntoViewIfNeeded(); await expect(say).toContainText("nothing happens", { timeout: 20_000 }); await x.getByLabel("Where’s your hand?").fill("10"); await expect(say).toContainText("That’s a robot");
+  await b("Break something").click(); await expect(say).toContainText("Which one’s lying"); for (const n of ["It’s the eye", "It’s the rule", "It’s the muscle"]) { await b(n).click(); if ((await say.innerText()).includes("Fixed.")) break; } await expect(say).toContainText("Fixed.");
+});
+test("somebody in Berlin can see whether Dhaka is up", async ({ browser }) => {
+  const c = await browser.newContext({ timezoneId: "Europe/Berlin" }), page = await c.newPage(); await page.clock.setFixedTime(new Date("2026-12-24T09:00:00Z")); await page.goto("/hire/"); await expect(page.locator(".awake-now")).toContainText("15:00"); await expect(page.locator(".awake")).toContainText("5 hours ahead of you"); await expect(page.locator(".awake li[data-desk]")).toHaveCount(8); await c.close();
 });

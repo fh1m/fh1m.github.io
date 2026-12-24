@@ -36,7 +36,7 @@ export const work: Record<string, Work> = {
     kind: ["robots", "vision"], win: ["/media/lab/keyboard-detail.webp", "50% 40%"], win2: ["/media/bench/arm-card.webp"],
     how: [["Find the keys", "A detector boxes every key it can see."], ["Read them", "A small OCR step says which box is which letter."], ["Turn pixels into inches", "Calibration maps the picture onto the keyboard."], ["Bend the arm", "Two links, 15.5 and 14 inches. Trigonometry gives the two angles."], ["Press", "And only then find out whether all of the above was true."]],
     turn: { thought: "If the maths says the fingertip is on the key, it’s on the key.", found: "The servos only take whole degrees. For one ordinary target that alone puts the tip 0.4 inches off, about half a key.", href: "/notes/rovers/", link: "The arm, joint by joint" },
-    shots: [["/media/lab/detect-keyboard.webp", "The whole keyboard, as the detector saw it."]],
+    shots: [["/media/lab/detect-keyboard.webp", "The whole keyboard, as the detector saw it."], ["/media/robot-class/one-big-key.webp", "December 2025. I asked a general model to find the keys, to save me drawing the boxes. It found one key. It’s also the spacebar."]],
   },
   "e-bhapa": {
     kind: ["robots", "again"], win: ["/media/e-bhapa/robot-preview.webp"], win2: ["/media/e-bhapa/bhapa.webp", "50% 25%"],
@@ -77,6 +77,7 @@ export const work: Record<string, Work> = {
     how: [["Open a web page", "The robot serves it. There’s nothing to install, and there’s no internet at a pool."], ["See what it sees", "Its own pictures, with its own opinions drawn on top."], ["Ask for the helm", "One pilot. Everybody else watches."], ["Or just press STOP", "You don’t have to ask for that."]],
     tabs: { title: "Some of the fifteen tabs", items: [{ name: "Vision", src: "/media/batighor/vision.webp", alt: "Two camera views with coloured boxes, and a ladder showing which method is holding the target", says: "What each camera has hold of, and how. The thin grey boxes are things it nearly believed." }, { name: "Flow", src: "/media/batighor/flow.webp", alt: "The downward camera with a hundred small arrows on it, and plots of speed", says: "The floor going past. Every arrow is one speck it managed to follow." }, { name: "Chain", src: "/media/batighor/chain.webp", alt: "A list of every stage from camera to motor with how old its data is", says: "How old everything is, from the picture to the motor. The most useful tab, and the ugliest." }, { name: "Health", src: "/media/batighor/board_health.webp", alt: "A list of parts marked ok, warning, fail or unknown", says: "OK, warning, fail, and unknown. Unknown gets its own colour. It’s earned it." }, { name: "Map", src: "/media/batighor/map.webp", alt: "A plan of a pool with a gate, a bin and the robot drawn on it", says: "Where it thinks it is, with a circle for how sure. It’s on a bench here, so it’s wrong, and it says so." }] },
     turn: { thought: "Measure everything, all the time. It’s only numbers.", found: "Nobody was looking at that tab, and it was using 17 % of a processor core to keep it up to date. Now it only measures while somebody’s watching.", href: "https://github.com/Compasless/arati_ws/blob/main/src/arati_batighor/arati_batighor/chain.py", link: "The file" },
+    shots: [["/media/batighor/first-go.webp", "February 2026, nine months before. My first go at one, with nothing plugged in. It already wrote -- for everything it didn’t know."]],
     fixes: [["The rules, on one page", "Who may drive, who may stop, and what silence means. It’s plain Python with no robot in it.", "https://github.com/Compasless/arati_ws/blob/main/src/arati_batighor/arati_batighor/seat.py"]],
   },
   kutum: {
@@ -204,6 +205,10 @@ export const work: Record<string, Work> = {
     kind: ["software", "again"], win: ["/media/notes/happy-little-trees-four_canvases.webp"], win2: ["/media/notes/happy-little-trees-iris-2023.webp"], plot: true, play: [["tree", "Let it ask more questions", "It gets better, and then it gets worse."]],
     how: [["Ask one question", "Is this number bigger than that one?"], ["Split the pile", "Into two that are each a bit purer."], ["Do it again", "On each half, until you say stop."], ["Say stop", "That’s the skill."]],
     turn: { thought: "100% on Iris. The tree works.", found: "Forty-five easy flowers. On a harder set an unlimited tree gets 100% on what it’s seen and 78.3% on what it hasn’t. Cut back to four leaves, it gets 78.7%.", href: "/notes/happy-little-trees/", link: "Happy little trees" },
+  },
+  "robot-class": {
+    kind: ["software"], win: ["/media/robot-class/lesson.webp", "0% 0%"], play: [["school", "Here’s a whole robot", "Move the hand. Then break it, and find out which part’s lying."]],
+    how: [["Power", "Electricity goes round in a loop. Break the loop and it stops."], ["In and out", "Something’s felt, something’s decided, something moves. That’s every robot."], ["Feeling", "A sensor gives you a number. You choose the number that matters."], ["Moving", "The signal says what to do. The power does it. You need both."], ["When it doesn’t work", "Look. Narrow it down. Change one thing. Look again."]],
   },
   evals: {
     kind: ["software"], play: [["limits", "Pass the average, fail the run", "Drag the third one off course."]],

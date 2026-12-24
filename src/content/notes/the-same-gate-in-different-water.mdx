@@ -1,0 +1,98 @@
+---
+title: "The same gate, in different water"
+dek: "Two long phrases on my résumé, explained the way I’d explain them to a ten-year-old. Then the way I’d explain them to you."
+date: "2026-12-24"
+series: seeing
+part: 7
+kind: essay
+hero: /media/robot-class/one-big-key.webp
+heroInline: true
+heroAlt: "A black keyboard with one green box round the whole of it, labelled key, spacebar, tab, alt, ctrl, enter, fn, shift, backspace, esc and capslock"
+sources:
+  - { label: "Liang, Hu and Feng: Do We Really Need to Access the Source Data? (2020)", href: "https://arxiv.org/abs/2002.08546" }
+  - { label: "Li and others: the first source-free method for finding objects (2020)", href: "https://arxiv.org/abs/2012.05400" }
+  - { label: "Gururangan and others: Don’t Stop Pretraining (2020)", href: "https://arxiv.org/abs/2004.10964" }
+---
+
+import Explore from "@/components/note/Explore";
+import Fig from "@/components/note/Fig";
+import Pull from "@/components/note/Pull";
+
+My résumé says “domain-specific pretraining” and “source-free domain adaptation”. That’s a lot of syllables for two things your grandmother already knows.
+
+## It’s never seen a gate
+
+Start with what a detector really is. You show a program thousands of pictures, and for each one you say where the gate is. It nudges a few million numbers about until its guesses match yours. That’s all that happens. Nobody ever tells it what a gate’s *for*.
+
+So what has it learnt? Whatever was in the pictures whenever you said “gate”. Two posts and a bar, you’d hope. Also that particular blue. Also the tiles behind it, and the time of day.
+
+Now put it in a different pool. **The gate hasn’t changed. Every picture of it has.** Water swallows red first, then fills what’s left with haze, and [each metre takes a bit more](/work/green-at-depth/).
+
+The word for “the sort of place the pictures come from” is *domain*. Change the pool and you’ve changed the domain. In 2025 our gate detector scored 0.995 at home, which is as good as it gets. On video from the competition it found the gate in [1.5 % of the frames](/work/duburi/).
+
+## Good eyes, no experience
+
+In December 2025 I wanted the keys on a keyboard marked, and I didn’t want to draw the boxes myself. So I asked a big general model, the sort that’s looked at millions of photos of everything.
+
+<Fig src="/media/robot-class/one-big-key.webp" alt="A black keyboard with one green box round the whole of it, labelled key, spacebar, tab, alt, ctrl, enter, fn, shift, backspace, esc and capslock" caption="It found a key. It was 80 % sure. It’s also the spacebar, and Enter, and Escape." />
+
+There’s nothing wrong with its eyes. It’s just never had to care about the difference between a keyboard and a key.
+
+You can fix that two ways, depending on when you find out.
+
+## Let it swim first
+
+**For a ten-year-old:** before you ask somebody to find a coin at the bottom of the pool, let them learn to open their eyes underwater.
+
+Most detectors begin life on everyday photos. Dogs, buses, people at tables. That’s a good start, because edges are edges anywhere. But if you then hand it your two hundred pictures of a gate, it has to learn water *and* gates from the same two hundred, and it doesn’t know which is which.
+
+So you go in between. First, lots of pictures from underwater, of anything at all. Then your gate. By the time it meets the gate, the murk’s old news.
+
+That’s **domain-specific pretraining**. Our team’s 2026 report says it in one line: underwater pictures first, then our own pool.
+
+Here’s what a head start looks like. These are two of my training runs from the competition in August 2025, a day apart. The grey one started from everyday photos. The other started from the grey one, once that had learnt what an octagon was.
+
+<Explore bench="teach-head" title="A head start" hint="Drag it to see how much teaching each one needed." fallback="After three rounds the detector that had already seen an octagon scored 0.97. The one that had only seen everyday photos scored 0.66, and needed thirteen rounds to pass 0.9. By round forty they were level." />
+
+It isn’t a fair race. The second one had different pictures as well, so I can’t tell you how much was the head start. But I was at a competition with a robot due in the water, and I know which one I’d want.
+
+## Nobody there to ask
+
+**For a ten-year-old:** you learnt to cook in your mother’s kitchen. Now you’ve moved a long way off. The stove’s different and so are the onions. You can’t go back, and there’s nobody to taste it for you. So you trust the dishes you’re *sure* came out right, and learn this stove from those.
+
+That’s the other one. The robot’s in a pool it’s never seen. You didn’t bring your old pictures, because there are thousands and they’re at home, or because they were never yours. That’s the “source-free” bit: *source* means the pictures it learnt from. And nobody’s drawn boxes on the new ones.
+
+All you’ve got is the detector and its opinions. So you let it mark its own homework:
+
+1. Look at the new pool and guess.
+2. Keep only the guesses you’re really sure about.
+3. Pretend those are the right answers, and learn from them.
+4. Go again.
+
+It sounds like cheating. Try it. This one’s real: a small detector, learning in your browser, on made-up points.
+
+<Explore bench="teach-self" title="Let it teach itself" hint="Press the button four times. Then make the pool dirtier and do it again." fallback="At 45 % dirt the detector starts out right about 106 of 120 and teaches itself up to all 120. At 60 % it starts at 83 and teaches itself down until it can’t see gates at all." />
+
+At 45 % dirt it climbs all the way up by itself, and nobody’s told it a thing. I find that a bit magical, and I know how it works.
+
+Now set it to 60. It starts out wrong about too many, it’s *sure* about some of the wrong ones, and it studies those. Every lesson makes it worse. In the end it decides there’s no such thing as a gate, and it’s completely calm about it.
+
+<Pull>There’s a cliff, and from the inside both sides feel the same.</Pull>
+
+## So how would you know?
+
+That’s the question to ask anybody who says they’ve done this. Me included.
+
+The detector can’t tell you. Its confidence goes up either way. The only way I know is to label a few pictures from the new pool *yourself*, thirty will do, and never let it study those. They’re for checking. If it stops getting better on them, stop.
+
+I learnt that one from the other direction. In 2026 a gate detector of mine was drawing boxes round [clear blue water](/log/#gates), about half sure of itself. If I’d let that one teach itself, it’d have become an expert in gates that aren’t there.
+
+And in fairness, here’s how I stand. The first of these two I can show you: it’s in the team’s report, and the curves above are from my own logs. For the second I haven’t got a before and after to show you. So I’m explaining it, and I’m not boasting about it.
+
+## If you’re the one doing the interview
+
+**Domain-specific pretraining.** Start from weights already trained on imagery from the target domain, then fine-tune on the small labelled set for the task. The low-level statistics are already right, so the few labels you’ve got are spent on the object and not on the water. It’s worth most when labels are scarce and the domain’s far from everyday photos.
+
+**Source-free domain adaptation.** Take a detector trained on a labelled source, and adapt it to an unlabelled target *without the source data*. Usually that’s self-training on confident pseudo-labels, often with a slow-moving teacher, or making the predictions less undecided, or re-estimating the normalisation statistics. The thing to fear is confirmation bias. The thing to ask for is a small labelled target set that’s used for nothing except stopping. And if the source pictures *are* used while adapting, it’s ordinary unsupervised domain adaptation, which is a perfectly good thing to have done and a different name.
+
+Your grandmother would’ve said: practise where you’re going to play, and don’t believe everything you think.
