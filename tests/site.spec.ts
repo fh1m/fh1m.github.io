@@ -641,7 +641,7 @@ test("nothing asks the browser to walk along a curve while the page is opening",
 });
 
 test("a detector can teach itself up, and a dirtier pool teaches it down", async ({ page }) => {
-  await page.goto("/notes/the-same-gate-in-different-water/"); const x = page.locator(".x").nth(1), say = x.locator(".readout"), teach = x.getByRole("button", { name: "Let it teach itself once" }); await x.scrollIntoViewIfNeeded(); await expect(say).toContainText("106 of 120", { timeout: 20_000 });
+  await page.goto("/notes/the-same-gate-in-different-water/"); const x = page.locator(".x").filter({ hasText: "Let it teach itself" }), say = x.locator(".readout"), teach = x.getByRole("button", { name: "Let it teach itself once" }); await x.scrollIntoViewIfNeeded(); await expect(say).toContainText("106 of 120", { timeout: 20_000 });
   await teach.click(); await teach.click(); await expect(say).toContainText("120 of 120"); await x.getByLabel("How dirty is the new pool?").fill("60"); await expect(say).toContainText("83 of 120"); for (let i = 0; i < 3; i++) await teach.click(); await expect(say).toContainText("stopped seeing gates");
 });
 test("the class robot can be broken, and the right part owns up", async ({ page }) => {
