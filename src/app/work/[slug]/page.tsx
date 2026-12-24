@@ -1,3 +1,4 @@
+import Moments from "@/components/Moments";
 import { built } from "@/data/built";
 import { share } from "@/lib/share";
 import Tabs from "@/components/Tabs";
@@ -81,7 +82,7 @@ export default async function Project({ params }: { params: Promise<{ slug: stri
 const PLOT = /(four-leds|trust-issues|e-bhapa-three|error_vs|replay_2024|three_seconds|happy-little|iou_vs|ap_vs|training_2023|breakdown|calibrate|pareidolia-rotation)/;
 
 function Film() {
-  return <figure className="film-plate"><span className="plate"><span className="glass"><video controls preload="none" playsInline poster="/media/arati/sauvc-pool.webp" width={1280} height={720} aria-label="Arati’s pre-qualification run in a pool"><source src="/media/arati/sauvc-pool.mp4" type="video/mp4" /></video></span></span><figcaption><b>No cable, nobody steering.</b> Our entry film for SAUVC 2027, 18 December 2026. It finds its way by depth, heading and a clock, not by camera. Five attempts, five finished. The entry is in and we’re waiting to hear.</figcaption></figure>;
+  return <figure className="film-plate"><span className="plate"><span className="glass"><video controls preload="none" playsInline poster="/media/arati/sauvc-pool.webp" width={1280} height={720} data-film="sauvc" aria-label="Arati’s pre-qualification run in a pool"><source src="/media/arati/sauvc-pool.mp4" type="video/mp4" /><track kind="captions" srcLang="en" label="English" src="/media/arati/sauvc-pool.en.vtt" /></video></span></span><figcaption><b>No cable, nobody steering.</b> Our entry film for SAUVC 2027, 18 December 2026. It finds its way by depth, heading and a clock, not by camera. Five attempts, five finished. The entry is in and we’re waiting to hear.<Moments brief /></figcaption></figure>;
 }
 const FILMS: Record<string, { name: string; label: string; caption: string }> = {
   aerd: { name: "engine-test", label: "A hybrid rocket engine firing on a test stand at night", caption: "The team’s hybrid engine on its stand. I didn’t design it. My part was where the rocket goes next." },

@@ -17,6 +17,7 @@ sources:
   - { label: "The project’s pool report and original player", href: "https://compasless.github.io/arati_ws/sauvc-2027.html" }
 ---
 
+import Moments from "@/components/Moments";
 import Explore from "@/components/note/Explore";
 import ArchiveFilm from "@/components/ArchiveFilm";
 import { aratiWater } from "@/data/facts";
@@ -29,15 +30,9 @@ It was **18 December 2026**. It armed itself, dived, held its depth, went out, t
 
 ## The film
 
-<ArchiveFilm name="sauvc-pool" src={aratiWater.video} poster={aratiWater.image} label="Our entry for SAUVC 2027" caption="Team Compasless, 18 December 2026. The same run from the poolside and from underneath." hasSound />
+<ArchiveFilm name="sauvc-pool" captions="/media/arati/sauvc-pool.en.vtt" src={aratiWater.video} poster={aratiWater.image} label="Our entry for SAUVC 2027" caption="Team Compasless, 18 December 2026. The same run from the poolside and from underneath." hasSound />
 
-| When | What to look for |
-|---|---|
-| **0:04** | A hand lets go. From here nobody’s holding it. |
-| **0:06** | The first straight leg. It knows its depth and which way it’s facing. It doesn’t know where it is. |
-| **0:12** | Half a turn, made of two quarters. |
-| **0:19 to 0:35** | Back again, round again, and hold. |
-| **0:35** | A diver pulls the kill switch. The board notices half a second later. |
+<Moments />
 
 [Watch it on the project’s site](https://compasless.github.io/arati_ws/#sauvc-video) or [download what we sent](https://github.com/Compasless/arati_ws/releases/tag/sauvc-2027-prequal).
 

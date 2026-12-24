@@ -565,3 +565,8 @@ test("search answers what a recruiter types, forgives a slip, and reads Bangla",
   await f.fill("kalmn"); await expect(page.locator(".patch-none")).toContainText("I looked for “kalman”"); await expect(first).toContainText("Arati"); await f.fill("xyzzy"); await expect(page.locator(".patch-none a")).toHaveAttribute("href", /^mailto:/);
 });
 test("each project says what it was built with", async ({ page }) => { await page.goto("/work/hengla/"); await expect(page.locator(".facts")).toContainText("Built withC, C++, ESP32"); });
+test("the pool film has captions, and its moments take you there", async ({ page }) => {
+  await page.goto("/notes/arati-water-tests/"); const v = page.locator("video[data-film=sauvc]"), m = page.locator(".moments button"); await expect(m).toHaveCount(5); await expect(v.locator("track[kind=captions]")).toHaveCount(1); expect(readFileSync(join(OUT, "media/arati/sauvc-pool.en.vtt"), "utf8")).toMatch(/^WEBVTT/);
+  await m.nth(4).scrollIntoViewIfNeeded(); await m.nth(4).click(); await expect.poll(() => v.evaluate((e: HTMLVideoElement) => e.currentTime), { timeout: 30_000 }).toBeGreaterThanOrEqual(34.9); await expect(m.nth(4)).toHaveAttribute("aria-current", "true"); await expect(m.nth(1)).not.toHaveAttribute("aria-current", "true");
+  await page.goto("/work/arati/"); await expect(page.locator(".film-plate .moments button")).toHaveCount(5);
+});
