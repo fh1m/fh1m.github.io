@@ -128,7 +128,7 @@ export const roles: Role[] = [
   },
   {
     org: "ICT Club, SOS Hermann Gmeiner College", title: "General Secretary", dates: "Jan 2022 – Sep 2022",
-    points: ["Organized seminars and club programs; automated content management using the YouTube and Facebook APIs."],
+    points: ["Organised seminars and club programs; automated content management using the YouTube and Facebook APIs."],
     source: "Resume_fh1m.md",
   },
 ];
