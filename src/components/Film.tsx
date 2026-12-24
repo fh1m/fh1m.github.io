@@ -27,7 +27,7 @@ export default function Film({ id, gone, scrub, far, spot, waking }: { id: Name;
     const later = setTimeout(scroll, 3500); addEventListener("scroll", scroll, { passive: true }); return () => { dead = true; clearTimeout(later); ro.disconnect(); cancelAnimationFrame(raf); removeEventListener("scroll", scroll); bits.forEach((b) => b?.close()); };
   }, [scrub, set, mine, far]);
   return (
-    <div className="film" ref={box} data-gone={gone || undefined} data-waking={waking || undefined}>
+    <div className="bench-film" ref={box} data-gone={gone || undefined} data-waking={waking || undefined}>
       <picture><source media={TALL} srcSet={`${at}/${id}-tall.webp`} width={900} height={1000} /><img className="bench-still" fetchPriority="high" src={`${at}/${id}-wide.webp`} width={2500} height={1000} alt={say(id)} /></picture>
       {set && id === "e-bhapa" && <video key={set} ref={vid} data-on={runs || undefined} muted loop playsInline autoPlay preload="auto" aria-hidden="true" tabIndex={-1} onPlaying={() => setRuns(true)}><source src={`${at}/open-${set}.mp4`} type="video/mp4" /></video>}
       {scrub && <canvas ref={cv} aria-hidden="true" />}

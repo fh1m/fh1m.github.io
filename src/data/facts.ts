@@ -72,27 +72,26 @@ export const aratiWater = {
 
 export const roles: Role[] = [
   {
-    org: "BRACU Duburi", title: "Former Engineering Team Lead · previously Sub-Team Lead, AI & Machine Vision", dates: "Sep 2023 – Sep 2026", url: "https://bracuduburi.com/robosub/2026",
+    org: "Compasless", title: "Co-founder, with Rakibul Islam. I lead autonomy", dates: "2026 – present", url: "https://github.com/Compasless/arati_ws",
     points: [
-      "Led engineering for the 2026 RoboSub campaign: 8th of 58 teams, best round 6,234 points.",
-      "Rebuilt the AUV vision stack on modern CNN detectors with a custom dataset pipeline, domain-specific pretraining and source-free domain adaptation.",
-      "Deployed detection on edge hardware for on-vehicle inference; built the team’s dev and deployment tooling.",
-      "The 2026 two-vehicle design pairs Duburi 4.5 and Dubomini 2.0 with a shared ROS 2 stack and an in-house inter-vehicle link; YOLO26 replaced YOLOv11 for NMS-free inference on a Jetson Orin Nano.",
-      "Co-author of the team’s Technical Design Reports for RoboSub 2025 and 2026.",
+      "Write the open-source ROS 2 autonomy stack (MIT) for Arati, a seven-thruster underwater robot: perception, state estimation and a mission language, talking MAVLink to our own 500 Hz control board.",
+      "December 2026: Arati ran its own missions in a pool with the cable out, steering by depth and heading. The filmed route finished five times out of five and is entered for SAUVC 2027.",
+      "Traced a controller steering on pictures up to 396 ms old to a camera queue that kept the oldest ones. Keeping only the newest brought it to 17 ms on the bench.",
+      "Found and fixed a position hold that took a frozen camera as proof of holding still. Covered by tests, not yet tried in water.",
+      "Keep the robot’s test suite running on every change: 7,336 tests passing on 9 December 2026.",
+      "Contribute depth control, power telemetry and ground-station work to the hardware platform Rakibul leads.",
     ],
-    source: "cv26, arati, user",
+    source: "arati, repo (a6c28a8 for the test count, dc42920 and /lessons/a-mailbox-not-a-queue/ for the queue)",
   },
   {
-    org: "Compasless", title: "Co-founder, with Rakibul Islam · autonomy for Arati, our underwater robot", dates: "Arati since Apr 2026", url: "https://github.com/Compasless/arati_ws",
+    org: "BRACU Duburi", title: "Engineering lead for 2026, vision lead for 2025", dates: "Sep 2023 – Sep 2026", url: "https://bracuduburi.com/robosub/2026",
     points: [
-      "Wrote the open-source ROS 2 autonomy stack (MIT): perception, estimation and a mission language over MAVLink to a 500 Hz control board.",
-      "Ran the mission-to-thruster control path untethered in water in December 2026. Five runs of the video route completed on 18 December; Team Compasless submitted the film for SAUVC 2027 pre-qualification.",
-      `One Hailo-8 held two ${hailoSharing.requestedDetectorHz} Hz detection networks plus ${hailoSharing.requestedXfeatHz} Hz XFeat in a ${hailoSharing.durationS} s repeated-frame bench (${hailoSharing.date}); not a live ROS or accuracy result.`,
-      "Found and fixed a position hold that accepted a frozen camera as proof of holding still; covered by tests, not yet pool-tested.",
-      "Building Durbin, a stereo camera that kept its two cameras in step for 86,456 exposures each in a twelve-minute bench run.",
-      "Contributed Hengla depth control, SROT power telemetry and Bondor tooling to the hardware platform led by Rakibul Islam.",
+      "Led engineering for a two-robot RoboSub 2026 campaign: 8th of 58 teams, best round 6,234 points.",
+      "Rebuilt the underwater vision stack on modern CNN detectors, with a custom dataset pipeline, domain-specific pretraining and source-free domain adaptation.",
+      "Moved detection onto the vehicle (Jetson Orin Nano, YOLO26 for inference without NMS) and built the team’s development and deployment tools.",
+      "Co-wrote the team’s Technical Design Reports for RoboSub 2025 and 2026.",
     ],
-    source: "arati, repo",
+    source: "cv26, arati, user",
   },
   {
     org: "Dubotech", title: "Junior Autonomous Engineer", dates: "Oct 2025 – Feb 2026",
@@ -100,7 +99,7 @@ export const roles: Role[] = [
     source: "cv26, Resume_fh1m.md",
   },
   {
-    org: "BRACU Mongol-Tori", title: "Contributor, Autonomous Subteam", dates: "Dec 2024 – May 2025",
+    org: "BRACU Mongol-Tori", title: "Autonomy subteam", dates: "Dec 2024 – May 2025",
     points: [
       "Inverse kinematics for a 2-DOF arm that types on a keyboard; a separate lightweight vision unit for alignment; custom OCR to tell keys apart.",
       "Built an in-house GUI and simulation environment for arm testing and calibration.",
@@ -109,7 +108,7 @@ export const roles: Role[] = [
     source: "cv26",
   },
   {
-    org: "Amateur Experimental Rocketry (AERD)", title: "Core Member · A&GNC, trajectory, parachute, procurement", dates: "Feb 2023 – Feb 2025",
+    org: "Amateur Experimental Rocketry (AERD)", title: "Core member: guidance, trajectory and parachute", dates: "Feb 2023 – Feb 2025",
     points: [
       "ROS 2 (Humble) data acquisition; flight control with Pixhawk and Betaflight; led V1 of an in-house flight computer for a monocopter UAV.",
       "VSLAM for GPS-denied navigation; trajectory prediction with RocketPy against real flight-test data.",
@@ -144,11 +143,19 @@ export interface Result {
 }
 
 export const results: Result[] = [
-  { year: 2026, event: "RoboSub 2026", team: "BRACU Duburi", result: "8th of 58 teams", detail: "Best round 6,234 points (semi-final 2). Two vehicles qualified for the semi-finals. Engineering lead.", url: "/work/duburi/", source: "arati, cv26" },
-  { year: 2025, event: "RoboSub 2025", team: "BRACU Duburi", result: "8th of 58 teams, Entrepreneurship award", detail: "Best round 4,083 points (semi-final 1). Direct-qualified for the semi-finals. Vision sub-team lead.", url: "/work/duburi/", source: "arati, cv26" },
+  { year: 2026, event: "RoboSub 2026", team: "BRACU Duburi", result: "8th of 58 teams", detail: "Best round 6,234 points (semi-final 2). Two vehicles in the semi-finals.", url: "/work/duburi/", source: "arati, cv26" },
+  { year: 2025, event: "RoboSub 2025", team: "BRACU Duburi", result: "8th of 58 teams, Entrepreneurship award", detail: "Best round 4,083 points (semi-final 1). Straight into the semi-finals.", url: "/work/duburi/", source: "arati, cv26" },
   { year: 2024, event: "RoboSub 2024", team: "BRACU Duburi", result: "Qualified for the semi-finals; did not travel", detail: "On the pre-qualification video and the technical design report. A national emergency kept the team from travelling. Vision sub-team.", url: "/notes/duburi/", source: "user" },
   { year: 2025, event: "University Rover Challenge 2025", team: "BRACU Mongol-Tori", result: "Global top 10, as reported by BRAC University", detail: "Autonomous subteam: typing arm, vision unit, dataset pipeline.", url: "/work/mongol-tori/", source: "cv26, bracu.ac.bd news" },
 ];
+
+/** The projects worth a line on paper. How far each one got is part of the line. */
+export const chosen = [
+  { name: "Durbin", href: "/work/durbin/", line: "An open-source stereo camera, two global shutters on one clock. Kept in step for 86,456 exposures each in a twelve-minute bench run. In progress." },
+  { name: "Rupsha", href: "/work/rupsha/", line: "A small ROS 2 rover that follows markers, with a separate board that stops the wheels if the computer goes quiet. Simulated; the chassis is being built." },
+  { name: "Dristy", href: "/work/dristy/", line: "Open firmware for a K210 camera that answers with a number, not a video stream. 8 MiB of memory, placed by hand. Runs on a bench." },
+  { name: "Eight small ones, marked again", href: "/log/#homework", line: "Student projects from 2023 and 2024, reopened in 2026 and measured. Some of what they claimed didn’t survive." },
+] as const;
 
 export const publications = [
   {
@@ -172,6 +179,6 @@ export const skills = {
   "Robotics": "ROS 2, MAVLink, Nav2, Gazebo/ArduSub SITL, Pixhawk, ESP32, Jetson, Hailo-8",
   "Computer vision & machine learning": "PyTorch, OpenCV, YOLO, TensorRT, scikit-learn",
   "Embedded & hardware": "Arduino/AVR, ESP32, K210, KiCad, PCB design",
-  Tools: "Linux (Arch), Git, Docker, Bash, Astro, Flask",
+  Tools: "Linux (Arch), Git, Docker, GitHub Actions, Bash, React, three.js, Flask",
   source: "cv26, repos",
 } as const;
