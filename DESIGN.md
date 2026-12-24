@@ -84,3 +84,8 @@ Demos: `helm` follows `arati_batighor/seat.py`, `burn` follows `kutum/README.md`
 - A wide drawing in a note takes `data-fold="x y w h|x y w h"` on its `<svg>`: the parts a phone stacks. Keep each part under about 460 units wide so the lettering stays near 12 px. The whole drawing remains for wide screens and screen readers. `className="fold-only"` marks a label only the stacked version needs.
 - Labels have a dark edge (`paint-order: stroke`), so a line can pass behind one.
 - A colour that stands for a real colour (red, green or blue light) is that colour, whatever the theme says.
+
+## When a page is shared
+
+- Every page has its own title, line and picture for chats and LinkedIn: `share(path, title, text)` in `src/lib/share.ts`, used by each page's metadata. Lines are cut at a whole sentence.
+- The pictures are drawn from the built site, words on the left and the page's own picture on the right, never on top of each other: `npm run build && node scripts/share.mjs [regex]`, then build again. Run it after adding a page or changing its title. A test fails when a page has no picture or shares one.

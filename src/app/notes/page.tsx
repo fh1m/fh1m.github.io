@@ -1,10 +1,11 @@
+import { share } from "@/lib/share";
 import type { Metadata } from "next";
 import { allNotes, seriesTitle, type Note } from "@/lib/notes";
 import NoteCard from "@/components/NoteCard";
 import HowLong from "@/components/HowLong";
 import { noteMinutes } from "@/lib/deep";
 import { onTone } from "@/data/tone";
-export const metadata: Metadata = { title: "Notes", description: "What broke, in detail: robots, cameras, clocks, and old work graded again.", alternates: { canonical: "/notes/" } };
+export const metadata: Metadata = share("/notes/", "Notes", "What broke, in detail: robots, cameras, clocks, and old work graded again. There’s something to play with in every one.");
 /** What each chapter is about, and the note that opens it. */
 const CHAPTERS: Record<Note["series"], [string, string]> = {
   machines: ["The robots themselves, and how each one came to be.", "arati-water-tests"],

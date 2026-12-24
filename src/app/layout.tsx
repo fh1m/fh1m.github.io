@@ -16,15 +16,14 @@ import Fx from "@/components/Fx";
 import Patrol from "@/components/Patrol";
 import Off from "@/components/Off";
 import { person } from "@/data/facts";
+import { share } from "@/lib/share";
 import { toneCss } from "@/data/tone";
 
-const about = "Fahim Faisal is an autonomy engineer in Dhaka. He makes robots see, decide and move without anyone holding the remote.";
+const about = "Autonomy engineer in Dhaka. I make robots see, decide and move without anyone holding the remote.", home = share("/", `${person.name}, autonomy engineer`, about);
 export const metadata: Metadata = {
   metadataBase: new URL("https://fh1m.me"),
   title: { default: `${person.name}, autonomy engineer`, template: `%s · ${person.name}` },
-  description: about,
-  openGraph: { type: "website", siteName: person.name, description: about, images: ["/og.jpg"] },
-  twitter: { card: "summary_large_image" },
+  description: about, openGraph: home.openGraph, twitter: home.twitter,
   icons: { icon: "/favicon.svg" },
   alternates: { canonical: "./" },
 };

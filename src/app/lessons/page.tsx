@@ -1,10 +1,11 @@
+import { share } from "@/lib/share";
 import type { Metadata } from "next";
 import { lessons } from "@/data/lessons";
 import { cases } from "@/data/thinking";
 import Picto from "@/components/Picto";
 import { FACE } from "@/lib/lesson-face";
 import { TRY } from "@/data/wrong";
-export const metadata: Metadata = { title: "Things I got wrong", description: "Beliefs the work proved wrong, with the commit that showed it.", alternates: { canonical: "/lessons/" } };
+export const metadata: Metadata = share("/lessons/", "Things I got wrong", "Things I was sure about, and then wasn’t. You can get every one of them wrong yourself.");
 const plain = (s: string) => s.replace(/<[^>]+>/g, "");
 export default function Lessons() {
   return (

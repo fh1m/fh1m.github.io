@@ -1,3 +1,4 @@
+import { share } from "@/lib/share";
 import Tabs from "@/components/Tabs";
 import Pair from "@/components/Pair";
 import { duburiPair, firstHull } from "@/data/pair";
@@ -34,7 +35,7 @@ const MOVED: Record<string, string> = { tools: "/work/?show=software" };
 export const generateStaticParams = () => [...projects.map((p) => ({ slug: p.slug })), ...Object.keys(MOVED).map((slug) => ({ slug }))];
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params, p = projects.find((x) => x.slug === slug);
-  return p ? { title: p.title, description: p.summary, alternates: { canonical: `/work/${p.slug}/` } } : {};
+  return p ? share(`/work/${p.slug}/`, p.title, p.summary) : {};
 }
 
 export default async function Project({ params }: { params: Promise<{ slug: string }> }) {

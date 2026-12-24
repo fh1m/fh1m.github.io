@@ -1,3 +1,4 @@
+import { share } from "@/lib/share";
 import { projects } from "@/data/elements";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -21,7 +22,7 @@ export const dynamicParams = false;
 export const generateStaticParams = () => allNotes().map((n) => ({ slug: n.slug }));
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const n = noteBySlug((await params).slug);
-  return n ? { title: n.title, description: n.dek, alternates: { canonical: `/notes/${n.slug}/` } } : {};
+  return n ? share(`/notes/${n.slug}/`, n.title, n.dek) : {};
 }
 /** A note wears the colour of the project it came out of. */
 const toneOf = (slug: string) => projects.find((p) => p.notes.some((n) => n.href.replace(/\/$/, "") === `/notes/${slug}`))?.slug;

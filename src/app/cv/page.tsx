@@ -1,7 +1,8 @@
+import { share } from "@/lib/share";
 import type { Metadata } from "next";
 import { person, education, roles, results, publications, skills } from "@/data/facts";
 
-export const metadata: Metadata = { title: "CV", alternates: { canonical: "/cv/" } };
+export const metadata: Metadata = share("/cv/", "Résumé", "Autonomy engineer: perception, control and the firmware between them. Two pages, printable.");
 
 export default function CV() {
   const { source: _s, ...skillRows } = skills;

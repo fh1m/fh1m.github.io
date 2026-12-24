@@ -1,3 +1,4 @@
+import { share } from "@/lib/share";
 import type { Metadata } from "next";
 import { education } from "@/data/facts";
 import { projects } from "@/data/elements";
@@ -7,7 +8,7 @@ import { bangla } from "@/data/bangla";
 import { formatDate } from "@/lib/format";
 import Explore from "@/components/note/Explore";
 import github from "@/data/github.json";
-export const metadata: Metadata = { title: "Now", alternates: { canonical: "/now/" } };
+export const metadata: Metadata = share("/now/", "Now", "What’s on my desk this month, what I haven’t worked out yet, and my year one square a day.");
 /** Open questions, each with where it stands. When one is answered it moves to a note. */
 const STUCK: [string, string, string, string][] = [
   ["Why is turn three always short?", "Five runs, four turns each, and the third was the shortest every time. Random mistakes don’t queue up like that. Something is doing it, and I haven’t caught it.", "/work/arati/", "The five runs"],

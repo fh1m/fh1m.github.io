@@ -519,3 +519,9 @@ test("a very big screen gets bigger words and a demo that starts at the edge", a
   await page.setViewportSize({ width: 2560, height: 1300 }); await page.goto("/story/"); const x = page.locator(".x").first(); await x.scrollIntoViewIfNeeded(); await expect(x.locator("canvas")).toBeVisible(); expect(await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize))).toBeGreaterThan(18.5);
   const a = (await x.boundingBox())!, c = (await x.locator("canvas").boundingBox())!; expect(c.x - a.x).toBeLessThan(60); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
+test("every page has its own words and its own picture when it's shared", () => {
+  const seen = new Map<string, string>(), bad: string[] = [];
+  for (const u of pages()) { const s = readFileSync(join(OUT, u, "index.html"), "utf8"); if (s.includes('http-equiv="refresh"') || /_not-found|404/.test(u)) continue; const m = (p: string) => s.match(new RegExp(`(?:property|name)="${p}" content="([^"]*)"`))?.[1] ?? "", img = m("og:image"), text = m("description");
+    if (!img || !existsSync(join(OUT, new URL(img).pathname))) bad.push(`${u} has no picture ${img}`); else if (seen.has(img)) bad.push(`${u} shares a picture with ${seen.get(img)}`); seen.set(img, u); if (text.length < 20 || text.length > 230 || /\bHe makes\b/.test(text)) bad.push(`${u} says "${text}"`); }
+  expect(bad).toEqual([]);
+});

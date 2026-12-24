@@ -1,3 +1,4 @@
+import { share } from "@/lib/share";
 import type { Metadata } from "next";
 import { chapters } from "@/data/story";
 import { Media, Shots } from "@/components/Media";
@@ -6,7 +7,7 @@ import Picto from "@/components/Picto";
 import Explore from "@/components/note/Explore";
 import { href } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Story", alternates: { canonical: "/story/" } };
+export const metadata: Metadata = share("/story/", "Story", "I took apart remote-control cars to find what listened to the remote. Now I build robots that leave the remote behind.");
 
 type Shot = (typeof chapters)[number]["media"][number];
 const Shown = ({ m, max }: { m: Shot; max?: number }) => m.film ? <ArchiveFilm name={m.film} caption={m.caption} label={m.alt} /> : <Media src={m.src} alt={m.alt} caption={m.caption} max={max} />;

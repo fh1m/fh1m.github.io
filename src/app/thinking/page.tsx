@@ -1,3 +1,4 @@
+import { share } from "@/lib/share";
 import type { Metadata } from "next";
 import Chair from "@/components/Chair";
 import OneFix from "@/components/OneFix";
@@ -6,7 +7,7 @@ import Refused from "@/components/Refused";
 import Picto from "@/components/Picto";
 import { rungs } from "@/data/thinking";
 import { cards } from "@/lib/cards";
-export const metadata: Metadata = { title: "How I think", description: "Six real robot faults to solve with the evidence Fahim had, one fix read line by line, the things he said no to, and how far every project really got." };
+export const metadata: Metadata = share("/thinking/", "How I think", "Six real robot faults for you to solve with what I had, one fix read line by line, the things I said no to, and how far every project really got.");
 export default function Thinking() {
   return (
     <div className="page think">

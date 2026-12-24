@@ -1,8 +1,9 @@
+import { share } from "@/lib/share";
 import type { Metadata } from "next";
 import Rack from "@/components/Rack";
 import { cards } from "@/lib/cards";
 import { also, kinds } from "@/data/work";
-export const metadata: Metadata = { title: "Work", description: "Everything Fahim has built or helped build, with who did what and how it was tested.", alternates: { canonical: "/work/" } };
+export const metadata: Metadata = share("/work/", "Work", "Robots that swim, drive and type. Rockets. The tools I built to get them there. Every page says which part was mine.");
 export default function Work() {
   return (
     <div className="page">

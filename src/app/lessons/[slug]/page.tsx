@@ -1,3 +1,4 @@
+import { share } from "@/lib/share";
 import { TONES } from "@/data/tone";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -17,7 +18,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const l = lessons.find((x) => x.slug === slug);
-  return l ? { title: l.title, alternates: { canonical: `/lessons/${l.slug}/` } } : {};
+  return l ? share(`/lessons/${l.slug}/`, l.title, l.lesson) : {};
 }
 
 export default async function Lesson({ params }: { params: Promise<{ slug: string }> }) {
