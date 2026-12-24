@@ -257,3 +257,6 @@ On 20 November 2026, `arati-docs/frame-budget.svg` was removed from the publishe
 | `media/notes/slalom-pipe.webp`, `slalom-two.webp` | Stills from BRACU Duburi's pool film, 2025, with boxes from the team's detector, run again on 24 December 2026 |
 | `media/notes/inside-out.webp` | A photograph of Duburi's workshop, with distances drawn by Ekchokh (fh1m/ekchokh) on 24 December 2026 |
 | `media/notes/backwards.webp` | Drawn from Ekchokh's own test, 24 December 2026 |
+| `media/boards/**`, `src/benches/boards.json` | KiCad's own renders and checker results for Fahim's two boards (fh1m/small-boards), 24 December 2026 |
+| `media/radio-lab/station.webp`, `src/benches/station.json` | Fahim's recording at 100.0 MHz, 6 September 2026, as a spectrum. No programme audio is included |
+| `media/northless/station.webp` | Northless's own screen with its pretend pod. Map: OpenStreetMap contributors |

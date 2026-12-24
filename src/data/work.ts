@@ -146,6 +146,28 @@ export const work: Record<string, Work> = {
     how: [["Watch the road", "Ten one-minute dashcam videos. Five come with answers."], ["Find the still point", "When you drive straight, everything flows out from one place in the picture."], ["Turn it into two angles", "How far that point is from the middle, divided by the lens. That’s how crooked the camera is."]],
     turn: { thought: "One focal length and some geometry. How hard can it be?", found: "Hard enough that I have no score to show you. The fork is still there." },
   },
+  ekchokh: {
+    kind: ["vision", "again"], win: ["/media/notes/inside-out.webp", "100% 40%"], play: [["walk", "Go for a walk", "Forwards. Then see where it thinks you went."]],
+    how: [["How far is everything?", "A network that’s seen millions of photos guesses the distances."], ["What’s there, and is it the same one?", "A detector, and a filter that predicts where each thing will be next."], ["What slid past?", "Match a few hundred points between two pictures."], ["So which way did I go?", "The opposite way to the world. This is the bit I got wrong."]],
+    turn: { thought: "The dots track beautifully, so it knows where it’s going.", found: "Seven metres forwards, in a pretend world where I know the answer. It was sure it had gone eight and a half metres back.", href: "/notes/it-ran/", link: "It ran" },
+    shots: [["/media/notes/backwards.webp", "White’s where it went. Red’s where it used to think so. Blue’s now."]],
+  },
+  northless: {
+    kind: ["boards", "software"], win: ["/media/northless/station.webp", "70% 30%"], play: [["lost", "Lose the satellites", "Let it walk. Then choose what it should say."]],
+    how: [["A pod you can carry", "Which way am I facing, how high am I, and where am I, if anybody will say."], ["One line, ten times a second", "Thirteen numbers down a USB cable."], ["One slot", "The newest reading overwrites the last. Nothing queues up, so nothing’s ever old without saying so."], ["A map that admits it", "When the satellites go, the arrow fades, and it counts the seconds since it was sure."]],
+    turn: { thought: "If the compass falls off, you lose the compass.", found: "You lose the map as well. The compass said “not a number”, and a web page can’t read that, so it threw the whole message away.", href: "https://github.com/fh1m/northless#the-bug-that-proves-you-need-a-pretend-one", link: "The bug, and its test" },
+    shots: [["/media/northless/station.webp", "Nine seconds since it was sure. This walk round Dhaka’s Parliament is a pretend one."]],
+  },
+  "radio-lab": {
+    kind: ["software"], win: ["/media/radio-lab/station.webp"], plot: true, play: [["station", "A radio station, taken apart", "Turn your sound down first. Play the tone and slide it up until you can’t hear it."]],
+    how: [["Ask a TV dongle for numbers", "It’ll hand over the raw radio waves, a million pairs a second."], ["Keep one station", "Everything within a hundred kilohertz of it, and nothing else."], ["Measure the turn", "FM hides the sound in how fast the wave turns, so you measure that between each pair of samples."], ["Look past 15 thousand", "Where the speaker stops and the interesting part starts."]],
+    turn: { thought: "I’d need an expensive clock to check a cheap one.", found: "Somebody down the road’s been broadcasting one, all day, for free. The dongle’s out by about 1.4 parts in a million.", href: "https://github.com/fh1m/radio-lab#and-it-can-check-a-clock", link: "How" },
+  },
+  "small-boards": {
+    kind: ["boards"], win: ["/media/boards/carrier-04.webp"], win2: ["/media/boards/navpuck-04.webp"], play: [["boards", "Turn them over", "Drag one round. Then ask the checker."]],
+    how: [["Draw what connects to what", "The schematic. It’s got its own check, and both of mine pass."], ["Put it on a real shape", "Now it has to fit. A wire can’t go through another wire."], ["Ask the checker", "It measures every gap. It isn’t interested in how late you stayed up."], ["Order it", "Neither of them’s got here."]],
+    turn: { thought: "The document says it passes with 0 errors.", found: "That was the drawing. The board has 182, and 73 wires that don’t go anywhere yet.", href: "https://github.com/fh1m/small-boards", link: "Run the check yourself" },
+  },
   hengla: {
     kind: ["boards", "robots"], win: ["/media/arati/pid-lab.webp"], win2: ["/media/arati-docs/cores.webp"], play: [["dive", "Dive to 20 cm and stop", "The first one is how our robot really behaved, simplified."], ["dwell", "Has it arrived yet?", "Slow the camera down and see which rule still notices."]],
     how: [["Read the sensors", "Tilt, turn and pressure, on a core that does nothing else."], ["Work out the push", "500 times a second: how far off, and what to do about it."], ["Share it between seven thrusters", "Without asking any of them for more than the battery has."], ["Listen, but not too much", "The Pi says where to go. If it stops talking, the board brings the robot up."]],
@@ -219,14 +241,10 @@ export const work: Record<string, Work> = {
 };
 /** Public repositories that support something above rather than standing alone. Shown as a plain list at the end of /work. */
 export const also: [string, string, string][] = [
-  ["Radio lab", "146 million numbers from a TV dongle, and the radio station I found in them.", "https://github.com/fh1m/radio-lab"],
-  ["Ekchokh", "One camera, one eye. It used to think it was walking backwards.", "https://github.com/fh1m/ekchokh"],
   ["Thirteen Ways", "The same steering program, thirteen times. They all steer the same.", "https://github.com/fh1m/thirteen-ways"],
   ["The pipe that remembers", "It didn’t. Here’s the line that says why.", "https://github.com/fh1m/the-pipe-that-remembers"],
-  ["Northless", "Where am I, when the satellites won’t say? A pod, a map, and a pretend pod.", "https://github.com/fh1m/northless"],
   ["Zondo", "A camera that finds people by itself and only sends you the answer.", "https://github.com/fh1m/zondo"],
   ["Punctual Pi", "A Raspberry Pi that keeps two of its four cores for the robot.", "https://github.com/fh1m/punctual-pi"],
-  ["Small boards", "Two circuit boards, drawn and not yet made, with the checker’s complaints left in.", "https://github.com/fh1m/small-boards"],
   ["Compasless", "The website of the two of us.", "https://compasless.github.io/"],
   ["duburi-rnd", "The research code behind Duburi 4.2.", "https://github.com/fh1m/duburi-rnd"],
   ["arch-scripts", "Small scripts from the year I used Arch, by the way.", "https://github.com/fh1m/arch-scripts"],

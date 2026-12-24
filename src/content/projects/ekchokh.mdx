@@ -1,0 +1,50 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## One eye
+
+Shut one eye and try to put the cap on a pen. You’ll miss, and you’ve known that pen for years.
+
+You judge distance by comparing what your two eyes see. A robot with one camera can’t do that. To one camera, a toy car close up and a real car down the road are *the same picture*. Not similar. The same.
+
+*Ekchokh* means one eye. In Bangla, somebody who’s *ekchokha* is one-eyed, and it also means biased. Both turned out to be fair.
+
+I wrote it between December 2025 and January 2026, getting ready for RoboSub.
+
+<Flow title="From one picture to a guess about the world" note="Everything in here can fail, so everything’s got something dimmer standing behind it." stops={[
+  { name: "A picture", does: "Just the one. No depth, no size, no idea." },
+  { name: "How far?", does: "Depth Anything, a network that’s looked at millions of photos. It’s never measured anything. It’s seen a lot of chairs, though, and it knows how big they usually are." },
+  { name: "If that’s missing", mine: true, rate: "five rungs", does: "Try the next model, and the next. The bottom rung isn’t a network at all. It looks for busy edges and hopes they’re near." },
+  { name: "What, and which one?", mine: true, does: "A detector finds things. Then a filter guesses where each will be next, so the car in this picture’s the <i>same</i> car as in the last one." },
+  { name: "What slid past?", does: "A few hundred matching points between two pictures. The matching’s XFeat, which isn’t mine." },
+  { name: "Which way did I go?", mine: true, does: "The opposite way to the world. Remember that. I didn’t." },
+]} />
+
+## I believed it for eleven months
+
+It ran nicely. The dots followed things. The depth picture glowed red and blue. I’d move the camera, and a number would change.
+
+In December 2026 I was about to put it online, and I built it a pretend world first. Fifteen hundred dots in space, and a camera that walks past them. **The point of a pretend world is that you know the answer.** I walked it seven metres forwards and asked where it was.
+
+Eight and a half metres behind where it started.
+
+<Broke items={[
+  { title: "It walked backwards", saw: "Every step forwards was written down as a step back. Every left turn was a right turn.", was: "When you walk forwards, the world slides back past you. It had measured how the <i>world</i> moved, very accurately, and filed that under “me”.", now: "One word, <code>inv</code>. It means: no, the other way.", href: "https://github.com/fh1m/ekchokh/blob/main/ekchokh/odometry/visual_odometry.py", link: "The line" },
+  { title: "Near was far", saw: "The window behind the chair came out nearer than the chair.", was: "The network gives big numbers to near things. I’d read big as far. Nobody’d told me, except the paper.", now: "Turned over. The chair’s in front of the window again.", href: "https://github.com/fh1m/ekchokh/blob/main/ekchokh/depth/depth_estimator.py", link: "The line" },
+  { title: "It never let go", saw: "A thing would leave, and it’d still be “tracked”.", was: "If it saw nothing at all, it skipped the tracker. So nobody told the tracker that there was nothing.", now: "It’s told. It waits a while, and gives up, like a normal person." },
+  { title: "It fell over when I stood still", saw: "Two identical pictures, and it crashed.", was: "I’d asked it which way we’d moved. We hadn’t. That’s not a question with a direction in it.", now: "If nothing’s moved, nothing’s moved." },
+]} />
+
+## What it can’t know
+
+<Measured head={["In the pretend world, with perfect distances", "", "What happened"]} src="The repository’s own test, 24 December 2026. Fifteen hundred made-up dots, with a fifth of a pixel of wobble." rows={[["Where it really went", "9.3 m from the start", "Curving to the right"], ["Where it used to think", "10.3 m the other way", "Curving to match"], ["Where it thinks now", "about 1.3 m out", "Right direction, slightly too keen"]]} />
+
+It still drifts. It can only add up its own steps, and every step has a crumb of error in it, and nobody sweeps up.
+
+<Choices items={[
+  { ask: "It says a pipe’s 2.4 m away. Do you believe it?", options: ["It’s got a decimal point", "I believe it’s nearer than the thing that says 5"], took: 1, why: "It’s never measured a metre. I tell it the nearest thing’s at 30 cm and the furthest’s at 20 m, and it stretches to fit. The <i>order</i>’s good. The number’s a manner of speaking." },
+  { ask: "The best depth model won’t load. Stop, or carry on with a worse one?", options: ["Carry on, quietly", "Carry on, and say which rung you’re on"], took: 1, why: "On my own laptop it had slid all the way to the bottom rung without a fuss. It does say so. I just hadn’t read it." },
+]} />
+
+<Unknown items={["Whether it’d work in water. I haven’t got a record of it steering anything.", "How big the world is. One eye never does. There’s <a href='/work/matra/'>a whole project</a> about that.", "How to be quick. With everything on, it takes a third of a second a picture on my laptop."]} />
+
+<Aside>All four faults are tests now. If it ever starts walking backwards again, it’ll be told before I am.</Aside>

@@ -1,0 +1,56 @@
+import { Flow, Choices, Measured, Aside, Unknown } from "@/components/deep";
+
+## 127, 128, 126, 128
+
+There’s a cheap little stick for watching television on a laptop. Some years ago people found that you can ask it to forget the television, and just give you the radio waves, as numbers.
+
+In September 2026 I plugged one in, tried a few places on the dial, and saved what came out. **A hundred and forty-six million numbers.** They looked like this: 127, 128, 126, 128, 129, 127. I put them in a folder and forgot.
+
+In December I found the folder. The question was whether there was anything in there at all.
+
+<Flow title="Getting a voice out of a list of numbers" note="None of this needs a radio. It’s arithmetic, done a great many times." stops={[
+  { name: "Two numbers at a time", does: "Each pair’s an arrow. One number’s how far across, the other’s how far up. With no signal, the arrow’s just a dot that trembles." },
+  { name: "Keep one station", mine: true, does: "The whole of Dhaka’s in there at once. Throw away everything that isn’t near the one you want." },
+  { name: "Watch it turn", mine: true, does: "On FM the arrow spins, and the sound’s hidden in <i>how fast</i>. When the voice pushes, it speeds up. So you measure the angle between each arrow and the next." },
+  { name: "That’s it", mine: true, does: "Those angles, one after another, are the sound." },
+]} />
+
+What came out was a programme, at 100.0 on the dial. Three months late.
+
+## The bit your radio throws away
+
+You can hear up to about 20 thousand hertz, if you’re young and you’ve looked after your ears. FM only sends sound up to 15. I looked past that, mostly because nobody’d said not to.
+
+At exactly **19,000** there’s one thin spike, standing on its own, dead steady.
+
+Stereo came along when everybody already had radios with one speaker. If the station had simply sent two sounds, all those radios would’ve been ruined overnight. So they did something lovely. They send left *plus* right in the ordinary place, where the old radios are listening. And they send left *minus* right way up at 38 thousand, where the old radios can’t hear it.
+
+A new radio adds the two and gets left. It takes one from the other and gets right. Old radios never find out.
+
+To unpack the high part you need to keep perfect time with it. That’s the spike. It’s the station tapping its foot.
+
+## Somebody else’s clock
+
+Everything in a dongle depends on a cheap crystal. If that runs a bit fast, everything it hears comes out a bit flat. How would you know? You’d need a better clock.
+
+But the station’s got a good clock, and it’s tapping its foot at 19,000 all day long.
+
+<Measured head={["Where the tone turned up", "", "So the dongle’s clock is"]} src="Fahim’s recordings of 6 September 2026, measured on 24 December. It assumes the station’s perfect." rows={[["100.0 MHz, nineteen seconds", "19,000.026 Hz", "1.4 parts in a million slow"], ["100.0 MHz, another recording", "19,000.035 Hz", "1.8 parts in a million slow"], ["88.0 MHz", "18,999.491 Hz", "26.8 parts in a million <i>fast</i>"]]} />
+
+The first two agree. That’s a watch that loses about four seconds a month, measured with other people’s music, from a file I’d forgotten I had. I was unbearable for about ten minutes.
+
+Then I did 88.0.
+
+It can’t be slow *and* fast. So one of the stations is half a hertz out, and I don’t know which. The rules let them be out by two, so nobody’s in trouble.
+
+<Choices items={[
+  { ask: "Two clocks disagree. Which do you believe?", options: ["The one that was right last time", "Neither, until there’s a third"], took: 1, why: "One clock tells you the time. Two clocks tell you how much to trust them. It’s why my robots have more than one way of knowing which way’s up, and why they’re made to <a href='/work/arati/'>say so</a> when they don’t match." },
+]} />
+
+## I recorded it far too quietly
+
+Each number can be anything from 0 to 255. In that first recording they only go from 114 to 141. It’s like photographing somebody across a field and then zooming in. It worked anyway, and that says more about FM than it does about me.
+
+<Unknown items={["Which station’s clock is out. You’d need a third, and I didn’t save one.", "Why another recording at 100.0 has nothing in it at all. Same place on the dial. I didn’t write down what I’d changed.", "What they were saying. The programme’s theirs, so the recordings aren’t online."]} />
+
+<Aside>It’s been there your whole life, that tone. In every car, in every kitchen. I like knowing it’s there.</Aside>

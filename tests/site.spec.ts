@@ -549,7 +549,7 @@ test.describe("a finger on a demo", () => {
 test("changing your mind quickly breaks nothing", async ({ page }) => {
   const bad: string[] = []; page.on("pageerror", (e) => bad.push(e.message)); await page.goto("/work/", { waitUntil: "networkidle" });
   await page.evaluate(async () => { for (const k of ["Robots", "Vision", "Boards", "All", "Software", "Robots", "All"]) { [...document.querySelectorAll<HTMLElement>("main button")].find((b) => b.textContent === k)!.click(); await new Promise((r) => setTimeout(r, 30)); } }); await page.waitForTimeout(900);
-  expect(bad).toEqual([]); await expect(page.locator(".rack > li:visible, main li[data-slug]:visible")).toHaveCount(34);
+  expect(bad).toEqual([]); await expect(page.locator(".rack > li:visible, main li[data-slug]:visible")).toHaveCount(38);
 });
 test.describe("turning the phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -674,4 +674,12 @@ test("thirteen versions steer the same, and three new numbers don't", async ({ p
 test("a robot that carries on after a failure finishes more jobs", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/notes/i-read-the-winners-code/"); const x = page.locator(".x").first(), say = x.locator(".readout"); await x.scrollIntoViewIfNeeded(); await expect(say).toContainText("1 out of 4", { timeout: 30_000 });
   await x.getByRole("button", { name: "Carry on anyway" }).click(); await expect(say).toContainText("3 out of 4"); await x.getByRole("button", { name: "Break: octagon" }).click(); await expect(say).toContainText("All four");
+});
+test("the four newest projects have something that answers back", async ({ page }) => {
+  test.setTimeout(150_000); await page.emulateMedia({ reducedMotion: "reduce" });
+  const open = async (slug: string, first: string) => { await page.goto(`/work/${slug}/`); const x = page.locator(".x").first(), say = x.locator(".readout"); await x.scrollIntoViewIfNeeded(); await expect(say).toContainText(first, { timeout: 30_000 }); return { x, say, press: (name: string) => x.getByRole("button", { name, exact: true }).click() }; };
+  const b = await open("small-boards", "The carrier"); await b.press("Ask the checker"); await expect(b.say).toContainText("21 complaints"); await b.press("NavPuck"); await expect(b.say).toContainText("255 complaints");
+  const r = await open("radio-lab", "People talking"); await r.x.locator("input").fill("19000"); await expect(r.say).toContainText("There it is"); await r.x.locator("input").fill("38000"); await expect(r.say).toContainText("difference between your ears");
+  const e = await open("ekchokh", "As I wrote it"); await e.press("Forwards"); await expect(e.say).toContainText("going the other way"); await e.press("Fixed"); await e.press("Forwards"); await expect(e.say).toContainText("Right direction");
+  const n = await open("northless", "nine satellites"); await n.x.locator("input").fill("100"); await expect(n.say).toContainText("60 seconds without them"); await n.press("Count your steps"); await expect(n.say).toContainText("counting its own steps");
 });

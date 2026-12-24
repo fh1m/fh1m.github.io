@@ -1,0 +1,48 @@
+import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+
+## The other side of the plug
+
+I write software for robots. I’ve spent years being rude about wiring from the comfortable end.
+
+So in September 2026 I drew two circuit boards, to see what it’s like. I now apologise more.
+
+<Flow title="From an idea to a green thing" note="There are two drawings, and two checks. I’d only been thinking about the first." stops={[
+  { name: "What connects to what", mine: true, does: "A drawing with lines, called the schematic. It doesn’t care about sizes. You could draw it on a napkin." },
+  { name: "First check", rate: "0 errors, twice", does: "Is anything connected to nothing? Are two outputs shouting at each other? Both of mine pass." },
+  { name: "Where it goes", mine: true, does: "Now they’re real parts with real widths, on a real shape. Wires have to go <i>round</i> each other." },
+  { name: "Second check", rate: "18, and 182", does: "It measures every gap on the board." },
+  { name: "A factory", does: "They’ll make exactly what you send. That’s the frightening part." },
+]} />
+
+## The carrier
+
+A motion sensor feels the smallest wobble. I’d been joining mine to its computer with loose wires, and then wondering about the readings. So: one board, with both of them on it.
+
+The sensor gets its own supply, through a filter, that nothing else is allowed to use. If it shared with the radio, it’d be like weighing sugar on a washing machine.
+
+It went from an empty folder to a placed board between 02:03 and 07:21 one morning. That’s 13 commits, and I’ve left them all in.
+
+## NavPuck
+
+The other one’s round, about the size of a biscuit. You’d keep it in your pocket and it’d know which way you were facing. It’s got a document explaining the design, and the document says:
+
+> KiCad DRC (headless) passes with 0 errors
+
+Ask the checker at the top of this page.
+
+<Measured head={["What the checker says", "The carrier", "NavPuck"]} src="KiCad 10.0.9, 24 December 2026. The command’s in the repository, and it takes ten seconds." rows={[["Errors on the drawing", "0", "0"], ["Errors on the board", "18", "182"], ["Wires that aren’t there yet", "3", "73"]]} />
+
+Nobody was lying. The *drawing* passed, with 0 errors, honestly. Somebody wrote that down while the board was still being laid out, and it was me, and I never went back. Look at the edge of it: some of the pins are hanging off the end of the world.
+
+<Broke items={[
+  { title: "A pin that meant yes when I said no", saw: "Nothing. I found it by reading.", was: "The sensor can talk in three languages, and has a pin that says “I’m talking to you” for one I wasn’t using. I tied it to nought and wrote that this was “correct-or-harmless”. On that pin, nought means <i>yes</i>.", now: "Tied to three volts. It probably never mattered. But I’d have copied that note on to the next board.", href: "https://github.com/fh1m/small-boards/commit/abb4a76", link: "The commit" },
+  { title: "Five places where two wires cross", saw: "They’re on the same layer.", was: "On a napkin, one line can hop over another. Copper doesn’t hop.", now: "Still there. I’ve left NavPuck as it was, because it’s more use that way." },
+]} />
+
+<Choices items={[
+  { ask: "You’re writing the document. What do you put?", options: ["“Passes with 0 errors”", "The command that checks it"], took: 1, why: "A sentence goes on sounding sure of itself for ever. A command has to say it again every time, to your face." },
+]} />
+
+<Unknown items={["Whether the carrier works. It needs an evening, and then a factory, and then me with a magnifying glass.", "What Rakibul would say about it. He designs <a href='/work/srot-boards/'>the boards that actually swim</a>. I haven’t dared."]} />
+
+<Aside>A drawing can be right about what joins to what, and the board can still be wrong about whether it fits. I’ve met plans like that.</Aside>
