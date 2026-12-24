@@ -10,6 +10,14 @@ Three seconds is so it doesn’t shout every time you blink.
 
 The test was a clip of a man nodding off. He yawns. He rubs his face. He holds his head up with his hand. The program writes its word in the corner of the picture, in green, so you can watch it say *drowsy*. What you can’t watch is an alarm that didn’t happen.
 
+<Flow title="From a face to a noise" note="The network’s answer is the only clever part. Both faults were on either side of it." stops={[
+  { name: "Look", rate: "30 a second", does: "One picture of whoever’s driving." },
+  { name: "Get it ready", mine: true, does: "Make it 256 by 256, and hand it over. This is where the colours should have been swapped." },
+  { name: "Drowsy?", does: "A small network says one word. It hasn’t got a third word for “I’m not sure”." },
+  { name: "Count to three", mine: true, rate: "3 seconds", does: "Three seconds of “drowsy” in a row. This is where one “awake” threw it all away." },
+  { name: "Make a noise", mine: true, does: "Three lights and a buzzer, in the later version." },
+]} />
+
 ## Eighty-three changes of mind
 
 In December 2026 I had a coding agent run the same network on the same clip, and write down all 541 answers.

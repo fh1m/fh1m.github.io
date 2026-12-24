@@ -95,7 +95,7 @@ export const roles: Role[] = [
   },
   {
     org: "Dubotech", title: "Junior Autonomous Engineer", dates: "Oct 2025 – Feb 2026",
-    points: ["Worked on custom sonar firmware and navigation software for deep-water monitoring.", "Maintained sonar-stack backends and started in-house documentation for internal tools."],
+    points: ["Custom sonar firmware, navigation software and back ends for deep-water monitoring; started the in-house documentation."],
     source: "cv26, Resume_fh1m.md",
   },
   {
@@ -117,17 +117,17 @@ export const roles: Role[] = [
   },
   {
     org: "BRACU Rocketry, LASSET Lab", title: "Controls & trajectory", dates: "Sep 2024 – Feb 2025",
-    points: ["An in-house PID controller for a thrust-vector-control gimbal (2-axis), with a tracking GUI; the demo went to the Research Excellence Awards Initiative."],
+    points: ["PID controller for a two-axis thrust-vector gimbal, with a tracking GUI; shown to the Research Excellence Awards Initiative."],
     source: "cv26",
   },
   {
     org: "Samurai JLTC and BRACU Duburi", title: "Back end, CI/CD and servers for two websites", dates: "2026",
-    points: ["Back end, deployment pipeline and server management for a Japanese-language training centre’s site and for the Duburi team’s, with Rakibul Islam on the first, and MBMishu and Tasnia Rahman on the second."],
+    points: ["Back end, deployment and server management; sites built with Rakibul Islam, MBMishu and Tasnia Rahman."],
     source: "user, 25 December 2026. The commits in both repositories are by the people named, so the split is Fahim’s own account",
   },
   {
     org: "Thinkit Inc", title: "Web Development Intern", dates: "Mar 2021 – Jun 2021",
-    points: ["Back-end work for a move to MongoDB; front-end bug fixes. The first code of mine that someone else depended on."],
+    points: ["Back-end work for a move to MongoDB; front-end bug fixes."],
     source: "cv26",
   },
   {
