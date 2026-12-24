@@ -609,3 +609,8 @@ test("scrolling opens the machine: each stop brings its own picture, and the wor
 test("with motion off, looking inside is a set of plain pictures", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/work/hengla/"); const pics = page.locator(".reel li > img"); await expect(pics).toHaveCount(6); await pics.nth(2).scrollIntoViewIfNeeded(); await expect(pics.nth(2)).toBeVisible(); await expect(page.locator(".reel-stick")).toBeHidden();
 });
+
+test("jumping into the middle of a machine shows the picture that goes with the words", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/work/arati/"); await page.locator(".reel").evaluate((e) => { document.documentElement.style.scrollBehavior = "auto"; const q = e.querySelectorAll("li")[7].getBoundingClientRect(); scrollTo(0, q.top + q.height / 2 + scrollY - innerHeight / 2); });
+  await expect.poll(() => page.locator(".reel canvas").evaluate((c: HTMLCanvasElement) => Math.abs(+(c.dataset.at ?? -999) - 288)), { timeout: 15_000 }).toBeLessThanOrEqual(2);
+});
