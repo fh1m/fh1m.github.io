@@ -11,9 +11,9 @@ heroAlt: "Archived sender-side terminal log showing public-key exchange, the han
 sources:
   - { label: "secure-terminal-p2p-chat", href: "https://github.com/fh1m/secure-terminal-p2p-chat" }
   - { label: "NIST SP 800-38D: GCM", href: "https://csrc.nist.gov/pubs/sp/800/38/d/final" }
-  - { label: "Inspected chat revision", href: "https://github.com/fh1m/secure-terminal-p2p-chat/tree/b776e21d4286b3ea5b8ec2bc1ed4935cba85a558" }
-  - { label: "Actual cryptography helpers", href: "https://github.com/fh1m/secure-terminal-p2p-chat/blob/b776e21d4286b3ea5b8ec2bc1ed4935cba85a558/crypto.py" }
-  - { label: "Actual framing and timestamp helpers", href: "https://github.com/fh1m/secure-terminal-p2p-chat/blob/b776e21d4286b3ea5b8ec2bc1ed4935cba85a558/protocol.py" }
+  - { label: "Inspected chat revision", href: "https://github.com/fh1m/secure-terminal-p2p-chat/tree/e49681bfe181f495459670e6cad60c1c4481350e" }
+  - { label: "Actual cryptography helpers", href: "https://github.com/fh1m/secure-terminal-p2p-chat/blob/e49681bfe181f495459670e6cad60c1c4481350e/crypto.py" }
+  - { label: "Actual framing and timestamp helpers", href: "https://github.com/fh1m/secure-terminal-p2p-chat/blob/e49681bfe181f495459670e6cad60c1c4481350e/protocol.py" }
   - { label: "PyCryptodome: OAEP limits and authentication", href: "https://www.pycryptodome.org/src/cipher/oaep" }
 ---
 
@@ -123,4 +123,4 @@ So please use the one on your phone. I made this to see inside it, and I did.
 
 ## If you’d like to see inside it too
 
-[The locks](https://github.com/fh1m/secure-terminal-p2p-chat/blob/b776e21d4286b3ea5b8ec2bc1ed4935cba85a558/crypto.py), [the four messages](https://github.com/fh1m/secure-terminal-p2p-chat/blob/b776e21d4286b3ea5b8ec2bc1ed4935cba85a558/protocol.py), and [the bit that decides what you’re shown](https://github.com/fh1m/secure-terminal-p2p-chat/blob/b776e21d4286b3ea5b8ec2bc1ed4935cba85a558/main.py), which is where all the mistakes were. [The whole thing](https://github.com/fh1m/secure-terminal-p2p-chat/tree/b776e21d4286b3ea5b8ec2bc1ed4935cba85a558). There’s [an official document about the fast lock](https://csrc.nist.gov/pubs/sp/800/38/d/final), and [a good page about the slow one](https://www.pycryptodome.org/src/cipher/oaep). [My login with no password](/notes/passless) has the same hole in it, in a different place.
+[The locks](https://github.com/fh1m/secure-terminal-p2p-chat/blob/e49681bfe181f495459670e6cad60c1c4481350e/crypto.py), [the four messages](https://github.com/fh1m/secure-terminal-p2p-chat/blob/e49681bfe181f495459670e6cad60c1c4481350e/protocol.py), and [the bit that decides what you’re shown](https://github.com/fh1m/secure-terminal-p2p-chat/blob/e49681bfe181f495459670e6cad60c1c4481350e/main.py), which is where all the mistakes were. [The whole thing](https://github.com/fh1m/secure-terminal-p2p-chat/tree/e49681bfe181f495459670e6cad60c1c4481350e). There’s [an official document about the fast lock](https://csrc.nist.gov/pubs/sp/800/38/d/final), and [a good page about the slow one](https://www.pycryptodome.org/src/cipher/oaep). [My login with no password](/notes/passless) has the same hole in it, in a different place.
