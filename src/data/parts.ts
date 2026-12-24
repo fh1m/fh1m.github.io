@@ -8,15 +8,6 @@ export const parts: Record<string, [string, string][]> = {
     ["V4L2, read raw", "OpenCV is lovely and hides the camera’s own clock. I needed the clock."],
     ["Python, and nearly nothing else", "The core needs one library. So it runs on whatever computer the robot’s got."],
   ],
-  arati: [
-    ["Kutum: a Raspberry Pi 5 with a Hailo-8", "Runs the program that sees and decides. The Hailo’s a chip that only does neural networks."],
-    ["The SROT control board", "Rakibul’s. Five hundred times a second it works out what seven thrusters should do. My code can ask. It can’t reach past it."],
-    ["One USB-C cable", "Everything the two computers say to each other goes down it, in a language called MAVLink."],
-    ["A pressure sensor", "How deep. Water’s heavy, and that’s very convenient."],
-    ["Seven thrusters", "One pushes, two steer, two hold depth and two keep it level."],
-    ["A magnet", "The kill switch. Move it and the power board cuts the thrusters by itself."],
-    ["ROS 2 and a Kalman filter", "The first lets the programs talk. The second takes several bad guesses about where we are and makes one better one."],
-  ],
   "e-bhapa": [
     ["An Arduino Uno", "The whole brain. It does one thing at a time, and while it waits for an echo it does nothing at all."],
     ["One ultrasonic sensor", "Clicks, and times the echo. It can’t tell a cat from a wall."],

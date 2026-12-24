@@ -1,12 +1,12 @@
 /** The bench on its own thread. far.ts is the page's end of the line; the two only send each other the messages below. */
-import { buildStage, type Hand, type Name, type Shot, type Stage, type Zone } from "./stage";
+import { buildStage, type Hand, type Name, type Shot, type Stage, type Tag, type Zone } from "./stage";
 export type ToWorker =
   | { t: "start"; canvas: OffscreenCanvas; w: number; h: number; dpr: number; first: Name; solo: boolean }
   | { t: "size"; w: number; h: number } | { t: "seen"; yes: boolean } | { t: "touched" }
   | { t: "down" | "move"; hand: Hand } | { t: "up" }
   | { t: "show"; name: Name } | { t: "aim"; shot: Shot; now?: boolean } | { t: "stick"; x: number; y: number } | { t: "release" } | { t: "press" } | { t: "key"; k: string };
 export type FromWorker =
-  | { t: "alive" } | { t: "drive"; x: number; y: number } | { t: "change"; name: Name } | { t: "said"; s: string } | { t: "ready" } | { t: "pressed" } | { t: "touched" } | { t: "dial"; d: number } | { t: "slow" } | { t: "fail"; why: string }
+  | { t: "alive" } | { t: "drive"; x: number; y: number } | { t: "change"; name: Name } | { t: "said"; s: string } | { t: "tags"; v: Tag[] } | { t: "ready" } | { t: "pressed" } | { t: "touched" } | { t: "dial"; d: number } | { t: "slow" } | { t: "fail"; why: string }
   | { t: "zones"; z: Partial<Record<Zone, [number, number, number]>> };
 
 const line = self as unknown as { postMessage(m: FromWorker): void; onmessage: ((e: MessageEvent<ToWorker>) => void) | null; fonts?: FontFaceSet };
@@ -23,7 +23,7 @@ async function start(m: Extract<ToWorker, { t: "start" }>) {
     watch(size, see) { resized = size; seen = see; see(visible); return () => {}; }, hands(x) { Object.assign(hands, x); }, hold() {}, cursor() {}, touched: () => touched, zones: (z) => say({ t: "zones", z }),
   }, m.first, {
     drive(x, y) { if (Math.abs(x - dx) + Math.abs(y - dy) < .008) return; dx = x; dy = y; say({ t: "drive", x, y }); },
-    change: (name) => say({ t: "change", name }), said: (s) => say({ t: "said", s }), ready: () => say({ t: "ready" }), pressed: () => say({ t: "pressed" }), touched: () => say({ t: "touched" }), slow: () => say({ t: "slow" }), dial: m.solo ? (d) => say({ t: "dial", d }) : undefined,
+    change: (name) => say({ t: "change", name }), said: (s) => say({ t: "said", s }), ready: () => say({ t: "ready" }), pressed: () => say({ t: "pressed" }), touched: () => say({ t: "touched" }), slow: () => say({ t: "slow" }), dial: m.solo ? (d) => say({ t: "dial", d }) : undefined, tags: m.solo ? (v) => say({ t: "tags", v }) : undefined,
   });
   for (const e of early.splice(0)) take(e);
 }

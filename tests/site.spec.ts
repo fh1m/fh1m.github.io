@@ -17,7 +17,7 @@ const isRedirect = (path: string) => readFileSync(join(OUT, path, "index.html"),
 const CONTENT = ALL.filter((p) => !isRedirect(p));
 
 test("the build has the expected sections", () => {
-  for (const p of ["/", "/work/", "/notes/", "/story/", "/now/", "/cv/", "/lessons/", "/thinking/"]) expect(ALL).toContain(p);
+  for (const p of ["/", "/work/", "/notes/", "/story/", "/now/", "/cv/", "/lessons/", "/thinking/", "/hire/"]) expect(ALL).toContain(p);
   expect(CONTENT.filter((p) => p.startsWith("/notes/")).length).toBeGreaterThan(40);
   expect(existsSync(join(OUT, "cv/fahim-faisal-cv.pdf"))).toBe(true);
 });
@@ -223,7 +223,7 @@ test("a slash opens the search, and a few letters find the page", async ({ page 
   await page.goto("/notes/"); await page.keyboard.press("/"); const panel = page.locator("#patch"), box = panel.getByRole("searchbox"); await expect(box).toBeFocused(); await box.fill("lighthouse"); await expect(panel.locator(".patch-hits a").first()).toContainText("Batighor");
   await box.fill("zzzz"); await expect(panel).toContainText("Nothing with that in it"); await box.fill("dubotech"); await expect(panel.locator(".patch-hits")).toContainText("Résumé"); await box.fill("durbin"); await expect(panel.locator(".patch-hits a").first()).toContainText("Durbin"); await page.keyboard.press("Enter"); await expect(page).toHaveURL(/\/work\/durbin\/$/);
 });
-test("the main places are always written at the top, and the one you're in is marked", async ({ page }) => { await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/work/arati/"); const p = page.locator(".places a"); await expect(p).toHaveText(["Work", "How I think", "Story", "Notes", "Résumé"]); await expect(page.locator('.places [aria-current="page"]')).toHaveText("Work"); });
+test("the main places are always written at the top, and the one you're in is marked", async ({ page }) => { await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/work/arati/"); const p = page.locator(".places a"); await expect(p).toHaveText(["Work", "How I think", "Story", "Notes", "Résumé", "Hire me"]); await expect(page.locator('.places [aria-current="page"]')).toHaveText("Work"); });
 test("the joints on the wire go to this page's sections", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/thinking/"); const joints = page.locator(".wire a"); await expect(joints).toHaveCount(7); expect(await joints.evaluateAll((l) => { const x = l.map((a) => a.getBoundingClientRect()).map((b) => b.left + b.width / 2); return Math.min(...x.slice(1).map((v, i) => v - x[i])); })).toBeGreaterThanOrEqual(24); // far enough apart to press
   await joints.nth(4).click(); await expect(page).toHaveURL(/#no-h$/); await expect(page.locator("#no-h")).toBeInViewport();
@@ -561,7 +561,7 @@ test.describe("turning the phone", () => {
 });
 test("search answers what a recruiter types, forgives a slip, and reads Bangla", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" }); await page.keyboard.press("/"); const f = page.locator(".patch-find"), first = page.locator(".patch-hits a b").first(); await expect(f).toBeVisible();
-  for (const [q, want] of [["email", "Email me"], ["hire", "Email me"], ["linkedin", "LinkedIn"], ["resume", "Résumé"], ["publications", "Résumé"], ["esp32", "Hengla"], ["kalman", "Arati"], ["আরতি", "Arati"], ["mother", "Story"]]) { await f.fill(q); await expect(first, q).toContainText(want); }
+  for (const [q, want] of [["email", "Email me"], ["hire", "Hire me"], ["linkedin", "LinkedIn"], ["resume", "Résumé"], ["publications", "Résumé"], ["esp32", "Hengla"], ["kalman", "Arati"], ["আরতি", "Arati"], ["mother", "Story"]]) { await f.fill(q); await expect(first, q).toContainText(want); }
   await f.fill("kalmn"); await expect(page.locator(".patch-none")).toContainText("I looked for “kalman”"); await expect(first).toContainText("Arati"); await f.fill("xyzzy"); await expect(page.locator(".patch-none a")).toHaveAttribute("href", /^mailto:/);
 });
 test("each project says what it was built with", async ({ page }) => { await page.goto("/work/hengla/"); await expect(page.locator(".facts")).toContainText("Built withC, C++, ESP32"); });
@@ -594,4 +594,18 @@ test("the pool replay shows the robot's own rows, and dragging moves through the
 });
 test("one sentence grows up as you drag it", async ({ page }) => {
   await page.goto("/story/"); const same = page.locator(".same"), run = same.getByRole("slider"); await run.focus(); await run.press("Home"); await expect(same.locator(".same-say")).toHaveText(/a little green board listens\. my thumb decides\./i); await run.press("End"); await expect(same.locator(".same-say")).toContainText("a file you can read out loud"); await expect(same.locator(".same-taught a")).toHaveAttribute("href", "/work/arati/");
+});
+
+test("a hiring lead finds the page, a tool, and an address", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); await page.goto("/"); await page.locator(".places a").filter({ visible: true }).click(); await expect(page).toHaveURL(/\/hire\/$/); await expect(page.getByRole("link", { name: "Email me" }).first()).toHaveAttribute("href", /^mailto:/);
+  const tools = page.locator(".tools"); await tools.getByRole("button", { name: /^MAVLink/ }).click(); await expect(tools.locator(".tools-say")).toContainText("Arati"); expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test("scrolling opens the machine: each stop brings its own picture, and the words have a way out to Compasless", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/work/kutum/"); const reel = page.locator(".reel"); const seen = new Set<string>(); page.on("response", (r) => { if (/\/reel\/arati\/desktop\/\d+\.avif$/.test(r.url()) && r.ok()) seen.add(r.url()); });
+  await reel.locator("li").nth(1).scrollIntoViewIfNeeded(); await expect.poll(() => seen.size, { timeout: 20_000 }).toBeGreaterThan(5); await expect.poll(() => reel.locator("canvas").evaluate((c: HTMLCanvasElement) => { const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data; let lit = 0; for (let i = 0; i < d.length; i += 400) if (d[i] + d[i + 1] + d[i + 2] > 90) lit++; return lit; }), { timeout: 20_000 }).toBeGreaterThan(200);
+  await expect(reel.locator(".reel-by a").last()).toHaveAttribute("href", /compasless\.github\.io/);
+});
+test("with motion off, looking inside is a set of plain pictures", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/work/hengla/"); const pics = page.locator(".reel li > img"); await expect(pics).toHaveCount(6); await pics.nth(2).scrollIntoViewIfNeeded(); await expect(pics.nth(2)).toBeVisible(); await expect(page.locator(".reel-stick")).toBeHidden();
 });

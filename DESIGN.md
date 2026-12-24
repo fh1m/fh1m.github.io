@@ -112,3 +112,11 @@ The page comes before the picture. The 3D draws thirty times a second unless a f
 
 ## Wide windows
 His own window is about 2,365 px wide, a laptop zoomed out to 80 %. Rules for that live at the end of `fit.css` (from 104rem). Look there too, not only at 1440: that is where space collects on one side.
+
+## Looking inside (Reel.tsx, data/reel.ts)
+- Compasless's own renders, a numbered AVIF set per machine under `public/media/reel/`, with label positions per picture in `labels.json`. Credit and link stay under every reel.
+- To give a project a stretch of one: add it to `reels` with `from`, `to` and stops. `at` is the picture that belongs to the words; put the words on the side with nothing in it.
+- Never edit the Compasless site from here. New frames are copied from its public files.
+- Machines drawn here name their own pieces when pulled apart (`PARTS` in Bench.tsx; positions come from `tags` in stage.ts).
+## Being found
+`/hire/` is for somebody deciding. It is the one filled button in the bar, and the only place a phone keeps up there. `data/hire.ts`: every line links to where it can be checked.

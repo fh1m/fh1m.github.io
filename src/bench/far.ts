@@ -37,7 +37,7 @@ export function farStage(el: HTMLElement, first: Name, ev: StageEvents, early: (
     work.onerror = (e) => fail(e.message);
     work.onmessage = ({ data: m }: MessageEvent<FromWorker>) => {
       if (over) return;
-      if (m.t === "alive") clearTimeout(late); else if (m.t === "zones") zones = m.z; else if (m.t === "drive") { if (coarse && !held && !left) return; /* on a phone the letters lean for a hand, not for the idle sway */ x = m.x; y = m.y; if (held || !coarse) left = 70; if (!raf) raf = requestAnimationFrame(lean); } else if (m.t === "change") ev.change?.(m.name); else if (m.t === "said") ev.said?.(m.s); else if (m.t === "pressed") ev.pressed?.(); else if (m.t === "touched") ev.touched?.();
+      if (m.t === "alive") clearTimeout(late); else if (m.t === "zones") zones = m.z; else if (m.t === "drive") { if (coarse && !held && !left) return; /* on a phone the letters lean for a hand, not for the idle sway */ x = m.x; y = m.y; if (held || !coarse) left = 70; if (!raf) raf = requestAnimationFrame(lean); } else if (m.t === "change") ev.change?.(m.name); else if (m.t === "said") ev.said?.(m.s); else if (m.t === "tags") ev.tags?.(m.v); else if (m.t === "pressed") ev.pressed?.(); else if (m.t === "touched") ev.touched?.();
       else if (m.t === "dial") ev.dial?.(m.d); else if (m.t === "slow") ev.slow?.(); else if (m.t === "fail") fail(m.why); else if (m.t === "ready") { up = true; ev.ready?.(); ok(stage); }
     };
     const canvas = cvs.transferControlToOffscreen(); say({ t: "start", canvas, ...box(), dpr: devicePixelRatio || 1, first, solo: !!ev.dial }, [canvas]); ro.observe(el); io.observe(el); early(stage);

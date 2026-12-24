@@ -47,13 +47,18 @@ export default function Home() {
       <section className="proof" id="proof" aria-labelledby="proof-h">
         <h2 id="proof-h">Hiring? Check my working.</h2>
         <ProofList items={proof} plates={proof.map((p) => p.img ? <Media key={p.href} src={p.img} alt={p.alt!} caption={p.cap} max={620} /> : <figure key={p.href} className="proof-picto"><Picto name={p.picto} live /><figcaption>{p.cap}</figcaption></figure>)} />
-        <p className="go"><a href="/cv/fahim-faisal-cv.pdf">Résumé as PDF</a><a href="/now/#github">My GitHub numbers, with sources</a></p>
+        <p className="go"><a href="/cv/fahim-faisal-cv.pdf">Résumé as PDF</a><a href="/now/#github">My GitHub numbers, with sources</a><a href="/hire/#tools">Every tool, and where I used it</a></p>
       </section>
 
       <section className="project-play" id="pool" aria-labelledby="pool-h">
         <h2 id="pool-h">Or don’t take my word for it</h2><p className="think-lead">This is the robot’s own recording of 15 December 2026, one row a second. It says how deep it was, which way it faced and how tired the battery got. I haven’t tidied it.</p>
         <Explore bench="pool" title="Six runs with nobody steering" hint="Pick one. Drag through it." fallback="Six runs from the robot’s own recording. Asked for 20 centimetres, it dives past to about 30, comes back, and holds between 20 and 21 on average." />
         <div className="count-it"><p>And if you’ve got a terminal, count the seconds it was switched on. I get 314.</p><code tabIndex={0}>curl -sL https://raw.githubusercontent.com/Compasless/arati_ws/main/docs/evidence/recordings/2026-12-15-untethered-auto.csv | grep -c ARMED</code></div>
+      </section>
+
+      <section className="inside" id="inside" aria-labelledby="inside-h">
+        <div><h2 id="inside-h">Every piece of it is ours to open</h2><p>That’s Arati’s next body, with a bit of air let in. The drawings, the control board and the code are ours, so when something’s wrong there’s nobody to phone. It’s annoying, and it’s the whole point.</p><p className="go"><a href="/work/arati/#arati-reel">Look inside Arati</a><a href="/work/hengla/#hengla-reel">Look at the board</a></p></div>
+        <a href="/work/arati/#arati-reel" aria-label="Look inside Arati"><img src="/media/reel/arati-open.avif" alt="Arati’s real CAD taken apart: red ends, black shell, a square tube, two batteries and a stack of circuit boards" width={1500} height={924} loading="lazy" decoding="async" /></a>
       </section>
 
       <section className="been" id="been" aria-labelledby="been-h">
@@ -86,7 +91,7 @@ export default function Home() {
       <section className="troubles" id="troubles" aria-labelledby="troubles-h">
         <h2 id="troubles-h">Is yours doing one of these?</h2>
         <ul>{troubles.map((t) => <li key={t.says}><Picto name={t.picto} live /><h3>“{t.says}”</h3><div><p>{t.start}</p><p className="go"><a href={t.href}>{t.link}</a></p></div></li>)}</ul>
-        <p className="troubles-end">Doing something else? Even better. <a href={`mailto:${person.email}?subject=${encodeURIComponent("My robot is doing something odd")}`}>Tell me what it’s doing</a>, and what you’ve already tried.</p>
+        <p className="troubles-end">Doing something else? Even better. <a href={`mailto:${person.email}?subject=${encodeURIComponent("My robot is doing something odd")}`}>Tell me what it’s doing</a>, and what you’ve already tried. Or see <a href="/hire/">what to hand each of us</a>.</p>
       </section>
 
       <Cable run="back" />

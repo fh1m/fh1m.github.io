@@ -64,3 +64,6 @@
   .solo .project-title h1 { font-size: min(9vw, 21svh); }
   .bench .hero .go { gap: .2rem 1.1rem; } .bench .hero .go a { font-size: var(--t-s); white-space: nowrap; }
 }
+
+/* Scrolling belongs to the finger. Anything that repaints a picture, a line or a number for every step of the scroll is shown finished on a phone. */
+@media (pointer: coarse) { .plate .glass > :is(img, video), .roll-d i, .turn s, .was s, .wrongs s, .how ol::after, .measured td i, .person h2 span { animation: none !important; } }

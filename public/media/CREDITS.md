@@ -245,3 +245,4 @@ On 20 November 2026, `arati-docs/frame-budget.svg` was removed from the publishe
 - `notes/ping-turn.webp`: one turn of a Ping360 sonar, recorded by Fahim's logger on 17 December 2025. One pixel is one number.
 - `src/benches/flight.json`: one simulated flight of RocketPy's sample rocket, saved by Fahim on 31 March 2024. RocketPy is MIT licensed.
 - `src/benches/night.json`: the indent and length of every line in nine versions of Fahim's own program, November 2025. No source code is included.
+| `media/reel/**` | Compasless, its own renders and mark (Compasless/compasless.github.io, 24 December 2026) |

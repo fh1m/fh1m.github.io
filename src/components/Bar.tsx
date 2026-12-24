@@ -3,9 +3,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Mark from "./Mark";
 import type { Found } from "@/app/find.json/route";
-const JACKS = [["/work/", "Work", "33 things, most of them moving"], ["/thinking/", "How I think", "Six faults for you to solve"], ["/story/", "Story", "From toy cars to now"], ["/notes/", "Notes", "What broke, at length"], ["/lessons/", "What I got wrong", "With the commits"], ["/now/", "Now", "This week’s problem"], ["/cv/", "Résumé", "Two pages, printable"]] as const;
+const JACKS = [["/work/", "Work", "33 things, most of them moving"], ["/thinking/", "How I think", "Six faults for you to solve"], ["/story/", "Story", "From toy cars to now"], ["/notes/", "Notes", "What broke, at length"], ["/lessons/", "What I got wrong", "With the commits"], ["/now/", "Now", "This week’s problem"], ["/cv/", "Résumé", "Two pages, printable"], ["/hire/", "Hire me", "Or both of us"]] as const;
 /** Always in sight on a wide screen. The rest are one press away, in the menu. */
-const PLACES = ["/work/", "/thinking/", "/story/", "/notes/", "/cv/"];
+const PLACES = ["/work/", "/thinking/", "/story/", "/notes/", "/cv/", "/hire/"];
 /** Every word has to be there, at the start of one. A word in the title counts most, then the words a page is known for, then the line under it. */
 const norm = (s: string) => ` ${s.toLowerCase().normalize("NFC").replace(/[^\p{L}\p{M}\p{N}.+#-]+/gu, " ")}`, SMALL = new Set("a an the of to in on for is are was i me my you your who what how do does did and or with".split(" "));
 const rank = (all: Found[], ws: string[]) => all.map((f) => { let n = 0, best = 0; for (const w of ws) { const has = (s?: string) => !!s && norm(s).includes(` ${w}`), v = has(f.t) ? 9 : has(f.g) ? 7 : has(f.s) ? 3 : has(f.w) ? 1 : 0; if (!v) return { f, n: 0 }; n += v; best = Math.max(best, v); } return { f, n: n + (best > 3 ? { Contact: 6, Page: 4, Project: 3 }[f.k] ?? 0 : f.k === "Project" ? 1 : 0) }; }).filter((x) => x.n).sort((a, b) => b.n - a.n).slice(0, 8).map((x) => x.f);

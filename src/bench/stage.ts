@@ -22,9 +22,10 @@ export type Name = (typeof LINEUP)[number];
 /** Camera framing. x, y: where the turntable's centre sits, as a fraction of the canvas. size: turntable width as a fraction of canvas height. */
 export interface Shot { x: number; y: number; size: number; az: number; el: number; open: Record<Job, number>; hush: Record<Job, number>; remote: number }
 export const calm: Record<Job, number> = { body: 0, eye: 0, brain: 0, muscle: 0 };
-export interface StageEvents { drive?(x: number, y: number): void; change?(n: Name): void; said?(s: string): void; ready?(): void; /** The button went down. */ pressed?(): void; touched?(): void; /** If given, the dial calls this instead of changing machine. */ dial?(dir: number): void; /** This computer cannot draw it at a watchable rate, even at the lowest resolution. */ slow?(): void }
+export interface StageEvents { /** While a machine on its own page is apart: where each job’s piece is, 0 to 1 across the stage. Empty when it is together. */ tags?(t: Tag[]): void; drive?(x: number, y: number): void; change?(n: Name): void; said?(s: string): void; ready?(): void; /** The button went down. */ pressed?(): void; touched?(): void; /** If given, the dial calls this instead of changing machine. */ dial?(dir: number): void; /** This computer cannot draw it at a watchable rate, even at the lowest resolution. */ slow?(): void }
 export interface Stage { /** Where the stick is on screen, in px from the stage's corner. Nothing while the remote is out of the picture. */ spot(): [number, number] | null; show(n: Name): void; aim(s: Shot, now?: boolean): void; stick(x: number, y: number): void; release(): void; press(): void; key(k: string): void; dispose(): void }
 
+export type Tag = [Job, number, number];
 export type Zone = "stick" | "dial" | "button" | "table";
 /** A finger or a pointer. u, v: where on the canvas, 0 to 1. x, y: in page pixels, for how far it moved. */
 export interface Hand { u: number; v: number; x: number; y: number; type: string; id: number }
@@ -61,7 +62,7 @@ export async function buildStage(host: Host, first: Name, ev: StageEvents = {}):
   r.shadowMap.autoUpdate = false; /* An ordinary screen gets more pixels than it has, and shrinks them: that is what takes the stair-steps off the edges. tune() backs off if the chip can't. */ const top = host.coarse ? Math.min(host.dpr, 1.5) : Math.min(2, Math.max(1.75, host.dpr)), least = host.coarse ? .75 : Math.min(1, host.dpr); /* Never softer than the screen itself: a slow chip gives up frames first. */ let dpr = top; r.setPixelRatio(dpr);
   await breathe();
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 1, 60); const env = await studioInSteps(r); await breathe(); scene.environment = env.texture; scene.environmentIntensity = .75;
-  const key = new THREE.DirectionalLight("#f6f8ff", 3.3); key.position.set(-4.5, 8.5, 3.2); key.castShadow = true; key.shadow.mapSize.set(1536, 1536); key.shadow.radius = 4; key.shadow.bias = -.0004; key.shadow.normalBias = .025; Object.assign(key.shadow.camera, { left: -5.4, right: 3.2, top: 4, bottom: -3.6, near: 2, far: 18 }); scene.add(key);
+  const key = new THREE.DirectionalLight("#f6f8ff", 3.3); key.position.set(-4.5, 8.5, 3.2); key.castShadow = true; key.shadow.mapSize.setScalar(host.coarse ? 1024 : 1536); key.shadow.radius = 4; key.shadow.bias = -.0004; key.shadow.normalBias = .025; Object.assign(key.shadow.camera, { left: -5.4, right: 3.2, top: 4, bottom: -3.6, near: 2, far: 18 }); scene.add(key);
   const rim = new THREE.DirectionalLight("#5aaaf5", 3.6); rim.position.set(5, 3.5, -6); scene.add(rim);
 
   // Table: a pool of light that runs out before the page does. It is solid, because it is also what hides a machine waiting underneath.
@@ -123,7 +124,13 @@ export async function buildStage(host: Host, first: Name, ev: StageEvents = {}):
   };
   const SK = ["x", "y", "size", "az", "el", "remote"] as const;
   const ease = (dt: number, now = false) => { const k = now ? 1 : 1 - Math.exp(-7 * dt); for (const p of SK) shot[p] += (goal[p] - shot[p]) * k; for (const j of JOBS) { shot.open[j] += (goal.open[j] - shot.open[j]) * k; shot.hush[j] += (goal.hush[j] - shot.hush[j]) * k; } };
-  const draw = () => {  if (!lit) return; frame(); rig.visible = shot.remote > .02; rig.position.x = -(1 - shot.remote) * 7; r.render(scene, cam); if (host.zones) tell(); };
+  const draw = () => {  if (!lit) return; frame(); rig.visible = shot.remote > .02; rig.position.x = -(1 - shot.remote) * 7; r.render(scene, cam); if (host.zones) tell(); if (ev.tags) name(); };
+  /** The middle of each piece, measured once at rest, then followed. */
+  const mids = new WeakMap<object, THREE.Vector3>(), at3 = new THREE.Vector3(); let named = "";
+  const name = () => {
+    const q = slots[current], out: Tag[] = [], far = Math.max(...JOBS.map((j) => shot.open[j])); if (q && far > .12) for (const j of JOBS) { const p = q.m.parts.find((v) => v.job === j); if (!p) continue; let m = mids.get(p.g); if (!m) { const box = new THREE.Box3().setFromObject(p.g, true); if (box.isEmpty()) continue; m = p.g.worldToLocal(box.getCenter(new THREE.Vector3())); mids.set(p.g, m); } at3.copy(m); p.g.localToWorld(at3).project(cam); out.push([j, (at3.x + 1) / 2, (1 - at3.y) / 2]); }
+    const s = out.map((o) => `${o[0]}${o[1].toFixed(3)}${o[2].toFixed(3)}`).join(); if (s !== named) { named = s; ev.tags!(out); }
+  };
 
   const handheld = host.coarse; let lit = false; let raf = 0, last = 0, seen = false, count = 0, late = 0, drops = 0, raises = 0, stuck = 0, spent = 0, beat = 0, skip = 1, turn = 0, soft60 = 1 / 60;
   /** How long one picture takes at best, in ms. It asks the graphics chip whether it has finished between other work, so the page never stands still for it; the best of a few ignores whatever else is going on. */

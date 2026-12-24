@@ -1,6 +1,8 @@
 import Moments from "@/components/Moments";
 import { built } from "@/data/built";
 import { parts } from "@/data/parts";
+import { reels } from "@/data/reel";
+import Reel from "@/components/Reel";
 import { share } from "@/lib/share";
 import Tabs from "@/components/Tabs";
 import Pair from "@/components/Pair";
@@ -67,6 +69,8 @@ export default async function Project({ params }: { params: Promise<{ slug: stri
       {play.map(([id, t, hint]) => <section key={id} className="project-play" aria-label={t}><Explore bench={id} title={t} hint={hint} /></section>)}
       {w.wipe && <section className="project-wipe" aria-labelledby="wipe-h"><Wipe a={{ src: w.wipe.a[0], alt: w.wipe.a[1] }} b={{ src: w.wipe.b[0], alt: w.wipe.b[1] }} w={w.wipe.w} h={w.wipe.h} label="Wipe between the two pictures" /><div><h2 id="wipe-h">{w.wipe.title}</h2><p>Slide the handle.</p><dl><div><dt>Left</dt><dd>{w.wipe.a[2]}</dd></div><div><dt>Right</dt><dd>{w.wipe.b[2]}</dd></div></dl></div></section>}
       {w.how && <section className="how" aria-labelledby="how-h"><h2 id="how-h">{slug === "meghdhut" ? "What it has to do" : "How it works"}</h2><ol style={{ "--n": w.how.length } as React.CSSProperties}>{w.how.map(([t, x], k) => <li key={t} style={{ "--k": k } as React.CSSProperties}><b>{t}</b><p>{x}</p></li>)}</ol></section>}
+      {reels[slug] && <Reel data={reels[slug]} id={slug} />}
+      {OURS[slug] && <aside className="ours"><img src="/media/reel/compasless.webp" alt="" width={96} height={96} /><div><p><b>{OURS[slug][0]}</b> {OURS[slug][1]}</p><p className="go">{OURS[slug][2].map(([t, h]) => <a key={h} href={h}>{t}</a>)}</p></div></aside>}
       {parts[slug] && <section className="parts" aria-labelledby="parts-h"><h2 id="parts-h">What’s in it</h2><dl data-n={parts[slug].length}>{parts[slug].map(([n, what]) => <div key={n}><dt>{n}</dt><dd>{what}</dd></div>)}</dl></section>}
       {slug === "arati" && <><Who /><NameOf /><Chain /><Freeze /><Turns /></>}
       {FILMS[slug] ? <div className="film-turn"><ArchiveFilm {...FILMS[slug]} />{turn}</div> : turn}
@@ -80,6 +84,11 @@ export default async function Project({ params }: { params: Promise<{ slug: stri
     </article>
   );
 }
+/** Where the same thing lives at Compasless, for the projects that belong to both of us and have no reel of their own: [who, what, links]. */
+const C = "https://compasless.github.io", OURS: Record<string, [string, string, [string, string][]]> = {
+  bondor: ["Go on, drive it.", "Compasless keeps a copy of Bondor that runs in your browser, with a pretend robot on the other end. You can’t sink this one.", [["Fly it in your browser", `${C}/bondor/index.html`], ["Bondor, at Compasless", `${C}/work/index.html#bondor`]]],
+  batighor: ["The film’s next door.", "Batighor in motion, on Compasless’s page, watching recorded pool footage.", [["Batighor, at Compasless", `${C}/work/index.html#batighor`], ["The company", `${C}/`]]],
+};
 /** Charts drawn on white paper. They are shown dark so they belong to the page. */
 const PLOT = /(four-leds|trust-issues|e-bhapa-three|error_vs|replay_2024|three_seconds|happy-little|iou_vs|ap_vs|training_2023|breakdown|calibrate|pareidolia-rotation)/;
 

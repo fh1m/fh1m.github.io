@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import type { Name, Shot, Stage, StageEvents } from "@/bench/stage";
+import type { Name, Shot, Stage, StageEvents , Tag } from "@/bench/stage";
 import { canGoFar, farStage } from "@/bench/far";
 import { bench, jobs } from "@/data/bench";
 import Picto from "./Picto";
@@ -16,12 +16,12 @@ const seen = (el: HTMLElement | null) => { const img = el?.querySelector<HTMLIma
 /** One dropped download shouldn’t cost somebody the robot. Tries once more, a little later. */
 const again = <T,>(get: () => Promise<T>) => get().catch(() => new Promise<void>((ok) => { setTimeout(ok, 1500); }).then(get));
 /** Mounts the stage once the browser is idle enough, and keeps one live handle to it. */
-function useStage(first: Name, frame: () => Shot, on: { drive?(x: number, y: number): void; dial?(d: number): void; pressed?(): void }) {
+function useStage(first: Name, frame: () => Shot, on: { drive?(x: number, y: number): void; dial?(d: number): void; pressed?(): void; tags?(t: Tag[]): void }) {
   const el = useRef<HTMLDivElement>(null), stage = useRef<Stage | null>(null), cb = useRef(on), fr = useRef(frame); cb.current = on; fr.current = frame;
   const [at, setAt] = useState<Name>(first), [said, setSaid] = useState(""), [state, setState] = useState<"wait" | "ready" | "none">("wait"), [mine, setMine] = useState(false);
   useEffect(() => {
     let dead = false;
-    const ev: StageEvents = { drive: (x, y) => cb.current.drive?.(x, y), change: setAt, said: setSaid, pressed: () => cb.current.pressed?.(), ready: () => setState("ready"), touched: () => setMine(true), slow: () => queueMicrotask(() => { stage.current?.dispose(); stage.current = null; setState("none"); }), dial: cb.current.dial ? (d) => cb.current.dial?.(d) : undefined };
+    const ev: StageEvents = { drive: (x, y) => cb.current.drive?.(x, y), change: setAt, said: setSaid, pressed: () => cb.current.pressed?.(), ready: () => setState("ready"), touched: () => setMine(true), slow: () => queueMicrotask(() => { stage.current?.dispose(); stage.current = null; setState("none"); }), dial: cb.current.dial ? (d) => cb.current.dial?.(d) : undefined, tags: cb.current.tags ? (t) => cb.current.tags?.(t) : undefined };
     const take = (made: Stage) => { if (dead) { made.dispose(); return; } stage.current = made; made.aim(fr.current(), true); };
     const here = async () => { if (dead || !el.current) return; const m = await again(() => import("@/bench/stage")); if (dead || !el.current) return; take(await m.mountStage(el.current, first, ev)); };
     void seen(el.current).then(async () => { if (dead || !el.current) return; const far = await canGoFar(); if (dead || !el.current) return; if (far) try { await again(() => { if (dead || !el.current) throw new Error("gone"); return farStage(el.current, first, ev, take); }); return; } catch { stage.current = null; } await here(); }).catch(() => { if (!dead) setState("none"); });
@@ -111,16 +111,38 @@ const TRY: Record<Name, { k: string; name: string; says: string }[]> = {
   rupsha: [{ k: "bump", name: "Hit a bump", says: "In the simulator it’s a number. Outside it will be a brick." }],
   arm: [], durbin: [{ k: "fire", name: "Take a pair", says: "One pulse, two wires, both eyes. That’s the entire trick." }],
 };
+/** What the pieces are called once they are apart: [name, what it does], by job. Arati has its own way in (Reel.tsx). */
+const PARTS: Partial<Record<Name, Partial<Record<Tag[0], [string, string]>>>> = {
+  "e-bhapa": { eye: ["Ultrasonic sensor", "its only sense"], brain: ["Arduino", "one thing at a time"], muscle: ["Four hobby motors", "forwards, mostly"], body: ["Clear plastic chassis", "what was left in the cupboard"] },
+  rupsha: { eye: ["Camera", "tilted up 17 degrees"], brain: ["Pi, and a board of its own", "one decides, one stops"], muscle: ["One driven axle", "the front wheels steer"], body: ["Chassis", "being built"] },
+  arm: { eye: ["Camera", "finds the keys"], brain: ["The arithmetic", "a letter in, two angles out"], muscle: ["Two links", "15.5 and 14 inches"], body: ["Keyboard", "an ordinary one"] },
+  gimbal: { eye: ["MPU6050", "how far it’s tipping"], brain: ["Arduino", "push, brake, grudge"], muscle: ["Two servos", "they tilt the nozzle"], body: ["The stand", "stays where it is"] },
+  durbin: { eye: ["Two AR0234 cameras", "one instant between them"], brain: ["ESP32-S3", "one clock for everybody"], muscle: ["Shutters", "real ones have no lids"], body: ["The bar", "keeps the eyes apart"] },
+};
+/** The names, each on a line to its own piece. Written straight to the page as the machine moves: no React in the loop. */
+function Names({ of, to }: { of: Partial<Record<Tag[0], [string, string]>>; to: React.RefObject<(t: Tag[]) => void> }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current!, svg = el.querySelector("svg")!, item = (j: string) => el.querySelector<HTMLElement>(`[data-j="${j}"]`), line = (j: string) => svg.querySelector<SVGGElement>(`[data-l="${j}"]`);
+    to.current = (tags) => {
+      el.dataset.on = tags.length ? "1" : ""; if (!tags.length) return; const w = el.clientWidth, h = el.clientHeight, small = w < 700, gap = small ? 38 : 76, top = small ? 14 : 96, list = tags.filter(([j]) => of[j]).map(([j, x, y]) => ({ j, x: x * w, y: y * h, to: y * h })).sort((a, b) => a.y - b.y);
+      list.forEach((o, i) => { o.to = Math.max(o.to - 24, i ? list[i - 1].to + gap : top); }); const over = list.length ? list.at(-1)!.to + gap - h * (small ? .98 : .93) : 0; if (over > 0) for (const o of list) o.to -= over;
+      for (const o of list) { const e = item(o.j)!, g = line(o.j)!, right = w - (small ? 12 : 44), left = right - e.offsetWidth; e.style.transform = `translate(${left}px, ${o.to}px)`; const [a, b, c] = g.children, X2 = Math.max(left - 10, o.x + 4), Y2 = o.to + 14; for (const l of [a, b]) { l.setAttribute("x1", String(o.x)); l.setAttribute("y1", String(o.y)); l.setAttribute("x2", String(X2)); l.setAttribute("y2", String(Y2)); } c.setAttribute("cx", String(o.x)); c.setAttribute("cy", String(o.y)); }
+    };
+  }, [of, to]);
+  const js = Object.keys(of) as Tag[0][];
+  return <div className="names" ref={box} data-on=""><svg aria-hidden="true">{js.map((j) => <g key={j} data-l={j}><line /><line /><circle r="5" /></g>)}</svg>{js.map((j) => <p key={j} data-j={j}><b>{of[j]![0]}</b><span>{of[j]![1]}</span></p>)}</div>;
+}
 /** One machine that comes apart as far as you pull it: the top of a project page. */
 export function SoloBench({ id, children }: { id: Name; children: ReactNode }) {
-  const solo = useRef<HTMLElement>(null), slider = useRef<HTMLInputElement>(null), pull = useRef(0), [far, setFar] = useState(false), [did, setDid] = useState("");
+  const names = useRef<(t: Tag[]) => void>(() => {}), solo = useRef<HTMLElement>(null), slider = useRef<HTMLInputElement>(null), pull = useRef(0), [far, setFar] = useState(false), [did, setDid] = useState("");
   const frame = useCallback((): Shot => { const k = pull.current, wide = innerWidth / innerHeight, n = wide < 1.45 ? wide / 1.45 : 1; return { ...(stacked() ? (({ size, x, y }) => ({ size: size * (1 - .2 * k), x: x - .05 * k, y }))(fit(solo.current?.querySelector<HTMLElement>(".stage-view") ?? null, 1)) : { x: .67, y: .77, size: .7 * n }), az: id === "arati" ? .5 - .3 * k : .5, el: .3, remote: 1, open: { body: 0, eye: k, brain: k, muscle: k }, hush: zero }; }, [id]);
   const aim = useRef<() => void>(() => {}), set = (v: number) => { pull.current = v; if (slider.current) { slider.current.value = String(Math.round(v * 100)); slider.current.style.setProperty("--v", String(v)); } setFar(v > .5); aim.current(); };
-  const { el, stage, said, state, mine } = useStage(id, frame, { dial: () => set(pull.current > .5 ? 0 : 1) }), me = bench.find((b) => b.id === id)!; aim.current = () => stage.current?.aim(frame());
+  const { el, stage, said, state, mine } = useStage(id, frame, { dial: () => set(pull.current > .5 ? 0 : 1), tags: PARTS[id] ? (t) => names.current(t) : undefined }), me = bench.find((b) => b.id === id)!; aim.current = () => stage.current?.aim(frame());
   useEffect(() => { aim.current(); }, [state]);
   return (
     <section className="solo" ref={solo} data-state={state} aria-label={`${me.name} on the bench`}>
-      <div className="stage-view" ref={el}>{state === "ready" && <Cue stage={stage} gone={mine} />}<Still id={id} gone={state === "ready"} /></div>
+      <div className="stage-view" ref={el}>{state === "ready" && <Cue stage={stage} gone={mine} />}<Still id={id} gone={state === "ready"} />{PARTS[id] && <Names of={PARTS[id]!} to={names} />}</div>
       {state !== "none" && <Keys stage={stage} />}
       {children}
       <div className="deck solo-deck">

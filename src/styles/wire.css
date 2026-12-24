@@ -10,7 +10,7 @@
 .patch { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: clamp(1.2rem, 3.5vw, 3rem) var(--gut); background: #000; color: var(--ink-1); overflow: auto; }
 .patch:popover-open { display: grid; grid-template-rows: auto 1fr auto; gap: clamp(1rem, 3vh, 2.5rem); animation: patch-in .5s var(--slide) both; } @keyframes patch-in { from { clip-path: circle(0 at calc(100% - 3rem) 1.75rem); } to { clip-path: circle(150% at calc(100% - 3rem) 1.75rem); } }
 .patch-ask { font-size: var(--t-xl); font-weight: 640; letter-spacing: -.02em; } .patch-ask span { color: var(--ink-3); }
-.patch ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 0 var(--gap); }
+.patch ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 0 var(--gap); }
 .patch li a { height: 100%; display: grid; align-content: center; justify-items: start; gap: .35rem; text-decoration: none; } .patch li a { position: relative; z-index: 1; } .patch li a:focus-visible { outline: none; } .patch li a:focus-visible .jack { box-shadow: 0 0 0 4px #000, 0 0 0 7px var(--signal), 0 0 0 10px #fff; }
 .patch .jack { width: clamp(3.4rem, 6.5vw, 6.2rem); aspect-ratio: 1; margin-bottom: 1.1rem; transition: box-shadow .25s, scale .3s var(--click); }
 .patch b { font-size: var(--t-2xl); font-weight: 660; line-height: 1; letter-spacing: -.032em; color: #8b9dae; transition: color .2s; } .patch li span { color: var(--ink-3); font-size: var(--t-s); transition: color .2s; overflow-wrap: anywhere; }
