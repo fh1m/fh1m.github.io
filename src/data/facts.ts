@@ -76,7 +76,7 @@ export const roles: Role[] = [
     points: [
       "Write the open-source ROS 2 autonomy stack (MIT) for Arati, a seven-thruster underwater robot: perception, state estimation and a mission language, talking MAVLink to our own 500 Hz control board.",
       "December 2026: Arati ran its own missions in a pool with the cable out, steering by depth and heading. The filmed route finished five times out of five and is entered for SAUVC 2027.",
-      "Traced a controller steering on pictures up to 396 ms old to a camera queue that kept the oldest ones. Keeping only the newest brought it to 17 ms on the bench.",
+      "Measured on a bench that after a 400 ms stall the camera driver hands over its oldest picture, 396 ms old, and that the usual fix barely helps. Keeping only the newest brought it to 17 ms.",
       "Found and fixed a position hold that took a frozen camera as proof of holding still. Covered by tests, not yet tried in water.",
       "Keep the robot’s test suite running on every change: 7,336 tests passing on 9 December 2026.",
       "Contribute depth control, power telemetry and ground-station work to the hardware platform Rakibul leads.",
@@ -88,7 +88,7 @@ export const roles: Role[] = [
     points: [
       "Led engineering for a two-robot RoboSub 2026 campaign: 8th of 58 teams, best round 6,234 points.",
       "Rebuilt the underwater vision stack on modern CNN detectors, with a custom dataset pipeline, domain-specific pretraining and source-free domain adaptation.",
-      "Moved detection onto the vehicle (Jetson Orin Nano, YOLO26 for inference without NMS) and built the team’s development and deployment tools.",
+      "Deployed detection on the vehicles’ own computer, a Jetson Orin Nano, and built the team’s development and deployment tools.",
       "Co-wrote the team’s Technical Design Reports for RoboSub 2025 and 2026.",
     ],
     source: "cv26, arati, user",
