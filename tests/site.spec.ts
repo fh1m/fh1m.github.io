@@ -570,3 +570,6 @@ test("the pool film has captions, and its moments take you there", async ({ page
   await m.nth(4).scrollIntoViewIfNeeded(); await m.nth(4).click(); await expect.poll(() => v.evaluate((e: HTMLVideoElement) => e.currentTime), { timeout: 30_000 }).toBeGreaterThanOrEqual(34.9); await expect(m.nth(4)).toHaveAttribute("aria-current", "true"); await expect(m.nth(1)).not.toHaveAttribute("aria-current", "true");
   await page.goto("/work/arati/"); await expect(page.locator(".film-plate .moments button")).toHaveCount(5);
 });
+test("on a short laptop the take-apart robots are whole, and clear of their headings", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 650 }); for (const u of ["/work/duburi/", "/work/arati/"]) { await page.goto(u); await page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; scrollTo(0, document.querySelector(".pair")!.getBoundingClientRect().top + scrollY - 66); }); const s = (await page.locator(".pair-stage").boundingBox())!; expect(s.y + s.height * .98, u).toBeLessThan(650); expect(s.y, u).toBeGreaterThan(80); }
+});
