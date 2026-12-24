@@ -60,6 +60,8 @@ export const trails: Trail[] = [
     { hash: "26ce94a", kind: "gone", note: "Some of its exam questions were in its schoolbooks. I marked it again without them." },
   ], end: "“Works” was never a lie. It just wasn’t finished." },
 ];
+/** One message for a chapter of the Story, where the log says it better: [chapter, hash]. No explanations: it has to work on its own. */
+export const typed: Record<string, string> = { water: "69a7863", cat: "f3055e6", current: "6cf5258", arati: "be3cde1", den: "9561ef0" };
 /** Messages worth reading on a project’s own page: [hash, what it means in plain words]. The second has to be true of the commit’s own text. */
 export const said: Record<string, [string, string][]> = {
   arati: [["8b3fcd7", "There was a second board in there that I’d never read about. When its radio went quiet, the screen said the kill switch was fine."], ["7fc69dd", "The check I ran before every session restarted the thing it was checking. Then it said everything was fine."], ["7aeff20", "“I can’t see” beats a number. On a dim floor, the number had been wrong 89 times out of 91."], ["e2dffa6", "Left and right were swapped in the camera that looks down. A recording somebody else had measured caught it."]],

@@ -7,6 +7,8 @@ import ArchiveFilm from "@/components/ArchiveFilm";
 import Same from "@/components/Same";
 import Explore from "@/components/note/Explore";
 import { href } from "@/lib/format";
+import { typed } from "@/data/trails";
+import { bare, commit, day, time } from "@/lib/commits";
 
 export const metadata: Metadata = share("/story/", "Story", "I took apart remote-control cars to find what listened to the remote. Now I build robots that leave the remote behind.");
 
@@ -16,6 +18,9 @@ const shown = (m: Shot) => m.film ? film(m) : shownPic({ src: m.src, alt: m.alt,
 const One = ({ m }: { m: Shot }) => m.film ? <ArchiveFilm name={m.film} caption={m.caption ?? ""} label={m.alt} /> : <Media src={m.src} alt={m.alt} caption={m.caption} max={1100} tall={760} />;
 /** How a chapter is laid out. `beside`: words next to its first picture. `under`: words next to the title, and every picture in full rows below, for chapters whose pictures only look right together. `side`: one upright picture down the right of everything. */
 const wayOf = (media: Shot[]) => { const upright = media[0] && shown(media[0]).r < 1; return upright && media.length === 1 ? "side" : !media.length || media.length === 2 || (upright && media.length < 4) ? "under" : "beside"; };
+
+/** What the log says I typed, and when. */
+function Typed({ hash }: { hash: string }) { const c = commit(hash); return <p className="typed"><span>From the log, {day(c)}, {time(c)}</span><a href={c.href}><q>{bare(c.says)}</q></a></p>; }
 
 export default function Story() {
   return (
@@ -30,6 +35,7 @@ export default function Story() {
             {lead && <div className="chapter-lead"><One m={lead} /></div>}
             <div className="prose">
               {c.body.map((para, i) => <p key={i} dangerouslySetInnerHTML={{ __html: para }} />)}
+              {typed[c.id] && <Typed hash={typed[c.id]} />}
               {c.split && <dl className="split"><dt>Me</dt><dd dangerouslySetInnerHTML={{ __html: c.split.me }} />{c.split.team && <><dt>The team</dt><dd dangerouslySetInnerHTML={{ __html: c.split.team }} /></>}{c.split.others && <><dt>Others</dt><dd dangerouslySetInnerHTML={{ __html: c.split.others }} /></>}</dl>}
               {c.notes.length > 0 && <p className="links">{c.notes.map((n) => <a key={n.href} href={href(n.href)}>{n.label}</a>)}</p>}
             </div>
