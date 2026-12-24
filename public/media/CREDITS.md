@@ -248,7 +248,7 @@ On 20 November 2026, `arati-docs/frame-budget.svg` was removed from the publishe
 | `media/reel/**` | Compasless, its own renders and mark (Compasless/compasless.github.io, 24 December 2026) |
 | `media/archive/typing.mp4`, `typing.webp` | Eleven seconds of BRACU Mongol-Tori's film for the University Rover Challenge, February 2025. The rover is the team's |
 | `media/archive/robot-eyes.mp4`, `robot-eyes.webp` | BRACU Duburi's camera at RoboSub, August 2025, with Fahim's detector run over it in January 2026 |
-| `media/archive/half-minute.mp4` | Cut from the films above, Arati's pool film (Team Compasless), BRACU Duburi's downward camera (13 July 2026), the AERD engine test and Compasless's own CAD |
+| `media/archive/half-minute.mp4` | Cut from the films above, Arati's pool film (Team Compasless), BRACU Duburi's downward camera (13 July 2026), the AERD engine test and Compasless's own CAD. The score is made by a program for this cut: no samples |
 | `media/robot-class/one-big-key.webp` | Fahim's photograph of a keyboard with the boxes and scores a general detector gave it, 28 December 2025, drawn from its saved labels |
 | `media/archive/gate-2024.mp4`, `gate-2024.webp`, `media/y2024/arrows.webp` | BRACU Duburi's pool film of 11 July 2024, with the boxes Fahim's detector drew on it on 16 July 2024 |
 | `media/y2024/map-june.webp`, `map-july.webp` | Stills from BRACU Duburi's pool films, 24 June 2024 and July 2024 |

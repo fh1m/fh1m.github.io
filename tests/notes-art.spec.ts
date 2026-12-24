@@ -30,3 +30,8 @@ test("the sleepy driver's alarm needs both repairs", async ({ page }) => {
 test("screenshots made on white are shown dark", async ({ page }) => {
   await page.goto("/notes/a-capability-is-only-real/"); const f = await page.locator("figure.plate img").evaluateAll((l) => l.map((i) => getComputedStyle(i).filter)); expect(f.length).toBeGreaterThan(1); for (const x of f) expect(x).toContain("invert");
 });
+test("the half-minute film is silent until you ask, and starts again when you do", async ({ page }) => {
+  await page.goto("/hire/"); const v = page.locator(".half video"), b = page.locator(".half-sound button"); await b.scrollIntoViewIfNeeded(); expect(await v.evaluate((e: HTMLVideoElement) => e.muted)).toBe(true);
+  await b.click(); await expect(b).toHaveAttribute("aria-pressed", "true"); expect(await v.evaluate((e: HTMLVideoElement) => e.muted)).toBe(false); await expect(b).toHaveText("Sound off");
+  await b.click(); await expect(b).toHaveAttribute("aria-pressed", "false");
+});
