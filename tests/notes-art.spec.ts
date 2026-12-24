@@ -14,3 +14,9 @@ test("every note on the Notes page has a cover, and no two icons are the same", 
   expect(await page.locator(".folio li .glass:not(:has(img, svg))").count()).toBe(0);
   const icons = await page.locator(".folio .glass > .picto").evaluateAll((els) => els.map((e) => e.innerHTML)); expect(new Set(icons).size).toBe(icons.length);
 });
+test("the film on the front page waits to be asked, then plays with its sound on", async ({ page }) => {
+  const asked: string[] = []; page.on("request", (r) => { if (r.url().includes("the-wire.mp4")) asked.push(r.url()); });
+  await page.goto("/"); const film = page.locator("#film"); await film.scrollIntoViewIfNeeded(); await page.waitForTimeout(600); expect(asked).toEqual([]);
+  await film.getByRole("button", { name: "Play" }).click(); await expect(film.getByRole("button", { name: "Play" })).toHaveCount(0);
+  await expect.poll(() => film.locator("video").evaluate((v: HTMLVideoElement) => !v.muted && v.controls && v.readyState >= 1 && Math.round(v.duration)), { timeout: 30_000 }).toBe(59);
+});

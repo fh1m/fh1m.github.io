@@ -10,6 +10,7 @@ import Picto from "@/components/Picto";
 import Explore from "@/components/note/Explore";
 import Cable from "@/components/Cable";
 import Chair from "@/components/Chair";
+import Wire from "@/components/Wire";
 import Heartbeat from "@/components/Heartbeat";
 import { proof, troubles } from "@/data/home";
 import { person } from "@/data/facts";
@@ -43,6 +44,8 @@ export default function Home() {
         <Shelf cards={cards} />
         <p className="go"><a href="/work/">See all the work</a>{Object.entries(kinds).map(([k, t]) => <a key={k} href={`/work/?show=${k}`}>{t}</a>)}</p>
       </section>
+
+      <Wire />
 
       <section className="proof" id="proof" aria-labelledby="proof-h">
         <h2 id="proof-h">Hiring? Check my working.</h2>

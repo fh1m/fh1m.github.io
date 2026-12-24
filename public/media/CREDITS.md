@@ -265,3 +265,4 @@ On 20 November 2026, `arati-docs/frame-budget.svg` was removed from the publishe
 | `media/zondo/dashboard.webp` | Fahim's dashboard, showing the pretend camera from github.com/fh1m/zondo. No real people |
 | `media/punctual/cores.webp` | Drawn for github.com/fh1m/punctual-pi |
 | `media/robot-class/page.webp` | The class page itself, fh1m.me/robot-class |
+| `media/reel/the-wire.mp4`, `.webp` | "The wire", December 2026. Two phones at the pool, 18 December 2026, Compasless. Cut and scored for this site: every sound in it is made by `score.py`, no samples |
