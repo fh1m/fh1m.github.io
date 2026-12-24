@@ -546,3 +546,8 @@ test.describe("a finger on a demo", () => {
     }
   });
 });
+test("changing your mind quickly breaks nothing", async ({ page }) => {
+  const bad: string[] = []; page.on("pageerror", (e) => bad.push(e.message)); await page.goto("/work/", { waitUntil: "networkidle" });
+  await page.evaluate(async () => { for (const k of ["Robots", "Vision", "Boards", "All", "Software", "Robots", "All"]) { [...document.querySelectorAll<HTMLElement>("main button")].find((b) => b.textContent === k)!.click(); await new Promise((r) => setTimeout(r, 30)); } }); await page.waitForTimeout(900);
+  expect(bad).toEqual([]); await expect(page.locator(".rack > li:visible, main li[data-slug]:visible")).toHaveCount(33);
+});

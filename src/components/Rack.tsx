@@ -20,7 +20,7 @@ export default function Rack({ cards, kinds }: { cards: Card[]; kinds: [string, 
     if (calm() || !document.startViewTransition) return go();
     // Only what is on screen gets its own transition, or thirty layers would have to move at once.
     const lis = [...root.current!.querySelectorAll<HTMLElement>(".rack > li")]; const name = (on: boolean) => lis.forEach((l) => { const r = l.getBoundingClientRect(); l.style.viewTransitionName = on && !l.hidden && r.bottom > 0 && r.top < innerHeight ? `card-${l.dataset.slug}` : ""; });
-    name(true); const t = document.startViewTransition(() => { name(false); go(); name(true); }); t.finished.finally(() => name(false));
+    name(true); const t = document.startViewTransition(() => { name(false); go(); name(true); }); t.ready.catch(() => {}); /* a second tap cuts the first one short, which is fine */ t.finished.finally(() => name(false));
   };
   const n = cards.filter((c) => show === "all" || c.kind.includes(show)).length;
   let seen = 0;
