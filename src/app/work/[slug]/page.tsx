@@ -99,7 +99,8 @@ function Film() {
 }
 const FILMS: Record<string, { name: string; label: string; caption: string }> = {
   aerd: { name: "engine-test", label: "A hybrid rocket engine firing on a test stand at night", caption: "The team’s hybrid engine on its stand. I didn’t design it. My part was where the rocket goes next." },
-  duburi: { name: "heading-lock", label: "A Duburi vehicle holding its heading in a pool", caption: "The first time it held a heading. Undated, but I kept the file name." },
+  duburi: { name: "robot-eyes", label: "The view from the robot at RoboSub: a gate with a shark hung on it, boxed by a detector", caption: "What the robot saw at RoboSub, August 2025, with my detector run over it that winter. It’s 90 % sure where the shark is. It tried to print an arrow and got ???. Footage: BRACU Duburi." },
+  "mongol-tori": { name: "typing", label: "A rover arm pressing keys on a keyboard while the letters URC25 appear on a laptop", caption: "It’s typing URC25. The laptop’s plugged into that keyboard, so there’s nowhere to hide. Film: BRACU Mongol-Tori, February 2025." },
 };
 function NameOf() {
   return <section className="name-of" aria-labelledby="name-h"><h2 id="name-h">She took the letter to work twice</h2>

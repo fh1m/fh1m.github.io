@@ -24,6 +24,8 @@ export interface Chapter {
   benches?: { key: string; title: string }[];
   notes: { href: string; label: string }[];
   lesson: string;      // one line: what the water taught here
+  /** Two numbers, side by side, in his own words. */
+  numbers?: { says: string; two: [string, string][]; end: string };
   heritage?: { bn: string; who: string; more: string; line: string; href: string };  // Bangladesh’s engineering heritage, one poetic link
 }
 
@@ -142,10 +144,11 @@ export const chapters: Chapter[] = [
     title: "Two RoboSubs and a certificate",
     kicker: "It’s hard to argue with a pool.",
     body: [
-      "In 2024 our film and our report got us into the semi-finals. Then the country was in an emergency, and we never got on the plane. In 2025 I led the vision group and we came eighth of 58. In 2026 I led engineering, our best round was 53 % higher, and we came eighth. I left that September.",
+      "In 2024 our film and our report got us into the semi-finals. Then the country was in an emergency, and we never got on the plane. In 2025 I led the vision group and we came eighth of 58. In 2026 I led engineering, our best round was 53 % higher, and we came eighth. I left that September. I kept the pictures.",
       "In 2025 all 25 of our training runs scored 0.995, which is very nearly perfect. On video from the competition, the gate model found the gate in <span class=\"k fail\">1.5 %</span> of frames. Real water was 3.7 times blurrier, and we’d never shown the model a blurred picture. Chasing that kind of gap became the work, and part of a paper with the team: <a href=\"https://openreview.net/forum?id=qiFAySNAsW\"><em>Color is Also Class Evidence</em></a>.",
       "From October 2025 to February 2026 I also worked at Dubotech, on sonar firmware and navigation. I wanted to know what a sonar was saying before somebody turned it into a picture. I got as far as understanding it. I didn’t finish replacing it.",
     ],
+    numbers: { says: "Two numbers tell my story badly.", two: [["1.81", "My university CGPA."], ["8th", "Our RoboSub finish. Twice."]], end: "Both true." },
     split: { me: "2024, vision. 2025, leading vision. 2026, leading engineering, until September.", team: "The vehicles, their mechanics and electronics, the control and mission code that flew them, and the 2025 Entrepreneurship award." },
     media: [
       { src: "/media/archive/duburi-dry-land.webp", alt: "A Duburi vehicle on a beach: a black octagonal hull with a round camera port, red latches and six visible thrusters", caption: "Duburi 4.2, nearer the sea than it was designed for. Built by the team.", tier: "Team" },
@@ -261,6 +264,7 @@ export const chapters: Chapter[] = [
     body: [
       "I left BRAC University in September 2026, on principle, and kept building. I’m studying computer science at UIU now.",
       "Next, Arati has to use its eyes in the water, and Rupsha has to go outside. Below is every day of my GitHub year. It counts typing, not hours in the pool.",
+      "We might fail. Fine. In the act of doing, I find the meaning of being.",
     ],
     media: [],
     benches: [{ key: "recorder", title: "My year, one square a day" }],

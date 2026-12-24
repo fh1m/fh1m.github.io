@@ -246,3 +246,7 @@ On 20 November 2026, `arati-docs/frame-budget.svg` was removed from the publishe
 - `src/benches/flight.json`: one simulated flight of RocketPy's sample rocket, saved by Fahim on 31 March 2024. RocketPy is MIT licensed.
 - `src/benches/night.json`: the indent and length of every line in nine versions of Fahim's own program, November 2025. No source code is included.
 | `media/reel/**` | Compasless, its own renders and mark (Compasless/compasless.github.io, 24 December 2026) |
+| `media/archive/typing.mp4`, `typing.webp` | Eleven seconds of BRACU Mongol-Tori's film for the University Rover Challenge, February 2025. The rover is the team's |
+| `media/archive/robot-eyes.mp4`, `robot-eyes.webp` | BRACU Duburi's camera at RoboSub, August 2025, with Fahim's detector run over it in January 2026 |
+| `media/archive/half-minute.mp4` | Cut from the films above, Arati's pool film (Team Compasless), BRACU Duburi's downward camera (13 July 2026), the AERD engine test and Compasless's own CAD |
+| `media/robot-class/one-big-key.webp` | Fahim's photograph of a keyboard with the boxes and scores a general detector gave it, 28 December 2025, drawn from its saved labels |

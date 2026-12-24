@@ -35,6 +35,7 @@ export default function Story() {
             {lead && <div className="chapter-lead"><One m={lead} /></div>}
             <div className="prose">
               {c.body.map((para, i) => <p key={i} dangerouslySetInnerHTML={{ __html: para }} />)}
+              {c.numbers && <div className="numbers"><p>{c.numbers.says}</p><dl>{c.numbers.two.map(([n, w]) => <div key={n}><dt>{n}</dt><dd>{w}</dd></div>)}</dl><p>{c.numbers.end}</p></div>}
               {typed[c.id] && <Typed hash={typed[c.id]} />}
               {c.split && <dl className="split"><dt>Me</dt><dd dangerouslySetInnerHTML={{ __html: c.split.me }} />{c.split.team && <><dt>The team</dt><dd dangerouslySetInnerHTML={{ __html: c.split.team }} /></>}{c.split.others && <><dt>Others</dt><dd dangerouslySetInnerHTML={{ __html: c.split.others }} /></>}</dl>}
               {c.notes.length > 0 && <p className="links">{c.notes.map((n) => <a key={n.href} href={href(n.href)}>{n.label}</a>)}</p>}

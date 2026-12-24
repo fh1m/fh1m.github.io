@@ -651,3 +651,7 @@ test("the class robot can be broken, and the right part owns up", async ({ page 
 test("somebody in Berlin can see whether Dhaka is up", async ({ browser }) => {
   const c = await browser.newContext({ timezoneId: "Europe/Berlin" }), page = await c.newPage(); await page.clock.setFixedTime(new Date("2026-12-24T09:00:00Z")); await page.goto("/hire/"); await expect(page.locator(".awake-now")).toContainText("15:00"); await expect(page.locator(".awake")).toContainText("5 hours ahead of you"); await expect(page.locator(".awake li[data-desk]")).toHaveCount(8); await c.close();
 });
+test("the half-minute film says what it is showing, and each line jumps to it", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/hire/"); const h = page.locator(".half"); await h.scrollIntoViewIfNeeded(); await expect(h.locator("li")).toHaveCount(6); await expect(h.locator("li").first()).toHaveAttribute("data-on", "true");
+  await h.getByRole("button", { name: "Play from: Looking for a box" }).click(); await expect.poll(() => h.locator("video").evaluate((v: HTMLVideoElement) => v.currentTime), { timeout: 20_000 }).toBeGreaterThan(14.9); await expect(h.locator("li").nth(3)).toHaveAttribute("data-on", "true", { timeout: 20_000 });
+});

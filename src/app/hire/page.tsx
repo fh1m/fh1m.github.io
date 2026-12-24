@@ -7,6 +7,7 @@ import { cards } from "@/lib/cards";
 import Tools, { type Used } from "@/components/Tools";
 import Picto from "@/components/Picto";
 import Awake from "@/components/Awake";
+import HalfMinute from "@/components/HalfMinute";
 import { hours, log } from "@/lib/commits";
 export const metadata: Metadata = share("/hire/", "Hire me, or both of us", "One of us writes what a robot sees and decides. The other makes it hold still. What to hand each of us, where each tool was used, and how to get hold of us.");
 const mail = (subject: string) => `mailto:${person.email}?subject=${encodeURIComponent(subject)}`;
@@ -17,6 +18,7 @@ export default function Hire() {
   return (
     <div className="page hire">
       <header className="page-head"><h1>Hire me,<br /> or both of us</h1><p>One of us writes what a robot sees and decides. The other makes it hold still. You can have either. The good bit’s where they meet.</p></header>
+      <HalfMinute />
       <div className="two">
         <section aria-labelledby="me-h"><Picto name="see" live /><h2 id="me-h">Just me</h2><p className="two-lead">I’m Fahim. I do the seeing and the deciding. I’m in Dhaka, I’m studying computer science, and I’m open to work: a job, a project, or one stubborn fault.</p><p className="two-hand">Hand me</p><Jobs list={me} />
           <p className="go"><a href={mail("Something for you to look at")}>Email me</a><a href="/cv/fahim-faisal-cv.pdf">Résumé</a><a href={person.linkedin!}>LinkedIn</a></p></section>
