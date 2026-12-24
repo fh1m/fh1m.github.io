@@ -74,3 +74,5 @@ html[data-off] body > *:not(.foot) { opacity: .06; } body > * { transition: opac
 @property --signal { syntax: "<color>"; inherits: true; initial-value: #0a68ff; }
 @property --signal-ink { syntax: "<color>"; inherits: true; initial-value: #6cb0ff; }
 @media (prefers-reduced-motion: no-preference) { .bench { transition: --signal .7s var(--slide), --signal-ink .7s var(--slide); } }
+/* On a very big screen everything grows together, slowly, so nobody has to lean in. */
+@media screen and (min-width: 1921px) { html { font-size: clamp(100%, 100% + (100vw - 1920px) * .0055, 137.5%); } }

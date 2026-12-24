@@ -511,3 +511,11 @@ test.describe("a phone on its side", () => {
     await page.goto("/notes/", { waitUntil: "networkidle" }); await page.getByRole("button", { name: /menu/i }).first().click(); const a = page.locator(".patch ul a"); await expect(a.first()).toBeVisible(); await page.waitForTimeout(700); expect(await a.count()).toBe(8); expect(await a.evaluateAll((l) => l.filter((e) => e.getBoundingClientRect().bottom > innerHeight).length)).toBe(0);
   });
 });
+test("nothing links to a repository nobody else can open", () => {
+  const bad = /github\.com\/fh1m\/(Duburi-AI-Machine-Vision|durbin-prototype|Agentic-Harness|Homie|claude-harness|cipher-project|GUI|ECC|nvim-pde)(?![\w-])/i;
+  expect(pages().filter((u) => bad.test(readFileSync(join(OUT, u, "index.html"), "utf8")))).toEqual([]);
+});
+test("a very big screen gets bigger words and a demo that starts at the edge", async ({ page }) => {
+  await page.setViewportSize({ width: 2560, height: 1300 }); await page.goto("/story/"); const x = page.locator(".x").first(); await x.scrollIntoViewIfNeeded(); await expect(x.locator("canvas")).toBeVisible(); expect(await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize))).toBeGreaterThan(18.5);
+  const a = (await x.boundingBox())!, c = (await x.locator("canvas").boundingBox())!; expect(c.x - a.x).toBeLessThan(60); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
