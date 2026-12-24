@@ -65,7 +65,7 @@ export const work: Record<string, Work> = {
   meghdhut: {
     kind: ["robots"], play: [["t-drift", "Home, without GPS", "A sum, not a flight. Send it up blind, then let it look down."]], win: ["/media/lab/meghdut-tui-1.webp", "50% 0%"],
     how: [["Know roughly where you are", "From the motion sensor, for a second or two at a time."], ["Check against the ground", "A camera looking down says how the ground is sliding past."], ["Say how sure you are", "If the two disagree, the estimate has to admit it."], ["Be able to come home", "Decided before take-off, not during."]],
-    tabs: { title: "The part I can show", items: [{ name: "Terminal", src: "/media/lab/meghdut-tui-1.webp", alt: "A terminal interface with a simulated drone status", says: "The desk side of it, talking to a simulated flight controller. There’s no drone on the other end yet." }, { name: "The gossip lane", src: "/media/lab/meghdut-tui-2.webp", alt: "The same terminal, listing every message in both directions", says: "Every message in both directions. I called this bit the gossip lane." }] },
+    tabs: { title: "The part I can show", items: [{ name: "Terminal", src: "/media/lab/meghdut-tui-1.webp", alt: "A terminal interface with a simulated drone status", says: "The desk side of it, talking to a simulated flight controller. There’s no real drone on the other end yet." }, { name: "The gossip lane", src: "/media/lab/meghdut-tui-2.webp", alt: "The same terminal, listing every message in both directions", says: "Every message in both directions. I called this bit the gossip lane." }] },
   },
   durbin: {
     kind: ["vision", "boards"], win: ["/media/bench/durbin-card.webp"],

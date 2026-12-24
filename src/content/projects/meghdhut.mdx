@@ -1,4 +1,6 @@
 import { Flow, Choices, Measured, Broke, Aside, Unknown } from "@/components/deep";
+import Explore from "@/components/note/Explore";
+import Fig from "@/components/note/Fig";
 
 ## The voice stops
 
@@ -6,9 +8,9 @@ GPS is a voice that tells you where you are. You get used to it. Then you go ind
 
 মেঘদূত is Kalidasa’s cloud: somebody a long way from home asks a cloud to carry a message, and spends most of the poem giving it *directions*. It’s a poem about navigation. I don’t think enough is made of that.
 
-**Nothing has flown.** The code’s private for now. This is what I’m working out, and in what order.
+**Nothing real has flown.** A made-up one has, across a made-up room, a few hundred times. It did it beautifully, and it failed.
 
-<Flow title="What a drone can know by itself" note="None of this has been off the ground. The terminal has talked to a simulated flight controller, and that’s the state of it." stops={[
+<Flow title="What a drone can know by itself" note="All of it in simulation. No propellers, and nobody ducking." stops={[
   { name: "Feel", rate: "motion sensor", does: "It knows it’s been pushed. Add up the pushes and you’ve got a speed. Add up the speeds and you’ve got a place. Every little mistake gets added up as well, twice." },
   { name: "Look down", rate: "a camera", does: "The ground slides past. That’s speed, if you know how high you are. If you don’t, a slow low drone and a fast high one see the same thing." },
   { name: "Argue", does: "Feeling’s quick and drifts. Looking’s slow and doesn’t. Each of them’s there to catch the other one out." },
@@ -24,9 +26,53 @@ Say the motion sensor’s out by a tiny amount: a thousandth of gravity. You’d
 
 Twice as long is *four* times as wrong. That’s the whole reason there’s a camera. It needn’t be very good. It has to interrupt often enough.
 
+## The room
+
+Five metres, from A to B. It gets a motion sensor, a height sensor, an air-pressure sensor and one camera looking at the floor. No GPS, and nobody’s allowed to whisper the answer.
+
+These are recordings of four of those flights. The white one’s where it really was. The dashed one’s where it thought it was.
+
+<Explore bench="room" title="Four flights" hint="Pick what goes wrong. Then drag the time back and find the moment." fallback="With nothing wrong, the simulated drone stops 1.3 cm from the mark. With a smudged lens it stops 90 cm past it and reports success. With the camera covered it lands gently and reports failure. A fifth lighter than it was told, it reaches the ceiling in 3.2 seconds." src="Recorded in simulation, 28 October 2026. No drone was involved." />
+
+The very first time I ran it, it was wrong by eighteen metres on average. The room’s twelve metres long.
+
+Eight hours later it crossed twenty times out of twenty, and the typical mistake was **1.2 cm**.
+
+## How to fail with full marks
+
+The pass marks were written down first, in a file, with a line at the bottom that says *“Targets, not achievements.”* It passed the one for accuracy by a mile. Then it got to this one.
+
+It isn’t enough to be right. It’s got to know *how* right. So each time, it has to say “I’m here, give or take this much”.
+
+<Measured head={["On all 20 flights, near the end", "", ""]} src="Simulation, 28 October 2026. The first is the three-sigma radius it reported at 19 seconds; the second is the middle one of the 20 real errors." rows={[["“Give or take…”", "9.6 cm", "What it said, every time", 9.6], ["It was really out by", "0.8 cm", "And never more than 1.7", 0.8]]} />
+
+That sounds like modesty. It’s a fault.
+
+**For a ten-year-old:** you ask a friend how far the shop is, and they say “somewhere between here and the moon”. They’re never wrong. Don’t ask them again.
+
+If it always says ten centimetres, then on the day it’s *really* ten centimetres out, it’ll sound the same as on a good day. So the verdict at the top of the report’s in capitals, and it says **NOT ACCEPTED**.
+
+## Then break it
+
+After that it got hurt on purpose. Thirty-four ways, at three different moments: smudge the lens, stop the clock, lie to it about its weight.
+
+<Measured head={["102 flights with something wrong", "How many", ""]} src="Simulation, 28 October 2026. Some of the 102 repeat the same fault from the start, so they aren’t 102 separate accidents." rows={[["Hit the ground wrongly", "14", "A dead sensor, a dead program, a dead motor", 14], ["Left the room", "9", "Some of them through the top", 9], ["Said “I’ve arrived” when it hadn’t", "4", "These are the ones I mind", 4]]} />
+
+A crash, you notice. You go and pick it up. The four that landed in the wrong place and reported a success are much worse, because you’d have believed them.
+
+<Broke items={[
+  { title: "A hundred out of a hundred, taken back", saw: "An earlier version passed all hundred of the tests it had never seen.", was: "It was setting off before its camera had seen anything move. It was getting there. It just wasn’t navigating when it left.", now: "The hundred doesn’t count any more. It isn’t allowed to leave until it can see." },
+  { title: "It was watching itself", saw: "It sailed past B, and said it was there.", was: "Nearly half of what the camera sees is its own body, and that bit never moves. So it thought it was going slower than it was.", now: "It knows its own outline, and doesn’t look there." },
+  { title: "It stopped the motors on a guess", saw: "It landed hard.", was: "It worked out that it was on the ground, and switched off. It wasn’t on the ground.", now: "It has to measure the floor with the height sensor first. Working it out isn’t enough." },
+]} />
+
+<Fig src="/media/meghdhut/own-shadow.webp" alt="A grey speckled floor seen from above, with a big plain white square covering the middle" caption="What it sees, crossing the room. The speckles are the floor. The big white square is itself." />
+
+The repairs since then are numbered up to 66. It still hasn’t got its pass.
+
 <Choices items={[
   { ask: "What do you build first, the clever estimator or the screen?", options: ["The estimator", "The screen"], took: 1, why: "The terminal shows every message in both directions. I call it the gossip lane. If I can’t see what the two computers are saying to each other, I’ll blame the mathematics for a wire." },
   { ask: "It doesn’t know where it is any more. What should it do?", options: ["Its best guess", "Something boring, slowly"], took: 1, why: "A best guess with nothing behind it is just momentum. It should slow down, hold still by what it can see, or land. It should have been told which, before it took off." },
 ]} />
 
-<Unknown items={["Whether any of it flies.", "What vibration does to all this. Everybody who’s flown one says: a lot.", "What happens over water, which hasn’t got anything on it to look at. I do know some people who’ve thought about water."]} />
+<Unknown items={["Whether any of it flies. Twenty good crossings of a room that doesn’t exist is evidence about the room.", "What vibration does to all this. Everybody who’s flown one says: a lot.", "What happens over water, which hasn’t got anything on it to look at. I do know some people who’ve thought about water."]} />

@@ -16,8 +16,8 @@ export const projectContext: Record<string, { problem: string; approach: string;
   },
   meghdhut: {
     problem: "GPS is a voice telling you where you are. Take it away and a drone has to work it out from what it can feel and see, and admit when it’s lost.",
-    approach: "This is my workspace for that: the groundwork, a terminal to run it from, and what I learned from flight controllers, visual SLAM and MAVLink before it. The name is the cloud messenger.",
-    boundary: "Nothing has flown. The code is private for now. What you see here is a terminal talking to a simulator.",
+    approach: "This is my workspace for that: an estimator, a controller, a referee that knows the real answer, and a terminal to run it from. It flies in simulation, and it’s broken on purpose there too. The name is the cloud messenger.",
+    boundary: "Nothing real has flown. Everything here is simulation, and the first round is marked NOT ACCEPTED. The code is private for now.",
   },
   duburi: {
     problem: "A detector can look brilliant on a laptop and go blind in a pool. The water blurs, the light moves, and an answer that arrives late is an answer about somewhere else.",

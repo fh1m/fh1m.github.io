@@ -252,3 +252,4 @@ On 20 November 2026, `arati-docs/frame-budget.svg` was removed from the publishe
 | `media/robot-class/one-big-key.webp` | Fahim's photograph of a keyboard with the boxes and scores a general detector gave it, 28 December 2025, drawn from its saved labels |
 | `media/archive/gate-2024.mp4`, `gate-2024.webp`, `media/y2024/arrows.webp` | BRACU Duburi's pool film of 11 July 2024, with the boxes Fahim's detector drew on it on 16 July 2024 |
 | `media/y2024/map-june.webp`, `map-july.webp` | Stills from BRACU Duburi's pool films, 24 June 2024 and July 2024 |
+| `media/meghdhut/own-shadow.webp` | A frame from Meghdhut's simulated downward camera, 28 October 2026, enlarged three times |

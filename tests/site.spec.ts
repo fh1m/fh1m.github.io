@@ -659,3 +659,7 @@ test("the 2024 detector keeps its answer when the arrows turn, and changes it wh
   await page.goto("/notes/red-from-blue/"); const x = page.locator(".x").first(), say = x.locator(".readout"); await x.scrollIntoViewIfNeeded(); await expect(say).toContainText("It got both", { timeout: 30_000 });
   await x.getByRole("button", { name: "Turn only the arrows" }).click(); await expect(say).toContainText("Both wrong"); await x.getByRole("button", { name: "Swap the paint" }).click(); await expect(say).toContainText("changes its mind"); await expect(x.locator("canvas")).toBeVisible();
 });
+test("Meghdhut's recorded flights play, and the smudged one reports success in the wrong place", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/work/meghdhut/"); const x = page.locator(".x", { hasText: "Four flights" }), say = x.locator(".readout"); await x.scrollIntoViewIfNeeded(); await expect(say).toContainText("1.3 cm", { timeout: 30_000 });
+  await x.getByRole("button", { name: "Smudge the lens" }).click(); await expect(say).toContainText("90 cm"); await x.getByRole("button", { name: "Make it lighter than it thinks" }).click(); await expect(say).toContainText("3.2 seconds");
+});
