@@ -551,3 +551,11 @@ test("changing your mind quickly breaks nothing", async ({ page }) => {
   await page.evaluate(async () => { for (const k of ["Robots", "Vision", "Boards", "All", "Software", "Robots", "All"]) { [...document.querySelectorAll<HTMLElement>("main button")].find((b) => b.textContent === k)!.click(); await new Promise((r) => setTimeout(r, 30)); } }); await page.waitForTimeout(900);
   expect(bad).toEqual([]); await expect(page.locator(".rack > li:visible, main li[data-slug]:visible")).toHaveCount(33);
 });
+test.describe("turning the phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  test("draws the demo again for its new shape", async ({ page }) => {
+    await page.goto("/notes/tracking-without-detection/"); const x = page.locator(".x").first(); await x.scrollIntoViewIfNeeded(); const svg = x.locator("svg.x-svg").first(); await expect(svg).toBeVisible(); const w = async () => +(await svg.getAttribute("viewBox"))!.split(" ")[2]; expect(await w()).toBeLessThan(400);
+    await page.setViewportSize({ width: 844, height: 390 }); await expect.poll(w).toBeGreaterThan(700); await page.setViewportSize({ width: 390, height: 844 }); await expect.poll(w).toBeLessThan(400); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await page.goto("/work/meghdhut/"); await page.locator(".x").first().scrollIntoViewIfNeeded(); const cv = page.locator(".x canvas").first(); await expect(cv).toBeVisible(); await page.setViewportSize({ width: 844, height: 390 }); await expect.poll(async () => (await cv.boundingBox())!.width).toBeGreaterThan(480); await expect(page.locator(".x canvas")).toHaveCount(1); await page.getByRole("button", { name: "Fly for a minute" }).click(); await expect(page.locator(".x .readout").first()).toContainText("Off it goes");
+  });
+});

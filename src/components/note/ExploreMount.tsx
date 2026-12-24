@@ -30,15 +30,18 @@ export default function ExploreMount({ id, bench, fallback }: { id?: string; ben
     const el = ref.current;
     const load = id ? EXPLORABLES[id] : bench ? BENCHES[bench] : undefined;
     if (!el || !load) { setState("error"); return; }
-    let done = false;
+    let done = false, turned = 0, shape = "", ro: ResizeObserver | undefined;
+    // A drawn demo lays itself out for the room it starts in. Turn the phone and it is drawn again; one made of ordinary words and buttons looks after itself.
+    const shapeOf = () => { const w = el.clientWidth; return w < 560 ? String(Math.round(w / 60)) : "wide"; };
+    const watch = (m: Mod) => { shape = shapeOf(); ro = new ResizeObserver(() => { clearTimeout(turned); turned = window.setTimeout(() => { const now = shapeOf(); if (!el.clientWidth || now === shape || !el.querySelector(".bench-canvas, .x-svg")) return; shape = now; el.style.minHeight = `${el.offsetHeight}px`; el.replaceChildren(); void m.mount(el, (bus ??= new EventTarget())); requestAnimationFrame(() => { el.style.minHeight = ""; }); }, 220); }); ro.observe(el); };
     const io = new IntersectionObserver(async ([e]) => {
       if (!e.isIntersecting || done) return;
       done = true; io.disconnect();
-      try { await calm(); const m = await load(); el.replaceChildren(); m.mount(el, (bus ??= new EventTarget())); setState("ready"); }
+      try { await calm(); const m = await load(); el.replaceChildren(); m.mount(el, (bus ??= new EventTarget())); watch(m); setState("ready"); }
       catch (err) { console.warn("diagram failed", id ?? bench, err); setState("error"); }
     }, { rootMargin: "500px 0px" });
     io.observe(el);
-    return () => io.disconnect();
+    return () => { io.disconnect(); ro?.disconnect(); clearTimeout(turned); };
   }, [id, bench]);
   return (
     <div className="x-body" ref={ref} data-state={state}>

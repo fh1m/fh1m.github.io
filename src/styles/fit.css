@@ -12,6 +12,7 @@
 
 /* A demo is a picture and its controls. Side by side when there is room, so both are on the screen at once. */
 .x { container: x / inline-size; } .bench-canvas { inline-size: min(100%, calc(min(var(--evidence-height), 50svh) * var(--canvas-ratio, 1.6))); }
+@media (max-height: 32rem) { .bench-canvas { inline-size: min(100%, calc(76svh * var(--canvas-ratio, 1.6))); } } /* a phone on its side: the picture gets most of the height */
 @container x (min-width: 54rem) {
   .x-body:has(> .bench-canvas):not(.bench-split, :has(> .bench-canvas ~ .bench-canvas)) { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(15rem, 1fr); grid-template-rows: repeat(9, auto) 1fr; column-gap: clamp(1.4rem, 2.4vw, 2.6rem); align-items: start; }
   .x-body:has(> .bench-canvas):not(.bench-split, :has(> .bench-canvas ~ .bench-canvas)) > * { grid-column: 2; min-width: 0; } .x-body:not(.bench-split) > .bench-canvas:only-of-type { grid-column: 1; grid-row: 1 / span 10; margin: 0; } .x-body:has(> .bench-canvas) > .readout { min-height: 4.4em; margin-top: 0; font-size: var(--t-m); }
