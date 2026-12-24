@@ -508,7 +508,7 @@ test.describe("a phone on its side", () => {
     for (const [width, height] of [[667, 375], [932, 430]]) { await page.setViewportSize({ width, height }); await page.goto("/"); const n = await box(".name"), v = await box(".stage-view"), k = await box(".deck-pick"), l = await page.locator(".hero-words a").last().boundingBox(); expect(n.y, `${width}`).toBeGreaterThan(48); expect(v.x).toBeGreaterThan(width * .4); expect(k.y + k.height).toBeLessThanOrEqual(height + 2); expect(l!.y + l!.height).toBeLessThanOrEqual(k.y + 2); }
   });
   test("every place in the menu is in view", async ({ page }) => {
-    await page.goto("/notes/", { waitUntil: "networkidle" }); await page.getByRole("button", { name: /menu/i }).first().click(); const a = page.locator(".patch ul a"); await expect(a.first()).toBeVisible(); await page.waitForTimeout(700); expect(await a.count()).toBe(8); expect(await a.evaluateAll((l) => l.filter((e) => e.getBoundingClientRect().bottom > innerHeight).length)).toBe(0);
+    await page.goto("/notes/", { waitUntil: "networkidle" }); await page.getByRole("button", { name: /menu/i }).first().click(); const a = page.locator(".patch ul a"); await expect(a.first()).toBeVisible(); await page.waitForTimeout(700); expect(await a.count()).toBe(9); expect(await a.evaluateAll((l) => l.filter((e) => e.getBoundingClientRect().bottom > innerHeight).length)).toBe(0);
   });
 });
 test("nothing links to a repository nobody else can open", () => {
