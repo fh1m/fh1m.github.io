@@ -122,7 +122,7 @@ export const roles: Role[] = [
   },
   {
     org: "Samurai JLTC and BRACU Duburi", title: "Back end, CI/CD and servers for two websites", dates: "2026",
-    points: ["Back end, deployment and server management; sites built with Rakibul Islam, MBMishu and Tasnia Rahman."],
+    points: ["Back end, deployment, servers. With Rakibul Islam, MBMishu and Tasnia Rahman."],
     source: "user, 25 December 2026. The commits in both repositories are by the people named, so the split is Fahim’s own account",
   },
   {
@@ -132,7 +132,7 @@ export const roles: Role[] = [
   },
   {
     org: "ICT Club, SOS Hermann Gmeiner College", title: "General Secretary", dates: "Jan 2022 – Sep 2022",
-    points: ["Organised seminars and club programs; automated content management using the YouTube and Facebook APIs."],
+    points: ["Seminars and club programs; content automated with the YouTube and Facebook APIs."],
     source: "Resume_fh1m.md",
   },
 ];
@@ -158,8 +158,8 @@ export const results: Result[] = [
 export const chosen = [
   { name: "Durbin", href: "/work/durbin/", line: "An open-source stereo camera, two global shutters on one clock. Kept in step for 86,456 exposures each in a twelve-minute bench run. In progress." },
   { name: "Rupsha", href: "/work/rupsha/", line: "A small ROS 2 rover that follows markers, with a separate board that stops the wheels if the computer goes quiet. Simulated; the chassis is being built." },
-  { name: "Dristy", href: "/work/dristy/", line: "Open firmware for a K210 camera that answers with a number, not a video stream. 8 MiB of memory, placed by hand. Runs on a bench." },
-  { name: "Eight small ones, marked again", href: "/log/#homework", line: "Student projects from 2023 and 2024, reopened in 2026 and measured. Some of what they claimed didn’t survive." },
+  { name: "Dristy", href: "/work/dristy/", line: "Open firmware for a camera that sends a number, not a video. Runs on a bench." },
+  { name: "Old ones, marked again", href: "/log/#homework", line: "From 2023 and 2024, measured in 2026. Some of what they claimed didn’t survive." },
 ] as const;
 
 export const publications = [
