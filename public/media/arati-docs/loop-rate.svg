@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 410" width="1160" height="410" role="img" aria-label="The same disturbance on a 20 Hz loop and a 500 Hz loop"><style>text{font-family:Zed Mono,ui-monospace,monospace}.l{font-size:9.5px;fill:#788294;letter-spacing:.14em}.v{font-size:11px;fill:#e4e8ef}.r{font-size:10px;fill:#ff2a14;letter-spacing:.06em}.b{font-size:10px;fill:#5a8dff;letter-spacing:.06em}.h{font-size:17px;fill:#fff;font-weight:700;letter-spacing:-.02em}.big{font-size:30px;fill:#fff;font-weight:700;letter-spacing:-.04em}</style>
 <text x="0.0" y="22.0" class="h" text-anchor="start">How long a mistake is allowed to stand</text>
 <text x="0.0" y="42.0" class="l" text-anchor="start">ONE DISTURBANCE · TWO ARCHITECTURES · EACH TICK IS A CHANCE TO ANSWER</text>
-<text x="0.0" y="106.0" class="v" text-anchor="start">BEFORE</text>
-<text x="0.0" y="122.0" class="l" text-anchor="start">Pixhawk + ArduSub, corrected by our 20 Hz outer loop</text>
+<text x="0.0" y="130.0" class="v" text-anchor="start">BEFORE</text>
+<text x="176.0" y="152.0" class="l" text-anchor="start">Pixhawk + ArduSub, corrected by our 20 Hz outer loop</text>
 <line x1="176" y1="132" x2="1104" y2="132" stroke="#1a2030" stroke-width="1"/>
 <line x1="176.0" y1="117" x2="176.0" y2="132" stroke="#004eff" stroke-width="1" opacity=".9"/>
 <line x1="640.0" y1="117" x2="640.0" y2="132" stroke="#004eff" stroke-width="1" opacity=".9"/>
@@ -10,8 +10,8 @@
 <rect x="287.4" y="110" width="352.6" height="22" fill="#004eff" opacity=".20"/>
 <line x1="287.4" y1="100" x2="640.0" y2="100" stroke="#5a8dff" stroke-width="1"/>
 <text x="463.7" y="92.0" class="b" text-anchor="middle">up to 50 ms with nobody answering</text>
-<text x="0.0" y="236.0" class="v" text-anchor="start">NOW</text>
-<text x="0.0" y="252.0" class="l" text-anchor="start">the loop is on the board, on a core nothing may interrupt</text>
+<text x="0.0" y="260.0" class="v" text-anchor="start">NOW</text>
+<text x="176.0" y="282.0" class="l" text-anchor="start">the loop is on the board, on a core nothing may interrupt</text>
 <line x1="176" y1="262" x2="1104" y2="262" stroke="#1a2030" stroke-width="1"/>
 <line x1="176.0" y1="247" x2="176.0" y2="262" stroke="#ff0000" stroke-width="1" opacity=".9"/>
 <line x1="194.6" y1="253" x2="194.6" y2="262" stroke="#ff0000" stroke-width="1" opacity=".9"/>

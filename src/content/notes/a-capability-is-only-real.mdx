@@ -6,8 +6,6 @@ series: build
 part: 2
 kind: essay
 repo: arati_ws
-hero: /media/lab/config-table-1.webp
-heroAlt: "A table of subsystems that configure themselves from one editable file"
 sources:
   - { label: "Capability map: every claim with its evidence", href: "https://compasless.github.io/arati_ws/capability-map.html" }
   - { label: "Pinned reachability audit, 24 September 2026", href: "https://github.com/Compasless/arati_ws/blob/b112893ee5ae35587038a8e892e27bb26b6c735c/.claude/context/measured-bars.md#48-the-standing-rule-no-capability-ships-unreachable" }
@@ -23,20 +21,6 @@ There’s a feature called loop closure. If the robot comes back to somewhere it
 We had it. It was written. It had tests, and they passed. It was even in the start-up file.
 
 It was in *a* start-up file. There were two. The instructions told you to use the other one.
-
-<figure className="wide">
-<svg data-fold="25 80 398 60|419 24 458 170" viewBox="0 0 900 220" role="img" aria-labelledby="rc-t">
-  <title id="rc-t">A conceptual launch graph: the documented bring-up path includes vision.launch.py and reaches perception, control and estimation. A loop-closure connection placed only in vision_pi.launch.py is outside that path.</title>
-  <style>{`.t{font:13px var(--mono);fill:var(--chalk)}.d{font:12px var(--mono);fill:var(--dim)}`}</style>
-  <rect x="30" y="90" width="160" height="40" rx="4" fill="none" stroke="var(--measured)" /><text x="46" y="115" className="t">arati bringup</text>
-  <line x1="190" y1="110" x2="270" y2="110" stroke="var(--measured)" />
-  <rect x="270" y="90" width="150" height="40" rx="4" fill="none" stroke="var(--measured)" /><text x="282" y="115" className="t">vision.launch.py</text>
-  {["perception", "control", "estimation"].map((n, i) => <g><line x1="420" y1="110" x2="500" y2={50 + i * 60} stroke="var(--measured)" /><rect x="500" y={32 + i * 60} width="150" height="36" rx="4" fill="none" stroke="var(--measured)" /><text x="516" y={55 + i * 60} className="t">{n}</text></g>)}
-  <rect x="700" y="150" width="170" height="40" rx="4" fill="none" stroke="var(--failure)" strokeDasharray="5 4" /><text x="714" y="175" className="t">loop closure</text>
-  <text x="700" y="140" className="d">code ✓ tests ✓ caller ✗</text>
-</svg>
-<figcaption>What you type is on the left. Everything it reaches is joined up. Now find loop closure.</figcaption>
-</figure>
 
 <Explore bench="t-wired" title="Have we got it?" hint="Ask the two questions everybody asks. Then press go." fallback="Loop closure is written and its tests pass, but the start-up file in the instructions never reaches it, so pressing go leaves it dark. The other file reaches it, and so does one more line." caption="Tidied up for the drawing. The two file names are the real ones." />
 

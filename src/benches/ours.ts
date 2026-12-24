@@ -1,4 +1,4 @@
-/** Two scenes about things that don't tell you. Both are drawings of what their note says; the setting's name and depths are made up, and the note says so. */
+/** Scenes about things that don't tell you. The first two are drawings of what their note says; the setting's name and depths are made up, and the note says so. */
 import { readout, buttons } from "./ui";
 import { BLUE, INK, DIM, EDGE, still, board, say, box, ease, pick } from "./wrong";
 const RED = "#ff5747";
@@ -34,4 +34,25 @@ export function blame(el: HTMLElement) {
   let asked = 0; const tell = readout(el), words = () => { go.textContent = k === 4 ? (ours ? "Start again" : "Ring the camera people again") : ours ? "Open the next one" : "Ask the next one"; tell(k === 0 ? ours ? "Two degrees, somewhere in here. Every box opens." : "Two degrees, somewhere in here. Start at the top and ask nicely." : k === 4 && ours ? `${OURS[3]} That’s the bottom. <b>I haven’t found my two degrees yet</b>, but they’re running out of places to hide.` : (ours ? OURS : BOUGHT)[k - 1]); again(); };
   pick(el, "Whose robot is it?", ["The one you bought", "The one you built"], (i) => { ours = !!i; k = 0; words(); });
   const [go] = buttons(el, [{ label: "Ask the next one", on: () => { k = k === 4 ? (ours ? 0 : 1) : k + 1; asked = turn; words(); } }]); words();
+}
+
+/** Shove the robot, and see how long before anybody looks. The upper clock is how often our program could correct the old robot; the lower one is Hengla's loop on the board. 100 ms of time takes about seven seconds here. */
+export function clocks(el: HTMLElement) {
+  const SPAN = 100, SLOW = 7, LANES = [{ name: "20 times a second", every: 50 }, { name: "500 times a second", every: 2 }]; let t = 0, shove = -1, rest = 0, worst = 0, seed = 7; const flash = [0, 0];
+  const next = (from: number, every: number) => Math.ceil((from + 1e-6) / every) * every, wait = (k: number) => next(shove, LANES[k].every) - shove, ms = (v: number) => v < 10 ? v.toFixed(1) : String(Math.round(v));
+  const again = board(el, "Two clocks running side by side. The upper one ticks twice in a hundred milliseconds, the lower one fifty times. A shove lands between ticks, and each clock takes until its next tick to notice.", ({ c, w, h, tall, dt }) => {
+    const L = 16, W = w - 32, X = (v: number) => L + v / SPAN * W, rowH = h / 2; const was = t;
+    if (!still()) { if (rest > 0) { rest -= dt; if (rest <= 0) { shove = -1; t = 0; } } else t += dt / SLOW * SPAN; if (t >= SPAN) { if (shove >= 0) { t = SPAN; rest = rest > 0 ? rest : 2.6; } else t = 0; } }
+    LANES.forEach((lane, k) => {
+      const y = rowH * k + rowH * .62, tick = Math.min(26, rowH * .24), hit = shove >= 0 ? next(shove, lane.every) : -1, seen = hit >= 0 && t >= hit;
+      if (Math.floor(t / lane.every) !== Math.floor(was / lane.every)) flash[k] = 1; flash[k] = still() ? 0 : ease(flash[k], 0, dt, k ? 14 : 5);
+      say(c, lane.name, L, rowH * k + rowH * .24, { size: tall ? 14 : 15 }); const lx = w - L - 9; c.fillStyle = "#14202c"; c.beginPath(); c.arc(lx, rowH * k + rowH * .24, 8, 0, 7); c.fill(); c.globalAlpha = Math.max(.12, flash[k]); c.fillStyle = BLUE; c.beginPath(); c.arc(lx, rowH * k + rowH * .24, 8, 0, 7); c.fill(); c.globalAlpha = 1;
+      if (shove >= 0) { const to = Math.min(t, hit); box(c, X(shove), y - tick, Math.max(k ? 3 : 1, X(to) - X(shove)), tick, 2, RED); if (seen) say(c, `${ms(hit - shove)} ms`, Math.min(w - L - 60, Math.max(L, X(k ? shove : (shove + hit) / 2) - (k ? 0 : 26))), y + 20, { size: 15, fill: INK }); }
+      c.strokeStyle = EDGE; c.lineWidth = 2; c.beginPath(); c.moveTo(L, y); c.lineTo(L + W, y); c.stroke(); c.strokeStyle = "#5f7d95"; c.lineWidth = k ? 1.5 : 3; c.beginPath(); for (let v = 0; v <= SPAN; v += lane.every) { c.moveTo(X(v), y); c.lineTo(X(v), y - tick * (k ? .62 : 1)); } c.stroke();
+      c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(X(t), y - tick - 6); c.lineTo(X(t), y + 6); c.stroke();
+    });
+    if (shove >= 0) { c.strokeStyle = RED; c.lineWidth = 1.5; c.setLineDash([4, 5]); c.beginPath(); c.moveTo(X(shove), rowH * .34); c.lineTo(X(shove), rowH * 1.62); c.stroke(); c.setLineDash([]); }
+  }, .34, .78);
+  const tell = readout(el), words = () => { if (shove < 0) return tell("A tenth of a second, slowed down so you can see it. Shove the robot whenever you like."); const a = wait(0); worst = Math.max(worst, a); tell(`The slow one won’t look for <b>${ms(a)} ms</b>. The fast one, <b>${ms(wait(1))}</b>. ${worst > 47 ? "You found the worst moment. The water finds it too, and it isn’t even trying." : `Your worst so far is ${ms(worst)}. Can you get it to 50?`}`); };
+  buttons(el, [{ label: "Shove it", on: () => { if (still()) { seed = (seed * 37 + 11) % 97; shove = seed; t = SPAN; } else { if (rest > 0 || shove >= 0) { t = 0; rest = 0; } shove = t; } words(); again(); } }]); words();
 }

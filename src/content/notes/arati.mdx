@@ -57,11 +57,11 @@ The clever computer is a Raspberry Pi with a vision chip. It’s good at thinkin
 
 You can’t balance like that. So the balancing lives on a small board with firmware called *Hengla*, and it does that five hundred times a second and nothing else. One USB cable joins them, and only one program is allowed to speak down it.
 
-<Fig src="/media/arati-docs/loop-rate.svg" alt="The same push drawn against twenty checks a second and five hundred, with the time nobody was looking shaded on each" caption="The same push, against two clocks. At twenty a second you aren’t steering, you’re voting." wide />
+<Explore bench="t-clocks" title="How long before anybody looks?" hint="Shove it. Try to catch it out." fallback="A clock that looks twenty times a second can leave a shove unanswered for 50 milliseconds. One that looks five hundred times a second can’t leave it for more than 2." caption="At twenty a second you aren’t steering, you’re voting. (The old robot’s own board did some balancing in between. This is how often <i>we</i> got a say.)" />
 
 What goes down the cable is almost nothing. “Go forward for three seconds” is **44 bytes**. It says what and how long. It doesn’t say which thrusters, or how to stay level while you’re at it. The Pi says what it wants, and the board decides how.
 
-<Fig src="/media/arati/wire-frame.webp" alt="The 44-byte message for move_forward, decoded byte by byte" caption="All 44 of them, taken apart. The tool that draws this puts them back together and complains if they don’t match." wide />
+<Explore id="wire" title="All 44 of them" hint="Change how long, and how hard. Then point at a byte." fallback="Ten bytes of header, thirty-two of message, two of checksum. Forty-four altogether." caption="Built in your browser the way the Pi builds it, right down to the checksum." />
 
 <Pull>A controller isn’t clever. It’s patient, five hundred times a second.</Pull>
 
@@ -81,12 +81,10 @@ It’s 702 millimetres long, 420 across the wings and 184 high. I know that beca
 | Water | So |
 |---|---|
 | eats red first | anything that looks for a colour is guessing. I tried 17 ways to fix the picture, and none of them helped |
-| bends light at the window | a camera that sees 63.8 degrees in air should see 46.7. I’ve worked that out. I haven’t measured it |
+| bends light at the window | a camera that sees 63.8 degrees in air should see 46.7. I’ve [worked that out](/notes/one-lens-two-fields-of-view/). I haven’t measured it |
 | eats radio | no GPS, no Wi-Fi, nobody to ask |
 | moves while you think | in simulation, a gentle current took it 1.37 metres off course in 40 seconds |
 | hides things | I’ve collected 71 real moments when the detector blinked |
-
-<Fig src="/media/arati-docs/field-of-view.svg" alt="Two cones from one lens: 63.8 degrees in air, 46.7 degrees in water" caption="One lens, two answers. If your robot thinks it can see the wider one, it’s searching a pool that isn’t there." wide />
 
 ## What it does when it loses you
 
@@ -106,7 +104,7 @@ It can also use the floor as a speedometer. I slid a camera 30 centimetres, thre
 
 An older version of this page had two lovely numbers on it: 53.9 pictures a second, and 18 milliseconds from light to answer. I took them down. The test had been feeding the model pictures with red and blue swapped, and it never complained, so I didn’t notice.
 
-Here’s one I’ll stand behind. On {hailoSharing.date}, for {hailoSharing.durationS} seconds, one chip ran both cameras’ detectors at 30 a second and a third job three times a second. It was the same picture over and over, so it’s a test of sharing, not of seeing. I’d asked for 30 and 60 first. <a href={hailoSharing.source}>It couldn’t do that</a>, so that result’s in there too.
+Here’s one I’ll stand behind. On 19 November 2026, for {hailoSharing.durationS} seconds, one chip ran both cameras’ detectors at 30 a second and a third job three times a second. It was the same picture over and over, so it’s a test of sharing, not of seeing. I’d asked for 30 and 60 first. <a href={hailoSharing.source}>It couldn’t do that</a>, so that result’s in there too.
 
 The project keeps a book of measurements. When I last counted it had 126 entries, and 18 of them have “I was wrong” in the title, more or less. My favourites:
 
