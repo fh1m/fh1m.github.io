@@ -120,3 +120,18 @@ His own window is about 2,365 px wide, a laptop zoomed out to 80 %. Rules for th
 - Machines drawn here name their own pieces when pulled apart (`PARTS` in Bench.tsx; positions come from `tags` in stage.ts).
 ## Being found
 `/hire/` is for somebody deciding. It is the one filled button in the bar, and the only place a phone keeps up there. `data/hire.ts`: every line links to where it can be checked.
+
+## Opening fast (24 December 2026)
+Measured on Fahim's laptop, whose browser draws on an Intel UHD 630: one picture of the bench took 57 to 93 ms at the sharpness the page asked for, and nothing else on the page moves while that happens. So:
+- `src/bench/chip.ts` asks once what the graphics chip is. Small ones and phones are "small".
+- On "small", Home opens on a film of the real bench (`Film.tsx`), scrolling shows recorded pictures of it coming apart, and the 3D is built only when somebody reaches for the remote, presses a machine or focuses the keys. Project pages show their still picture and build after four quiet seconds.
+- Once built, a small chip draws only while somebody is playing, then rests on the last picture.
+- Everywhere, the bench opens at the screen's own sharpness and works up, with a limit on total pixels.
+- The film, the pictures and the stills are recorded from the live scene (`scripts/bench-film`). Record them again when the bench changes.
+- To try it on a fast computer: `localStorage.chip = "small"` or `"full"`.
+
+## The log (`/log/`)
+- `scripts/commit-log.mjs` writes `public/data/commits.json`: every public commit with Fahim's name on it, messages only. Run it again now and then.
+- `src/data/trails.ts` tells bugs by their commits. Quotes come out of the log by hash, so they can't drift; the lines under them are written here and have to be true of the commit's own text. A new trail needs at least one wrong turn.
+- `said` in the same file picks messages for project pages (`Said.tsx`).
+

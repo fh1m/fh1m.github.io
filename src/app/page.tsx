@@ -98,7 +98,7 @@ export default function Home() {
       <section className="reads folio-row" aria-labelledby="reads-h">
         <h2 id="reads-h">I write down what broke</h2>
         <ul>{PICKS.map((s) => <li key={s}><NoteCard n={noteBySlug(s)!} /></li>)}</ul>
-        <p className="go"><a href="/notes/">All the notes</a></p>
+        <p className="go"><a href="/notes/">All the notes</a><a href="/log/">Or every commit, wrong guesses included</a></p>
       </section>
     </>
   );

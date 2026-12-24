@@ -4,16 +4,13 @@
  */
 import type { Hand, Name, Stage, StageEvents, Zone } from "./stage";
 import type { FromWorker, ToWorker } from "./worker";
+import { chip } from "./chip";
 
-/** True when there is no graphics card to speak of and the processor draws every pixel. (failIfMajorPerformanceCaveat ought to say so, and Chrome with SwiftShader doesn't.) Asked from a tiny worker, because on exactly those computers the question itself can hold a page for seconds. */
-const byHand = () => new Promise<boolean>((ok) => {
-  const url = URL.createObjectURL(new Blob([`let slow = false; try { const gl = new OffscreenCanvas(1, 1).getContext("webgl2"), info = gl && gl.getExtension("WEBGL_debug_renderer_info"); slow = !gl || /swiftshader|llvmpipe|softpipe|software|basic render/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)); } catch {} postMessage(slow);`], { type: "text/javascript" })), w = new Worker(url), end = (v: boolean) => { clearTimeout(late); w.terminate(); URL.revokeObjectURL(url); ok(v); };
-  const late = setTimeout(() => end(true), 4000); w.onmessage = (e) => end(e.data === true); w.onerror = () => end(false); // no answer in four seconds is an answer
-});
-export const canGoFar = async () => typeof Worker === "function" && typeof OffscreenCanvas === "function" && "transferControlToOffscreen" in HTMLCanvasElement.prototype && "userAgentData" in navigator && !matchMedia("(prefers-reduced-motion: reduce)").matches && (matchMedia("(pointer: coarse)").matches || await byHand());
+/** Another thread is only worth it where drawing is slow, and only Chrome-like browsers are known to do it well. */
+export const canGoFar = async () => { const able = typeof Worker === "function" && typeof OffscreenCanvas === "function" && "transferControlToOffscreen" in HTMLCanvasElement.prototype && "userAgentData" in navigator && !matchMedia("(prefers-reduced-motion: reduce)").matches; if (!able) return false; const c = await chip(); return c.chip === "small" || c.hand || matchMedia("(pointer: coarse)").matches; };
 
 /** Resolves with the stage once the worker has drawn it, and rejects if it can't, so the caller can draw it here instead. `early` gets the stage at once, for aiming it while it is still being built. */
-export function farStage(el: HTMLElement, first: Name, ev: StageEvents, early: (s: Stage) => void): Promise<Stage> {
+export function farStage(el: HTMLElement, first: Name, ev: StageEvents, early: (s: Stage) => void, how: { small?: boolean; standing?: boolean } = {}): Promise<Stage> {
   return new Promise((ok, no) => {
     const work = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }), cvs = document.createElement("canvas"), say = (m: ToWorker, move: Transferable[] = []) => work.postMessage(m, move);
     cvs.style.width = cvs.style.height = "100%"; el.append(cvs);
@@ -40,6 +37,6 @@ export function farStage(el: HTMLElement, first: Name, ev: StageEvents, early: (
       if (m.t === "alive") clearTimeout(late); else if (m.t === "zones") zones = m.z; else if (m.t === "drive") { if (coarse && !held && !left) return; /* on a phone the letters lean for a hand, not for the idle sway */ x = m.x; y = m.y; if (held || !coarse) left = 70; if (!raf) raf = requestAnimationFrame(lean); } else if (m.t === "change") ev.change?.(m.name); else if (m.t === "said") ev.said?.(m.s); else if (m.t === "tags") ev.tags?.(m.v); else if (m.t === "pressed") ev.pressed?.(); else if (m.t === "touched") ev.touched?.();
       else if (m.t === "dial") ev.dial?.(m.d); else if (m.t === "slow") ev.slow?.(); else if (m.t === "fail") fail(m.why); else if (m.t === "ready") { up = true; ev.ready?.(); ok(stage); }
     };
-    const canvas = cvs.transferControlToOffscreen(); say({ t: "start", canvas, ...box(), dpr: devicePixelRatio || 1, first, solo: !!ev.dial }, [canvas]); ro.observe(el); io.observe(el); early(stage);
+    const canvas = cvs.transferControlToOffscreen(); say({ t: "start", canvas, ...box(), dpr: devicePixelRatio || 1, first, solo: !!ev.dial, ...how }, [canvas]); ro.observe(el); io.observe(el); early(stage);
   });
 }

@@ -614,3 +614,23 @@ test("jumping into the middle of a machine shows the picture that goes with the 
   await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/work/arati/"); await page.locator(".reel").evaluate((e) => { document.documentElement.style.scrollBehavior = "auto"; const q = e.querySelectorAll("li")[7].getBoundingClientRect(); scrollTo(0, q.top + q.height / 2 + scrollY - innerHeight / 2); });
   await expect.poll(() => page.locator(".reel canvas").evaluate((c: HTMLCanvasElement) => Math.abs(+(c.dataset.at ?? -999) - 288)), { timeout: 15_000 }).toBeLessThanOrEqual(2);
 });
+
+test.describe("a small graphics chip", () => {
+  test.use({ storageState: { cookies: [], origins: [{ origin: "http://127.0.0.1:4322", localStorage: [{ name: "chip", value: "small" }] }] } });
+  test("Home opens on a film, comes apart as you scroll, and builds nothing until somebody reaches for it", async ({ page }) => {
+    const code: string[] = []; page.on("request", (r) => { if (/arati\.bin|worker/.test(r.url())) code.push(r.url()); });
+    await page.goto("/"); await expect(page.locator('.bench[data-state="film"]')).toBeAttached({ timeout: 20_000 }); await expect.poll(() => page.locator(".film video").evaluate((v: HTMLVideoElement) => v.currentTime), { timeout: 20_000 }).toBeGreaterThan(.2);
+    await page.locator('.job[data-job="brain"]').evaluate((e) => { document.documentElement.style.scrollBehavior = "auto"; scrollTo(0, e.getBoundingClientRect().top + scrollY - innerHeight * .15); }); await expect(page.locator(".film")).toHaveAttribute("data-apart", "", { timeout: 20_000 }); await expect.poll(() => page.locator(".film canvas").getAttribute("data-at"), { timeout: 20_000 }).toMatch(/^(3|4|5)\d$/);
+    expect(await page.locator(".stage-view > canvas").count()).toBe(0); expect(code).toEqual([]);
+    await page.evaluate(() => scrollTo(0, 0)); await page.locator('[data-id="arati"]').click(); await expect(page.locator(".bench")).toHaveAttribute("data-machine", "arati"); await expect(page.locator(".film img")).toHaveAttribute("src", /arati/); await expect(page.locator('.bench[data-state="ready"]')).toBeAttached({ timeout: 100_000 }); await expect(page.locator(".bench")).toHaveAttribute("data-machine", "arati");
+  });
+});
+test("the log: every dot is a commit, the filters count, and the arrow keys walk", async ({ page }) => {
+  await page.goto("/log/"); const n = page.locator(".logf-n"), field = page.locator(".logf canvas"); await expect(field).toHaveAttribute("aria-valuemax", /^\d{4}$/, { timeout: 15_000 }); const all = +(await field.getAttribute("aria-valuemax"))!;
+  await page.getByRole("button", { name: "Three words or fewer" }).click(); await expect(page.locator(".logf-words")).toHaveText("learning"); expect(+(await n.innerText()).replace(",", "")).toBeLessThan(all); const was = await page.locator(".logf-when").innerText(); await field.focus(); await page.keyboard.press("ArrowRight"); await expect(page.locator(".logf-when")).not.toHaveText(was);
+  await expect(page.locator(".logf-words a")).toHaveAttribute("href", /^https:\/\/github\.com\/(fh1m|Compasless)\/[^/]+\/commit\/[0-9a-f]{7,}$/);
+});
+test("a trail opens one commit at a time, or all at once", async ({ page }) => {
+  await page.goto("/log/"); const t = page.locator("#gates"), open = t.locator("li").filter({ visible: true }); await expect(open).toHaveCount(1); await t.getByRole("button", { name: /later/ }).click(); await expect(open).toHaveCount(2); await t.getByRole("button", { name: "Tell me how it ends" }).click(); await expect(open).toHaveCount(6); await expect(t.locator(".trail-end").filter({ visible: true })).toContainText("politely");
+  await expect(page.locator(".trail")).toHaveCount(7);
+});

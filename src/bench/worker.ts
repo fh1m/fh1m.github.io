@@ -1,7 +1,7 @@
 /** The bench on its own thread. far.ts is the page's end of the line; the two only send each other the messages below. */
 import { buildStage, type Hand, type Name, type Shot, type Stage, type Tag, type Zone } from "./stage";
 export type ToWorker =
-  | { t: "start"; canvas: OffscreenCanvas; w: number; h: number; dpr: number; first: Name; solo: boolean }
+  | { t: "start"; canvas: OffscreenCanvas; w: number; h: number; dpr: number; first: Name; solo: boolean; small?: boolean; standing?: boolean }
   | { t: "size"; w: number; h: number } | { t: "seen"; yes: boolean } | { t: "touched" }
   | { t: "down" | "move"; hand: Hand } | { t: "up" }
   | { t: "show"; name: Name } | { t: "aim"; shot: Shot; now?: boolean } | { t: "stick"; x: number; y: number } | { t: "release" } | { t: "press" } | { t: "key"; k: string };
@@ -19,7 +19,7 @@ async function start(m: Extract<ToWorker, { t: "start" }>) {
   // The arm's keyboard has letters on it, and a worker has to fetch its own typeface.
   const type = typeof FontFace === "function" && line.fonts ? new FontFace("Archivo", "url(/fonts/archivo.woff2)", { weight: "100 900" }).load().then((f) => { line.fonts!.add(f); }).catch(() => {}) : null; if (m.first === "arm") await type;
   stage = await buildStage({
-    canvas: m.canvas, still: false, coarse: true, dpr: m.dpr, styled: false, size: () => ({ w, h }),
+    canvas: m.canvas, small: m.small, standing: m.standing, still: false, coarse: true, dpr: m.dpr, styled: false, size: () => ({ w, h }),
     watch(size, see) { resized = size; seen = see; see(visible); return () => {}; }, hands(x) { Object.assign(hands, x); }, hold() {}, cursor() {}, touched: () => touched, zones: (z) => say({ t: "zones", z }),
   }, m.first, {
     drive(x, y) { if (Math.abs(x - dx) + Math.abs(y - dy) < .008) return; dx = x; dy = y; say({ t: "drive", x, y }); },

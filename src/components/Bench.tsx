@@ -2,8 +2,10 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Name, Shot, Stage, StageEvents , Tag } from "@/bench/stage";
 import { canGoFar, farStage } from "@/bench/far";
+import { chip, remember } from "@/bench/chip";
 import { bench, jobs } from "@/data/bench";
 import Picto from "./Picto";
+import Film from "./Film";
 
 const zero = { body: 0, eye: 0, brain: 0, muscle: 0 };
 const ramp = (v: number) => { const k = Math.max(0, Math.min(1, v)); return k * k * (3 - 2 * k); };
@@ -15,18 +17,28 @@ const fit = (el: HTMLElement | null, pair: number, trim = 1) => { const w = el?.
 const seen = (el: HTMLElement | null) => { const img = el?.querySelector<HTMLImageElement>(".bench-still"), painted = new Promise<void>((ok) => { requestAnimationFrame(() => requestAnimationFrame(() => ok())); }); return Promise.race([Promise.resolve(img?.decode()).catch(() => {}).then(() => painted), new Promise<void>((ok) => { setTimeout(ok, 1000); })]); };
 /** One dropped download shouldn’t cost somebody the robot. Tries once more, a little later. */
 const again = <T,>(get: () => Promise<T>) => get().catch(() => new Promise<void>((ok) => { setTimeout(ok, 1500); }).then(get));
-/** Mounts the stage once the browser is idle enough, and keeps one live handle to it. */
-function useStage(first: Name, frame: () => Shot, on: { drive?(x: number, y: number): void; dial?(d: number): void; pressed?(): void; tags?(t: Tag[]): void }) {
+/** Around the remote: left of the machine, low on the stage. Reaching for it wakes the real one. */
+const reaching = (el: HTMLElement, e: PointerEvent) => { const q = el.getBoundingClientRect(), u = (e.clientX - q.left) / q.width, v = (e.clientY - q.top) / q.height; return v > .5 && v < 1 && u < (stacked() ? .5 : .56) && u > (stacked() ? 0 : .3); };
+/**
+ * Mounts the stage once the browser is idle enough, and keeps one live handle to it.
+ * On a small graphics chip nothing is built until somebody reaches for it: `film` pages show a recording until then, and the others their still picture (and build after four quiet seconds, when nobody is scrolling).
+ */
+function useStage(first: Name, frame: () => Shot, on: { drive?(x: number, y: number): void; dial?(d: number): void; pressed?(): void; tags?(t: Tag[]): void }, film = false) {
+  const wish = useRef<Name>(first), wake = useRef<() => void>(() => {}), [small, setSmall] = useState(false), [waking, setWaking] = useState(false);
   const el = useRef<HTMLDivElement>(null), stage = useRef<Stage | null>(null), cb = useRef(on), fr = useRef(frame); cb.current = on; fr.current = frame;
-  const [at, setAt] = useState<Name>(first), [said, setSaid] = useState(""), [state, setState] = useState<"wait" | "ready" | "none">("wait"), [mine, setMine] = useState(false);
+  const [at, setAt] = useState<Name>(first), [said, setSaid] = useState(""), [state, setState] = useState<"wait" | "film" | "ready" | "none">("wait"), [mine, setMine] = useState(false);
   useEffect(() => {
-    let dead = false;
-    const ev: StageEvents = { drive: (x, y) => cb.current.drive?.(x, y), change: setAt, said: setSaid, pressed: () => cb.current.pressed?.(), ready: () => setState("ready"), touched: () => setMine(true), slow: () => queueMicrotask(() => { stage.current?.dispose(); stage.current = null; setState("none"); }), dial: cb.current.dial ? (d) => cb.current.dial?.(d) : undefined, tags: cb.current.tags ? (t) => cb.current.tags?.(t) : undefined };
+    let dead = false; const undo: (() => void)[] = [];
+    const ev: StageEvents = { drive: (x, y) => cb.current.drive?.(x, y), change: setAt, said: setSaid, pressed: () => cb.current.pressed?.(), ready: () => setState("ready"), touched: () => setMine(true), slow: () => queueMicrotask(() => { stage.current?.dispose(); stage.current = null; setState("none"); }), weak: () => { void chip().then((c) => { if (!c.hand) remember("small"); }); }, dial: cb.current.dial ? (d) => cb.current.dial?.(d) : undefined, tags: cb.current.tags ? (t) => cb.current.tags?.(t) : undefined };
     const take = (made: Stage) => { if (dead) { made.dispose(); return; } stage.current = made; made.aim(fr.current(), true); };
-    const here = async () => { if (dead || !el.current) return; const m = await again(() => import("@/bench/stage")); if (dead || !el.current) return; take(await m.mountStage(el.current, first, ev)); };
-    void seen(el.current).then(async () => { if (dead || !el.current) return; const far = await canGoFar(); if (dead || !el.current) return; if (far) try { await again(() => { if (dead || !el.current) throw new Error("gone"); return farStage(el.current, first, ev, take); }); return; } catch { stage.current = null; } await here(); }).catch(() => { if (!dead) setState("none"); });
-    return () => { dead = true; stage.current?.dispose(); stage.current = null; };
-  }, [first]);
+    const here = async () => { if (dead || !el.current) return; const m = await again(() => import("@/bench/stage")); if (dead || !el.current) return; take(await m.mountStage(el.current, wish.current, ev, how)); }; const how: { small?: boolean; standing?: boolean } = {};
+    /** Resolves when somebody reaches for the machine. */
+    const wanted = () => new Promise<void>((ok) => { const box = el.current!, go = () => { undo.splice(0).forEach((f) => f()); setWaking(true); ok(); }; wake.current = go; let over = 0; const on = (t: EventTarget, n: string, f: (e: never) => void) => { t.addEventListener(n, f as EventListener, { passive: true }); undo.push(() => t.removeEventListener(n, f as EventListener)); };
+      on(box, "pointerdown", (e: PointerEvent) => { if (reaching(box, e)) go(); }); on(box, "click", go); on(box, "pointermove", (e: PointerEvent) => { if (e.pointerType !== "mouse") return; if (!reaching(box, e)) { clearTimeout(over); over = 0; } else over ||= window.setTimeout(go, 260); }); on(box, "pointerleave", () => { clearTimeout(over); over = 0; }); undo.push(() => clearTimeout(over));
+      if (!film) { let quiet = 0; const again = () => { clearTimeout(quiet); quiet = window.setTimeout(go, 4000); }; again(); on(window, "scroll", again); undo.push(() => clearTimeout(quiet)); } });
+    void seen(el.current).then(async () => { if (dead || !el.current) return; const c = await chip(); if (dead || !el.current) return; if (c.chip === "small" && !matchMedia("(prefers-reduced-motion: reduce)").matches) { how.small = true; how.standing = film; setSmall(true); if (film) setState("film"); await wanted(); if (dead || !el.current) return; } const far = await canGoFar(); if (dead || !el.current) return; if (far) try { await again(() => { if (dead || !el.current) throw new Error("gone"); return farStage(el.current, wish.current, ev, take, how); }); return; } catch { stage.current = null; } await here(); }).catch(() => { if (!dead) setState("none"); });
+    return () => { dead = true; undo.forEach((f) => f()); stage.current?.dispose(); stage.current = null; };
+  }, [first, film]);
   useEffect(() => {
     let due = 0; const go = () => { due ||= requestAnimationFrame(() => { due = 0; stage.current?.aim(fr.current()); }); }; addEventListener("scroll", go, { passive: true }); addEventListener("resize", go); return () => { cancelAnimationFrame(due); removeEventListener("scroll", go); removeEventListener("resize", go); };
   }, []);
@@ -35,13 +47,15 @@ function useStage(first: Name, frame: () => Shot, on: { drive?(x: number, y: num
     const k = (e: KeyboardEvent) => { if (e.ctrlKey || e.metaKey || e.altKey || !/^[a-z]$/i.test(e.key) || (e.target as HTMLElement).closest("input, textarea")) return; const r = el.current!.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) stage.current?.key(e.key); };
     addEventListener("keydown", k); return () => removeEventListener("keydown", k);
   }, [at]);
-  return { el, stage, at, setAt, said, state, mine };
+    /** Changes machine, whether or not there is a real one to change yet. */
+  const pick = (id: Name) => { if (stage.current) { stage.current.show(id); return; } wish.current = id; setAt(id); wake.current(); };
+  return { el, stage, at, setAt, said, state, mine, small, waking: waking && state !== "ready", wake: () => wake.current(), pick };
 }
 /** The same remote for the keyboard: arrows drive, space presses the button. Shown as a focus ring round the stage. */
-function Keys({ stage, onTurn }: { stage: React.RefObject<Stage | null>; onTurn?: (d: number) => void }) {
+function Keys({ stage, onTurn, onReach }: { stage: React.RefObject<Stage | null>; onTurn?: (d: number) => void; onReach?: () => void }) {
   const down = useRef(new Set<string>());
   const push = () => { const d = down.current, x = +d.has("ArrowRight") - +d.has("ArrowLeft"), y = +d.has("ArrowUp") - +d.has("ArrowDown"); if (d.size) stage.current?.stick(x, y); else stage.current?.release(); };
-  return <button type="button" className="keys" aria-label="Remote control. Arrow keys drive the machine, space presses the button." onKeyDown={(e) => { if (e.key.startsWith("Arrow")) { e.preventDefault(); down.current.add(e.key); push(); } else if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!e.repeat) stage.current?.press(); } else if (onTurn && (e.key === "," || e.key === ".")) onTurn(e.key === "," ? -1 : 1); }} onKeyUp={(e) => { down.current.delete(e.key); push(); }} onBlur={() => { down.current.clear(); stage.current?.release(); }}><span>Arrow keys drive. Space is the button.</span></button>;
+  return <button type="button" className="keys" onFocus={onReach} aria-label="Remote control. Arrow keys drive the machine, space presses the button." onKeyDown={(e) => { if (e.key.startsWith("Arrow")) { e.preventDefault(); down.current.add(e.key); push(); } else if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!e.repeat) stage.current?.press(); } else if (onTurn && (e.key === "," || e.key === ".")) onTurn(e.key === "," ? -1 : 1); }} onKeyUp={(e) => { down.current.delete(e.key); push(); }} onBlur={() => { down.current.clear(); stage.current?.release(); }}><span>Arrow keys drive. Space is the button.</span></button>;
 }
 /** Four blue arrowheads round the stick on touch layouts, until someone takes it. */
 function Cue({ stage, gone }: { stage: React.RefObject<Stage | null>; gone: boolean }) {
@@ -64,24 +78,26 @@ export function HomeBench({ children, all }: { children: ReactNode; all: number 
     return { ...(tall ? fit(box.current, 1 - a, now.current === "arati" ? .84 : 1) : { x: lerp(.67, .725, a), y: lerp(.79, .74, a), size: lerp(.74, .72, a) * narrow }), az: lerp(.46, .62, a) + (now.current === "arati" ? -.55 * a : b * .25 - m * .5 * (1 - end)), el: lerp(.3, .26, a), remote: tall ? 1 - a : 1 - ramp(a * 1.75),
       open: { body: 0, eye: e * (1 - end), brain: b * (1 - end), muscle: m * (1 - end) }, hush: { body: talk, eye: b * (1 - end), brain: talk * (1 - b) + m * (1 - end), muscle: talk * (1 - m) } };
   }, []);
-  const { el, stage, at, setAt, said, state, mine } = useStage("e-bhapa", frame, {
+  /** How far the page has scrolled through the machine, 0 to 5, for the pictures of it coming apart. */
+  const far = useRef(() => { const tall = stacked(), vh = innerHeight, r = root.current; if (!r) return 0; const top = (q: string) => r.querySelector(q)!.getBoundingClientRect().top / vh, a = Math.max(0, Math.min(1, tall ? (.52 - top(".ask")) / .3 : (1 - top(".ask")) / .8)), J = (j: string) => Math.max(0, Math.min(1, tall ? (.86 - top(`.job[data-job="${j}"]`)) / .3 : (.8 - top(`.job[data-job="${j}"]`)) / .6)), end = Math.max(0, Math.min(1, (1 - (r.getBoundingClientRect().bottom / vh - 1)) / .7)); return a + J("eye") + J("brain") + J("muscle") + end; });
+  const { el, stage, at, said, state, mine, small, waking, wake, pick } = useStage("e-bhapa", frame, {
     // The name is on the same cable: every letter leans a moment after the one before it.
     drive: (x) => { const ls = letters.current ??= [...name.current!.querySelectorAll<HTMLElement>("i")].map((e) => ({ e, a: 0, was: "" })); let lead = x * 7; for (const l of ls) { const d = (lead - l.a) * .24; if (Math.abs(d) > .02) { l.a += d; const to = `skewX(${(-l.a).toFixed(1)}deg)`; if (to !== l.was) l.e.style.transform = l.was = to; } lead = l.a; } },
     pressed: () => { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; name.current?.querySelectorAll("i").forEach((e, i) => e.animate([{ translate: "0 0" }, { translate: "0 -14%", easing: "cubic-bezier(.4,0,.8,.4)" }, { translate: "0 0" }], { duration: 420, delay: i * 28, easing: "cubic-bezier(.2,.7,.3,1)" })); },
-  });
+  }, true);
   now.current = at; useEffect(() => { box.current = el.current; stage.current?.aim(frame(), true); }, [el, frame, stage, state]); useEffect(() => { stage.current?.aim(frame()); }, [at, frame, stage]);
-  const me = bench.find((b) => b.id === at)!; const pick = (id: Name) => { if (stage.current) stage.current.show(id); else setAt(id); };
+  const me = bench.find((b) => b.id === at)!;
   return (
     <section className="bench" ref={root} data-tone={at === "arm" ? "mongol-tori" : at} data-machine={at} data-state={state} aria-label="The bench">
       <div className="bench-stick">
-        <div className="stage-view" ref={el}>{state === "ready" && <Cue stage={stage} gone={mine} />}<Still id={state === "none" ? at : "e-bhapa"} gone={state === "ready"} /></div>
-        {state !== "none" && <Keys stage={stage} onTurn={(d) => pick(bench[(bench.indexOf(me) + d + bench.length) % bench.length].id)} />}
+        <div className="stage-view" ref={el}>{state === "ready" && <Cue stage={stage} gone={mine} />}<Film id={state === "ready" ? "e-bhapa" : at} gone={state === "ready"} scrub={small && !mine} far={far} spot={state === "film"} waking={waking} /></div>
+        {state !== "none" && <Keys stage={stage} onReach={wake} onTurn={(d) => pick(bench[(bench.indexOf(me) + d + bench.length) % bench.length].id)} />}
       </div>
       <div className="bench-flow">
         <header className="hero">
           <h1 className="name" ref={name} aria-label="Fahim Faisal">{["Fahim", "Faisal"].map((w, k) => <span key={w} aria-hidden="true">{[...w].map((c, i) => <i key={i}><b style={{ "--i": k * 5 + i } as React.CSSProperties}>{c}</b></i>)}</span>)}</h1>
           {children}
-          <p className="hero-hint" data-gone={mine || undefined}>Take the stick. It’s connected.</p>
+          <p className="hero-hint" data-gone={mine || undefined} aria-live="polite">{waking ? "Plugging it in." : "Take the stick. It’s connected."}</p>
         </header>
         <div className="ask"><h2>What’s between the button and the wheel?</h2><p>I took apart every remote control car I was given to find out. I still do this. The cars got more expensive.</p></div>
         {jobs.map((j) => (
@@ -138,14 +154,14 @@ export function SoloBench({ id, children }: { id: Name; children: ReactNode }) {
   const names = useRef<(t: Tag[]) => void>(() => {}), solo = useRef<HTMLElement>(null), slider = useRef<HTMLInputElement>(null), pull = useRef(0), [far, setFar] = useState(false), [did, setDid] = useState("");
   const frame = useCallback((): Shot => { const k = pull.current, wide = innerWidth / innerHeight, n = wide < 1.45 ? wide / 1.45 : 1; return { ...(stacked() ? (({ size, x, y }) => ({ size: size * (1 - .2 * k), x: x - .05 * k, y }))(fit(solo.current?.querySelector<HTMLElement>(".stage-view") ?? null, 1)) : { x: .67, y: .77, size: .7 * n }), az: id === "arati" ? .5 - .3 * k : .5, el: .3, remote: 1, open: { body: 0, eye: k, brain: k, muscle: k }, hush: zero }; }, [id]);
   const aim = useRef<() => void>(() => {}), set = (v: number) => { pull.current = v; if (slider.current) { slider.current.value = String(Math.round(v * 100)); slider.current.style.setProperty("--v", String(v)); } setFar(v > .5); aim.current(); };
-  const { el, stage, said, state, mine } = useStage(id, frame, { dial: () => set(pull.current > .5 ? 0 : 1), tags: PARTS[id] ? (t) => names.current(t) : undefined }), me = bench.find((b) => b.id === id)!; aim.current = () => stage.current?.aim(frame());
+  const { el, stage, said, state, mine, wake } = useStage(id, frame, { dial: () => set(pull.current > .5 ? 0 : 1), tags: PARTS[id] ? (t) => names.current(t) : undefined }), me = bench.find((b) => b.id === id)!; aim.current = () => stage.current?.aim(frame());
   useEffect(() => { aim.current(); }, [state]);
   return (
     <section className="solo" ref={solo} data-state={state} aria-label={`${me.name} on the bench`}>
       <div className="stage-view" ref={el}>{state === "ready" && <Cue stage={stage} gone={mine} />}<Still id={id} gone={state === "ready"} />{PARTS[id] && <Names of={PARTS[id]!} to={names} />}</div>
-      {state !== "none" && <Keys stage={stage} />}
+      {state !== "none" && <Keys stage={stage} onReach={wake} />}
       {children}
-      <div className="deck solo-deck">
+      <div className="deck solo-deck" onPointerEnter={wake} onPointerDown={wake} onFocus={wake}>
         <div className="tries">
           {state !== "none" && TRY[id].length > 0 && <div className="try-keys">{TRY[id].map((t) => <button key={t.k} type="button" onClick={() => { stage.current?.key(t.k); setDid(t.says); }}>{t.name}</button>)}</div>}
           {state !== "none" && id === "arm" && <label className="try-type">Give it a word<input type="text" maxLength={12} autoComplete="off" spellCheck={false} placeholder="HELLO" onChange={(e) => { const c = e.target.value.slice(-1); if (/[a-z]/i.test(c) && (e.nativeEvent as InputEvent).inputType !== "deleteContentBackward") stage.current?.key(c); }} /></label>}

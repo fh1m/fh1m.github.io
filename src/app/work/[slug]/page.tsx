@@ -1,4 +1,5 @@
 import Moments from "@/components/Moments";
+import Said from "@/components/Said";
 import { built } from "@/data/built";
 import { parts } from "@/data/parts";
 import { reels } from "@/data/reel";
@@ -79,6 +80,7 @@ export default async function Project({ params }: { params: Promise<{ slug: stri
       {p.figures && p.figures.length > 0 && <dl className="figures">{p.figures.map(([n, l]) => <div key={l}><dt><Roll>{n}</Roll></dt><dd>{l.replace(" · ", ", ")}</dd></div>)}</dl>}
       {shots.length > 0 && <section className="project-shots" aria-label="Pictures">{shots.length > 1 ? <Shots items={shots} /> : <Media {...shots[0]} />}</section>}
       {Long && <section className="deep" aria-labelledby="long-h"><header><h2 id="long-h">The long version</h2></header><Gauge minutes={long.minutes} /><div className="deep-words"><Long /></div></section>}
+      <Said slug={slug} />
       {p.notes.length > 0 && <section className="more"><h2>Read on</h2>{notes.length > 0 && <ul className="more-notes folio-row" data-n={notes.length}>{notes.map((n) => <li key={n.slug}><NoteCard n={n} /></li>)}</ul>}{others.length > 0 && <p className="go">{others.map((n) => <a key={n.href} href={href(n.href)}>{cap(n.label)}</a>)}</p>}</section>}
       <a className="next" href={next.href} data-carry><span>Next on the shelf</span><b>{next.title}</b><span className="next-line">{next.line}</span><span className="card next-window" aria-hidden="true"><Window c={{ ...next, img2: undefined }} /></span></a>
     </article>

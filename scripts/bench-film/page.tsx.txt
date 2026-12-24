@@ -1,0 +1,31 @@
+"use client";
+import { useEffect } from "react";
+import { buildStage, LINEUP, type Name, type Shot, type Stage } from "@/bench/stage";
+/** Records the bench for the pages (see scripts/bench-film/README.md). Every picture is drawn on request, so it doesn't matter how slow this computer is. */
+const zero = { body: 0, eye: 0, brain: 0, muscle: 0 }, ramp = (v: number) => { const k = Math.max(0, Math.min(1, v)); return k * k * (3 - 2 * k); }, mix = (p: number, q: number, k: number) => p + (q - p) * k;
+const SETS = { wide: { w: 2500, h: 1000, dpr: 1.6 }, tall: { w: 900, h: 1000, dpr: 2 } } as const;
+/** s: 0 the opening picture, 1 the remote has gone, 2 eyes out, 3 brain out, 4 muscles out, 5 back together. Same sums as frame() in Bench.tsx. */
+const shotAt = (set: keyof typeof SETS, s: number, id: Name): Shot => {
+  const a = Math.min(1, s), e = ramp(s - 1), b = ramp(s - 2), m = ramp(s - 3), end = ramp(s - 4), talk = e * (1 - end), tall = set === "tall", { w, h } = SETS[set], A = ramp(a), pair = 1 - A, trim = id === "arati" ? .84 : 1;
+  // A phone gives the machine a stage 1.13 times as wide as it is tall. The picture is taller than that, and the extra is black.
+  const st = w / 1.13, size = (Math.min(.8, w * .565 / st) * pair + Math.min(.86, w * .92 / st) * trim * (1 - pair)) * st / h;
+  return { ...(tall ? { size, x: .5 + .325 * size * h / w * pair, y: .8 - .03 * (1 - pair) * st / h } : { x: mix(.58, .622, A), y: mix(.79, .74, A), size: mix(.74, .72, A) }), az: mix(.46, .62, A) + (id === "arati" ? -.55 * A : b * .25 - m * .5 * (1 - end)), el: mix(.3, .26, A), remote: tall ? 1 - A : 1 - ramp(A * 1.75), open: { body: 0, eye: e * (1 - end), brain: b * (1 - end), muscle: m * (1 - end) }, hush: { body: talk, eye: b * (1 - end), brain: talk * (1 - b) + m * (1 - end), muscle: talk * (1 - m) } };
+};
+const log: string[] = [], tell = (s: string) => { log.push(s); document.title = s; };
+async function make(set: keyof typeof SETS, id: Name) {
+  const { w, h, dpr } = SETS[set]; let cvs!: HTMLCanvasElement, up = false;
+  const stage: Stage = await buildStage({ film: true, standing: true, still: false, coarse: false, dpr, styled: false, size: () => ({ w, h }), place(c) { cvs = c; }, watch: () => () => {}, hands() {}, hold() {}, cursor() {}, touched: () => new Promise(() => {}) }, id, {});
+  const send = async (name: string) => { const b = await new Promise<Blob>((ok) => cvs.toBlob((v) => ok(v!), "image/png")); await fetch(`http://127.0.0.1:4401/${name}`, { method: "PUT", body: b }); };
+  for (let i = 0; !up && i < 200; i++) { await new Promise((ok) => setTimeout(ok, 200)); try { stage.shoot!(0, 0, 0, shotAt(set, 0, id)); up = true; } catch { /* still building */ } }
+  return { stage, send, spot: () => stage.spot()!.map((v, i) => +(v / [w, h][i] * 100).toFixed(2)) };
+}
+const FPS = 30, T = 9.8, N = Math.round(T * FPS), TAIL = 18, W = Math.PI * 2 / T;
+/** The stick, going round a path that ends where it began. */
+const stick = (t: number) => [Math.sin(W * t) * .6 + Math.sin(3 * W * t) * .2, Math.sin(2 * W * t + .6) * .5 + .22] as const;
+async function film(set: keyof typeof SETS) {
+  const { stage, send, spot } = await make(set, "e-bhapa"), s = shotAt(set, 0, "e-bhapa"); for (let i = 0; i < N * 2; i++) { const [x, y] = stick(i / FPS); if (i % 40) stage.shoot!(1 / FPS, x, y, s); else { stage.shoot!(1 / FPS, x, y, s); await new Promise((ok) => setTimeout(ok)); } }
+  for (let i = 0; i < N + TAIL; i++) { const [x, y] = stick(i / FPS); stage.shoot!(1 / FPS, x, y, s); await send(`${set}/film/${String(i).padStart(4, "0")}.png`); if (i % 10 === 0) tell(`${set} film ${i}`); } tell(`${set} spot ${spot()}`); stage.dispose();
+}
+async function apart(set: keyof typeof SETS, n = 70) { const { stage, send } = await make(set, "e-bhapa"); for (let i = 0; i < 160; i++) stage.shoot!(1 / 30, 0, 0, shotAt(set, 0, "e-bhapa")); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) stage.shoot!(1 / 60, 0, 0, shotAt(set, i / (n - 1) * 5, "e-bhapa")); await send(`${set}/apart/${String(i).padStart(2, "0")}.png`); if (i % 10 === 0) tell(`${set} apart ${i}`); } stage.dispose(); }
+async function stills(set: keyof typeof SETS) { for (const id of LINEUP) { const { stage, send } = await make(set, id); for (let i = 0; i < 120; i++) stage.shoot!(1 / 30, .15, .1, shotAt(set, 0, id)); await send(`${set}/still/${id}.png`); tell(`${set} still ${id}`); stage.dispose(); } }
+export default function Rec() { useEffect(() => { Object.assign(window, { rec: { film, apart, stills, log } }); }, []); return <p style={{ padding: "8rem" }}>Recorder. Run rec.film, rec.apart or rec.stills from the console.</p>; }

@@ -12,6 +12,7 @@ export default function Lessons() {
     <div className="page">
       <header className="page-head"><h1>Things I was sure about</h1><p>And then wasn’t. You can get every one of them wrong yourself, and each links to the thing that settled the argument.</p></header>
       <ul className="wrongs">{lessons.map((l) => <li key={l.slug}><a href={`/lessons/${l.slug}/`}><Picto name={FACE[l.slug] ?? l.project} live /><s><span>{plain(l.believed)}</span></s><b>{plain(l.lesson)}</b><small>{TRY[l.slug]?.title ?? cases.find((c) => c.lesson === l.slug)?.title}</small></a></li>)}</ul>
+      <p className="go"><a href="/log/">Seven more, told by the commits</a></p>
     </div>
   );
 }

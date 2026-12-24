@@ -3,7 +3,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Mark from "./Mark";
 import type { Found } from "@/app/find.json/route";
-const JACKS = [["/work/", "Work", "33 things, most of them moving"], ["/thinking/", "How I think", "Six faults for you to solve"], ["/story/", "Story", "From toy cars to now"], ["/notes/", "Notes", "What broke, at length"], ["/lessons/", "What I got wrong", "With the commits"], ["/now/", "Now", "This week’s problem"], ["/cv/", "Résumé", "Two pages, printable"], ["/hire/", "Hire me", "Or both of us"]] as const;
+const JACKS = [["/work/", "Work", "33 things, most of them moving"], ["/thinking/", "How I think", "Six faults for you to solve"], ["/story/", "Story", "From toy cars to now"], ["/notes/", "Notes", "What broke, at length"], ["/lessons/", "What I got wrong", "With the commits"], ["/log/", "The log", "3,000 commits, and who was wrong"], ["/cv/", "Résumé", "Two pages, printable"], ["/hire/", "Hire me", "Or both of us"]] as const;
 /** Always in sight on a wide screen. The rest are one press away, in the menu. */
 const PLACES = ["/work/", "/thinking/", "/story/", "/notes/", "/cv/", "/hire/"];
 /** Every word has to be there, at the start of one. A word in the title counts most, then the words a page is known for, then the line under it. */

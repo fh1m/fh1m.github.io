@@ -8,6 +8,7 @@ import "@/styles/pages.css";
 import "@/styles/think.css";
 import "@/styles/hire.css";
 import "@/styles/reel.css";
+import "@/styles/log.css";
 import "@/styles/narrow.css";
 import "@/styles/fit.css";
 import "@/styles/deep.css";
@@ -41,7 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="foot" id="contact">
           <h2>Got a robot that needs a brain?</h2>
           <a className="foot-mail" href={`mailto:${person.email}`}>{person.email}</a>
-          <p className="go"><a href="/hire/">Hire me, or both of us</a><a href="/cv/fahim-faisal-cv.pdf">Résumé</a><a href={person.github}>GitHub</a>{person.linkedin && <a href={person.linkedin}>LinkedIn</a>}<a href="/lessons/">Things I got wrong</a><a href="/now/">What I’m on now</a></p>
+          <p className="go"><a href="/hire/">Hire me, or both of us</a><a href="/cv/fahim-faisal-cv.pdf">Résumé</a><a href={person.github}>GitHub</a>{person.linkedin && <a href={person.linkedin}>LinkedIn</a>}<a href="/log/">The log</a><a href="/lessons/">Things I got wrong</a><a href="/now/">What I’m on now</a></p>
           <Off />
           <Patrol />
           <p className="foot-base">{person.fullName}, {person.place}. I love Uncle Shifu.</p>
