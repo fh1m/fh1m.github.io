@@ -11,7 +11,7 @@ const HOUR = ["midnight", "one in the morning", "two in the morning", "three in 
 export default function Log() {
   return (
     <div className="page logp">
-      <header className="page-head"><h1>I forget. The log doesn’t.</h1><p>Every change gets a line about what changed, and usually why. Here are all {total} that are public, from {formatDate(log.first.slice(0, 10))} to {formatDate(log.taken)}. Days go across, hours go down. Point at one.</p></header>
+      <header className="page-head"><h1>I forget. The log doesn’t.</h1><p>Every change gets a line about what changed, and usually why. Here are {total} of them, all public, from {formatDate(log.first.slice(0, 10))} to {formatDate(log.taken)}. Days go across, hours go down. Point at one.</p></header>
       <LogField total={total} start={{ hash: OPEN.hash, repo: OPEN.repo, says: OPEN.says, at: +OPEN.at }} />
       <p className="logp-hour">My busiest hour is {HOUR[top]}. I’d like to say I get up early.</p>
       <section className="logp-trails" aria-labelledby="trails-h"><header><h2 id="trails-h">Eight things it remembers better than I do</h2><p>The big words are the messages, with only the labels trimmed off. The small ones are me, now. Guess before you press.</p></header>

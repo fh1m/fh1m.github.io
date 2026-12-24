@@ -8,7 +8,7 @@ const seen = new Set(), names = [], rows = [];
 for (const r of repos) {
   const at = join(dir, r.replace("/", "_")); if (!existsSync(at)) run("gh", ["repo", "clone", r, at, "--", "--bare", "--filter=tree:0", "-q"]);
   const out = run("git", ["-C", at, "log", "--all", "--no-merges", "--format=%h%x1f%an%x1f%ae%x1f%ad%x1f%s", "--date=format:%Y-%m-%dT%H:%M"]);
-  for (const line of out.split("\n")) { const [h, an, ae, t, ...s] = line.split("\x1f"); if (!t || !/fh1m|fahim/i.test(an + ae)) continue; const say = s.join(" ").trim(), key = t + say; if (seen.has(key)) continue; seen.add(key); if (!names.includes(r)) names.push(r); rows.push([t, names.indexOf(r), h, say]); }
+  for (const line of out.split("\n")) { const [h, an, ae, t, ...s] = line.split("\x1f"); if (!t || !/fh1m|fahim/i.test(an + ae)) continue; const say = s.join(" ").trim(), key = t + say; if (seen.has(key)) continue; if (/claude|anthropic/i.test(say)) continue; // housekeeping for tools, not work seen.add(key); if (!names.includes(r)) names.push(r); rows.push([t, names.indexOf(r), h, say]); }
 }
 rows.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
 // Minutes since the first one, as the clock on the wall had it.

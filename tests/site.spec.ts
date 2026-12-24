@@ -696,7 +696,7 @@ test("you be the detector: a gate can be found, missed, and found by keyboard", 
 });
 test("a note's cover is as wide as the phone, not a sliver", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 780 });
-  for (const n of ["dhara", "passless", "the-engine-room"]) { await page.goto(`/notes/${n}/`); expect((await page.locator(".note-face").boundingBox())!.width).toBeGreaterThan(280); }
+  for (const n of ["dhara", "passless", "the-engine-room"]) { await page.goto(`/notes/${n}/`); expect((await page.locator(".note-face, .note-drawn").boundingBox())!.width).toBeGreaterThan(280); }
 });
 test("turning off half always finds the broken change in four goes", async ({ page }) => {
   await page.goto("/work/nvim/"); const x = page.locator(".x").filter({ hasText: "It worked yesterday" }), say = x.locator(".readout"); await x.scrollIntoViewIfNeeded(); await expect(say).toContainText("one of them broke it", { timeout: 20_000 });
