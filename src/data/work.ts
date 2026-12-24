@@ -213,7 +213,7 @@ export const work: Record<string, Work> = {
     shots: [["/media/notes/start-page-search.webp", "Searching GitHub without going to GitHub. There are 21 keys, and the average one is 1.38 letters long."]],
   },
   nvim: {
-    kind: ["software"], win: ["/media/notes/nvim-2022-10-12.webp"], win2: ["/media/notes/nvim-2022-07-05.webp"],
+    kind: ["software"], win: ["/media/notes/nvim-2022-10-12.webp"], win2: ["/media/notes/nvim-2022-07-05.webp"], play: [["halve", "It worked yesterday", "Nine changes, and one of them broke it. Find it."]],
     wipe: { title: "July, then October 2022", a: ["/media/notes/nvim-2022-07-05.webp", "The editor in July 2022", "July."], b: ["/media/notes/nvim-2022-10-12.webp", "The editor in October 2022", "October. Same editor, supposedly."], w: 1100, h: 619 },
     how: [["Open the config", "An editor is a text file that edits text files. Mine was mostly for editing itself."], ["Change one thing", "A colour, a status line, where a new file opens."], ["Take a screenshot", "There are seven, July to October. I must have thought each one was finished. The first two are a day apart."]],
   },

@@ -9,6 +9,7 @@ import Chair from "@/components/Chair";
 import Picto from "@/components/Picto";
 import { FACE } from "@/lib/lesson-face";
 import { TRY } from "@/data/wrong";
+import { EXHIBITS } from "@/data/exhibits";
 import Explore from "@/components/note/Explore";
 
 export const dynamicParams = false;
@@ -25,7 +26,7 @@ export default async function Lesson({ params }: { params: Promise<{ slug: strin
   const { slug } = await params;
   const l = lessons.find((x) => x.slug === slug);
   if (!l) notFound();
-  const c = cases.find((x) => x.lesson === slug), play = TRY[slug], next = lessons[(lessons.indexOf(l) + 1) % lessons.length];
+  const c = cases.find((x) => x.lesson === slug), play = TRY[slug], ex = EXHIBITS[slug], next = lessons[(lessons.indexOf(l) + 1) % lessons.length];
   return (
     <article className="page lesson" data-tone={[FACE[slug], l.project].find((k) => k && k in TONES)}>
       <header className="page-head">
@@ -39,6 +40,7 @@ export default async function Lesson({ params }: { params: Promise<{ slug: strin
         <h2>What happened</h2><p dangerouslySetInnerHTML={{ __html: l.driving }} />
         <h2>What I was sure of</h2><p className="was"><s><span dangerouslySetInnerHTML={{ __html: l.believed }} /></s></p>
         <h2>What was going on</h2><p dangerouslySetInnerHTML={{ __html: l.truth }} />
+        {ex && <figure className="exhibit"><figcaption><b>{ex.lines.some(([k]) => k === "-") ? "The line itself" : "What it said"}</b><a href={ex.href}>{ex.file}</a></figcaption><pre tabIndex={0} role="region" aria-label="The code or the log. Scroll sideways if needed"><code>{ex.lines.map(([k, t], i) => <span key={i} data-k={k === "-" ? "out" : k === "+" ? "in" : k === "=" ? "said" : undefined}>{k === "-" && <span className="sr">Was: </span>}{k === "+" && <span className="sr">Now: </span>}{t || " "}{"\n"}</span>)}</code></pre><p dangerouslySetInnerHTML={{ __html: ex.look }} /></figure>}
         <h2>So</h2><p className="so" dangerouslySetInnerHTML={{ __html: l.lesson }} />
         <h2>What I do now</h2><p dangerouslySetInnerHTML={{ __html: l.recommendation }} />
         {l.refs.length > 0 && <><h2>Proof</h2><ul>{l.refs.map((r) => <li key={r.href}><a href={r.href}>{/^[0-9a-f]{7,}$/.test(r.label) ? `The commit, ${r.label.slice(0, 7)}` : r.label}</a></li>)}</ul></>}

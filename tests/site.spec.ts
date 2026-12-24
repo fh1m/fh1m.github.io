@@ -694,3 +694,15 @@ test("you be the detector: a gate can be found, missed, and found by keyboard", 
   await go.click(); await go.click(); await expect(say).toContainText("It’s in the box");                 // “I can’t see one”
   await go.click(); await pic.focus(); await page.keyboard.press("ArrowDown"); await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter"); await expect(pic).not.toHaveAttribute("data-done", "");
 });
+test("a note's cover is as wide as the phone, not a sliver", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 });
+  for (const n of ["dhara", "passless", "the-engine-room"]) { await page.goto(`/notes/${n}/`); expect((await page.locator(".note-face").boundingBox())!.width).toBeGreaterThan(280); }
+});
+test("turning off half always finds the broken change in four goes", async ({ page }) => {
+  await page.goto("/work/nvim/"); const x = page.locator(".x").filter({ hasText: "It worked yesterday" }), say = x.locator(".readout"); await x.scrollIntoViewIfNeeded(); await expect(say).toContainText("one of them broke it", { timeout: 20_000 });
+  for (let i = 0; i < 4 && !(await say.innerText()).includes("It was “"); i++) { await x.getByRole("button", { name: "Turn off half" }).click(); await x.getByRole("button", { name: "Open the editor" }).click(); }
+  await expect(say).toContainText("It was “");
+});
+test("a lesson shows the line it is about, and links the commit", async ({ page }) => {
+  await page.goto("/lessons/age-since-arrival/"); const e = page.locator(".exhibit"); await expect(e).toContainText("self._latest_stamp = time.monotonic()"); await expect(e).toContainText("self._latest_stamp = stamp"); await expect(e.locator("a")).toHaveAttribute("href", /arati_ws\/commit\/60f812a/);
+});

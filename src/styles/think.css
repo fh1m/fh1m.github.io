@@ -29,3 +29,16 @@
 @media (prefers-reduced-motion: reduce) { .belt, .wave, .slide-rig, .flip, .spark, .fix-tick, .chair-finds > p:first-child { animation: none; } }
 .lesson-try .x { margin: 0; } .wrong-claim { margin: 1.1rem 0 0; font: 600 var(--t-l)/1.3 var(--sans); color: var(--ink-1); max-width: 30em; min-height: 2.6em; } .btns button[hidden] { display: none; }
 
+
+/* The line itself: a lesson's evidence, copied from the commit (data/exhibits.ts) */
+.exhibit { margin: 1.8rem 0 2.2rem; border-radius: var(--r-out); background: #070d14; box-shadow: inset 0 0 0 1px #c4dcf51f; overflow: hidden; }
+.exhibit figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1.4rem; padding: .85rem 1.2rem; border-bottom: 1px solid #c4dcf514; font-size: var(--f-s); } .exhibit figcaption b { color: var(--ink-hi, #fff); font-weight: 600; }
+.prose .exhibit pre { margin: 0; padding: 1rem 0; background: none; border-radius: 0; overflow-x: auto; }
+.prose .exhibit pre code { display: block; background: none; padding: 0; font-size: .88rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.exhibit pre span[data-k], .exhibit pre code > span { display: block; padding: 0 1.2rem 0 2.5rem; position: relative; color: #9fb2c5; }
+.exhibit pre span[data-k]::before { position: absolute; left: 1.2rem; }
+.exhibit pre span[data-k="out"] { background: #ff748516; color: #ffb3bd; } .exhibit pre span[data-k="out"]::before { content: "−"; }
+.exhibit pre span[data-k="in"] { background: #4fd69c14; color: #a8efcf; } .exhibit pre span[data-k="in"]::before { content: "+"; }
+.exhibit pre span[data-k="said"] { color: #dbe8f4; } .exhibit pre span[data-k="said"]::before { content: "›"; color: var(--signal-ink); }
+.exhibit > p { margin: 0; padding: .95rem 1.2rem 1.1rem; border-top: 1px solid #c4dcf514; max-width: 62ch; }
+@media (max-width: 56rem) { .prose .exhibit pre code { font-size: .84rem; } .exhibit pre span[data-k], .exhibit pre code > span { padding-left: 2.1rem; padding-right: .9rem; } .exhibit pre span[data-k]::before { left: .95rem; } }
