@@ -23,7 +23,7 @@ export const dynamicParams = false;
 export const generateStaticParams = () => allNotes().map((n) => ({ slug: n.slug }));
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const n = noteBySlug((await params).slug);
-  return n ? share(`/notes/${n.slug}/`, n.title, n.dek) : {};
+  return n ? share(`/notes/${n.slug}/`, projects.some((p) => p.title === n.title) ? `${n.title}, the whole story` : n.title, n.dek) : {}; // a project and its note can share a name; two tabs shouldn't
 }
 /** A note wears the colour of the project it came out of. */
 const toneOf = (slug: string) => projects.find((p) => p.notes.some((n) => n.href.replace(/\/$/, "") === `/notes/${slug}`))?.slug;
