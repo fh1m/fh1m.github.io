@@ -1,0 +1,83 @@
+---
+title: "It ran"
+dek: "Three programs of mine that worked beautifully on the screen. One was going backwards, one was a light switch, and one had never remembered anything in its life."
+date: "2026-12-24"
+series: truth
+part: 8
+kind: regrade
+hero: /media/notes/slalom-pipe.webp
+heroInline: true
+heroAlt: "Red and white pipes standing in a swimming pool. One red pipe has a box round it"
+sources:
+  - { label: "Thirteen Ways: all the versions, and the pretend boat", href: "https://github.com/fh1m/thirteen-ways" }
+  - { label: "Ekchokh: one camera, and the pretend world that caught it out", href: "https://github.com/fh1m/ekchokh" }
+  - { label: "The pipe that remembers: the line, the fix and the film’s numbers", href: "https://github.com/fh1m/the-pipe-that-remembers" }
+---
+
+import Explore from "@/components/note/Explore";
+import Fig from "@/components/note/Fig";
+import Pull from "@/components/note/Pull";
+
+In December 2026 I tidied up. I had years of programs, with names like `r_&_d` and `lol2.py`, and I wanted to put the good ones online. So I ran each of them once more, to be sure.
+
+They all ran. I’d like that on the record.
+
+## The light switch
+
+In November 2025 I wrote a program that looks at something and turns until it’s in the middle of the picture. Then I wrote it again. I wrote it **thirteen times in two days**, and each one knew more than the last. Distance. Memory. Two cameras. By the end it was blending opinions with quaternions, and there were a great many graphs.
+
+Here are all thirteen, steering the same pretend boat. Go through them and see how it improves.
+
+<Explore bench="steer" title="Thirteen versions" hint="Slide from 1 to 13. Then try three new numbers." fallback="All thirteen versions steer identically: flat out 79 % of the time, changing direction 45 times in twelve seconds. With three different numbers, 2.5 % and 3 times." caption="The steering’s lifted straight out of each version. The boat’s made up." />
+
+It doesn’t. The part that decides *how hard to turn* is three numbers, and they’re the same three in every file. I’d measured “how far off” in pixels. So being ten pixels out, which is about the width of your little finger at arm’s length, already meant full power.
+
+I’d built a light switch and surrounded it with two thousand lines of taste.
+
+I know how it happened, too. The interesting part was interesting. The three numbers were already there, and they *worked*, in the sense that the boat did end up pointing at the thing, shuddering.
+
+## The pilgrim
+
+The next one was called Ekchokh, *one eye*. A camera, and a program that works out how far away everything is and which way you’ve moved. It drew lovely pictures.
+
+To check it I built a world: fifteen hundred dots in space, and a camera strolling through them. The nice thing about a world you’ve made up is that you know the answer.
+
+<Fig src="/media/notes/backwards.webp" alt="Two paths from one starting point. The true path curves up and to the right, with a blue estimate close beside it. An older estimate, in red, sets off the opposite way" caption="White’s where it went. Red’s where it swore it had gone, for eleven months. Blue’s now." />
+
+When you walk forwards, the world slides back past you. It had measured how the *world* moved, perfectly, and put it down as how *it* moved. It had been going backwards since January, and enjoying the view.
+
+And that wasn’t the only thing.
+
+<Fig src="/media/notes/inside-out.webp" alt="A photo of a workshop with a chair in front and a window behind. Then the same room as distances, first with the window nearest, then with the chair nearest" caption="Red means near. In the middle one, the window’s closer than the chair." wide />
+
+The part that judges distance gives *big* numbers to *near* things. I’d read them as far. So it lived in a room turned inside out, with the window in its face, walking backwards. It had a dashboard.
+
+## The pipe
+
+This one hurts. In August 2025, on the way to a competition, I stayed up giving a robot a memory. It had to weave between red pipes, and if it couldn’t tell one from another it’d go round the same one for ever. So: when you see a pipe, keep a little picture. Compare the next one with your pictures.
+
+Here’s the line that decides whether to keep a picture. You don’t need to read code.
+
+**“Keep it, if it matches one you’ve already got.”**
+
+It starts with none.
+
+I found the original film of our practice pool and ran the finished version over all five minutes of it. **It remembered no pipes.** It had also mixed up how wide a pipe is with how tall, so every pipe seemed about to hit it. It declared an emergency for 99 % of the swim.
+
+<Fig src="/media/notes/slalom-two.webp" alt="A frame from the pool film with one red pipe boxed. As written, it says 0.3 metres, emergency, none remembered. With two lines changed it says 5.1 metres, carry on, three remembered" caption="The same frame, before and after two changed lines. It isn’t really 5.1 m either. It’s wrong by a sensible amount now. Pool and film: BRACU Duburi." wide />
+
+There’s a detail I keep going back to. In the middle of that program there’s a warning, which I’d written, for exactly this: *“No templates learned yet”.* So I’d thought of it. I’d just never been there when it was talking.
+
+## What I’d been checking
+
+None of these crashed. That’s what they’ve got in common. There were boxes round things, and numbers with decimal points, and graphs moving from right to left. It looked like a robot thinking.
+
+**For a ten-year-old:** your calculator says 7 × 8 is 54. Is it broken? You can’t tell by looking at the calculator.
+
+I’d been checking whether they *ran*. What I should’ve done is ask each of them one question I already knew the answer to.
+
+<Pull>If it can’t be wrong on purpose, you’ll never know when it’s wrong by accident.</Pull>
+
+So that’s what I do now, before anything else. A boat that ought to stop. A walk whose end I know. A pipe it’s seen before. It takes an afternoon, and it’s very bad for the graphs.
+
+All three are fixed. The tests are the pretend worlds, so they can’t quietly go wrong the same way again. They’ll have to find a new one.

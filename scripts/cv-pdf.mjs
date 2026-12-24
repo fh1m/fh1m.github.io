@@ -8,7 +8,8 @@ const SITE = "https://fh1m.me";
 const OUT = new URL("../out/", import.meta.url).pathname;
 const server = await serve();
 const { port } = server.address();
-const browser = await chromium.launch();
+// GitHub always has the browser. A laptop that's short of space might not, and that shouldn't stop you looking at the pages.
+const browser = await chromium.launch().catch((e) => { if (process.env.CI) throw e; console.log("cv-pdf: skipped, no browser to print with (npx playwright install chromium-headless-shell)"); server.close(); process.exit(0); });
 try {
   const page = await browser.newPage({ viewport: { width: 794, height: 1123 } });
   await page.emulateMedia({ media: "print" });

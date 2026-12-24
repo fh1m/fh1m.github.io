@@ -253,3 +253,7 @@ On 20 November 2026, `arati-docs/frame-budget.svg` was removed from the publishe
 | `media/archive/gate-2024.mp4`, `gate-2024.webp`, `media/y2024/arrows.webp` | BRACU Duburi's pool film of 11 July 2024, with the boxes Fahim's detector drew on it on 16 July 2024 |
 | `media/y2024/map-june.webp`, `map-july.webp` | Stills from BRACU Duburi's pool films, 24 June 2024 and July 2024 |
 | `media/meghdhut/own-shadow.webp` | A frame from Meghdhut's simulated downward camera, 28 October 2026, enlarged three times |
+| `src/benches/evening.json` | Arati's own readings (Team Compasless), pool, 15 December 2026, one every two seconds. Depth, tilt, heading, battery |
+| `media/notes/slalom-pipe.webp`, `slalom-two.webp` | Stills from BRACU Duburi's pool film, 2025, with boxes from the team's detector, run again on 24 December 2026 |
+| `media/notes/inside-out.webp` | A photograph of Duburi's workshop, with distances drawn by Ekchokh (fh1m/ekchokh) on 24 December 2026 |
+| `media/notes/backwards.webp` | Drawn from Ekchokh's own test, 24 December 2026 |

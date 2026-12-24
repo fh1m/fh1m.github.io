@@ -219,6 +219,14 @@ export const work: Record<string, Work> = {
 };
 /** Public repositories that support something above rather than standing alone. Shown as a plain list at the end of /work. */
 export const also: [string, string, string][] = [
+  ["Radio lab", "146 million numbers from a TV dongle, and the radio station I found in them.", "https://github.com/fh1m/radio-lab"],
+  ["Ekchokh", "One camera, one eye. It used to think it was walking backwards.", "https://github.com/fh1m/ekchokh"],
+  ["Thirteen Ways", "The same steering program, thirteen times. They all steer the same.", "https://github.com/fh1m/thirteen-ways"],
+  ["The pipe that remembers", "It didn’t. Here’s the line that says why.", "https://github.com/fh1m/the-pipe-that-remembers"],
+  ["Northless", "Where am I, when the satellites won’t say? A pod, a map, and a pretend pod.", "https://github.com/fh1m/northless"],
+  ["Zondo", "A camera that finds people by itself and only sends you the answer.", "https://github.com/fh1m/zondo"],
+  ["Punctual Pi", "A Raspberry Pi that keeps two of its four cores for the robot.", "https://github.com/fh1m/punctual-pi"],
+  ["Small boards", "Two circuit boards, drawn and not yet made, with the checker’s complaints left in.", "https://github.com/fh1m/small-boards"],
   ["Compasless", "The website of the two of us.", "https://compasless.github.io/"],
   ["duburi-rnd", "The research code behind Duburi 4.2.", "https://github.com/fh1m/duburi-rnd"],
   ["arch-scripts", "Small scripts from the year I used Arch, by the way.", "https://github.com/fh1m/arch-scripts"],

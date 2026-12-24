@@ -663,3 +663,15 @@ test("Meghdhut's recorded flights play, and the smudged one reports success in t
   await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/work/meghdhut/"); const x = page.locator(".x", { hasText: "Four flights" }), say = x.locator(".readout"); await x.scrollIntoViewIfNeeded(); await expect(say).toContainText("1.3 cm", { timeout: 30_000 });
   await x.getByRole("button", { name: "Smudge the lens" }).click(); await expect(say).toContainText("90 cm"); await x.getByRole("button", { name: "Make it lighter than it thinks" }).click(); await expect(say).toContainText("3.2 seconds");
 });
+test("the whole evening can be stepped through, and it owns up to the hold at the surface", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/notes/an-hour-and-three-quarters/"); const x = page.locator(".x").first(), say = x.locator(".readout"), next = x.getByRole("button", { name: "Next moment" }); await x.scrollIntoViewIfNeeded(); await expect(say).toContainText("switched off", { timeout: 30_000 });
+  await next.click(); await expect(say).toContainText("Stay there"); await next.click(); await expect(say).toContainText("Panic"); await next.click(); await expect(say).toContainText("was the surface"); await expect(x.locator("output")).toContainText("19:58");
+});
+test("thirteen versions steer the same, and three new numbers don't", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/notes/it-ran/"); const x = page.locator(".x").first(), say = x.locator(".readout"), s = x.locator("input[type=range]"); await x.scrollIntoViewIfNeeded(); await expect(say).toContainText("45 times", { timeout: 30_000 });
+  await s.fill("13"); await expect(say).toContainText("2,550 lines"); await expect(say).toContainText("45 times"); await x.getByRole("button", { name: "Three new ones" }).click(); await expect(say).toContainText("2.5 %");
+});
+test("a robot that carries on after a failure finishes more jobs", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/notes/i-read-the-winners-code/"); const x = page.locator(".x").first(), say = x.locator(".readout"); await x.scrollIntoViewIfNeeded(); await expect(say).toContainText("1 out of 4", { timeout: 30_000 });
+  await x.getByRole("button", { name: "Carry on anyway" }).click(); await expect(say).toContainText("3 out of 4"); await x.getByRole("button", { name: "Break: octagon" }).click(); await expect(say).toContainText("All four");
+});

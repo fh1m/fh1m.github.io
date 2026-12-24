@@ -1,0 +1,79 @@
+---
+title: "I read the winners’ code"
+dek: "Bumblebee won RoboSub in 2025 and again in 2026, and they put their software online. So I read it, looking for the clever part."
+date: "2026-12-24"
+series: build
+part: 9
+kind: essay
+sources:
+  - { label: "BumblebeeAS on GitHub: the code this is about", href: "https://github.com/BumblebeeAS" }
+  - { label: "RoboSub 2026 results", href: "https://robosub.org/2026/results" }
+  - { label: "RoboSub 2025 results", href: "https://robosub.org/programs/2025/" }
+  - { label: "Their whole run, in one file", href: "https://github.com/BumblebeeAS/mission_planner_release/blob/main/mission_planner_2/vehicles/auv/trees/robosub24/mother/mother.py" }
+  - { label: "What I took from it: resilience.py, in arati_ws", href: "https://github.com/Compasless/arati_ws/blob/main/src/arati_planner/arati_planner/resilience.py" }
+---
+
+import Explore from "@/components/note/Explore";
+import Pull from "@/components/note/Pull";
+
+There’s a thing people do after they lose. They say the other lot had more money.
+
+I’ve done it. In 2025 and 2026 I was in RoboSub with Duburi, and both times we came eighth out of fifty-eight, which I’m proud of. Both times the team at the top was **Bumblebee**, from the National University of Singapore. They’ve got a lovely robot. They also did something I didn’t expect. **They put their software online, for anybody.**
+
+So in September 2026, when I’d finished at Duburi and couldn’t blame the budget any more, I read it. Sixteen projects, about sixty thousand lines. I was looking for the clever part.
+
+## The clever part
+
+Here’s their entire run, more or less word for word. Somebody presses a button. Then:
+
+*Go to the gate. Do the gate. Go to the octagon. Do the octagon. Go to the torpedoes. Do the torpedoes. Go to the bins. Do the bins.*
+
+I’d been expecting a brain, and it’s a shopping list.
+
+But look at how the jobs are put in. Three of the four are wrapped in something called `FailureIsSuccess`. It means what it says. If this goes wrong, tell everybody it went fine, and carry on.
+
+It looks like cheating. Try it.
+
+<Explore bench="carryon" title="Four jobs" hint="Break a job. Then choose what the robot does about it." fallback="If the robot stops when a job fails, breaking the second job means it scores one out of four and never tries the last two. If it carries on anyway, it scores three." />
+
+I’d always written it the other way. If something went wrong, my robot stopped, because stopping’s *responsible*. It hadn’t crossed my mind that I was throwing away two jobs that would have been fine, to show how upset I was about the one that wasn’t.
+
+There’s a comment in one of their torpedo examples that I think about a lot. If it can’t see the target after all that, fire anyway. You might get lucky, and you certainly won’t if you don’t.
+
+**For a ten-year-old:** if you can’t do question two, do question three.
+
+## Slalom, stupid
+
+They have a folder for weaving between the pipes. In it are eleven files, with careful names like `slalom_mix_yaw` and `channel_movement_recluster`. You can see somebody very good, having a hard time.
+
+One of the eleven is called `slalom_stupid`.
+
+It doesn’t look for the pipes much. It goes forward a bit, across a bit, forward a bit. Somebody had sat there with four and a half thousand lines of sophistication and thought, *what if that doesn’t work on the day?* And then wrote the stupid one, called it that, and left it where everybody could see it.
+
+I’ve been [awake all night with those pipes](/notes/it-ran/) myself. I never wrote the stupid one. It would’ve felt like giving up.
+
+## The part where I was smug
+
+I made notes as I went, and some of them were a bit pleased with themselves. I found mistakes, the ordinary sort that I make too. And I noticed that in the version they’d published, one of the runs goes to where the slalom starts, then straight to where it ends. The other goes round it. None of the eleven files gets used. I wrote that down. *All that work, and nothing calls it.*
+
+The same week I was building the part of our own robot that works out where it is. It’s the hardest thing I’ve written. Fifteen numbers and a lot of geometry, with tests, and all the tests passed. I put it in on 11 September.
+
+Then I went to look at who was using it.
+
+Nobody. I’d built it, tested it, documented it, and never once asked it a question. The next day’s commit says [“the filter gets a caller”](https://github.com/Compasless/arati_ws/commit/8493f249), and I remember it as being the shortest and most embarrassing piece of work I did all year.
+
+<Pull>You learn a lot from reading other people’s mistakes. Mostly that they’re yours.</Pull>
+
+It’s [a rule now](/notes/a-capability-is-only-real/). A thing isn’t finished when it works. It’s finished when something would miss it.
+
+## What I took
+
+Not their code. We’ve got a different computer, a different control board, and Rakibul’s firmware, which does things theirs can’t. I took the manners.
+
+- **Carry on.** Arati has [a small file for it](https://github.com/Compasless/arati_ws/blob/main/src/arati_planner/arati_planner/resilience.py), and the first paragraph says whose idea it was. With one exception, which is ours: anything to do with stopping isn’t allowed to pretend. If “switch off” fails, I want to hear about it.
+- **Always have a stupid one.** Before anything clever, there has to be a version that can’t see at all, and gets through.
+- **Put the course in a file.** Theirs has where everything roughly is, written by somebody looking at the pool. They’ve got six of those files, and they’re all called `eyeball`. New pool, new file, same robot.
+
+And I didn’t find the clever part. I’ve decided that was it. There’s no trick in there that a stubborn student couldn’t understand in an afternoon. There are just a great many small places where somebody asked “and if that doesn’t work?”, and then stayed up to answer.
+
+I could be cross about it. But they left the door open, and that’s the only reason I know. So ours [is open too](https://github.com/Compasless).

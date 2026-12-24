@@ -1,0 +1,75 @@
+---
+title: "An hour and three quarters"
+dek: "One evening in the pool with Arati, second by second, from its own diary. It was switched on for 29 minutes of it."
+date: "2026-12-24"
+series: machines
+part: 17
+kind: story
+repo: arati_ws
+sources:
+  - { label: "The board forgets its depth at every new move: the fix, srot-control-board #192", href: "https://github.com/Compasless/srot-control-board/pull/192" }
+  - { label: "The commit from that night: its first missions with no cable", href: "https://github.com/Compasless/arati_ws/commit/be3cde103503d168d386feccfe782dc2d2ef0bc3" }
+---
+
+import Explore from "@/components/note/Explore";
+import Pull from "@/components/note/Pull";
+
+You’ve seen the film. Well, you’ve seen the seven seconds of it that I like. It goes down, it goes along, nobody’s touching it, and it all looks rather easy.
+
+This is the evening three nights before. **15 December 2026**, a water polo pool, just before eight. Arati writes down its depth, its tilt, its heading and its battery about once a second, whether or not anything clever is going on. So I’ve got the lot, including the parts where we stood about.
+
+<Explore bench="evening" title="The whole evening" hint="Press Next moment. Or drag the time to anywhere you like." fallback="From 7:54 to 9:39 in the evening. A first hold that turned out to be at the surface, a failsafe we caused ourselves, twenty minutes of tuning, a run where it forgot its depth at every move, new firmware flashed at the poolside, and then four runs with no cable." caption="Depth, tilt, heading and battery are Arati’s own readings from 15 December. The shape of the robot’s mine." />
+
+## Twenty centimetres
+
+I’d like to draw your attention to 7:55, when we asked it to stay at 20 cm, and it did. For two and a half minutes. The number on the screen hardly moved. If you’d been there you’d have clapped.
+
+A few minutes later the motors were off and it was bobbing about on top of the water. And the screen said about 20 cm.
+
+A pressure sensor doesn’t know what the surface is. It knows how hard it’s being pressed, and you have to tell it which push counts as nothing. We’d told it at the wrong moment. So when it was holding 20 cm so beautifully, it was almost certainly holding the top. **Nothing was broken. It was doing precisely what we’d asked, measured from the wrong place.**
+
+That probably explained the evening before, too. We’d told it to come up, and it had pushed and pushed and never arrived. If your zero’s 20 cm above the water, you’ll be a long time getting there.
+
+Now we set zero with the motors off, floating, every single time.
+
+## The stranger
+
+At 7:57 we wanted to nudge it a little deeper from a new program. So the program sent one order.
+
+Think of it from the board’s side. You’re under water, in the dark. Somebody you’ve never met tells you to go down a bit. And then, silence. You were told there’d be a voice twice a second, and there isn’t one. What do you do?
+
+You assume the worst and get out. Which it did, with everything it had. The battery went from 14.8 volts to 12.7, the power cut out, and four motors stopped answering. It was over in about five seconds, and it was completely correct.
+
+<Pull>It’s a strange feeling, being rescued from yourself by your own robot.</Pull>
+
+The rule since then is short. If you speak to it, keep speaking.
+
+## The goldfish
+
+The one I’d waited for was 8:33. A string of small moves, one after another, on its own.
+
+It went down to 27 cm. Next move, 30. Then 35, then 39. Nobody had asked for any of those. At 40 a guard we’d set noticed, and pulled it up.
+
+Every time a move began, the board threw away what it knew and started fresh: *how deep am I? Right, I’ll stay here then.* But it was a bit heavy that night, so by the time it asked, it had already sunk. It wasn’t bad at holding its depth. **It was very good at holding whatever depth it happened to be at.**
+
+We could make it behave by telling it its depth again after every move, and at 8:35 we did, and it got 19 out of 19. I don’t count that. If you have to remind somebody every thirty seconds, they haven’t learnt it.
+
+So at 8:47 we took it out of the diary for two minutes and changed its brain at the side of the pool. The change is [in the firmware Rakibul leads](https://github.com/Compasless/srot-control-board/pull/192): when one move ends and the next begins, keep the depth you were asked for. It’s been fine since.
+
+You wouldn’t normally put new firmware into a robot beside a pool at night. You’d write to the company, and in the spring there’d be an update. [That’s the reason we make our own](/notes/compasless-photon-to-thrust/).
+
+## Two past nine
+
+Then the cable came off.
+
+I’d love to give you more than that. It did what it had done at 8:55, only now there was nothing between us and it. My window on the laptop had gone dead, because my window was the cable. It went down, along, round and back, by itself, with the program running on board. At the end somebody pulled the switch. 43 seconds.
+
+It turned 184 degrees instead of 180. We tried something gentler at 9:11 and it turned nine degrees too far and paused halfway, as though it had thought of something. We put it back.
+
+## What the diary’s for
+
+If you’d asked me the next morning how it went, I’d have said brilliantly, and told you about two past nine. I’d have forgotten that the hold at 7:55 was at the surface. I’d have said the failsafe was “some glitch”.
+
+The diary doesn’t have a favourite bit. It gave a line a second to the triumph, and a line a second to us standing about. That’s why I trust it, and why I’d rather build the thing that writes it all down than the thing that decides what’s worth keeping.
+
+We were back [three nights later](/notes/arati-water-tests/), and that’s the one with the film.
