@@ -655,3 +655,7 @@ test("the half-minute film says what it is showing, and each line jumps to it", 
   await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/hire/"); const h = page.locator(".half"); await h.scrollIntoViewIfNeeded(); await expect(h.locator("li")).toHaveCount(6); await expect(h.locator("li").first()).toHaveAttribute("data-on", "true");
   await h.getByRole("button", { name: "Play from: Looking for a box" }).click(); await expect.poll(() => h.locator("video").evaluate((v: HTMLVideoElement) => v.currentTime), { timeout: 20_000 }).toBeGreaterThan(14.9); await expect(h.locator("li").nth(3)).toHaveAttribute("data-on", "true", { timeout: 20_000 });
 });
+test("the 2024 detector keeps its answer when the arrows turn, and changes it when the paint does", async ({ page }) => {
+  await page.goto("/notes/red-from-blue/"); const x = page.locator(".x").first(), say = x.locator(".readout"); await x.scrollIntoViewIfNeeded(); await expect(say).toContainText("It got both", { timeout: 30_000 });
+  await x.getByRole("button", { name: "Turn only the arrows" }).click(); await expect(say).toContainText("Both wrong"); await x.getByRole("button", { name: "Swap the paint" }).click(); await expect(say).toContainText("changes its mind"); await expect(x.locator("canvas")).toBeVisible();
+});

@@ -152,6 +152,7 @@ export const chapters: Chapter[] = [
     split: { me: "2024, vision. 2025, leading vision. 2026, leading engineering, until September.", team: "The vehicles, their mechanics and electronics, the control and mission code that flew them, and the 2025 Entrepreneurship award." },
     media: [
       { src: "/media/archive/duburi-dry-land.webp", alt: "A Duburi vehicle on a beach: a black octagonal hull with a round camera port, red latches and six visible thrusters", caption: "Duburi 4.2, nearer the sea than it was designed for. Built by the team.", tier: "Team" },
+      { film: "gate-2024", src: "/media/archive/gate-2024.webp", alt: "A gate under water with two arrows on it, boxed and named by a detector", caption: "July 2024. It’s reading the arrows. Or so I thought. Film: BRACU Duburi.", tier: "Water" },
       { film: "heading-lock", src: "/media/archive/heading-lock.webp", alt: "A Duburi vehicle holding its heading in a pool", caption: "The first time it held a heading. Undated, but I kept the file name.", tier: "Water" },
       { src: "/media/duburi/team-pool.webp", alt: "About forty people in matching navy shirts beside a diving pool, with two underwater robots in front", caption: "This many people, two robots. Photo: BRACU Duburi.", tier: "Team" },
       { src: "/media/duburi26/tent-laptops.webp", alt: "The Duburi team working at laptops under the competition tent", caption: "Between runs. The results table leaves this out. Photo: BRACU Duburi.", tier: "Team", wide: true },
