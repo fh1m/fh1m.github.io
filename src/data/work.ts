@@ -45,10 +45,9 @@ export const work: Record<string, Work> = {
     turn: { thought: "−255 means full speed backwards.", found: "The motor library stores speed in one byte, so −255 arrives as 1. My robot’s idea of reversing was to nearly stop.", href: "/notes/e-bhapa/", link: "The whole autopsy" },
   },
   rupsha: {
-    kind: ["robots"], win: ["/media/bench/rupsha-card.webp"], win2: ["/media/lab/sim-rover-terrain.webp"],
+    kind: ["robots"], win: ["/media/bench/rupsha-card.webp"], play: [["post", "Drive up to the post", "Get closer. Then try the other camera angle."]],
     how: [["See a marker", "One camera, pitched up 17 degrees, looks for a printed tag on a post."], ["Aim", "The Pi asks for a speed and a curve, not for wheel angles."], ["Steer", "The board turns the curve into two different front-wheel angles, because the inside wheel turns tighter."], ["Stop", "If the Pi goes quiet, the board stops the rover by itself."]],
     turn: { thought: "If it can see the marker, it can drive up to it.", found: "Up close, the marker climbed out of the top of the picture. I tilted the camera up 17°, and now it parks 1.69 m away, in the simulator." },
-    shots: [["/media/lab/sim-rover-terrain.webp", "Its world so far: a simulated one."]],
   },
   aerd: {
     kind: ["robots"], name: "Rockets", win: ["/media/aerd/cover.webp"], win2: ["/media/archive/engine-test.webp"], play: [["flight", "Flown at 2:12 in the morning. On a laptop.", "Drag to walk round it"], ["chute", "When do you open the parachute?", "Too early and it drifts. Too late and it tears."]],

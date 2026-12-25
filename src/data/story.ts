@@ -231,8 +231,6 @@ export const chapters: Chapter[] = [
     ],
     media: [
       { src: "/media/bench/rupsha-card.webp", alt: "Rupsha drawn in 3D: a small rover with a camera mast, on a turntable", caption: "Rupsha, as drawn. The real chassis is on its way.", tier: "CAD" },
-      { src: "/media/rupsha/range.svg", alt: "How far a 20 cm tag is seen: never at 8 m, flickering at 6 m, every frame at 4.5 and 3 m", caption: "Tag range, in simulation.", tier: "Sim", wide: true },
-      { src: "/media/rupsha/rupsha-split.svg", alt: "The split between the Pi and the board in the rover stack", caption: "An earlier version of the same split: one computer thinks, the other drives.", tier: "Own" },
     ],
     notes: [],
     lesson: "Nothing is FIELD until it has been outdoors.",
