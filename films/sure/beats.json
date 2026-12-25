@@ -1,0 +1,20 @@
+{
+  "bpm": 120, "beats": 106,
+  "open": { "in": 2, "out": 7 },
+  "slow": [
+    { "slug": "pareidolia", "in": 8, "strike": 12, "out": 20, "say": [["It recognises faces.", 8]], "found": [["Seven of its nine finds were portraits on old coins.", 13], ["The other two were a clock and some gravel.", 16]] },
+    { "slug": "e-bhapa", "in": 20, "strike": 27, "out": 32, "say": [["It turns, it backs away from walls, and it follows at a polite distance.", 20], ["It says so in the README.", 23], ["I wrote the README.", 25]], "found": [["My robot’s idea of reversing was to nearly stop.", 28]] },
+    { "slug": "start-page", "in": 32, "strike": 35, "out": 40, "say": [["My search box uses DuckDuckGo. It says so.", 32]], "found": [["It said so for three years.", 36], ["It pointed at Google the whole time.", 37.5]] },
+    { "slug": "comma-calib", "in": 40, "strike": 42, "out": 44, "say": [["How hard can it be?", 40]], "found": [["174 % wrong on the first try.", 42.25]] },
+    { "slug": "small-boards", "in": 44, "strike": 46, "out": 48, "say": [["The document says it passes with 0 errors.", 44]], "found": [["The board has 182, and 73 wires that don’t go anywhere yet.", 46.25]] },
+    { "slug": "interview-bottle", "in": 48, "strike": 50, "out": 52, "say": [["Perfect score. I’m good at this.", 48]], "found": [["The test file and the training file are the same file, byte for byte.", 50.25]] },
+    { "slug": "den", "in": 52, "strike": 54, "out": 56, "say": [["I’ll spend an hour on the desktop and then get to work.", 52]], "found": [["Reader, it’s in its own repository.", 54.25]] }
+  ],
+  "fast": { "from": 56, "every": 2, "say": [
+    ["duburi", "A better detector makes a better robot."], ["aerd", "Rocket work is mostly engines."], ["gimbal", "My filter was smoothing the sensor."], ["the-sign-not-the-size", "It needs tuning."],
+    ["zondo", "No picture, no error. The camera’s broken."], ["half-a-second", "It prints two decimal places, so it knows."], ["kutum", "The code’s in git, so we’ve lost nothing."], ["zero-is-not-unset", "The gyro’s noisy. No, the axes are swapped."],
+    ["happy-little-trees", "100% on Iris. The tree works."], ["evals", "Average error under 30 cm. Ship it."], ["drowsy-driver", "It needs a better model."], ["hengla", "The robot is heavy, so push harder."],
+    ["one-device-one-turn", "It works. It’s just slow to start."], ["rupsha", "If it can see the marker, it can drive up to it."], ["a-detector-with-no-model", "Everything says healthy, so the fault must be further along."], ["arati-sim", "If it works in the simulator, it’s nearly done."] ] },
+  "wall": { "from": 88, "full": 91, "out": 92 },
+  "end": { "sure": 93, "strike": 95.5, "checked": 96.5, "link": 100 }
+}

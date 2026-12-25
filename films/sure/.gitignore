@@ -1,0 +1,5 @@
+node_modules/
+out/
+public/score.wav
+public/archivo.woff2
+__pycache__/

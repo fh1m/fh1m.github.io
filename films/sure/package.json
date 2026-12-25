@@ -1,0 +1,23 @@
+{
+  "name": "i-was-sure",
+  "private": true,
+  "description": "A film made of every wrong idea on fh1m.me. The words come from the site's own data; the beat map is shared with the score.",
+  "scripts": {
+    "score": "python3 score.py",
+    "render": "remotion render src/index.ts",
+    "studio": "remotion studio src/index.ts"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.551",
+    "@remotion/fonts": "4.0.551",
+    "@remotion/media": "4.0.551",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.551"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.2",
+    "typescript": "5.9.3",
+    "@types/node": "^24"
+  }
+}

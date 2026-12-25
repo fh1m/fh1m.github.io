@@ -1,0 +1,42 @@
+name: Film
+
+on:
+  workflow_dispatch:
+    inputs:
+      frames:
+        description: "Frame numbers to look at, or empty for the whole film"
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shape: [wide, tall]
+    defaults:
+      run:
+        working-directory: films/sure
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: pip install --quiet numpy && cp ../../public/fonts/archivo.woff2 public/ && python3 score.py
+      - run: npx tsc --noEmit -p .
+      - run: npx remotion browser ensure
+      - if: inputs.frames != ''
+        env:
+          FRAMES: ${{ inputs.frames }}
+        run: npx remotion render src/index.ts ${{ matrix.shape }} out/${{ matrix.shape }} --frames="$FRAMES" --image-format=png
+      - if: inputs.frames == ''
+        run: npx remotion render src/index.ts ${{ matrix.shape }} out/${{ matrix.shape }}.mp4 --audio-codec=aac --audio-bitrate=256k
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sure-${{ matrix.shape }}
+          path: films/sure/out
