@@ -1,21 +1,25 @@
 "use client";
-import { useRef, useState } from "react";
-/** "The wire": a minute from the pool, cut to its own score. Its bars are cut off in the file, and its captions sit on the page's own black, so it has no frame. Nothing loads until somebody presses play. */
-export default function Wire({ id = "film", heading = true }: { id?: string; heading?: boolean }) {
-  const v = useRef<HTMLVideoElement>(null), [on, setOn] = useState(false), [ended, setEnded] = useState(false);
+import { useRef, useState, type CSSProperties } from "react";
+/** The films that were cut to their own score. Bars are cut off in the files and captions sit on the page's own black, so they have no frame. Nothing loads until somebody presses play. */
+const FILMS = {
+  "the-wire": { title: "The wire", size: [1920, 932], label: "The wire. A cable is pulled out of a robot, and it swims by itself. Music, no talking.", says: "One wire, and then no wire. It’s a minute long, and better with the sound on.", fine: "18 December 2026, two phones. Nothing’s sped up. The colours are tuned, and the music’s made of sums by a program: no samples.", href: "/notes/arati-water-tests/", link: "What happened that night" },
+  "taken-apart": { title: "Taken apart", size: [1920, 1080], label: "Taken apart. The next Arati, drawn from its real CAD, bursts into 53 pieces and goes back together. Then the one before it swims. Music, no talking.", says: "53 pieces, one of them with two names on it. Forty seconds, and it goes with the sound.", fine: "The real CAD of 22 December 2026, led by Rakibul Islam. The colours are ours. The swim at the end is the hull before this one.", href: "https://compasless.github.io/", link: "More of it, at Compasless" },
+} as const;
+export default function Wire({ id = "film", heading = true, film = "the-wire" }: { id?: string; heading?: boolean; film?: keyof typeof FILMS }) {
+  const v = useRef<HTMLVideoElement>(null), [on, setOn] = useState(false), [ended, setEnded] = useState(false), f = FILMS[film];
   const play = () => { const el = v.current!; el.controls = true; if (ended) el.currentTime = 0; setEnded(false); setOn(true); el.focus({ preventScroll: true }); void el.play().catch(() => {}); };
   return (
-    <section className="solo-film" id={id} aria-label="A film: The wire" data-on={on && !ended ? "" : undefined}>
-      <div className="solo-view">
-        <video ref={v} playsInline preload="none" poster="/media/reel/the-wire.webp" width={1920} height={932} aria-label="The wire. A cable is pulled out of a robot, and it swims by itself. Music, no talking." onEnded={() => { setEnded(true); v.current!.controls = false; }}>
-          <source src="/media/reel/the-wire-small.mp4" type="video/mp4" media="(max-width: 56rem)" /><source src="/media/reel/the-wire.mp4" type="video/mp4" />
+    <section className="solo-film" id={id} aria-label={`A film: ${f.title}`} data-on={on && !ended ? "" : undefined}>
+      <div className="solo-view" style={{ "--shape": f.size[0] / f.size[1] } as CSSProperties}>
+        <video ref={v} playsInline preload="none" poster={`/media/reel/${film}.webp`} width={f.size[0]} height={f.size[1]} aria-label={f.label} onEnded={() => { setEnded(true); v.current!.controls = false; }}>
+          <source src={`/media/reel/${film}-small.mp4`} type="video/mp4" media="(max-width: 56rem)" /><source src={`/media/reel/${film}.mp4`} type="video/mp4" />
         </video>
         {(!on || ended) && <button type="button" className="solo-play" onClick={play}><span aria-hidden="true" /><b>{ended ? "Again" : "Play"}</b></button>}
       </div>
       <div className="solo-words">
-        {heading ? <h2>The wire</h2> : null}
-        <p>One wire, and then no wire. It’s a minute long, and better with the sound on.</p>
-        <p className="solo-fine">18 December 2026, two phones. Nothing’s sped up. The colours are tuned, and the music’s made of sums by a program: no samples. <a href="/notes/arati-water-tests/">What happened that night</a></p>
+        {heading ? <h2>{f.title}</h2> : null}
+        <p>{f.says}</p>
+        <p className="solo-fine">{f.fine} <a href={f.href}>{f.link}</a></p>
       </div>
     </section>
   );

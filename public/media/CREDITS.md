@@ -269,3 +269,5 @@ On 20 November 2026, `arati-docs/frame-budget.svg` was removed from the publishe
 | `media/boards/srot-close.webp` | Rakibul Islam’s SROT board, rendered by Compasless from its own design files. One frame of the reel on the Hengla page |
 | `media/drowsy/four.webp` | Drawn for github.com/fh1m/drowsy-driver from the network’s own answers |
 - `calib/five.webp`: frames from the five labelled videos of comma.ai’s calib_challenge.
+| `media/boards/kutum-close.webp` | The computer inside Arati, rendered by Compasless from its own design files. One frame of the reel on the Kutum page |
+| `media/reel/taken-apart.mp4`, `taken-apart-small.mp4`, `taken-apart.webp` | "Taken apart", December 2026. Arati from Compasless’s own CAD of 22 December 2026, led by Rakibul Islam, drawn with raea; the colours are ours. The swim at the end was filmed by the team on 18 December 2026. The music is synthesised: no samples |

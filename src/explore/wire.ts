@@ -43,10 +43,10 @@ export function mount(root: HTMLElement) {
       { name: "COMP", from: 6, len: 1, tone: C.me, what: "191 = ONBOARD_COMPUTER, the id the board’s link failsafe listens for" },
       { name: "MSG", from: 7, len: 3, tone: C.faint, what: "76 = COMMAND_LONG, little-endian" },
       { name: "type", from: 10, len: 4, tone: C.medium, what: "param 1: verb type 0, MOVE_FORWARD" },
-      { name: "seconds", from: 14, len: 4, tone: C.measured, what: `param 2: ${secs} as a 32-bit float` },
+      { name: "secs", from: 14, len: 4, tone: C.measured, what: `param 2: ${secs} as a 32-bit float` },
       { name: "speed", from: 18, len: 4, tone: C.measured, what: `param 3: ${(gain / 100).toFixed(2)} as a 32-bit float` },
       { name: "p4–p7", from: 22, len: 16, tone: C.line, what: "params 4–7: unused, zero" },
-      { name: "COMMAND", from: 38, len: 2, tone: C.estimate, what: "31000 = CMD_SROT_MOVE, the one custom command" },
+      { name: "CMD", from: 38, len: 2, tone: C.estimate, what: "31000 = CMD_SROT_MOVE, the one custom command" },
       { name: "TARGET", from: 40, len: 2, tone: C.faint, what: "the board (1), its autopilot (1)" },
     ];
     grid.replaceChildren();

@@ -81,7 +81,7 @@ export const work: Record<string, Work> = {
     fixes: [["The rules, on one page", "Who may drive, who may stop, and what silence means. It’s plain Python with no robot in it.", "https://github.com/Compasless/arati_ws/blob/main/src/arati_batighor/arati_batighor/seat.py"]],
   },
   kutum: {
-    kind: ["robots", "boards", "software"], play: [["burn", "Burn it", "Go on. That’s what it’s for."]],
+    kind: ["robots", "boards", "software"], win: ["/media/boards/kutum-close.webp"], play: [["burn", "Burn it", "Go on. That’s what it’s for."]],
     how: [["Write it down", "Every package, every version, every wire’s name, in files."], ["Check it", "A doctor reads it all back and touches nothing."], ["Change it all at once", "A new version is built beside the old one, and they swap in one move."], ["Copy off what only it has", "Calibrations. Recordings. The things you can’t type again."]],
     turn: { thought: "The code’s in git, so we’ve lost nothing.", found: "The code was in git. The machine wasn’t. Which version, which setting, which line in which file: that was on the card that burned, and in people’s heads.", href: "https://github.com/Compasless/arati_ws/tree/main/kutum", link: "The folder" },
     fixes: [["It says no before it writes anything", "If a mission’s running, or the motors are armed, or it can’t tell, it won’t update the robot.", "https://github.com/Compasless/arati_ws/blob/main/kutum/armed_probe.py"]],

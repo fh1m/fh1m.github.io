@@ -17,6 +17,7 @@ import { cards, cap, when } from "@/lib/cards";
 import { work } from "@/data/work";
 import Chain from "@/components/Chain";
 import ArchiveFilm from "@/components/ArchiveFilm";
+import Wire from "@/components/Wire";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { projects, commitCount, commitsTaken } from "@/data/elements";
@@ -65,7 +66,7 @@ export default async function Project({ params }: { params: Promise<{ slug: stri
         {built[slug] && <div><dt>Built with</dt><dd>{built[slug].map((x, i, l) => <span key={x}><span className="whole">{x}{i < l.length - 1 ? "," : ""}</span>{i < l.length - 1 ? " " : ""}</span>)}</dd></div>}
         {p.repo && <div><dt>Code</dt><dd><a href={`https://github.com/${p.repo}`}>{p.repo}</a>{p.commitsKey && <span className="soft commits">{commitCount(p.commitsKey)} commits on {commitsTaken}</span>}</dd></div>}
       </dl>
-      {slug === "arati" && <><Film /><Pair robots={firstHull} title="This is the one you just watched" lead="Arati’s hull on the night of the film. It doesn’t look like this any more. The one at the top of the page is the next one, and it hasn’t been in the water yet." credit="From our own CAD, September 2026. By December it had a few more things strapped to it. Rakibul Islam leads the hardware." /></>}
+      {slug === "arati" && <><Film /><Pair robots={firstHull} title="This is the one you just watched" lead="Arati’s hull on the night of the film. It doesn’t look like this any more. The one at the top of the page is the next one, and it hasn’t been in the water yet." credit="From our own CAD, September 2026. By December it had a few more things strapped to it. Rakibul Islam leads the hardware." /><Wire film="taken-apart" id="taken-apart" /></>}
       {slug === "duburi" && <Pair robots={duburiPair} title="Turn them round. Take them apart." lead="These are the team’s own drawings, down to the bolts. You can’t break these two." credit="CAD: BRACU Duburi. The hulls are the team’s mechanical work. I made these pictures from it, and the drawings stay with them." />}
       <section className="tell"><h2>{ctx.problem.split(". ")[0].replace(/\.$/, "")}.</h2><div className="tell-words">{ctx.problem.includes(". ") && <p>{ctx.problem.split(". ").slice(1).join(". ")}</p>}<p>{ctx.approach}</p></div><div className="tell-edge"><h3>To be fair</h3><p>{ctx.boundary}</p></div></section>
       {play.map(([id, t, hint]) => <section key={id} className="project-play" aria-label={t}><Explore bench={id} title={t} hint={hint} /></section>)}
