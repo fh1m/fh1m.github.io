@@ -268,3 +268,4 @@ On 20 November 2026, `arati-docs/frame-budget.svg` was removed from the publishe
 | `media/reel/the-wire.mp4`, `the-wire-small.mp4`, `the-wire.webp` | "The wire", December 2026. Two phones at the pool, 18 December 2026, Compasless. Cut and scored for this site: every sound in it is made by `score.py`, no samples |
 | `media/boards/srot-close.webp` | Rakibul Islam’s SROT board, rendered by Compasless from its own design files. One frame of the reel on the Hengla page |
 | `media/drowsy/four.webp` | Drawn for github.com/fh1m/drowsy-driver from the network’s own answers |
+- `calib/five.webp`: frames from the five labelled videos of comma.ai’s calib_challenge.

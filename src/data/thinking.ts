@@ -83,6 +83,6 @@ export const rungs: { name: string; note: string; slugs: string[] }[] = [
   { name: "Out where it can go wrong", note: "A pool, a competition, a launch pad", slugs: ["arati", "duburi", "mongol-tori", "aerd", "kutum", "hengla", "srot-boards"] },
   { name: "In use", note: "By me, now or for a good while", slugs: ["bondor", "batighor", "den", "start-page", "nvim"] },
   { name: "On a desk", note: "It ran, indoors", slugs: ["durbin", "e-bhapa", "gimbal", "dristy", "four-leds", "passless", "secure-p2p-chat", "evals", "robot-class", "northless", "radio-lab", "zondo", "punctual-pi"] },
-  { name: "On recordings and simulators", note: "The numbers are real. The water wasn’t.", slugs: ["rupsha", "arati-sim", "dhara", "dhrubotara", "matra", "green-at-depth", "interview-bottle", "pareidolia", "half-a-second", "drowsy-driver", "trust-issues", "happy-little-trees", "ekchokh"] },
-  { name: "Not finished", note: "Still counts", slugs: ["meghdhut", "comma-calib", "small-boards"] },
+  { name: "On recordings and simulators", note: "The numbers are real. The water wasn’t.", slugs: ["rupsha", "arati-sim", "dhara", "dhrubotara", "matra", "green-at-depth", "interview-bottle", "pareidolia", "half-a-second", "drowsy-driver", "trust-issues", "happy-little-trees", "ekchokh", "comma-calib"] },
+  { name: "Not finished", note: "Still counts", slugs: ["meghdhut", "small-boards"] },
 ];

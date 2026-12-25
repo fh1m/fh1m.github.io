@@ -142,9 +142,10 @@ export const work: Record<string, Work> = {
     turn: { thought: "Normalising a depth picture is just for looking at.", found: "Change one bright pixel somewhere else and a pixel you never touched goes from 11.156 to 0.682.", href: "/notes/matra/", link: "Where a metre comes from" },
   },
   "comma-calib": {
-    kind: ["vision"], name: "comma.ai challenge", win: ["/media/calib/challenge.webp"], play: [["horizon", "Where is this car going?", "Drag the dot to where the road disappears."]],
+    kind: ["vision"], name: "comma.ai challenge", win: ["/media/calib/challenge.webp"], play: [["horizon", "Where is this car going?", "Drag the dot to where the road disappears."], ["still", "Now let it vote", "Five videos. Start with my first try."]],
     how: [["Watch the road", "Ten one-minute dashcam videos. Five come with answers."], ["Find the still point", "When you drive straight, everything flows out from one place in the picture."], ["Turn it into two angles", "How far that point is from the middle, divided by the lens. That’s how crooked the camera is."]],
-    turn: { thought: "One focal length and some geometry. How hard can it be?", found: "Hard enough that I have no score to show you. The fork is still there." },
+    turn: { thought: "One focal length and some geometry. How hard can it be?", found: "174 % wrong on the first try. Up was down. One minus sign later it was 7.32 %.", href: "https://github.com/fh1m/comma-calib-challenge", link: "The forty lines" },
+    shots: [["/media/calib/five.webp", "The five that come with answers. Two motorways, a truck, a city at night and some traffic lights. Pictures: comma.ai."]],
   },
   ekchokh: {
     kind: ["vision", "again"], win: ["/media/notes/inside-out.webp", "100% 40%"], play: [["walk", "Go for a walk", "Forwards. Then see where it thinks you went."]],

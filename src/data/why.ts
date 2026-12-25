@@ -23,7 +23,7 @@ export const beliefs: { say: string; day: string; now: string; href: string; lin
 /** People I've never met. They're on my desk as visitors (github.com/fh1m/.dotfiles, SENSEI-GUESTS.md). What I took is mine to say; I don't quote what I can't source. */
 export const people: { who: string; took: string; href?: string; link?: string }[] = [
   { who: "Richard Feynman", took: "You’re the easiest person to fool. Every table on this site that says how I know is his fault.", href: "https://calteches.library.caltech.edu/51/2/CargoCult.htm", link: "The talk" },
-  { who: "George Hotz", took: "He builds enormous things in public, and he’s rude to every line that isn’t needed. I tried his puzzle about a crooked camera in 2023. I didn’t finish it.", href: "/work/comma-calib/", link: "Where I got to" },
+  { who: "George Hotz", took: "He builds enormous things in public, and he’s rude to every line that isn’t needed. I took on his puzzle about a crooked camera in 2023, and finished it three years late.", href: "/work/comma-calib/", link: "Where I got to" },
   { who: "John Carmack", took: "Late is a kind of wrong. That’s why my cameras keep one picture and not a queue of them.", href: "/lessons/a-mailbox-not-a-queue/", link: "The one picture" },
   { who: "Andrej Karpathy", took: "He writes things small enough to read in one sitting. I’ve been trying to do that with a robot, and it keeps growing legs.", href: "https://karpathy.github.io/", link: "His blog" },
   { who: "Jim Keller", took: "Sometimes you start again. We did, from the board up.", href: "/notes/compasless-photon-to-thrust/", link: "What we made" },
