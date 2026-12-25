@@ -51,3 +51,5 @@
 .met { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(1.5rem, 5vw, 5rem); } .met li { padding: 1.3rem 0 1.5rem; border-top: 1px solid var(--edge); } .met li:last-child:nth-child(odd) { grid-column: 1 / -1; } .met h3 { font-size: clamp(1.6rem, 2.9vw, 2.9rem); letter-spacing: -.035em; line-height: 1.05; margin-bottom: .6rem; color: var(--signal-ink); } .met p { max-width: 34em; }
 @media (max-width: 56rem) { .same-say { min-height: 5.4em; } .same-taught { min-height: 4em; } :is(.beliefs, .troubles) li { grid-template-columns: 3rem minmax(0, 1fr); } :is(.beliefs, .troubles) div { grid-column: 2; } .met { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .same-word b, .same-taught { animation: none; } }
+/* a line under a figure reads like a line of text, not like a banner */
+.flow-note, .troubles-end, .bench-note, .ours p, .x .readout { max-width: 66ch; }

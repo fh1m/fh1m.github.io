@@ -43,3 +43,7 @@ test("the half-minute film is silent until you ask, and starts again when you do
   await b.click(); await expect(b).toHaveAttribute("aria-pressed", "true"); expect(await v.evaluate((e: HTMLVideoElement) => e.muted)).toBe(false); await expect(b).toHaveText("Sound off");
   await b.click(); await expect(b).toHaveAttribute("aria-pressed", "false");
 });
+test("dates are written the way a person says them", async ({ page }) => {
+  await page.goto("/now/"); const x = page.locator(".x", { hasText: "My year, one square a day" }).first(); await x.scrollIntoViewIfNeeded(); await expect(x.locator(".readout")).toContainText(/\d{1,2} \w+ 20\d\d: /, { timeout: 20_000 });
+  expect(await x.innerText()).not.toMatch(/20\d\d-\d\d-\d\d/);
+});

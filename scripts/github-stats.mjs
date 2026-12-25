@@ -79,7 +79,7 @@ async function main() {
   const trail = await publicTrail().catch((e) => { console.warn(`github-stats: ${e.message}. Keeping the previous 30-day count.`); return existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")).trail : undefined; });
   const data = {
     generatedAt: now.toISOString(),
-    generatedAtLabel: now.toISOString().slice(0, 10),
+    generatedAtLabel: now.toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" }), // GitHub draws the squares in my own time, so count in it too
     login: LOGIN,
     since: user.createdAt.slice(0, 10),
     followers: user.followers.totalCount,

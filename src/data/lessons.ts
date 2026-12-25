@@ -147,7 +147,7 @@ export const lessons: Lesson[] = [
     truth: "Every time round, it made a new, empty variable and started from whatever was lying there. The second version fixed that by using one sensor. It also counted time in milliseconds, so none of its settings mean what they look like.",
     lesson: "A memory has to be kept somewhere. And the units are part of the setting.",
     recommendation: "I keep the state, write the units next to the number, and ask what happens when the servo can’t turn any further.",
-    refs: [{ label: "gist v1 (2024-09-12)", href: "https://gist.github.com/fh1m/e3a64a4dc321eee82a6d761142e63ba2" }, { label: "gist V2 (2024-09-13)", href: "https://gist.github.com/fh1m/139d52f53c70b3b8b7f45b944ee0ea1c" }],
+    refs: [{ label: "the first gist, 12 September 2024", href: "https://gist.github.com/fh1m/e3a64a4dc321eee82a6d761142e63ba2" }, { label: "the second, a day later", href: "https://gist.github.com/fh1m/139d52f53c70b3b8b7f45b944ee0ea1c" }],
   },
   {
     id: "LL-14", slug: "uint8-and-the-polite-crawl", element: "earth", project: "e-bhapa", date: "2024-02",

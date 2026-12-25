@@ -13,7 +13,7 @@ export const metadata: Metadata = share("/now/", "Now", "What’s on my desk thi
 const STUCK: [string, string, string, string][] = [
   ["Why is turn three always short?", "Five runs, four turns each, and the third was the shortest every time. Random mistakes don’t queue up like that. Something is doing it, and I haven’t caught it.", "https://github.com/Compasless/community/discussions/5", "The evidence. Have a go"],
   ["Can it find its own way?", "Arati has swum by depth, heading and a clock. Its cameras watched. The next job is letting them have an opinion.", "/notes/arati-water-tests/", "Three nights in a pool"],
-  ["How heavy is it, really?", "I know the new hull to the millimetre and I don’t know what it weighs. That needs a scale and some water. The drawing won’t tell me.", "/notes/arati/", "The hull so far"],
+  ["How heavy is it, really?", "I know the new hull to the millimetre and I don’t know what it weighs. That needs a scale and some water. The drawing won’t tell me.", "https://github.com/Compasless/community/discussions/15", "How would you weigh it?"],
   ["Does Durbin know how far away anything is?", "Two cameras, perfectly in step, and no distances yet. I did the timing first because everything after it would have been wrong.", "/work/durbin/", "Where it’s got to"],
 ];
 const n = (v: number) => v.toLocaleString("en-US");

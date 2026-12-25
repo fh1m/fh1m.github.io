@@ -2,6 +2,7 @@
  * The flight recorder: the last year of public GitHub contributions, rebuilt daily at build time.
  * Scrub the timeline; the readout says what that day held.
  */
+import { formatDate } from "@/lib/format";
 import { canvas, slider, readout, C, emit } from "./ui";
 import stats from "../data/github.json";
 
@@ -26,10 +27,10 @@ export function mount(el: HTMLElement, bus: EventTarget) {
     ctx.strokeStyle = C.estimate; ctx.lineWidth = 1.5; ctx.strokeRect(x - 0.5, y - 0.5, cw + 1, ch + 1); ctx.lineWidth = 1;
     const [date, n] = days[pick];
     const week = days.slice(Math.max(0, pick - 6), pick + 1).reduce((s, d) => s + d[1], 0);
-    say(`<b>${date}</b>: ${n} contribution${n === 1 ? "" : "s"}, ${week} that week. The busiest day was ${stats.busiestDay[0]}, with ${stats.busiestDay[1]}.`);
+    say(`<b>${formatDate(date)}</b>: ${n} contribution${n === 1 ? "" : "s"}, ${week} that week. The busiest day was ${formatDate(String(stats.busiestDay[0]))}, with ${stats.busiestDay[1]}.`);
     emit(bus, "recorder", { date, n });
   };
-  slider(el, { label: "Day", min: 0, max: days.length - 1, step: 1, value: pick, fmt: (v) => days[v][0], id: "rec-day" }, (v) => { pick = v; draw(); });
+  slider(el, { label: "Day", min: 0, max: days.length - 1, step: 1, value: pick, fmt: (v) => formatDate(days[v][0]), id: "rec-day" }, (v) => { pick = v; draw(); });
   const langs = document.createElement("div");
   langs.style.cssText = "display:flex;height:8px;border-radius: var(--r-1);overflow:hidden;margin-top:1rem";
   langs.setAttribute("role", "img");
@@ -39,7 +40,7 @@ export function mount(el: HTMLElement, bus: EventTarget) {
   el.append(langs);
   const legend = document.createElement("p");
   legend.className = "bench-note";
-  legend.textContent = top.map((l) => `${l.name} ${(l.share * 100).toFixed(1)}%`).join(", ") + `. Public data, counted ${stats.generatedAtLabel}.`;
+  legend.textContent = top.map((l) => `${l.name} ${(l.share * 100).toFixed(1)}%`).join(", ") + `. Public data, counted on ${formatDate(stats.generatedAtLabel)}.`;
   el.append(legend);
   cv.onResize(draw);
   draw();
