@@ -14,7 +14,7 @@ test("every note on the Notes page has a cover, and no two icons are the same", 
   expect(await page.locator(".folio li .glass:not(:has(img, svg))").count()).toBe(0);
   const icons = await page.locator(".folio .glass > .picto").evaluateAll((els) => els.map((e) => e.innerHTML)); expect(new Set(icons).size).toBe(icons.length);
 });
-for (const [where, id, file, long] of [["/", "film", "the-wire", 59], ["/work/arati/", "taken-apart", "taken-apart", 41], ["/log/", "film", "the-log", 57]] as const) test(`the film on ${where} waits to be asked, then plays with its sound on`, async ({ page }) => {
+for (const [where, id, file, long] of [["/", "film", "the-wire", 59], ["/work/arati/", "taken-apart", "taken-apart", 41], ["/log/", "film", "the-log", 57], ["/lessons/", "film", "sure", 53]] as const) test(`the film on ${where} waits to be asked, then plays with its sound on`, async ({ page }) => {
   const asked: string[] = []; page.on("request", (r) => { if (r.url().includes(`/${file}`) && r.url().endsWith(".mp4")) asked.push(r.url()); });
   await page.goto(where); const film = page.locator(`#${id}`); await film.scrollIntoViewIfNeeded(); await page.waitForTimeout(600); expect(asked).toEqual([]);
   await film.getByRole("button", { name: "Play" }).click(); await expect(film.getByRole("button", { name: "Play" })).toHaveCount(0);
@@ -55,4 +55,8 @@ test("a chart whose picture never comes says so, and nothing else breaks", async
   const errors: string[] = []; page.on("pageerror", (e) => errors.push(e.message)); await page.route("**/ping-turn.webp", (r) => r.abort());
   await page.goto("/notes/reading-the-ping360/"); await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 400) { scrollTo(0, y); await new Promise((f) => setTimeout(f, 80)); } });
   await expect(page.locator(".x", { hasText: "This one didn’t load" }).first()).toBeVisible({ timeout: 20_000 }); expect(errors).toEqual([]);
+});
+test("the film's number is still true", async ({ page }) => {
+  const { work } = await import("../src/data/work"), { lessons } = await import("../src/data/lessons"); expect(Object.values(work).filter((w) => w.turn).length + lessons.length).toBe(53); // add a 54th and the film, and the sentence under it, need making again
+  await page.goto("/lessons/"); await expect(page.locator("#film")).toContainText("53 of them in 53 seconds");
 });

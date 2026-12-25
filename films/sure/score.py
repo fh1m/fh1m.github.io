@@ -44,6 +44,11 @@ for i in range(8):
 strike(88, 1.); put(boom(), 88, .8)
 for k in range(30): b = 88 + 3 * k / 30; put(pluck([88, 86, 84, 81, 79, 76, 74, 72, 69, 67][k % 10] - 12 * (k // 10) + 12, .3), b, .12, .7 * np.sin(k)); put(slash(.12), b, .07 + .05 * k / 30, -.7 * np.sin(k))
 put(boom(), 89, .7); [put(ping(m, 3, .5), 89, .1, p) for m, p in ((57, -.4), (64, .1), (69, .4))]
+# and it keeps climbing until somebody pulls the plug
+for m, p in ((45, 0), (57, -.5), (60, .5), (64, -.25), (69, .25), (76, 0)): x = saw(m, 4 * B, .011); put(lp(x.astype(np.float32), 300 * 2 ** np.linspace(0, 4.6, len(x))) * np.linspace(.25, 1, len(x)) ** 1.6 * env(len(x), .05, .004), 88, .17, p)
+n = noise(4 * B); put((n - lp(n, np.linspace(900, 12000, len(n)))) * np.linspace(0, 1, len(n)) ** 2.2 * env(len(n), .05, .004), 88, .34)
+for b in np.arange(89, 90.9, .5): put(kick(), b, .6)
+for b in np.arange(90, 91.95, .125): put(snare(), b, .1 + .3 * (b - 90) / 2, .2 * np.sin(b * 40)); put(kick(.6), b, .16 + .3 * (b - 90) / 2)
 body *= kit.duck[:, None]; mix += body; c = at(M["wall"]["out"]); f = int(.03 * SR); mix[c - f:c] *= np.linspace(1, 0, f)[:, None]; mix[c:] = 0  # and stop
 # nobody says anything
 put(piano(69, 4), 93, .2); put(piano(72, 4), 93.25, .13); put(kick(.7), 95.5, .55); put(slash(.4), 95.5, .3)

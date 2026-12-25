@@ -25,7 +25,7 @@ for (const [name, width, height] of [["desktop", 1366, 768], ["phone", 390, 844]
   }
   console.log(`${list.length} pages, ${wrong.length} things wrong`); expect(wrong).toEqual([]);
 });
-for (const [where, id] of [["/", "film"], ["/work/arati/", "taken-apart"], ["/log/", "film"]] as const) test(`the film on ${where} plays`, async ({ page }, info) => {
+for (const [where, id] of [["/", "film"], ["/work/arati/", "taken-apart"], ["/log/", "film"], ["/lessons/", "film"]] as const) test(`the film on ${where} plays`, async ({ page }, info) => {
   mkdirSync("browsers/shots", { recursive: true }); await page.goto(where); const film = page.locator(`#${id}`); await film.scrollIntoViewIfNeeded(); await film.getByRole("button", { name: "Play" }).click();
   const state = () => film.locator("video").evaluate((v: HTMLVideoElement) => ({ t: v.currentTime, error: v.error?.message ?? null }));
   await expect.poll(async () => (await state()).t, { timeout: 60_000 }).toBeGreaterThan(4).catch(async () => { throw new Error(JSON.stringify(await state())); });
