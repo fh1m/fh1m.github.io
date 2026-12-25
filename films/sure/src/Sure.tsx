@@ -46,7 +46,7 @@ function Flash({ at, slug, room }: { at: number; slug: string; room: Room }) {
 function Slow({ s, room }: { s: (typeof beats.slow)[number]; room: Room }) {
   const b = useBeat(); if (b < s.in - .1 || b > s.out) return null;
   const long = s.say.reduce((n, [t]) => n + String(t).length, 0) + s.found.reduce((n, [t]) => n + String(t).length, 0), size = room.W * (room.tall ? (long > 130 ? .078 : .088) : long > 150 ? .05 : long > 95 ? .056 : .064), away = interpolate(b, [s.out - .35, s.out], [0, 1], { ...both, easing: IN }), ink = inkOf(tone(s.slug));
-  return <><Flash at={s.strike} slug={s.slug} room={room} /><Star slug={s.slug} room={room} from={s.in} hit={s.strike} up={Number(s.found[0][1])} out={s.out} /><AbsoluteFill style={{ padding: room.pad, paddingTop: room.tall ? room.H * .3 : room.pad, justifyContent: "center", gap: size * .42, opacity: 1 - away, translate: `0 ${-away * 60}px` }}>
+  return <><Flash at={s.strike} slug={s.slug} room={room} /><Star slug={s.slug} room={room} from={s.in} hit={s.strike} up={Math.max(Number(s.found[0][1]), s.strike + .6)} out={s.out} /><AbsoluteFill style={{ padding: room.pad, paddingTop: room.tall ? room.H * .3 : room.pad, justifyContent: "center", gap: size * .42, opacity: 1 - away, translate: `0 ${-away * 60}px` }}>
     <div style={{ display: "grid", gap: size * .16 }}>{s.say.map(([t, at], i) => <Say key={i} text={String(t)} at={Number(at)} strike={s.strike + i * .16} size={size} room={room} colour={tone(s.slug)} />)}</div>
     <div style={{ display: "grid", gap: size * .16, minHeight: size * 1.1 }}>{s.found.map(([t, at], i) => <div key={i} style={{ "--c": ink } as CSSProperties}><Say text={String(t)} at={Number(at)} size={size} room={room} colour={ink} /></div>)}</div>
   </AbsoluteFill></>;
