@@ -51,3 +51,8 @@ test("the tracker chart says who lost the gate six times", async ({ page }) => {
   await page.goto("/notes/tracking-without-detection/"); const x = page.locator(".x").first(); await x.scrollIntoViewIfNeeded(); await x.getByRole("button", { name: "Bar at 0.15" }).click({ timeout: 20_000 });
   await expect(x).toContainText("It has the gate 45.1% of the time"); await expect(x).toContainText("With no tracker at all, that was 6 times"); await expect(x).toContainText("It came with the bar at 0.60");
 });
+test("a chart whose picture never comes says so, and nothing else breaks", async ({ page }) => {
+  const errors: string[] = []; page.on("pageerror", (e) => errors.push(e.message)); await page.route("**/ping-turn.webp", (r) => r.abort());
+  await page.goto("/notes/reading-the-ping360/"); await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 400) { scrollTo(0, y); await new Promise((f) => setTimeout(f, 80)); } });
+  await expect(page.locator(".x", { hasText: "This one didn’t load" }).first()).toBeVisible({ timeout: 20_000 }); expect(errors).toEqual([]);
+});

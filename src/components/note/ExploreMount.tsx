@@ -24,6 +24,7 @@ let bus: EventTarget | undefined;
 const calm = () => new Promise<void>((ok) => { let t = 0; const end = () => { clearTimeout(t); clearTimeout(cap); removeEventListener("scroll", again); ok(); }, again = () => { clearTimeout(t); t = window.setTimeout(end, 130); }, cap = window.setTimeout(end, 8000); addEventListener("scroll", again, { passive: true }); again(); });
 
 /** Mounts an interactive diagram when it scrolls near. Before that, and without JS, the fallback text stands in. */
+const SORRY = "This one didn’t load. The words around it say the same thing.";
 export default function ExploreMount({ id, bench, fallback }: { id?: string; bench?: string; fallback: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"wait" | "ready" | "error">("wait");
@@ -31,22 +32,23 @@ export default function ExploreMount({ id, bench, fallback }: { id?: string; ben
     const el = ref.current;
     const load = id ? EXPLORABLES[id] : bench ? BENCHES[bench] : undefined;
     if (!el || !load) { setState("error"); return; }
+    let gone = false, drawn = false; const broke = (err: unknown) => { if (gone) return; console.warn("diagram failed", id ?? bench, err); if (!drawn) return setState("error"); const p = document.createElement("p"); p.className = "x-wait"; p.textContent = SORRY; el.replaceChildren(p); }; // leaving the page halfway isn’t a failure. Once a drawing has taken over the box, React must not touch what’s inside it
     let done = false, turned = 0, shape = "", ro: ResizeObserver | undefined;
     // A drawn demo lays itself out for the room it starts in. Turn the phone and it is drawn again; one made of ordinary words and buttons looks after itself.
     const shapeOf = () => { const w = el.clientWidth; return w < 560 ? String(Math.round(w / 60)) : "wide"; };
-    const watch = (m: Mod) => { shape = shapeOf(); ro = new ResizeObserver(() => { clearTimeout(turned); turned = window.setTimeout(() => { const now = shapeOf(); if (!el.clientWidth || now === shape || !el.querySelector(".bench-canvas, .x-svg")) return; shape = now; el.style.minHeight = `${el.offsetHeight}px`; el.replaceChildren(); void m.mount(el, (bus ??= new EventTarget())); requestAnimationFrame(() => { el.style.minHeight = ""; }); }, 220); }); ro.observe(el); };
+    const watch = (m: Mod) => { shape = shapeOf(); ro = new ResizeObserver(() => { clearTimeout(turned); turned = window.setTimeout(() => { const now = shapeOf(); if (!el.clientWidth || now === shape || !el.querySelector(".bench-canvas, .x-svg")) return; shape = now; el.style.minHeight = `${el.offsetHeight}px`; el.replaceChildren(); void Promise.resolve(m.mount(el, (bus ??= new EventTarget()))).catch(broke); requestAnimationFrame(() => { el.style.minHeight = ""; }); }, 220); }); ro.observe(el); };
     const io = new IntersectionObserver(async ([e]) => {
       if (!e.isIntersecting || done) return;
       done = true; io.disconnect();
-      try { await calm(); const m = await load(); el.replaceChildren(); m.mount(el, (bus ??= new EventTarget())); watch(m); setState("ready"); }
-      catch (err) { console.warn("diagram failed", id ?? bench, err); setState("error"); }
+      try { await calm(); const m = await load(); drawn = true; el.replaceChildren(); void Promise.resolve(m.mount(el, (bus ??= new EventTarget()))).catch(broke); watch(m); setState("ready"); }
+      catch (err) { broke(err); }
     }, { rootMargin: "500px 0px" });
     io.observe(el);
-    return () => { io.disconnect(); ro?.disconnect(); clearTimeout(turned); };
+    return () => { gone = true; io.disconnect(); ro?.disconnect(); clearTimeout(turned); };
   }, [id, bench]);
   return (
     <div className="x-body" ref={ref} data-state={state}>
-      {state === "error" ? <p className="x-wait">This one didn’t load. The words around it say the same thing.</p> : <><noscript><p className="x-wait">{fallback}</p><style>{".x-load{display:none}"}</style></noscript><span className="x-load" aria-hidden="true" /></>}
+      {state === "error" ? <p className="x-wait">{SORRY}</p> : <><noscript><p className="x-wait">{fallback}</p><style>{".x-load{display:none}"}</style></noscript><span className="x-load" aria-hidden="true" /></>}
     </div>
   );
 }

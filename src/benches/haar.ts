@@ -22,7 +22,7 @@ export function mount(el: HTMLElement, bus: EventTarget) {
     gray = new Float32Array(G * G);
     for (let i = 0; i < G * G; i++) gray[i] = (0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]) / 255;
     draw();
-  });
+  }).catch(() => {}); // no picture, or the reader has left: the squares still make sense
 
   const sum = (x: number, y: number, w: number, h: number) => { let s = 0; for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) s += gray![j * G + i]; return s; };
 
@@ -38,10 +38,11 @@ export function mount(el: HTMLElement, bus: EventTarget) {
       ctx.strokeStyle = wt > 0 ? C.chalk : C.dim; ctx.strokeRect(x * s, y * s, rw * s, rh * s);
       if (gray) score += wt * sum(x, y, rw, rh);
     }
-    ctx.fillStyle = C.measured; ctx.font = "12px 'Obel Mono', monospace";
-    ctx.fillText(`feature ${k + 1} / 9`, 8, 18);
+    ctx.fillStyle = C.measured; ctx.font = "500 13px Archivo, sans-serif";
+    ctx.fillText(`${k + 1} of 9`, 10, 20);
+    if (!gray) return void say("Nine questions decide whether it looks again.");
     const area = f[0][2] * f[0][3];
-    const contrast = gray ? score / area : 0;
+    const contrast = score / area;
     say(`Question ${k + 1} of 9. My face is ${contrast > 0 ? "lighter" : "darker"} where it hopes for light, by <b>${Math.abs(contrast).toFixed(3)}</b>. Nine answers decide whether it looks again.`);
     emit(bus, "haar", k);
   }
