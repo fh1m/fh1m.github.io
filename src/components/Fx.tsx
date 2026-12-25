@@ -9,6 +9,13 @@ const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 export default function Fx() {
   const [open, set] = useState<Open | null>(null), box = useRef<HTMLDialogElement>(null), last = useRef<HTMLElement | null>(null);
   const swap = (change: () => void) => { if (calm() || !document.startViewTransition) change(); else document.startViewTransition(async () => { change(); await new Promise((r) => requestAnimationFrame(r)); }).ready.catch(() => {}); };
+  // On a bad line a picture sometimes doesn't arrive. The browser gives up at once; we ask twice more, a little later each time.
+  useEffect(() => {
+    const waits = new Set<number>(), again = (img: HTMLImageElement) => { const n = Number(img.dataset.again ?? 0); if (n > 1 || !img.currentSrc) return; img.dataset.again = String(n + 1); const t = window.setTimeout(() => { waits.delete(t); if (!img.isConnected) return; const { src, srcset } = img; img.removeAttribute("srcset"); img.src = src; if (srcset) img.srcset = srcset; }, 1200 * (n + 1)); waits.add(t); };
+    const lost = (e: Event) => { if (e.target instanceof HTMLImageElement) again(e.target); };
+    addEventListener("error", lost, true); [...document.images].forEach((i) => { if (i.complete && !i.naturalWidth) again(i); });
+    return () => { removeEventListener("error", lost, true); waits.forEach(clearTimeout); };
+  }, []);
   useEffect(() => {
     let lit: HTMLElement | null = null;
     const move = (e: PointerEvent) => { if (e.pointerType !== "mouse") return; const f = (e.target as Element).closest?.<HTMLElement>(".plate, .card"); if (lit && lit !== f) lit.removeAttribute("data-lit"); lit = f; if (!f) return; const r = f.getBoundingClientRect(); f.style.setProperty("--gx", `${e.clientX - r.left}px`); f.style.setProperty("--gy", `${e.clientY - r.top}px`); if (f.classList.contains("card")) { f.style.setProperty("--tx", ((e.clientX - r.left) / r.width - .5).toFixed(3)); f.style.setProperty("--ty", ((e.clientY - r.top) / r.height - .5).toFixed(3)); } f.dataset.lit = ""; };

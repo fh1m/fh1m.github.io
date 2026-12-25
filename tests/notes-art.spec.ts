@@ -60,3 +60,7 @@ test("the film's number is still true", async ({ page }) => {
   const { work } = await import("../src/data/work"), { lessons } = await import("../src/data/lessons"); expect(Object.values(work).filter((w) => w.turn).length + lessons.length).toBe(53); // add a 54th and the film, and the sentence under it, need making again
   await page.goto("/lessons/"); await expect(page.locator("#film")).toContainText("53 of them in 53 seconds");
 });
+test("a picture lost on the way is asked for again", async ({ page }) => {
+  const tries: Record<string, number> = {}; await page.route(/\/media\/.*\.(webp|avif|jpg|png)$/, (r) => { const u = r.request().url(); tries[u] = (tries[u] ?? 0) + 1; return tries[u] === 1 ? r.abort() : r.continue(); });
+  await page.goto("/notes/pareidolia/"); const img = page.locator("main figure img").first(); await img.scrollIntoViewIfNeeded(); await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth), { timeout: 15_000 }).toBeGreaterThan(10);
+});

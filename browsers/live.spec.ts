@@ -18,6 +18,7 @@ for (const [name, width, height] of [["desktop", 1366, 768], ["phone", 390, 844]
     const r = await page.goto(at, { waitUntil: "load" }).catch((e) => { wrong.push(`${at} did not open: ${String(e).slice(0, 120)}`); return null; });
     if (!r) continue; if (r.status() !== 200) wrong.push(`${at} answered ${r.status()}`);
     await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight) { scrollTo(0, y); await new Promise((f) => setTimeout(f, 60)); } });
+    if (await page.evaluate(() => [...document.images].some((i) => i.complete && !i.naturalWidth && i.currentSrc))) await page.waitForTimeout(6000); // a lost picture is asked for twice more; it only counts if it never comes
     const seen = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, broken: [...document.images].filter((i) => i.complete && !i.naturalWidth && i.currentSrc).map((i) => i.currentSrc), twice: [...document.querySelectorAll("[id]")].map((e) => e.id).filter((x, i, l) => l.indexOf(x) !== i && !document.querySelector(`svg #${CSS.escape(x)}`)) }));
     if (seen.over > 1) wrong.push(`${at} is ${seen.over} px too wide`); if (seen.broken.length) wrong.push(`${at} broken picture ${seen.broken[0]}`);
     if (seen.twice.length) wrong.push(`${at} two things named ${seen.twice[0]}`);
