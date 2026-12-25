@@ -16,13 +16,15 @@ const ALL = [...Object.entries(work).flatMap(([slug, w]) => (w.turn ? [{ slug, t
 const greedy = (text: string, max: number) => { const out: string[] = []; let line = ""; for (const w of text.split(" ")) { if (line && (line + " " + w).length > max) { out.push(line); line = w; } else line = line ? line + " " + w : w; } return [...out, line]; };
 /** Then squeezed until one more would spill, so no word is left alone on the last line. */
 const wrap = (text: string, max: number) => { const n = greedy(text, max).length; let m = max; while (m > 8 && greedy(text, m - 1).length === n) m--; return greedy(text, m); };
-const textWidth = (r: Room) => (r.tall ? r.W - r.pad * 2 : r.W * .6);
+/** Big type breathes where the sentence does. */
+const speak = (text: string, max: number) => { const parts = text.match(/[^.?!]+[.?!]+(?=\s|$)|[^.?!]+$/g)?.map((t) => t.trim()).filter(Boolean) ?? [text]; const out = parts.length > 1 ? parts.flatMap((t) => wrap(t, max)) : []; return out.length && out.length <= 4 ? out : wrap(text, max); };
+const textWidth = (r: Room) => (r.tall ? r.W - r.pad * 2 : r.W * .56);
 const useBeat = () => { const f = useCurrentFrame(), { fps } = useVideoConfig(); return (f / fps) * (beats.bpm / 60); };
 type Room = { W: number; H: number; tall: boolean; pad: number };
 
 /** One statement: it rises word by word, then gets a line through it. */
 function Say({ text, at, strike, size, room, colour, dim }: { text: string; at: number; strike?: number; size: number; room: Room; colour: string; dim?: boolean }) {
-  const b = useBeat(), lines = wrap(text, Math.floor(textWidth(room) / (size * .492))), gone = strike === undefined ? 0 : interpolate(b, [strike, strike + .3], [0, 1], both); let n = 0;
+  const b = useBeat(), lines = speak(text, Math.floor(textWidth(room) / (size * .445))), gone = strike === undefined ? 0 : interpolate(b, [strike, strike + .3], [0, 1], both); let n = 0;
   return <div style={{ fontSize: size, lineHeight: 1.06, letterSpacing: "-.034em", fontWeight: 640, color: interpolateHex("#f2f6fb", "#66768a", gone) }}>
     {lines.map((l, i) => { const words = l.split(" "), cut = strike === undefined ? 0 : interpolate(b, [strike + i * .1, strike + .34 + i * .1], [0, 100], { ...both, easing: OUT });
       return <div key={i} style={{ position: "relative", width: "fit-content", whiteSpace: "pre" }}>
@@ -45,7 +47,7 @@ function Flash({ at, slug, room }: { at: number; slug: string; room: Room }) {
 }
 function Slow({ s, room }: { s: (typeof beats.slow)[number]; room: Room }) {
   const b = useBeat(); if (b < s.in - .1 || b > s.out) return null;
-  const long = s.say.reduce((n, [t]) => n + String(t).length, 0) + s.found.reduce((n, [t]) => n + String(t).length, 0), size = room.W * (room.tall ? (long > 130 ? .078 : .088) : long > 150 ? .05 : long > 95 ? .056 : .064), away = interpolate(b, [s.out - .35, s.out], [0, 1], { ...both, easing: IN }), ink = inkOf(tone(s.slug));
+  const long = s.say.reduce((n, [t]) => n + String(t).length, 0) + s.found.reduce((n, [t]) => n + String(t).length, 0), size = room.W * (room.tall ? (long > 130 ? .078 : .088) : long > 150 ? .043 : long > 95 ? .056 : .064), away = interpolate(b, [s.out - .35, s.out], [0, 1], { ...both, easing: IN }), ink = inkOf(tone(s.slug));
   return <><Flash at={s.strike} slug={s.slug} room={room} /><Star slug={s.slug} room={room} from={s.in} hit={s.strike} up={Math.max(Number(s.found[0][1]), s.strike + .6)} out={s.out} /><AbsoluteFill style={{ padding: room.pad, paddingTop: room.tall ? room.H * .3 : room.pad, justifyContent: "center", gap: size * .42, opacity: 1 - away, translate: `0 ${-away * 60}px` }}>
     <div style={{ display: "grid", gap: size * .16 }}>{s.say.map(([t, at], i) => <Say key={i} text={String(t)} at={Number(at)} strike={s.strike + i * .16} size={size} room={room} colour={tone(s.slug)} />)}</div>
     <div style={{ display: "grid", gap: size * .16, minHeight: size * 1.1 }}>{s.found.map(([t, at], i) => <div key={i} style={{ "--c": ink } as CSSProperties}><Say text={String(t)} at={Number(at)} size={size} room={room} colour={ink} /></div>)}</div>
@@ -62,7 +64,7 @@ const SPOKEN = new Map<string, number>([...beats.slow.map((s) => [String(s.say[0
 const whenOf = (() => { let n = 0; const rest = ALL.filter((a) => ![...SPOKEN.keys()].some((k) => a.text.includes(k))).length; return ALL.map((a) => { const k = [...SPOKEN.keys()].find((q) => a.text.includes(q)); return k ? SPOKEN.get(k)! : beats.wall.from + (n++ / rest) * (beats.wall.full - beats.wall.from); }); })();
 function Wall({ room }: { room: Room }) {
   const b = useBeat(), wall = useWall(room); if (b < beats.fast.from || b >= beats.wall.out) return null;
-  const up = interpolate(b, [beats.wall.from - .4, beats.wall.from + .6], [.5, 1], both), z = interpolate(b, [beats.fast.from, beats.wall.from - .5, beats.wall.from + .7], [1.16, 1.08, 1], { ...both, easing: OUT });
+  const up = interpolate(b, [beats.wall.from - .4, beats.wall.from + .6], [.5, 1], both), z = interpolate(b, [beats.fast.from, beats.wall.from - .5, beats.wall.from + .7], [1.05, 1.03, 1], { ...both, easing: OUT });
   return <AbsoluteFill style={{ opacity: up, scale: String(z) }}>{wall.at.map((p, i) => { const t = whenOf[i]; if (b < t) return null; const k = interpolate(b, [t, t + .35], [0, 100], { ...both, easing: OUT }), hot = interpolate(b, [t, t + .9], [1, 0], both);
     return <div key={i} style={{ position: "absolute", left: p.x, top: p.y, fontSize: wall.size, lineHeight: `${wall.lh}px`, fontWeight: 560, letterSpacing: "-.012em", color: interpolateHex("#7d8da1", "#ffffff", hot) }}>
       {p.lines.map((l, j) => <div key={j} style={{ position: "relative", width: "fit-content", whiteSpace: "pre" }}>{l}<i style={{ position: "absolute", left: -3, top: "52%", height: 2.6, borderRadius: 9, width: `calc(${k}% + 6px)`, background: tone(p.slug) }} /></div>)}
