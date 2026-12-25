@@ -26,7 +26,7 @@ export function mount(root: HTMLElement) {
   const y = (p: number) => B - p * (B - T);
   const el = svg(root, W, H, "Fraction of real detection gaps shorter than a given time, with the lock ladder’s rungs");
   const g = s("g", {}, el);
-  axis(g, { dir: "x", x0: L, x1: R, y0: B, y1: B, ticks: small ? [0.05, 0.2, 1, 5] : [0.05, 0.1, 0.2, 0.5, 1, 2, 5], at: x, fmt: (v) => `${v} s`, label: "gap length (log)" });
+  axis(g, { dir: "x", x0: L, x1: R, y0: B, y1: B, ticks: small ? [0.05, 0.2, 1, 5] : [0.05, 0.1, 0.2, 0.5, 1, 2, 5], at: x, fmt: (v) => `${v} s`, label: "how long it was blind" });
   axis(g, { dir: "y", x0: L, x1: R, y0: B, y1: T, ticks: [0, 0.5, 0.9, 1], at: y, fmt: (v) => `${Math.round(v * 100)}%`, label: "gaps shorter than this" });
   const d = Array.from({ length: 121 }, (_, i) => { const t = tmin * Math.pow(tmax / tmin, i / 120); return `${i ? "L" : "M"}${x(t).toFixed(1)} ${y(cover(t)).toFixed(1)}`; }).join("");
   s("path", { d, fill: "none", stroke: C.medium, "stroke-width": 2, "stroke-dasharray": "5 5", opacity: 0.7 }, g);
@@ -48,26 +48,26 @@ export function mount(root: HTMLElement) {
 
   // Part 2: the tracker that emitted nothing
   const box = h("div", { style: "margin-top:2rem" }, root);
-  const { slots: s2 } = sentence(box, `But first the tracker has to be impressed enough to start. It came set to {thr}. On our footage, that means it follows the gate <b>{pres}</b> of the time.`);
+  const { slots: s2 } = sentence(box, `But first the tracker has to be impressed enough to start. It came with the bar at 0.60. With the bar at {thr}, it follows our gate <b>{pres}</b> of the time.`);
   const el2 = svg(box, W, 150, "Real detection confidences: 10th, 50th and 90th percentile and maximum, against the track-creation threshold");
   const cx = (v: number) => L + v * (R - L) / 0.7;
   s("line", { x1: cx(0), x2: cx(0.7), y1: 70, y2: 70, stroke: C.line }, el2);
   [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7].forEach((v) => { s("text", { x: cx(v), y: 92, "text-anchor": "middle", class: "x-tick" }, el2).textContent = v.toFixed(1); });
   const pc = c.confPercentiles;
   s("rect", { x: cx(pc.p10), width: cx(pc.p90) - cx(pc.p10), y: 58, height: 24, rx: 3, fill: C.medium, opacity: 0.3 }, el2);
-  ([["p10", pc.p10], ["median", pc.p50], ["p90", pc.p90], ["max", pc.max]] as const).forEach(([n, v], i) => { s("line", { x1: cx(v), x2: cx(v), y1: 52, y2: 88, stroke: C.medium, "stroke-width": 2 }, el2); s("text", { x: cx(v), y: 44 - (i % 2) * 14, "text-anchor": "middle", class: "x-lbl", fill: C.medium }, el2).textContent = `${n} ${v}`; });
+  ([["low end", pc.p10], ["middle", pc.p50], ["high end", pc.p90], ["the best", pc.max]] as const).forEach(([n, v], i) => { s("line", { x1: cx(v), x2: cx(v), y1: 52, y2: 88, stroke: C.medium, "stroke-width": 2 }, el2); s("text", { x: cx(v), y: 44 - (i % 2) * 14, "text-anchor": "middle", class: "x-lbl", fill: C.medium }, el2).textContent = `${n} ${v}`; });
   h("p", { class: "x-out" }, box, `${c.clip}: how sure it was, each time.`);
-  const thrL = s("line", { y1: 20, y2: 110, stroke: C.failure, "stroke-width": 3 }, el2);
-  const thrT = s("text", { y: 122, "text-anchor": "middle", class: "x-lbl", fill: C.failure }, el2);
+  const thrL = s("line", { y1: 50, y2: 79, stroke: C.failure, "stroke-width": 5, "stroke-linecap": "round" }, el2);
+  const thrT = s("text", { y: 116, "text-anchor": "middle", class: "x-lbl", fill: C.failure }, el2);
   const say2 = readout(box);
   const rows = c.thresholdPresence as [number, number][];
   const setThr = (i: number) => {
     const [t, p] = rows[i];
-    set(thrL, { x1: cx(t), x2: cx(t) }); set(thrT, { x: cx(t) }); thrT.textContent = `threshold ${t.toFixed(2)}`;
+    set(thrL, { x1: cx(t), x2: cx(t) }); set(thrT, { x: cx(t) }); thrT.textContent = `the bar, ${t.toFixed(2)}`;
     s2.thr.innerHTML = `<b class="k-failure">${t.toFixed(2)}</b>`;
     s2.pres.innerHTML = `<span class="${p > 20 ? "k-measured" : "k-failure"}">${p.toFixed(1)}%</span>`;
-    say2(i === 0 ? `0.6% of real detections reach 0.60, so no track ever starts. Every node still looks healthy: an empty array is a valid message. Clamped to the detector’s own floor, the same footage gave <b class="k-measured">${c.arms[2][1]}%</b> presence, mission-aborting losses fell from <b>${c.arms[0][2]}</b> to <b>${c.arms[2][2]}</b>, and /tracks went from silence to <b>${c.tracksHzAfter} Hz</b>.` : `measured presence at this threshold: ${p}%.`);
+    say2(i === 0 ? `Six in a thousand get over that bar, so it never starts following anything. And nothing complains! An empty list is a perfectly good list.` : i === rows.length - 1 ? `That’s as low as the detector itself goes. It has the gate <b class="k-measured">${p}%</b> of the time, and loses it badly enough to end a mission <b>once</b>. With no tracker at all, that was <b>${c.arms[0][2]} times</b>.` : `Better. It has the gate <b>${p}%</b> of the time.`);
   };
-  choice(box, "Track-creation threshold", rows.map(([t]) => ({ label: `threshold ${t.toFixed(2)}`, on: () => setThr(rows.findIndex((r) => r[0] === t)) })), 0);
+  choice(box, "How sure it has to be", rows.map(([t]) => ({ label: `Bar at ${t.toFixed(2)}`, on: () => setThr(rows.findIndex((r) => r[0] === t)) })), 0);
   setThr(0);
 }

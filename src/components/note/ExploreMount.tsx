@@ -5,8 +5,8 @@ type Mod = { mount: (el: HTMLElement, bus: EventTarget) => void | Promise<void> 
 const EXPLORABLES: Record<string, () => Promise<Mod>> = {
   colour: () => import("@/explore/colour"), floor: () => import("@/explore/floor"), fossil: () => import("@/explore/fossil"),
   gaps: () => import("@/explore/gaps"), imu: () => import("@/explore/imu"), radio: () => import("@/explore/radio"),
-  replay: () => import("@/explore/replay"), robosub: () => import("@/explore/robosub"), snell: () => import("@/explore/snell"),
-  wire: () => import("@/explore/wire"), filter: () => import("@/explore/filter"), liveness: () => import("@/explore/liveness"),
+  replay: () => import("@/explore/replay"), snell: () => import("@/explore/snell"),
+  wire: () => import("@/explore/wire"),
 };
 const BENCHES: Record<string, () => Promise<Mod>> = {
   delay: () => import("@/benches/delay"), "depth-scale": () => import("@/benches/depth-scale"), ebhapa: () => import("@/benches/ebhapa"),

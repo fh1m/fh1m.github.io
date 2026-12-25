@@ -20,13 +20,13 @@ function alphaDbPerM(f: number, sigma: number) {
 }
 
 const fmtF = (f: number) => (f >= 1e9 ? `${(f / 1e9).toFixed(f < 1e10 ? 3 : 1)} GHz` : f >= 1e6 ? `${(f / 1e6).toFixed(f < 1e7 ? 1 : 0)} MHz` : f >= 1e3 ? `${(f / 1e3).toFixed(f < 1e4 ? 1 : 0)} kHz` : `${f.toFixed(0)} Hz`);
-const fmtD = (m: number) => (m >= 1 ? `${m.toFixed(m < 10 ? 1 : 0)} m` : m >= 0.01 ? `${(m * 100).toFixed(m < 0.1 ? 1 : 0)} cm` : `${(m * 1000).toFixed(1)} mm`);
+const fmtD = (m: number) => (m === 0 ? "0" : m >= 1 ? `${m.toFixed(m < 10 ? 1 : 0)} m` : m >= 0.01 ? `${(m * 100).toFixed(m < 0.1 ? 1 : 0)} cm` : `${(m * 1000).toFixed(1)} mm`);
 
 export function mount(root: HTMLElement) {
   // GPS L1 minimum received power −128.5 dBm (IS-GPS-200); a good receiver keeps tracking to about −167 dBm (u-blox M8).
   const TOP = -128.5, FLOOR = -167;
   let f = 1.57542e9, water: "sea" | "fresh" = "sea", depth = 0.02;
-  const { slots } = sentence(root, `A signal at {f} arrives at the surface as strong as GPS does. In {water}, it loses <b class="k-failure">{rate}</b> per metre, and a good receiver gives up after <b class="k-estimate">38.5 dB</b>. So it is gone by <b class="k-failure">{dead}</b>.`);
+  const { slots } = sentence(root, `A signal at {f} gets to the surface as strong as GPS does. In {water} it loses <b class="k-failure">{rate}</b> a metre, and a good receiver gives up after <b class="k-estimate">38.5 dB</b>. So it’s gone by <b class="k-failure">{dead}</b>.`);
   const W = room(root, 860), H = 330, L = W < 560 ? 48 : 70, R = W - (W < 560 ? 18 : 30), T = 24, B = 280;
   const el = svg(root, W, H, "Signal level against depth below the surface, with the receiver's tracking floor");
   const grid = s("g", {}, el), plot = s("g", {}, el);
@@ -39,7 +39,6 @@ export function mount(root: HTMLElement) {
   s("text", { x: R, y: y(FLOOR) - 8, "text-anchor": "end", class: "x-lbl", fill: C.estimate }, plot).textContent = W < 560 ? "it gives up here" : "receiver gives up (−167 dBm)";
   const deadMark = s("line", { y1: T, y2: B, stroke: C.failure, "stroke-dasharray": "2 4" }, plot);
   const deadLbl = s("text", { y: T + 12, class: "x-lbl", fill: C.failure }, plot);
-  const surf = s("text", { x: L + 40, y: T - 8, class: "x-lbl", fill: C.medium }, plot); surf.textContent = "← surface";
   const probe = s("text", { class: "x-lbl", fill: C.chalk }, plot);
 
   const draw = () => {
@@ -50,7 +49,7 @@ export function mount(root: HTMLElement) {
     grid.replaceChildren();
     const ticks = Array.from({ length: 5 }, (_, i) => (maxD * i) / 4);
     axis(grid, { dir: "x", x0: L, x1: R, y0: B, y1: B, ticks, at: x, fmt: fmtD, label: "depth below the surface" });
-    axis(grid, { dir: "y", x0: L, x1: R, y0: B, y1: T, ticks: [-130, -150, -170, -190], at: y, fmt: (v) => `${v}`, label: "dBm" });
+    axis(grid, { dir: "y", x0: L, x1: R, y0: B, y1: T, ticks: [-130, -150, -170, -190], at: y, fmt: (v) => `${v}`, label: "strength, dBm" });
     const pts: string[] = [];
     for (let i = 0; i <= 120; i++) { const d = (maxD * i) / 120; const v = Math.max(-200, TOP - a * d); pts.push(`${i ? "L" : "M"}${x(d).toFixed(1)} ${y(v).toFixed(1)}`); }
     line.setAttribute("d", pts.join(""));
@@ -71,15 +70,15 @@ export function mount(root: HTMLElement) {
     depth = Math.max(0, (px - L) / (R - L) * maxD);
     const lvl = TOP - alphaDbPerM(f, water === "sea" ? 4 : 0.01) * depth;
     set(probe, { x: Math.min(px + 14, R - 150), y: py - (W < 560 ? 34 : 14) }); probe.textContent = `${fmtD(depth)}: ${lvl.toFixed(0)} dBm`;
-    say(`at <b>${fmtD(depth)}</b> the signal is <b class="${lvl > FLOOR ? "k-measured" : "k-failure"}">${lvl > FLOOR ? `${(lvl - FLOOR).toFixed(0)} dB above` : `${(FLOOR - lvl).toFixed(0)} dB below`}</b> what a receiver can hear`);
+    say(`At <b>${fmtD(depth)}</b> down it’s <b class="${lvl > FLOOR ? "k-measured" : "k-failure"}">${lvl > FLOOR ? `${(lvl - FLOOR).toFixed(0)} dB above` : `${(FLOOR - lvl).toFixed(0)} dB below`}</b> what a receiver can hear.`);
     poke();
   }, [L + 60, T + 40], 8);
 
   const fScrub = scrub(slots.f, { value: f, min: 10, max: 1e10, log: true, fmt: fmtF, label: "Signal frequency", tone: "me" }, (v) => { f = v; draw(); poke(); });
   const ctl = h("div", {}, root);
-  const freqs: [string, number][] = [["VLF, submarine radio · 10 kHz", 1e4], ["FM · 100 MHz", 1e8], ["GPS L1 · 1.575 GHz", 1.57542e9], ["Wi-Fi · 2.4 GHz", 2.4e9]];
+  const freqs: [string, number][] = [["Submarine radio, 10 kHz", 1e4], ["FM, 100 MHz", 1e8], ["GPS, 1.575 GHz", 1.57542e9], ["Wi-Fi, 2.4 GHz", 2.4e9]];
   choice(ctl, "Frequency presets", freqs.map(([l, v]) => ({ label: l, on: () => fScrub.set(v) })), 2);
-  choice(ctl, "Water", [{ label: "sea water · σ 4 S/m", on: () => { water = "sea"; draw(); } }, { label: "pool water · σ 0.01 S/m", on: () => { water = "fresh"; draw(); } }]);
-  h("p", { class: "bench-note" }, root, "For the engineers: a Debye model at 25 °C, GPS arriving at −128.5 dBm (IS-GPS-200), and a receiver that can follow it down to −167 dBm (u-blox M8).");
+  choice(ctl, "Water", [{ label: "The sea", on: () => { water = "sea"; draw(); } }, { label: "A pool", on: () => { water = "fresh"; draw(); } }]);
+  h("p", { class: "bench-note" }, root, "For the engineers: a Debye model at 25 °C, with the sea at 4 S/m and the pool at 0.01, GPS arriving at −128.5 dBm (IS-GPS-200), and a receiver that can follow it down to −167 dBm (u-blox M8).");
   draw();
 }

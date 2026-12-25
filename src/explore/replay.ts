@@ -41,9 +41,9 @@ export function mount(root: HTMLElement) {
     const dx = qShut[0] - qNow[0], dy = qShut[1] - qNow[1], hd = qNow[2];
     const side = Math.abs(-Math.sin(hd) * dx + Math.cos(hd) * dy);
     set(lNow, { x: nx, y: ny - 24, "text-anchor": "middle" }); lNow.textContent = "where it is";
-    const low = sy > H * 0.72; set(lNaive, { x: low ? sx + 22 : Math.max(sx, 72), y: low ? Math.min(sy + 6, H - 6) : sy + 34, "text-anchor": low ? "start" : "middle" }); lNaive.textContent = "where the fix puts it";
+    const low = sy > H * 0.72; set(lNaive, { x: low ? sx + 22 : Math.max(sx, 96), y: low ? Math.min(sy + 6, H - 6) : sy + 34, "text-anchor": low ? "start" : "middle" }); lNaive.textContent = "where the late answer puts it";
     slots.err.textContent = `${(chord * 100).toFixed(1)} cm`;
-    say(`error = <b>${(chord * 100).toFixed(1)} cm</b>, of which <b>${(side * 100).toFixed(1)} cm sideways</b>. Now set the speed to zero. It’s gone. That’s why nobody finds this at a desk.`);
+    say(`You’re <b>${(chord * 100).toFixed(1)} cm</b> out, <b>${(side * 100).toFixed(1)} cm</b> of it sideways. Now set the speed to zero. It’s gone. That’s why nobody finds this at a desk.`);
   };
   scrub(slots.tau, { value: tau, min: 0, max: 600, step: 5, fmt: (x) => `${x.toFixed(0)} ms`, label: "Fix latency", tone: "estimate" }, (x) => { tau = x; draw(); poke(); });
   scrub(slots.v, { value: v, min: 0, max: 1.5, step: 0.05, fmt: (x) => `${x.toFixed(2)} m/s`, label: "Speed", tone: "measured" }, (x) => { v = x; draw(); poke(); });

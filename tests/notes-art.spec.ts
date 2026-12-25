@@ -47,3 +47,7 @@ test("dates are written the way a person says them", async ({ page }) => {
   await page.goto("/now/"); const x = page.locator(".x", { hasText: "My year, one square a day" }).first(); await x.scrollIntoViewIfNeeded(); await expect(x.locator(".readout")).toContainText(/\d{1,2} \w+ 20\d\d: /, { timeout: 20_000 });
   expect(await x.innerText()).not.toMatch(/20\d\d-\d\d-\d\d/);
 });
+test("the tracker chart says who lost the gate six times", async ({ page }) => {
+  await page.goto("/notes/tracking-without-detection/"); const x = page.locator(".x").first(); await x.scrollIntoViewIfNeeded(); await x.getByRole("button", { name: "Bar at 0.15" }).click({ timeout: 20_000 });
+  await expect(x).toContainText("It has the gate 45.1% of the time"); await expect(x).toContainText("With no tracker at all, that was 6 times"); await expect(x).toContainText("It came with the bar at 0.60");
+});

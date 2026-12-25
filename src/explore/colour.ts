@@ -19,7 +19,7 @@ function hsv(r: number, g: number, b: number) {
 
 export function mount(root: HTMLElement) {
   let depth = 2;
-  const { slots } = sentence(root, `Sink the card through {d} of water. Red keeps <b class="k-failure">{r}</b> of its light, green <b style="color:#4fd077">{g}</b>, blue <b class="k-medium">{b}</b>. The 2023 rule "hue between 50 and 70" now sees {verdict}.`);
+  const { slots } = sentence(root, `Sink the card through {d} of water. Red keeps <b class="k-failure">{r}</b> of its light, green <b style="color:#4fd077">{g}</b>, blue <b class="k-medium">{b}</b>. My rule from 2023, “is its hue between 50 and 70?”, now finds {verdict}.`);
   const wrap = h("div", { class: "x-sink" }, root);
   const W = room(wrap, 560), H = 320, L = W < 560 ? 44 : 52, R = W - 20, T = 20, B = 270, MAXD = 10;
   const el = svg(wrap, W, H, "Fraction of red, green and blue light left against water depth, with real venue measurements");

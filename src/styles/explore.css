@@ -55,7 +55,7 @@
 .x-tick { font-size:13.5px; fill:var(--dim); } .x-axl { font-size:13.5px; fill:var(--dim); } .x-lbl { font-size:13.5px; fill:var(--dim); }
 .x-big { font-family: var(--mono) !important; }
 .x-say { font: 400 var(--t1)/1.7 var(--sans); color: var(--ink); max-width: 72ch; margin: .9rem 0 .2rem; }
-.x-out { font: 400 var(--f-s)/1.5 var(--sans); color: var(--dim); margin: .6rem 0 0; min-height: 1.6em; max-width: none; }
+.x-out { font: 400 var(--f-s)/1.5 var(--sans); color: var(--dim); margin: .6rem 0 0; min-height: 1.6em; max-width: 72ch; }
 .x-out b { font-weight: 400; color: var(--ink-hi); }
 .x-scrub { --tone: var(--me); color: var(--tone); font-family: var(--mono); font-size: .92em; border-bottom: 1px dashed var(--tone); cursor: ew-resize; padding: 0 .15em; touch-action: none; white-space: nowrap; }
 .x-scrub:hover, .x-scrub.x-active { background: color-mix(in srgb, var(--tone) 14%, transparent); }

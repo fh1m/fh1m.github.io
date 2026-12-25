@@ -6,14 +6,17 @@
  */
 import { C, s, svg, room, set, h, scrub, sentence, readout, reduced, poke } from "./kit";
 
+/** The same scatter every time. */
+const spot = (i: number, k: number) => { const v = Math.sin((i + 1) * k) * 43758.5453; return v - Math.floor(v); };
+
 export function mount(root: HTMLElement) {
   const F = 513.94;
-  let v = 0.3, hgt = 0.72, err = 0;
-  const { slots } = sentence(root, `The vehicle moves at {v} over a floor {h} below the camera. The floor slides <b class="k-me">{px}</b> across the image. If we believe the height is off by {err}, we report <b>{rep}</b>, and dead reckoning drifts <b class="k-failure">{drift}</b> every minute.`);
+  let v = 0.3, hgt = 0.72, err = 0.1;
+  const { slots } = sentence(root, `The robot’s doing {v}, {h} above the floor. In the picture the floor slides past at <b class="k-me">{px}</b>. Get the height wrong by {err} and it’ll swear it’s doing <b>{rep}</b>. A minute later it’s <b class="k-failure">{drift}</b> from where it thinks it is.`);
   const W = room(root, 860), H = 230, SC = W < 560 ? 140 : 260; // px per metre
   const el = svg(root, W, H, "Schematic horizontal camera span over a moving, flat floor");
   const floor = s("g", {}, el);
-  const dots: { x: number; y: number }[] = Array.from({ length: 140 }, (_, i) => ({ x: (i * 97.13) % W, y: 20 + ((i * 53.71) % (H - 40)) }));
+  const dots: { x: number; y: number }[] = Array.from({ length: 140 }, (_, i) => ({ x: spot(i, 12.9898) * W, y: 20 + spot(i, 78.233) * (H - 40) }));
   const ds = dots.map((d) => s("circle", { cx: d.x, cy: d.y, r: 2.2, fill: C.dim }, floor));
   const fp = s("rect", { y: 30, height: H - 60, fill: "none", stroke: C.me, "stroke-width": 2, rx: 4 }, el);
   const span = h("p", { class: "x-out" }, root);
@@ -26,11 +29,11 @@ export function mount(root: HTMLElement) {
     const rep = (pxs * hgt * (1 + err)) / F;
     const fpw = (640 / F) * hgt * SC;
     set(fp, { x: (W - fpw) / 2, width: fpw });
-    span.textContent = `Horizontal camera span: ${((640 / F) * hgt).toFixed(2)} m across a 640 px image. The drawing is schematic.`;
+    span.textContent = `From up there it can see ${((640 / F) * hgt).toFixed(2)} m of floor, side to side, spread over 640 pixels.`;
     set(arrow, { d: `M${W / 2 - 60} ${H / 2} h${120} m-12 -8 l12 8 l-12 8` });
-    slots.px.textContent = `${pxs.toFixed(0)} px/s`;
-    slots.rep.innerHTML = `<span class="${Math.abs(err) < 0.01 ? "k-measured" : "k-failure"}">${rep.toFixed(3)} m/s</span>`;
-    slots.drift.textContent = `${Math.abs((rep - v) * 60).toFixed(2)} m`;
+    slots.px.textContent = `${pxs.toFixed(0)}\u00a0px/s`;
+    slots.rep.innerHTML = `<span class="${Math.abs(err) < 0.01 ? "k-measured" : "k-failure"}">${rep.toFixed(2)}\u00a0m/s</span>`;
+    slots.drift.textContent = `${Math.abs((rep - v) * 60).toFixed(2)}\u00a0m`;
     say(`You think you’re ${(1 + err).toFixed(2)} times as high as you are. If you’re wrong about how high you are, you’re wrong about your speed by exactly as much. The floor here is flat and nothing’s tilting, which is generous.`);
   };
   const tick = (now: number) => {

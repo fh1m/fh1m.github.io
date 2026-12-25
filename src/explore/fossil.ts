@@ -18,10 +18,10 @@ export function mount(root: HTMLElement) {
   const g = s("g", {}, el);
   const say = readout(root);
   const pols = [
-    { k: "A", name: "plain read()", what: "takes the oldest frame in the queue" },
-    { k: "B", name: "drain, take the last", what: "keeps the newest retained buffer, not a missing recent frame" },
-    { k: "C", name: "drain, then wait", what: "asks for a new frame after draining and can block the caller" },
-    { k: "D", name: "a keep-up thread", what: "an ideal separate reader keeps pace; descheduling is not simulated" },
+    { k: "A", name: "Just ask for one", what: "takes the oldest picture in the boxes" },
+    { k: "B", name: "Empty the queue, take the last", what: "takes the newest one it kept, which isn’t the newest there was" },
+    { k: "C", name: "Empty it, then wait", what: "waits for a brand new one, and everything else waits too" },
+    { k: "D", name: "Somebody always emptying it", what: "has a helper who never looks away. This one’s never late, and real ones sometimes are" },
   ];
 
   const draw = () => {
@@ -55,13 +55,13 @@ export function mount(root: HTMLElement) {
     const m = meas.policies[pol];
     const exact = Math.round(stall) === 400 && fps === 60;
     const usedSequence = 31 + Math.round(usedT / dt);
-    say(`Plan ${p.k}: ${p.what}. It gets picture <b>${usedSequence}</b>${usedSequence === 31 ? " again" : ""}: <b><output aria-label="Model frame age" aria-live="off">${age.toFixed(0)} ms</output></b> old, after waiting <b><output aria-label="Model blocking wait" aria-live="off">${blocked.toFixed(0)} ms</output></b>. ${exact ? `Recorded camera-path result, 10 reps: <b class="k-measured">${m.ageMs} ms</b> old, after waiting <b>${m.blockedMs} ms</b>.` : "Set 400 ms at 60 fps to compare the separate recorded result."}`);
+    say(`Plan ${p.k} ${p.what}. It gets picture <b>${usedSequence}</b>${usedSequence === 31 ? " again" : ""}: <b><output aria-label="Model frame age" aria-live="off">${age.toFixed(0)} ms</output></b> old, after waiting <b><output aria-label="Model blocking wait" aria-live="off">${blocked.toFixed(0)} ms</output></b>. ${exact ? `On a real camera, ten goes: <b class="k-measured">${m.ageMs} ms</b> old, after waiting <b>${m.blockedMs} ms</b>.` : "Put it back to 400 ms and 60 fps and I’ll tell you what a real camera did."}`);
   };
   scrub(slots.stall, { value: stall, min: 20, max: 800, step: 10, fmt: (v) => `${v.toFixed(0)} ms`, label: "How long the consumer is busy", tone: "me" }, (v) => { stall = v; draw(); poke(); });
   scrub(slots.fps, { value: fps, min: 15, max: 120, step: 5, fmt: (v) => `${v.toFixed(0)} fps`, label: "Camera frame rate", tone: "medium" }, (v) => { fps = v; draw(); poke(); });
   const polSpan = slots.policy;
-  const setPol = (i: number) => { pol = i; polSpan.innerHTML = `<b class="k-me">${pols[i].k}, ${pols[i].name}</b>`; draw(); };
-  choice(root, "Read policy", pols.map((p, i) => ({ label: `${p.k} · ${p.name}`, on: () => setPol(i) })), 0);
+  const setPol = (i: number) => { pol = i; polSpan.innerHTML = `<b class="k-me">${pols[i].k}</b>`; draw(); };
+  choice(root, "Read policy", pols.map((p, i) => ({ label: `${p.k}. ${p.name}`, on: () => setPol(i) })), 0);
   setPol(0);
   h("p", { class: "bench-note" }, root, "An ideal camera with four boxes. The real one is a little less tidy, and those numbers are in the bars below.");
 }

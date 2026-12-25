@@ -15,12 +15,12 @@ export function mount(root: HTMLElement) {
   const lo = Math.min(...mag), hi = Math.max(...mag), pad = (hi - lo) * 0.25;
   const x = (v: number) => L + (v / t[t.length - 1]) * (R - L);
   const y = (v: number) => B - ((v - (lo - pad)) / (hi - lo + 2 * pad)) * (B - T);
-  h("p", { class: "x-say" }, root, `A disarmed board recorded as stationary for twenty seconds. Drag the <span class="k-me">two handles</span> to select an interval; its statistics use the published accelerometer samples in the original sensor axes.`);
+  h("p", { class: "x-say" }, root, `A robot’s board on a table, switched on and doing nothing, for twenty seconds. Drag the <span class="k-me">two handles</span> and I’ll average whatever’s between them.`);
   const el = svg(root, W, H, "Twenty seconds of accelerometer magnitude from a board at rest");
   const g = s("g", {}, el);
   const ticks = [lo, (lo + hi) / 2, hi].map((v) => Math.round(v * 1000) / 1000);
   axis(g, { dir: "x", x0: L, x1: R, y0: B, y1: B, ticks: [0, 5, 10, 15, 20], at: x, fmt: (v) => `${v} s`, label: "time" });
-  axis(g, { dir: "y", x0: L, x1: R, y0: B, y1: T, ticks, at: y, fmt: (v) => v.toFixed(3), label: "|a|, m/s²" });
+  axis(g, { dir: "y", x0: L, x1: R, y0: B, y1: T, ticks, at: y, fmt: (v) => v.toFixed(3), label: "how hard it thinks it’s being pulled, m/s²" });
   const win = s("rect", { y: T, height: B - T, fill: C.me, opacity: 0.08 }, el);
   s("path", { d: mag.map((m, i) => `${i ? "L" : "M"}${x(t[i]).toFixed(1)} ${y(m).toFixed(1)}`).join(""), fill: "none", stroke: C.measured, "stroke-width": 1.3, class: "x-glow", style: `color:${C.measured}` }, el);
   const meanL = s("line", { stroke: C.me, "stroke-width": 2 }, el);

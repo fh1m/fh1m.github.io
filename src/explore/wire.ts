@@ -37,9 +37,9 @@ export function mount(root: HTMLElement) {
     const fields: Field[] = [
       { name: "STX", from: 0, len: 1, tone: C.faint, what: "a MAVLink 2 frame starts here" },
       { name: "LEN", from: 1, len: 1, tone: C.faint, what: `payload length: ${plen} (MAVLink 2 cut ${trimmed} trailing zero byte${trimmed === 1 ? "" : "s"})` },
-      { name: "FLAGS", from: 2, len: 2, tone: C.faint, what: "no flags: the frame is unsigned" },
+      { name: "FLAGS", from: 2, len: 2, tone: C.faint, what: "no flags, so nobody’s signed it" },
       { name: "SEQ", from: 4, len: 1, tone: C.faint, what: "counts frames, so the board can see a loss" },
-      { name: "SYS", from: 5, len: 1, tone: C.me, what: "who is speaking: 255, the Pi" },
+      { name: "SYS", from: 5, len: 1, tone: C.me, what: "who’s talking: 255, the Pi" },
       { name: "COMP", from: 6, len: 1, tone: C.me, what: "191 = ONBOARD_COMPUTER, the id the board’s link failsafe listens for" },
       { name: "MSG", from: 7, len: 3, tone: C.faint, what: "76 = COMMAND_LONG, little-endian" },
       { name: "type", from: 10, len: 4, tone: C.medium, what: "param 1: verb type 0, MOVE_FORWARD" },
@@ -51,11 +51,10 @@ export function mount(root: HTMLElement) {
     ];
     grid.replaceChildren();
     bytes.forEach((b, i) => {
-      const inPayload = i >= P && i < end;
       const f = i >= end ? { name: "CRC", tone: C.failure, what: `X.25 checksum over the frame, seeded with crc_extra 152: 0x${crc.toString(16).toUpperCase().padStart(4, "0")}` } : fields.find((ff) => i >= ff.from && i < ff.from + ff.len) ?? { name: "?", tone: C.faint, what: "" };
       const cell = h("span", { class: "x-byte", role: "listitem", tabindex: 0, style: `--c:${f.tone}`, title: `${i}: ${f.name}`, "aria-label": `byte ${i}, ${f.name}, value ${b}` }, grid);
       cell.innerHTML = `<i>${i}</i>${b.toString(16).padStart(2, "0").toUpperCase()}<em>${(i === (fields.find((ff) => ff.name === f.name)?.from ?? i) || f.name === "CRC" && i === end) ? f.name : ""}</em>`;
-      const show = () => say(`<b>byte ${i} · ${f.name}</b>: ${f.what}${inPayload ? "" : ""}`);
+      const show = () => say(`<b>Byte ${i}, ${f.name}</b>: ${f.what}.`);
       cell.addEventListener("pointerenter", show); cell.addEventListener("focus", show);
     });
     slots.n.textContent = String(bytes.length);
@@ -64,6 +63,6 @@ export function mount(root: HTMLElement) {
   };
   scrub(slots.secs, { value: secs, min: 0, max: 20, step: 0.5, fmt: (v) => String(v), label: "Seconds", tone: "measured" }, (v) => { secs = v; draw(); poke(); });
   scrub(slots.gain, { value: gain, min: 0, max: 100, step: 1, fmt: (v) => String(v), label: "Gain", tone: "measured" }, (v) => { gain = v; draw(); poke(); });
-  choice(root, "Frame sequence number", [{ label: "first frame (seq 0)", on: () => { seq = 0; draw(); } }, { label: "the next one (seq 1)", on: () => { seq = 1; draw(); } }], 0);
+  choice(root, "Frame sequence number", [{ label: "The first one", on: () => { seq = 0; draw(); } }, { label: "The next one", on: () => { seq = 1; draw(); } }], 0);
   draw();
 }
