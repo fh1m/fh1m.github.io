@@ -14,11 +14,19 @@ test("every note on the Notes page has a cover, and no two icons are the same", 
   expect(await page.locator(".folio li .glass:not(:has(img, svg))").count()).toBe(0);
   const icons = await page.locator(".folio .glass > .picto").evaluateAll((els) => els.map((e) => e.innerHTML)); expect(new Set(icons).size).toBe(icons.length);
 });
-test("the film on the front page waits to be asked, then plays with its sound on", async ({ page }) => {
-  const asked: string[] = []; page.on("request", (r) => { if (/the-wire.*mp4/.test(r.url())) asked.push(r.url()); });
-  await page.goto("/"); const film = page.locator("#film"); await film.scrollIntoViewIfNeeded(); await page.waitForTimeout(600); expect(asked).toEqual([]);
+for (const [where, id, file, long] of [["/", "film", "the-wire", 59], ["/work/arati/", "taken-apart", "taken-apart", 41], ["/log/", "film", "the-log", 57]] as const) test(`the film on ${where} waits to be asked, then plays with its sound on`, async ({ page }) => {
+  const asked: string[] = []; page.on("request", (r) => { if (r.url().includes(`/${file}`) && r.url().endsWith(".mp4")) asked.push(r.url()); });
+  await page.goto(where); const film = page.locator(`#${id}`); await film.scrollIntoViewIfNeeded(); await page.waitForTimeout(600); expect(asked).toEqual([]);
   await film.getByRole("button", { name: "Play" }).click(); await expect(film.getByRole("button", { name: "Play" })).toHaveCount(0);
-  await expect.poll(() => film.locator("video").evaluate((v: HTMLVideoElement) => !v.muted && v.controls && v.readyState >= 1 && Math.round(v.duration)), { timeout: 30_000 }).toBe(59);
+  await expect.poll(() => film.locator("video").evaluate((v: HTMLVideoElement) => !v.muted && v.controls && v.readyState >= 1 && Math.round(v.duration)), { timeout: 30_000 }).toBe(long);
+});
+test("one minus sign puts the dot in the ring", async ({ page }) => {
+  await page.goto("/work/comma-calib/"); const x = page.locator(".x", { hasText: "Now let it vote" }), say = x.locator(".readout"); await x.scrollIntoViewIfNeeded(); await expect(say).toContainText("204 % wrong", { timeout: 20_000 });
+  await x.getByRole("button", { name: "One minus sign later" }).click(); await expect(say).toContainText("0.17 % wrong"); await x.getByRole("button", { name: "Video 4" }).click(); await expect(say).toContainText("This is the bad one");
+});
+test("the rover loses the marker until its camera looks up", async ({ page }) => {
+  await page.goto("/work/rupsha/"); const x = page.locator(".x", { hasText: "Drive up to the post" }), say = x.locator(".readout"); await x.scrollIntoViewIfNeeded(); await expect(say).toContainText("flickered", { timeout: 20_000 });
+  await x.locator("input[type=range]").fill("1.5"); await expect(say).toContainText("It’s lost it"); await x.getByRole("button", { name: "17° up" }).click(); await expect(say).toContainText("Close enough");
 });
 test("the sleepy driver's alarm needs both repairs", async ({ page }) => {
   await page.goto("/work/drowsy-driver/"); const x = page.locator(".x").first(), say = x.locator(".readout"); await x.scrollIntoViewIfNeeded(); await expect(say).toContainText("It never goes off", { timeout: 20_000 });
