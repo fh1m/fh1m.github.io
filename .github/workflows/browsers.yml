@@ -23,7 +23,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: for i in 1 2 3; do timeout 240 npx playwright install --with-deps ${{ matrix.browser }} && exit 0; done; exit 1 # the download sometimes hangs
       - run: npx playwright test -c browsers/config.ts --project=${{ matrix.browser }}
       - uses: actions/upload-artifact@v4
         if: always()
