@@ -17,7 +17,7 @@ export function mount(el: HTMLElement) {
     past.forEach((p, i) => { if (!i) return; ctx.strokeStyle = `rgba(190,206,226,${(i / past.length) ** 2 * .6})`; ctx.beginPath(); ctx.moveTo(past[i - 1][1], past[i - 1][2]); ctx.lineTo(p[1], p[2]); ctx.stroke(); });
     ctx.setLineDash([3, 6]); ctx.strokeStyle = C.medium; ctx.beginPath(); ctx.moveTo(now[1], now[2]); ctx.lineTo(gx, gy); ctx.stroke(); ctx.setLineDash([]);
     ctx.beginPath(); ctx.arc(gx, gy, 13, 0, 7); ctx.stroke(); ctx.fillStyle = "#f2f6fb"; ctx.beginPath(); ctx.arc(now[1], now[2], 9, 0, 7); ctx.fill();
-    ctx.font = "500 13px Archivo, sans-serif"; ctx.fillStyle = C.medium; ctx.fillText("the guess", Math.max(6, Math.min(w - 66, gx + 19)), Math.max(16, Math.min(h - 6, gy + 5)));
+    ctx.font = "500 13px Archivo, sans-serif"; ctx.fillStyle = C.medium; ctx.fillText("the guess", gx + 85 > w ? Math.max(6, gx - 80) : Math.max(6, gx + 19), Math.max(16, Math.min(h - 6, gy + 5)));
   };
   let last = 0; const loop = (t: number) => { frame(t); if (t - last > 220) { last = t; say(`${mine ? "You’re the bottle." : "Move your pointer or finger in here and you’re the bottle."} The guess has been off by <b>${mean.toFixed(0)} px</b> on average.`); } raf = seen ? requestAnimationFrame(loop) : 0; };
   if (calm) { frame(performance.now()); say("The white dot is moving. The ring is where a straight-line guess puts it."); cv.el.addEventListener("pointermove", () => frame(performance.now())); }
