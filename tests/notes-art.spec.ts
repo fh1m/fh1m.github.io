@@ -56,9 +56,10 @@ test("a chart whose picture never comes says so, and nothing else breaks", async
   await page.goto("/notes/reading-the-ping360/"); await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 400) { scrollTo(0, y); await new Promise((f) => setTimeout(f, 80)); } });
   await expect(page.locator(".x", { hasText: "This one didn’t load" }).first()).toBeVisible({ timeout: 20_000 }); expect(errors).toEqual([]);
 });
-test("the film's number is still true", async ({ page }) => {
-  const { work } = await import("../src/data/work"), { lessons } = await import("../src/data/lessons"); expect(Object.values(work).filter((w) => w.turn).length + lessons.length).toBe(53); // add a 54th and the film, and the sentence under it, need making again
+test("the film keeps its number however many mistakes come later", async ({ page }) => {
   await page.goto("/lessons/"); await expect(page.locator("#film")).toContainText("53 of them in 53 seconds");
+  const { work } = await import("../src/data/work"), { lessons } = await import("../src/data/lessons"), since = Object.values(work).filter((w) => w.turn).length + lessons.length - 53;
+  if (since > 0) { await expect(page.locator("#film")).toContainText("more since then"); console.log(`::notice::${since} new since the film "I was sure". It still works; make it again if you like (Actions, Film).`); }
 });
 test("a picture lost on the way is asked for again", async ({ page }) => {
   const tries: Record<string, number> = {}; await page.route(/\/media\/.*\.(webp|avif|jpg|png)$/, (r) => { const u = r.request().url(); tries[u] = (tries[u] ?? 0) + 1; return tries[u] === 1 ? r.abort() : r.continue(); });

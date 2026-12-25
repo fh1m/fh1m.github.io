@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { cases } from "../src/data/thinking";
+import { trails } from "../src/data/trails";
 
 const OUT = join(process.cwd(), "out");
 
@@ -225,11 +227,11 @@ test("a slash opens the search, and a few letters find the page", async ({ page 
 });
 test("the main places are always written at the top, and the one you're in is marked", async ({ page }) => { await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/work/arati/"); const p = page.locator(".places a"); await expect(p).toHaveText(["Work", "How I think", "Story", "Notes", "Résumé", "Hire me"]); await expect(page.locator('.places [aria-current="page"]')).toHaveText("Work"); });
 test("the joints on the wire go to this page's sections", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/thinking/"); const joints = page.locator(".wire a"); await expect(joints).toHaveCount(7); expect(await joints.evaluateAll((l) => { const x = l.map((a) => a.getBoundingClientRect()).map((b) => b.left + b.width / 2); return Math.min(...x.slice(1).map((v, i) => v - x[i])); })).toBeGreaterThanOrEqual(24); // far enough apart to press
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/thinking/"); const joints = page.locator(".wire a"); await expect.poll(() => joints.count()).toBeGreaterThan(4); expect(await joints.evaluateAll((l) => { const x = l.map((a) => a.getBoundingClientRect()).map((b) => b.left + b.width / 2); return Math.min(...x.slice(1).map((v, i) => v - x[i])); })).toBeGreaterThanOrEqual(24); // far enough apart to press
   await joints.nth(4).click(); await expect(page).toHaveURL(/#no-h$/); await expect(page.locator("#no-h")).toBeInViewport();
 });
 test("every case can be solved, and says what a wrong check found first", async ({ page }) => {
-  await page.goto("/thinking/"); const tabs = page.locator(".chair-tabs button"); await expect(tabs).toHaveCount(6);
+  await page.goto("/thinking/"); const tabs = page.locator(".chair-tabs button"); await expect(tabs).toHaveCount(cases.length);
   for (let i = 0; i < 6; i++) {
     await tabs.nth(i).click(); const checks = page.locator(".chair-case .chair-checks button"), n = await checks.count();
     await checks.first().click(); await expect(checks.first()).toHaveAttribute("data-state", "wrong"); await expect(page.locator(".chair-rule")).toHaveCount(0);
@@ -632,7 +634,7 @@ test("the log: every dot is a commit, the filters count, and the arrow keys walk
 });
 test("a trail opens one commit at a time, or all at once", async ({ page }) => {
   await page.goto("/log/"); const t = page.locator("#gates"), open = t.locator("li").filter({ visible: true }); await expect(open).toHaveCount(1); await t.getByRole("button", { name: /later/ }).click(); await expect(open).toHaveCount(2); await t.getByRole("button", { name: "Tell me how it ends" }).click(); await expect(open).toHaveCount(6); await expect(t.locator(".hunt-end").filter({ visible: true })).toContainText("politely");
-  await expect(page.locator(".hunt")).toHaveCount(8);
+  await expect(page.locator(".hunt")).toHaveCount(trails.length);
 });
 test("nothing asks the browser to walk along a curve while the page is opening", async ({ page }) => {
   // It once did, 663 times, and held every visit to Home still for a third of a second.

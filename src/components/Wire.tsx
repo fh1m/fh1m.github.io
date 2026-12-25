@@ -7,7 +7,7 @@ const FILMS = {
   "the-log": { title: "The same thing, from inside", size: [1920, 1080], label: "A flight through 3,224 commits. Each one is a point of light, placed by its day and its hour, in its project’s colour. Real messages pass by. Then all of them settle into one picture. Music, no talking.", says: "All 3,224, in order, in under a minute. Every high note is a commit as you reach it, and its pitch is the time of day.", fine: "The order, the hours and the messages are real. The quiet years are squeezed and the busy months stretched, or you’d be here till Thursday. A program plays the list: no samples.", href: "https://github.com/fh1m", link: "Where they all are" },
   "sure": { title: "I was sure", size: [1920, 1080], label: "I was sure. Things Fahim believed appear one at a time, and each gets a line through it on the drum. Faster and faster, until all 53 are on one wall. Then: I was sure, crossed out. I checked. Music, no talking.", says: "53 of them in 53 seconds. That’s a coincidence, and I checked. Turn the sound on, because the lines go through on the drum.", fine: "Every mistake’s from this site, word for word. The music’s made of sums by a program: no samples.", href: "https://github.com/fh1m/fh1m.github.io/tree/main/films/sure", link: "How it’s made" },
 } as const;
-export default function Wire({ id = "film", heading = true, film = "the-wire" }: { id?: string; heading?: boolean; film?: keyof typeof FILMS }) {
+export default function Wire({ id = "film", heading = true, film = "the-wire", says }: { id?: string; heading?: boolean; film?: keyof typeof FILMS; says?: string }) {
   const v = useRef<HTMLVideoElement>(null), [on, setOn] = useState(false), [ended, setEnded] = useState(false), f = FILMS[film];
   const play = () => { const el = v.current!; el.controls = true; if (ended) el.currentTime = 0; setEnded(false); setOn(true); el.focus({ preventScroll: true }); void el.play().catch(() => {}); };
   return (
@@ -20,7 +20,7 @@ export default function Wire({ id = "film", heading = true, film = "the-wire" }:
       </div>
       <div className="solo-words">
         {heading ? <h2>{f.title}</h2> : null}
-        <p>{f.says}</p>
+        <p>{says ?? f.says}</p>
         <p className="solo-fine">{f.fine} <a href={f.href}>{f.link}</a></p>
       </div>
     </section>
