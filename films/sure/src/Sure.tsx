@@ -13,13 +13,16 @@ const face = (slug: string) => FACE[slug] ?? slug, tone = (slug: string) => { co
 /** Everything the site says I was sure about: one from most projects, and all the lessons. */
 const ALL = [...Object.entries(work).flatMap(([slug, w]) => (w.turn ? [{ slug, text: plain(w.turn.thought) }] : [])), ...lessons.map((l) => ({ slug: l.slug, text: plain(l.believed) }))];
 /** Lines are broken by hand-rule, not by the browser, so that each one can be struck through by itself. */
-const wrap = (text: string, max: number) => { const out: string[] = []; let line = ""; for (const w of text.split(" ")) { if (line && (line + " " + w).length > max) { out.push(line); line = w; } else line = line ? line + " " + w : w; } return [...out, line]; };
+const greedy = (text: string, max: number) => { const out: string[] = []; let line = ""; for (const w of text.split(" ")) { if (line && (line + " " + w).length > max) { out.push(line); line = w; } else line = line ? line + " " + w : w; } return [...out, line]; };
+/** Then squeezed until one more would spill, so no word is left alone on the last line. */
+const wrap = (text: string, max: number) => { const n = greedy(text, max).length; let m = max; while (m > 8 && greedy(text, m - 1).length === n) m--; return greedy(text, m); };
+const textWidth = (r: Room) => (r.tall ? r.W - r.pad * 2 : r.W * .6);
 const useBeat = () => { const f = useCurrentFrame(), { fps } = useVideoConfig(); return (f / fps) * (beats.bpm / 60); };
 type Room = { W: number; H: number; tall: boolean; pad: number };
 
 /** One statement: it rises word by word, then gets a line through it. */
 function Say({ text, at, strike, size, room, colour, dim }: { text: string; at: number; strike?: number; size: number; room: Room; colour: string; dim?: boolean }) {
-  const b = useBeat(), lines = wrap(text, Math.floor((room.W - room.pad * 2) / (size * .5))), gone = strike === undefined ? 0 : interpolate(b, [strike, strike + .3], [0, 1], both); let n = 0;
+  const b = useBeat(), lines = wrap(text, Math.floor(textWidth(room) / (size * .492))), gone = strike === undefined ? 0 : interpolate(b, [strike, strike + .3], [0, 1], both); let n = 0;
   return <div style={{ fontSize: size, lineHeight: 1.06, letterSpacing: "-.034em", fontWeight: 640, color: interpolateHex("#f2f6fb", "#66768a", gone) }}>
     {lines.map((l, i) => { const words = l.split(" "), cut = strike === undefined ? 0 : interpolate(b, [strike + i * .1, strike + .34 + i * .1], [0, 100], { ...both, easing: OUT });
       return <div key={i} style={{ position: "relative", width: "fit-content", whiteSpace: "pre" }}>
@@ -30,15 +33,20 @@ function Say({ text, at, strike, size, room, colour, dim }: { text: string; at: 
 }
 const interpolateHex = (a: string, c: string, k: number) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(c.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
 const Icon = ({ slug, size, style }: { slug: string; size: number; style?: CSSProperties }) => <div style={{ width: size, height: size, color: "#f2f6fb", "--signal": tone(slug), "--signal-deep": "#0a1420", "--room": "#000", ...style } as CSSProperties}><Picto name={face(slug)} /></div>;
+/** The thing I was wrong about, as big as the sentence. A line through the words knocks it over; the truth stands it up again, or it falls out of the picture. */
+function Star({ slug, room, from, hit, up, out }: { slug: string; room: Room; from: number; hit: number; up?: number; out: number }) {
+  const b = useBeat(), size = room.tall ? room.W * .4 : room.H * .56, t = Math.max(0, b - hit), side = room.tall ? 0 : 1;
+  const tip = up === undefined ? t * 62 : interpolate(b, [hit, hit + .18, hit + .5, up, up + .7], [0, -24, -17, -17, 0], both), fall = up === undefined ? -190 * t + 1150 * t * t : interpolate(b, [hit, hit + .12, hit + .45, up, up + .6], [0, -34, 26, 26, 0], both), push = up === undefined ? t * 190 * (room.tall ? .5 : 1) : 0;
+  return <div style={{ position: "absolute", left: side ? room.W * .81 - size / 2 : room.pad, top: side ? room.H / 2 - size / 2 : room.H * .13, opacity: interpolate(b, [from, from + .15, out - .3, out], [0, 1, 1, 0], both), translate: `${push + interpolate(b, [from, from + .55], [side ? 260 : 0, 0], { ...both, easing: OUT })}px ${fall}px`, rotate: `${tip + interpolate(b, [from, from + .7], [16, 0], { ...both, easing: OUT })}deg`, scale: String(interpolate(b, [from, from + .55], [.72, 1], { ...both, easing: OUT })) }}><Icon slug={slug} size={size} /></div>;
+}
 /** The light a strike gives off. */
 function Flash({ at, slug, room }: { at: number; slug: string; room: Room }) {
-  const b = useBeat(), k = interpolate(b, [at, at + .08, at + 1.5], [0, 1, 0], both); return k ? <AbsoluteFill style={{ opacity: k * .34, background: `radial-gradient(${room.W * .75}px ${room.H * .7}px at 32% 52%, ${tone(slug)}, transparent 70%)` }} /> : null;
+  const b = useBeat(), k = interpolate(b, [at, at + .08, at + 1.5], [0, 1, 0], both); return k ? <AbsoluteFill style={{ opacity: k * .34, background: `radial-gradient(${room.W * .75}px ${room.H * .7}px at ${room.tall ? "42% 40%" : "78% 50%"}, ${tone(slug)}, transparent 70%)` }} /> : null;
 }
 function Slow({ s, room }: { s: (typeof beats.slow)[number]; room: Room }) {
   const b = useBeat(); if (b < s.in - .1 || b > s.out) return null;
-  const long = s.say.reduce((n, [t]) => n + String(t).length, 0) + s.found.reduce((n, [t]) => n + String(t).length, 0), size = room.W * (room.tall ? (long > 130 ? .078 : .088) : long > 150 ? .048 : long > 95 ? .054 : .062), away = interpolate(b, [s.out - .35, s.out], [0, 1], { ...both, easing: IN }), ink = inkOf(tone(s.slug));
-  return <><Flash at={s.strike} slug={s.slug} room={room} /><AbsoluteFill style={{ padding: room.pad, justifyContent: "center", gap: size * .42, opacity: 1 - away, translate: `0 ${-away * 60}px` }}>
-    <Icon slug={s.slug} size={size * 1.7} style={{ scale: String(interpolate(b, [s.in, s.in + .5], [.4, 1], { ...both, easing: OUT })), opacity: interpolate(b, [s.in, s.in + .2], [0, 1], both), rotate: `${interpolate(b, [s.strike, s.strike + .25, s.strike + 1.2], [0, -9, 0], both)}deg` }} />
+  const long = s.say.reduce((n, [t]) => n + String(t).length, 0) + s.found.reduce((n, [t]) => n + String(t).length, 0), size = room.W * (room.tall ? (long > 130 ? .078 : .088) : long > 150 ? .05 : long > 95 ? .056 : .064), away = interpolate(b, [s.out - .35, s.out], [0, 1], { ...both, easing: IN }), ink = inkOf(tone(s.slug));
+  return <><Flash at={s.strike} slug={s.slug} room={room} /><Star slug={s.slug} room={room} from={s.in} hit={s.strike} up={Number(s.found[0][1])} out={s.out} /><AbsoluteFill style={{ padding: room.pad, paddingTop: room.tall ? room.H * .3 : room.pad, justifyContent: "center", gap: size * .42, opacity: 1 - away, translate: `0 ${-away * 60}px` }}>
     <div style={{ display: "grid", gap: size * .16 }}>{s.say.map(([t, at], i) => <Say key={i} text={String(t)} at={Number(at)} strike={s.strike + i * .16} size={size} room={room} colour={tone(s.slug)} />)}</div>
     <div style={{ display: "grid", gap: size * .16, minHeight: size * 1.1 }}>{s.found.map(([t, at], i) => <div key={i} style={{ "--c": ink } as CSSProperties}><Say text={String(t)} at={Number(at)} size={size} room={room} colour={ink} /></div>)}</div>
   </AbsoluteFill></>;
@@ -54,7 +62,7 @@ const SPOKEN = new Map<string, number>([...beats.slow.map((s) => [String(s.say[0
 const whenOf = (() => { let n = 0; const rest = ALL.filter((a) => ![...SPOKEN.keys()].some((k) => a.text.includes(k))).length; return ALL.map((a) => { const k = [...SPOKEN.keys()].find((q) => a.text.includes(q)); return k ? SPOKEN.get(k)! : beats.wall.from + (n++ / rest) * (beats.wall.full - beats.wall.from); }); })();
 function Wall({ room }: { room: Room }) {
   const b = useBeat(), wall = useWall(room); if (b < beats.fast.from || b >= beats.wall.out) return null;
-  const up = interpolate(b, [beats.wall.from - .4, beats.wall.from + .6], [.3, 1], both), z = interpolate(b, [beats.fast.from, beats.wall.from - .5, beats.wall.from + .7], [1.16, 1.08, 1], { ...both, easing: OUT });
+  const up = interpolate(b, [beats.wall.from - .4, beats.wall.from + .6], [.5, 1], both), z = interpolate(b, [beats.fast.from, beats.wall.from - .5, beats.wall.from + .7], [1.16, 1.08, 1], { ...both, easing: OUT });
   return <AbsoluteFill style={{ opacity: up, scale: String(z) }}>{wall.at.map((p, i) => { const t = whenOf[i]; if (b < t) return null; const k = interpolate(b, [t, t + .35], [0, 100], { ...both, easing: OUT }), hot = interpolate(b, [t, t + .9], [1, 0], both);
     return <div key={i} style={{ position: "absolute", left: p.x, top: p.y, fontSize: wall.size, lineHeight: `${wall.lh}px`, fontWeight: 560, letterSpacing: "-.012em", color: interpolateHex("#7d8da1", "#ffffff", hot) }}>
       {p.lines.map((l, j) => <div key={j} style={{ position: "relative", width: "fit-content", whiteSpace: "pre" }}>{l}<i style={{ position: "absolute", left: -3, top: "52%", height: 2.6, borderRadius: 9, width: `calc(${k}% + 6px)`, background: tone(p.slug) }} /></div>)}
@@ -63,11 +71,11 @@ function Wall({ room }: { room: Room }) {
 /** The quick ones. Each is struck on the snare, then thrown back at its own place on the wall. */
 function Fast({ room }: { room: Room }) {
   const b = useBeat(), wall = useWall(room), i = Math.floor((b - beats.fast.from) / beats.fast.every), f = FAST[i]; if (b < beats.fast.from || !f) return null;
-  const slot = wall.at[ALL.findIndex((a) => a.text.includes(f.text))], hit = f.at + 1, size = room.W * (room.tall ? .098 : f.text.length > 44 ? .066 : f.text.length > 30 ? .076 : .09), go = interpolate(b, [f.at + 1.55, f.at + 2], [0, 1], { ...both, easing: IN }), knock = interpolate(b, [hit, hit + .06, hit + .5], [0, 1, 0], both);
+  const slot = wall.at[ALL.findIndex((a) => a.text.includes(f.text))], hit = f.at + 1, size = room.W * (room.tall ? .098 : f.text.length > 44 ? .064 : f.text.length > 30 ? .074 : .09), go = interpolate(b, [f.at + 1.55, f.at + 2], [0, 1], { ...both, easing: IN }), knock = interpolate(b, [hit, hit + .06, hit + .5], [0, 1, 0], both);
   return <><Flash at={hit} slug={f.slug} room={room} />
-    <AbsoluteFill style={{ background: "radial-gradient(70% 60% at 40% 50%, rgba(0,0,0,.86), rgba(0,0,0,.35) 75%, transparent)", opacity: 1 - go }} />
-    <AbsoluteFill style={{ padding: room.pad, justifyContent: "center", gap: size * .36, transformOrigin: "0 0", opacity: 1 - go ** 3, scale: String(1 - go * .74), translate: `${go * slot.x + Math.sin(b * 90) * knock * 9}px ${go * (slot.y - room.H * .1) + Math.cos(b * 70) * knock * 6}px`, rotate: `${(i % 2 ? 1 : -1) * knock * .5}deg` }}>
-      <Icon slug={f.slug} size={size * 1.25} style={{ scale: String(interpolate(b, [f.at, f.at + .3], [.3, 1], { ...both, easing: OUT })) }} />
+    <AbsoluteFill style={{ background: "radial-gradient(70% 60% at 40% 50%, rgba(0,0,0,.8), rgba(0,0,0,.2) 75%, transparent)", opacity: 1 - go }} />
+    <Star slug={f.slug} room={room} from={f.at - .02} hit={hit} out={f.at + 2} />
+    <AbsoluteFill style={{ padding: room.pad, paddingTop: room.tall ? room.H * .3 : room.pad, justifyContent: "center", gap: size * .36, transformOrigin: "0 0", opacity: 1 - go ** 3, scale: String(1 - go * .74), translate: `${go * slot.x + Math.sin(b * 90) * knock * 9}px ${go * (slot.y - room.H * .1) + Math.cos(b * 70) * knock * 6}px`, rotate: `${(i % 2 ? 1 : -1) * knock * .5}deg` }}>
       <Say text={f.text} at={f.at - .1} strike={hit} size={size} room={room} colour={tone(f.slug)} dim />
     </AbsoluteFill></>;
 }
